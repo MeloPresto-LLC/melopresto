@@ -1,11 +1,15 @@
 # MeloPresto Third-Party Notices
 
-## Release decisions of 17 December 2026
+## Acknowledgments
 
-- **Milne & Prechtl LLC** granted MeloPresto permission by email in early December 2026 for the 2032 application and MeloSound presets, as confirmed by MeloPresto's owner. Retain their CC-BY-4.0 preset credits. The catalog includes adapted bodies and temperaments and the Kernel tests use a numeric JI reference table. MeloPresto claims no ownership of underlying facts, models or functional systems. The application and correspondence are excluded.
-- **UC Berkeley CNMAT** provided the resonator model for the 2032-compatible implementation. MeloPresto recognizes the permissive UC BSD-style [2017 repository license for `resonators~`](https://github.com/CNMAT/CNMAT-Externs/blob/8bf25c21596e064cf121b7bd677db1ae2f9465d8/license.txt). The full Regents notice appears in THIRD_PARTY_NOTICES.md.
-- **Paul Kellet** developed the pink-noise filter. MeloPresto treats the filter method as public domain in the absence of an identified grant. This records the project's decision. Absence of a grant alone does not establish public-domain status for another author's source code.
-- **William A. Sethares and Stefan Tiedje** developed the Spectral Toolbox / TransFormSynth routines. MeloPresto relies on the Creative Commons release statement covering programs and source on page 3 of the [2008 Computer Music Journal paper](https://sethares.engr.wisc.edu/paperspdf/SpectralTools.pdf). It specifies no CC variant or version. The download page also identifies GPL v2. The Rust adaptations credit the originals in place. First-party SPDX identifiers cover MeloPresto contributions and do not change upstream terms.
+We are grateful to the musicians, researchers and developers whose work shaped the sound of MeloPresto.
+
+- **Milne & Prechtl LLC** gave us permission to build on 2032 and its MeloSound presets. We thank them for the sounds that inspired our catalog, including the instrument bodies and temperaments we adapted.
+- **UC Berkeley’s Center for New Music and Audio Technologies (CNMAT)** shared [`resonators~`](https://github.com/CNMAT/CNMAT-Externs/blob/8bf25c21596e064cf121b7bd677db1ae2f9465d8/license.txt). Its resonator model helped us reproduce the way individual partials ring and fade in 2032.
+- **Paul Kellett** shared an efficient [pink-noise filter](https://www.musicdsp.org/en/latest/Filters/76-pink-noise-filter.html). His design gives our synthesizer a way to excite resonators with pink noise.
+- **William A. Sethares and Stefan Tiedje** shared the Spectral Toolbox routines behind TransFormSynth. Their work showed us how to analyze a sound, move its partials to a new tuning and recombine them to hear the result.
+
+The 2032 presets carry Milne & Prechtl LLC’s CC-BY-4.0 credits. See [provenance and release decisions](PROVENANCE.md#release-decisions-of-17-december-2026) for the permissions, source references and license details for all four contributions.
 
 ### CNMAT notice
 
@@ -38,7 +42,7 @@ The source-to-Melo toolchain survey records source-specific notices in the evide
 | Area | Current project use | Handling and references |
 |---|---|---|
 | Max/MSP / Cycling '74 stock-object behavior | 2032-derived analysis references object behavior such as `adsr~`, `line~`, `pink~`, `reson~`, `oscbank~`, `freeverb~`, and patch wiring | Keep proprietary app/material out of public history; document only public-safe behavioral facts. |
-| TransFormSynth Spectral Toolbox | `melo-audio-spectral` (`sdk/audio/spectral/`) analysis, N-edo (a tuning that divides the octave into N equal steps)/Dynamic Tonality targeting, and resynthesis shapes are attributed ports from `SpT_analysis.java` (William A. Sethares, 2007), `SpT_DynTon.java` (William A. Sethares and Stefan Tiedje, 2007), `SpT_Ntet.java`, and `SpT_resynth.java` (William A. Sethares and Stefan Tiedje, 2005). The official site labels the Spectral Toolbox GNU General Public License version 2; inspected archive SHA-256: `d4b9ec6c456a27ffeaada58419e93e3016de643a207856798c33df77ce287845`. | See the 2008 paper and release decision above. |
+| TransFormSynth Spectral Toolbox | `melo-audio-spectral` (`sdk/audio/spectral/`) analysis, N-edo (a tuning that divides the octave into N equal steps)/Dynamic Tonality targeting, and resynthesis shapes are attributed ports from `SpT_analysis.java` (William A. Sethares, 2007), `SpT_DynTon.java` (William A. Sethares and Stefan Tiedje, 2007), `SpT_Ntet.java`, and `SpT_resynth.java` (William A. Sethares and Stefan Tiedje, 2005). The official site labels the Spectral Toolbox GNU General Public License version 2; inspected archive SHA-256: `d4b9ec6c456a27ffeaada58419e93e3016de643a207856798c33df77ce287845`. | See the [2008 paper and release decision](PROVENANCE.md#release-decisions-of-17-december-2026). |
 | Rust third-party dependencies | `serde`, `serde_json`, `libm`, optional `cpal`, `wasm-bindgen`, and their transitive dependencies | See RUST_THIRD_PARTY_NOTICES.md for the locked packages. |
 | Note-name research-derived display packs | SDK note-label packs derived from the 2026-06-18 relative-pitch research report | Review cited traditions and sources before public promotion; provisional packs are MeloPresto display adaptations, not claims of fully attested historical practice. |
 | EmotionSynth perception references | `perception/` cites psychoacoustic, musical-affect, vocal-affect, Dynamic Tonality, and standards sources | Keep source papers, standards text, figures, tables, and local source conversions out of the repo; verify exact notice needs before public release if any copied data or implementation text is later added. |
