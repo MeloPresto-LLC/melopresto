@@ -46,3 +46,13 @@ path = [
 ]
 SPDX-FileCopyrightText = "NONE"
 SPDX-License-Identifier = "LicenseRef-Public-Domain"
+
+# Android's resource merger rejects sidecars inside res/drawable. Keep copies
+# of the notices under notices/launcher and associate them here.
+[[annotations]]
+path = [
+    "sdk/examples/melopresto-jammer-kotlin/app/src/androidMain/res/drawable/ic_launcher_foreground.xml",
+    "sdk/examples/melopresto-jammer-kotlin/app/src/androidMain/res/drawable/ic_launcher_monochrome.xml",
+]
+SPDX-FileCopyrightText = "Google Inc. (Roboto), 2026 MeloPresto LLC (adaptation)"
+SPDX-License-Identifier = "Apache-2.0"
