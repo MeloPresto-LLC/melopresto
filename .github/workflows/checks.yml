@@ -121,7 +121,18 @@ jobs:
           java-version: "17"
       - uses: dtolnay/rust-toolchain@stable
         with:
+          # Match the Android reference build. The link-map gate reads
+          # this compiler's Rust symbols and rejects unknown spellings.
+          toolchain: 1.96.0
           targets: aarch64-linux-android,armv7-linux-androideabi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare receiver profile validation
+        working-directory: .
+        run: |
+          python3 -m pip install jsonschema==4.26.0
+          python3 tools/bootstrap_opa.py --install
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --version 4.1.2 --locked
       - name: Prepare SDK, NDK and verified AAP dependency
