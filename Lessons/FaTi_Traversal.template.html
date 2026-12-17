@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Two MeloPresto lessons on the button-field. The tonic goes from Fa up to Ti along one stack of M5s: the seven modes of the diatonic scale as seven tonics on one Circle of Seconds, and the six intervals from each tonic to the other White Notes.">
+<title>FaTi Traversal</title>
+<!--
+  SPDX-FileCopyrightText: 2026 Jim Plamondon
+  SPDX-License-Identifier: Apache-2.0
+  Lessons/FaTi_Traversal.html is a GENERATED FILE (GEN-001, GEN-002). Source of truth:
+    Lessons/FaTi_Traversal.template.html   (this page, with three JSON placeholders)
+    Lessons/lesson-contracts.json          (what each lesson must draw)
+    tools/lesson_geometry_export           (every Kernel fact on the page, through melo-api)
+  Rebuild: python3 Lessons/build_lessons.py
+  Rebuild and check in a browser: NODE_PATH=$(npm root -g) python3 Lessons/build_lessons.py --verify
+-->
+<style>
+  :root {
+    --page: #fbf8f1; --ink: #2b1a14; --muted: #6b5a4c; --rule: #d9cdb8; --control: #efe6d3;
+    --bone: #F6EFE2; --rosewood: #4A2220; --brass: #C9A44C;
+    --bone-edge: #8f6f3e; --rosewood-edge: #2c1211;
+    --major: #0a6fc2; --minor: #c8540a; --indicator: #111111;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --page: #1d1714; --ink: #f3ebdd; --muted: #c2b29c; --rule: #4a3b30; --control: #33281f; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: var(--ink); }
+  body { font-family: Helvetica, Arial, sans-serif; line-height: 1.4; }
+  main { max-width: 1040px; margin: 0 auto; padding: 16px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; }
+  h1 { font-size: 1.35rem; margin: 0; }
+  h2 { font-size: 1.2rem; margin: 0 0 4px; }
+  p { margin: 4px 0; }
+  .tabs, .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  button {
+    font: inherit; color: var(--ink); background: var(--control); border: 1px solid var(--rule);
+    border-radius: 8px; padding: 8px 14px; min-height: 44px; cursor: pointer;
+  }
+  button[aria-pressed="true"] { border-color: var(--ink); font-weight: 700; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  #rule { color: var(--muted); max-width: 70ch; }
+  .stage { margin: 12px 0; }
+  svg#field { display: block; width: 100%; height: auto; border-radius: 14px; cursor: pointer; touch-action: manipulation; }
+  .caption { min-height: 6.2em; }
+  #steps, #line { font-size: 1.05rem; }
+  .step { font-weight: 700; padding: 0 0.12em; }
+  .major { color: var(--major); }
+  .minor { color: var(--minor); }
+  .tonic-name { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  #count { min-width: 5.5em; text-align: center; }
+  #banner { background: #b00020; color: #fff; padding: 10px 14px; border-radius: 8px; margin: 12px 0; white-space: pre-wrap; }
+  /* The field */
+  .button.white { fill: var(--bone); stroke: var(--bone-edge); stroke-width: 1; }
+  .button.other { fill: var(--rosewood); stroke: var(--rosewood-edge); stroke-width: 1; }
+  .note-name { font-weight: 600; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke-width: 3.4px; stroke-linejoin: round; pointer-events: none; }
+  .note-name.white { fill: #2b1a14; stroke: var(--bone); }
+  .note-name.other { fill: var(--bone); stroke: var(--rosewood); }
+  .arrow { transition: opacity 200ms ease-out; pointer-events: none; }
+  .arrow .halo { fill: var(--bone); stroke: var(--bone); stroke-linejoin: round; }
+  .arrow.major .ink { fill: var(--major); }
+  .arrow.minor .ink { fill: var(--minor); }
+  .arrow-name { font-size: 9.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--bone); stroke-width: 2.4px; stroke-linejoin: round; }
+  .arrow-name { transition: opacity 200ms ease-out; pointer-events: none; }
+  .arrow-name.major { fill: var(--major); }
+  .arrow-name.minor { fill: var(--minor); }
+  #tonic-indicator { transition: transform 450ms cubic-bezier(.33, 0, 0, 1); pointer-events: none; }
+  #tonic-indicator .indicator-halo { fill: none; stroke: var(--bone); stroke-width: 5; stroke-linejoin: round; }
+  #tonic-indicator .indicator { fill: none; stroke: var(--indicator); stroke-width: 2.4; stroke-linejoin: round; }
+  .still .arrow, .still .arrow-name, .still #tonic-indicator { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .arrow, .arrow-name, #tonic-indicator { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>FaTi Traversal</h1>
+    <nav class="tabs" aria-label="Lessons">
+      <button type="button" id="tab-FaTi_Diatonic_Traversal" data-lesson="FaTi_Diatonic_Traversal">Seven tonics, one Circle of Seconds</button>
+      <button type="button" id="tab-FaTi_Interval_Traversal" data-lesson="FaTi_Interval_Traversal">Six intervals from each tonic</button>
+    </nav>
+  </header>
+  <div id="banner" role="alert" hidden></div>
+  <p id="rule"></p>
+  <div class="stage"><svg id="field" role="img" aria-labelledby="mode"></svg></div>
+  <div class="caption" aria-live="polite">
+    <h2 id="mode"></h2>
+    <p id="steps"></p>
+    <p id="line"></p>
+  </div>
+  <div class="controls">
+    <button type="button" id="prev">Previous</button>
+    <span id="count"></span>
+    <button type="button" id="next">Next</button>
+    <button type="button" id="replay">Replay</button>
+  </div>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Data. KERNEL holds every musical and geometric fact, exported from the Kernel
+// through melo-api. CONTRACTS says what each lesson must draw. SCENES says what
+// the page draws: for each interval-arrow only its interval, its direction and
+// its starting note. The page derives every endpoint from KERNEL.
+// ---------------------------------------------------------------------------
+const KERNEL = __KERNEL_JSON__;
+const CONTRACTS = __CONTRACTS_JSON__;
+const BUILT_SCENES = __SCENES_JSON__;
+// A browser check may hand the page a broken scene, to prove that the page refuses it.
+const SCENES = window.__LESSON_TEST_SCENES__ || BUILT_SCENES;
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const LESSONS = ["FaTi_Diatonic_Traversal", "FaTi_Interval_Traversal"];
+const params = new URLSearchParams(location.search);
+const STILL = params.has("still");
+if (STILL) document.documentElement.classList.add("still");
+
+// ---------------------------------------------------------------------------
+// Kernel look-ups.
+// ---------------------------------------------------------------------------
+const key = n => n.nPer + "," + n.nGen;
+const CELL = new Map(KERNEL.cells.map(c => [key(c), c]));
+const VEC = KERNEL.intervals;
+const same = (a, b) => a.nPer === b.nPer && a.nGen === b.nGen;
+const plus = (n, v, direction) => ({ nPer: n.nPer + direction * v.nPer, nGen: n.nGen + direction * v.nGen });
+const endpoint = arrow => plus(arrow.from, VEC[arrow.interval], arrow.direction);
+const noteNamed = pair => KERNEL.cells.find(c => c.name === pair[0] && c.octave === pair[1]);
+// Each diatonic interval has two sizes: major (M), the larger size, and minor (m), the smaller size.
+const sizeClass = label => (label[0] === "M" ? "major" : "minor");
+
+// ---------------------------------------------------------------------------
+// The interval-arrow contract (RULES/MeloPresto_Animatics.md). Every check
+// runs before anything is drawn; one failure and the page draws no lesson.
+// ---------------------------------------------------------------------------
+const ARROW_KEYS = ["id", "interval", "direction", "from"];
+function arrowErrors(arrow, where) {
+  const errors = [];
+  if (arrow === null || typeof arrow !== "object") return [where + ": not an interval-arrow"];
+  for (const k of Object.keys(arrow)) if (!ARROW_KEYS.includes(k)) errors.push(`${where}: "${k}" is not allowed; an interval-arrow states only its interval, direction and starting note`);
+  if (!Object.prototype.hasOwnProperty.call(VEC, arrow.interval)) errors.push(`${where}: unknown interval ${arrow.interval}`);
+  if (arrow.direction !== 1 && arrow.direction !== -1) errors.push(`${where}: direction must be 1 or -1`);
+  const from = arrow.from;
+  if (!from || !Number.isInteger(from.nPer) || !Number.isInteger(from.nGen) || Object.keys(from).length !== 2) errors.push(`${where}: the starting note is a lattice note (nPer, nGen)`);
+  if (errors.length) return errors;
+  if (!CELL.has(key(from))) errors.push(`${where}: no note-button at the starting note`);
+  if (!CELL.has(key(endpoint(arrow)))) errors.push(`${where}: no note-button at the end note`);
+  return errors;
+}
+// One ordered construction: count, identity, direction, continuity, start and end.
+function constructionErrors(arrows, required, where) {
+  if (!Array.isArray(arrows)) return [`${where}s: missing`];
+  const errors = [];
+  if (arrows.length !== required.steps.length) errors.push(`${where}s: ${arrows.length} arrows drawn, ${required.steps.length} constituent intervals required`);
+  arrows.forEach((arrow, i) => errors.push(...arrowErrors(arrow, `${where} ${i + 1}`)));
+  if (errors.length) return errors;
+  const from = noteNamed(required.from), to = noteNamed(required.to);
+  if (!from || !to) return [`${where}s: the contract names a note that has no note-button`];
+  if (!same(arrows[0].from, from)) errors.push(`${where}s: the construction starts on ${required.from.join("")}`);
+  arrows.forEach((arrow, i) => {
+    const [interval, direction] = required.steps[i];
+    if (arrow.interval !== interval || arrow.direction !== direction) errors.push(`${where} ${i + 1}: must be one ${interval}, found ${arrow.interval}`);
+    if (i > 0 && !same(arrow.from, endpoint(arrows[i - 1]))) errors.push(`${where} ${i + 1}: does not start where arrow ${i} ends`);
+  });
+  if (!same(endpoint(arrows[arrows.length - 1]), to)) errors.push(`${where}s: the construction must end on ${required.to.join("")}`);
+  return errors;
+}
+// The tonics the contract requires: the traversal's starting note and the note after each of its steps.
+function traversalTonics(contracts) {
+  const required = contracts.traversal, start = noteNamed(required.from);
+  if (!start) return { tonics: [], errors: ["contract: the traversal starts on a note that has no note-button"] };
+  const tonics = [{ nPer: start.nPer, nGen: start.nGen }], errors = [];
+  for (const [interval, direction] of required.steps) {
+    if (!Object.prototype.hasOwnProperty.call(VEC, interval)) return { tonics: [], errors: [`contract: unknown traversal interval ${interval}`] };
+    tonics.push(plus(tonics[tonics.length - 1], VEC[interval], direction));
+  }
+  if (new Set(required.steps.map(step => step.join(" "))).size !== 1) errors.push("contract: the traversal is one stack of one interval in one direction");
+  const to = noteNamed(required.to);
+  if (!to || !same(tonics[tonics.length - 1], to)) errors.push(`contract: the traversal must end on ${required.to.join("")}`);
+  return { tonics, errors };
+}
+function tonicError(step, i, tonics, contracts, where) {
+  if (i < tonics.length && step && step.tonic && same(step.tonic, tonics[i])) return null;
+  const t = contracts.traversal;
+  return `${where}: the tonic is not the tonic the contract requires; the tonics are one stack of ${t.steps[0][0]}s from ${t.from[0]} up to ${t.to[0]}`;
+}
+function sceneErrors(scenes, contracts) {
+  const errors = [];
+  for (const id of Object.keys(scenes)) if (!LESSONS.includes(id)) errors.push(`unknown lesson ${id}`);
+  const traversal = traversalTonics(contracts), tonics = traversal.tonics;
+  errors.push(...traversal.errors);
+  if (traversal.errors.length) return errors;
+  // Lesson 1: one arrow-stack of seconds, built once. A step states only its tonic
+  // and its mode, so only the tonic indicator moves.
+  {
+    const id = "FaTi_Diatonic_Traversal", scene = scenes[id], contract = contracts.lessons[id];
+    if (!scene || !Array.isArray(scene.arrows) || !Array.isArray(scene.steps)) errors.push(`${id}: missing arrows or steps`);
+    else {
+      for (const k of Object.keys(scene)) if (!["arrows", "steps"].includes(k)) errors.push(`${id}: "${k}" is not allowed`);
+      const before = errors.length;
+      errors.push(...constructionErrors(scene.arrows, contract.construction, `${id} arrow`));
+      if (scene.steps.length !== tonics.length) errors.push(`${id}: ${tonics.length} tonics required`);
+      if (errors.length === before) {
+        const count = contract.steps_from_each_tonic;
+        scene.steps.forEach((step, i) => {
+          const where = `${id} step ${i + 1}`;
+          for (const k of Object.keys(step)) if (!["tonic", "mode"].includes(k)) errors.push(`${where}: "${k}" is not allowed; only the tonic indicator moves`);
+          const wrong = tonicError(step, i, tonics, contracts, where);
+          if (wrong) { errors.push(wrong); return; }
+          const first = scene.arrows.findIndex(arrow => same(arrow.from, tonics[i]));
+          if (first < 0 || first + count > scene.arrows.length) errors.push(`${where}: the arrow-stack does not hold ${count} steps from the tonic`);
+          else if (!same(endpoint(scene.arrows[first + count - 1]), plus(tonics[i], VEC.P8, 1))) errors.push(`${where}: the Circle of Seconds must close one P8 above the tonic`);
+        });
+      }
+    }
+  }
+  // Lesson 2: at each tonic, six interval-arrows from the tonic to the other six White Notes.
+  {
+    const id = "FaTi_Interval_Traversal", scene = scenes[id], contract = contracts.lessons[id];
+    if (!scene || !Array.isArray(scene.steps)) errors.push(`${id}: missing steps`);
+    else {
+      for (const k of Object.keys(scene)) if (k !== "steps") errors.push(`${id}: "${k}" is not allowed`);
+      if (scene.steps.length !== contract.fans.length || contract.fans.length !== tonics.length) errors.push(`${id}: ${tonics.length} tonics required`);
+      scene.steps.forEach((step, i) => {
+        const where = `${id} step ${i + 1}`, required = contract.fans[i];
+        for (const k of Object.keys(step)) if (!["tonic", "mode", "arrows"].includes(k)) errors.push(`${where}: "${k}" is not allowed`);
+        if (!required || i >= tonics.length) return;
+        const tonic = tonics[i];
+        if (CELL.get(key(tonic)).name !== required.tonic) { errors.push(`contract: fan ${i + 1} is for ${required.tonic}, and the traversal reaches ${CELL.get(key(tonic)).name}`); return; }
+        const wrong = tonicError(step, i, tonics, contracts, where);
+        if (wrong) { errors.push(wrong); return; }
+        if (!Array.isArray(step.arrows) || step.arrows.length !== required.intervals.length) { errors.push(`${where}: ${required.intervals.length} interval-arrows required`); return; }
+        const before = errors.length;
+        step.arrows.forEach((arrow, j) => errors.push(...arrowErrors(arrow, `${where} arrow ${j + 1}`)));
+        if (errors.length > before) return;
+        const ends = new Set();
+        step.arrows.forEach((arrow, j) => {
+          if (!same(arrow.from, tonic)) errors.push(`${where} arrow ${j + 1}: must start on the tonic`);
+          if (arrow.interval !== required.intervals[j] || arrow.direction !== 1) errors.push(`${where} arrow ${j + 1}: must be one ${required.intervals[j]} upward, found ${arrow.interval}`);
+          const end = CELL.get(key(endpoint(arrow)));
+          if (!end.white) errors.push(`${where} arrow ${j + 1}: must end on a White Note`);
+          ends.add(key(end));
+        });
+        if (ends.size !== step.arrows.length) errors.push(`${where}: two arrows end on one note`);
+      });
+    }
+  }
+  return errors;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing.
+// ---------------------------------------------------------------------------
+function el(tag, attributes, parent) {
+  const e = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attributes || {})) e.setAttribute(k, String(v));
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const svg = document.getElementById("field");
+const PANE = KERNEL.pane;
+// The view holds every note-button of the Kernel's pane whole, with a margin of brass.
+const VIEW = (() => {
+  const xs = [], ys = [];
+  KERNEL.cells.forEach(c => c.vertices.forEach(v => { xs.push(v[0]); ys.push(v[1]); }));
+  const margin = 9, x0 = Math.min(...xs) - margin, y0 = Math.min(...ys) - margin;
+  return { x: x0, y: y0, width: Math.max(...xs) + margin - x0, height: Math.max(...ys) + margin - y0 };
+})();
+svg.setAttribute("viewBox", `${VIEW.x.toFixed(2)} ${VIEW.y.toFixed(2)} ${VIEW.width.toFixed(2)} ${VIEW.height.toFixed(2)}`);
+el("rect", { x: VIEW.x, y: VIEW.y, width: VIEW.width, height: VIEW.height, rx: 14, fill: "var(--brass)" }, svg);
+const gButtons = el("g", { id: "buttons" }, svg);
+const gIndicator = el("g", { id: "tonic-indicator", opacity: 0 }, svg);
+const gArrows = el("g", { id: "arrows" }, svg);
+const gNames = el("g", { id: "note-names" }, svg);
+const gArrowNames = el("g", { id: "arrow-names" }, svg);
+
+// Note-buttons, with the Kernel's outline, and note names sized from the button.
+const NAME_SIZE = PANE.active_diameter_px * 0.315;
+for (const c of KERNEL.cells) {
+  const kind = c.white ? "white" : "other";
+  el("path", { d: "M" + c.vertices.map(v => v.join(",")).join("L") + "Z", class: "button " + kind, "data-note": c.label }, gButtons);
+  const text = el("text", { x: c.cx, y: c.cy, class: "note-name " + kind, "font-size": NAME_SIZE.toFixed(2), "data-note": c.label }, gNames);
+  text.appendChild(document.createTextNode(c.name));
+  const octave = el("tspan", { dy: "0.36em", "font-size": (NAME_SIZE * 0.68).toFixed(2) }, text);
+  octave.textContent = c.octave_text;
+}
+// The box of each note name as drawn. A name with a negative octave number is wider than the others.
+const NAME_BOX = new Map([...gNames.children].map(t => { const b = t.getBBox(); return [t.getAttribute("data-note"), { x0: b.x, y0: b.y, x1: b.x + b.width, y1: b.y + b.height }]; }));
+// How far from a note-button's centre, along the unit direction (ux, uy), ink of half-width `half`
+// must start to stay `margin` clear of that note-button's name.
+function leaveNameBox(cell, ux, uy, half, margin) {
+  const b = NAME_BOX.get(cell.label);
+  const px = margin + half * Math.abs(uy), py = margin + half * Math.abs(ux);
+  const tx = ux > 0 ? (b.x1 + px - cell.cx) / ux : ux < 0 ? (cell.cx - (b.x0 - px)) / -ux : Infinity;
+  const ty = uy > 0 ? (b.y1 + py - cell.cy) / uy : uy < 0 ? (cell.cy - (b.y0 - py)) / -uy : Infinity;
+  return Math.min(tx, ty);
+}
+
+// The tonic indicator: the staff's hollow vertex-up square, placed on a note-button.
+const IND = PANE.active_diameter_px * 0.66;
+const DIAMOND = `M0,${-IND} L${IND},0 L0,${IND} L${-IND},0 Z`;
+el("path", { d: DIAMOND, class: "indicator-halo" }, gIndicator);
+el("path", { d: DIAMOND, class: "indicator" }, gIndicator);
+function placeIndicator(note) {
+  const c = CELL.get(key(note));
+  gIndicator.setAttribute("data-note", c.label);
+  gIndicator.style.transform = `translate(${c.cx}px, ${c.cy}px)`;
+  gIndicator.setAttribute("opacity", 1);
+}
+
+// Ink of one interval-arrow. The shaft and the head lie on the straight line from
+// the starting note-button's centre to the end note-button's centre. The ink is
+// inset at both ends, along that line only, to clear the two note names.
+const INK = { width: 2.4, halo: 1.3, headLength: 9.6, headHalf: 4.4, start: 13.1, end: 16.2, narrowStart: 30, nameGap: 8, rankStep: 2.2 };
+const INSET_WISH = { start: 0.20, end: 0.25 };                // the insets a short interval gets when the note names leave room
+const INSET_LIMIT = { start: 0.24, end: 0.27, both: 0.45 };   // at least 55% of the length stays visible
+const NAME_MARGIN = 0.8;
+function arrowInk(arrow, rank, wantedStart) {
+  const a = CELL.get(key(arrow.from)), b = CELL.get(key(endpoint(arrow)));
+  const dx = b.cx - a.cx, dy = b.cy - a.cy, length = Math.hypot(dx, dy);
+  const ux = dx / length, uy = dy / length, nx = -uy, ny = ux;
+  // Arrows that share a starting note and a direction lie on one line. The longer
+  // one is drawn wider and underneath, so that each shaft can be followed to its own head.
+  const half = INK.width / 2 + rank * INK.rankStep, headHalf = Math.max(INK.headHalf + rank * INK.rankStep, 2 * half + 1);
+  // A short interval gets shorter insets, so that its visible share never falls below the limit.
+  // Each inset is at least what the note name at that end needs, and the two together hide at most 45%.
+  const needStart = leaveNameBox(a, ux, uy, half, NAME_MARGIN), needEnd = leaveNameBox(b, -ux, -uy, 0, NAME_MARGIN);
+  let start = Math.max(Math.min(wantedStart, length * INSET_WISH.start * 0.995), needStart);
+  let end = Math.max(Math.min(INK.end, length * INSET_WISH.end * 0.995), needEnd);
+  const most = length * INSET_LIMIT.both * 0.999;
+  if (start + end > most) end = Math.max(needEnd, most - start);
+  if (start + end > most) start = Math.max(needStart, most - end);
+  if (start > length * INSET_LIMIT.start || end > length * INSET_LIMIT.end || start + end > length * INSET_LIMIT.both) {
+    throw new Error(`${arrow.id}: the insets hide too much of the ${arrow.interval}`);
+  }
+  const tail = [a.cx + ux * start, a.cy + uy * start], tip = [b.cx - ux * end, b.cy - uy * end];
+  const base = [tip[0] - ux * INK.headLength, tip[1] - uy * INK.headLength];
+  const shaftEnd = [base[0] + ux * INK.headLength / 2, base[1] + uy * INK.headLength / 2];
+  const p = (pt, k) => `${(pt[0] + nx * k).toFixed(2)},${(pt[1] + ny * k).toFixed(2)}`;
+  const d = `M${p(tail, half)}L${p(base, half)}L${p(base, headHalf)}L${p(tip, 0)}L${p(base, -headHalf)}L${p(base, -half)}L${p(tail, -half)}Z`;
+  const shaftD = `M${p(tail, half)}L${p(shaftEnd, half)}L${p(shaftEnd, -half)}L${p(tail, -half)}Z`;
+  const headD = `M${p(base, headHalf)}L${p(tip, 0)}L${p(base, -headHalf)}Z`;
+  return { d, shaftD, headD, tail, tip, base, unit: [ux, uy], normal: [nx, ny], shaftHalf: half, half: headHalf, length, visible: (length - start - end) / length, from: a, to: b };
+}
+// Places for an interval's name: beside the shaft, on either side, from the middle of the ink to just behind the head.
+// `lineHalf` is the half-width of the widest shaft that lies on this arrow's line.
+function namePlaces(ink, lineHalf) {
+  const [ux, uy] = ink.unit, [nx, ny] = ink.normal;
+  const up = ny < 0 || (ny === 0 && nx < 0) ? 1 : -1;
+  const behindHead = [ink.tip[0] - ux * (INK.headLength + 9), ink.tip[1] - uy * (INK.headLength + 9)];
+  const middle = [(ink.tail[0] + ink.base[0]) / 2, (ink.tail[1] + ink.base[1]) / 2];
+  const places = [];
+  // The name's box must clear the widest shaft of the line: its reach toward the line depends on the line's slope.
+  const reach = reachToward(ink.normal);
+  for (const gap of [2.2, 6, 10, 14, 18]) for (const side of [up, -up]) for (const along of [0.5, 0.75, 1, 0.25, 0.62, 0.38, 0.88, 0.12]) {
+    const k = (along - 0.5) * 2, at = [middle[0] + (behindHead[0] - middle[0]) * k, middle[1] + (behindHead[1] - middle[1]) * k];
+    places.push({ along, gap, x: at[0] + nx * side * (gap + lineHalf + reach), y: at[1] + ny * side * (gap + lineHalf + reach) });
+  }
+  return places;
+}
+// Half-size of an interval name's box, and how far the box reaches along a unit direction.
+const NAME_HALF = [7.8, 5.8];
+const reachToward = unit => NAME_HALF[0] * Math.abs(unit[0]) + NAME_HALF[1] * Math.abs(unit[1]);
+// How far the point p lies from the segment a-b.
+function pointToSegment(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+  const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0;
+  return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
+}
+function drawArrows(arrows, group, options) {
+  // Rank the arrows that lie on one line from one starting note: 0 for the shortest.
+  const inks = arrows.map(arrow => {
+    const a = CELL.get(key(arrow.from)), b = CELL.get(key(endpoint(arrow)));
+    return { arrow, length: Math.hypot(b.cx - a.cx, b.cy - a.cy), angle: Math.atan2(b.cy - a.cy, b.cx - a.cx).toFixed(4) };
+  });
+  const drawn = [];
+  inks.forEach(item => {
+    const line = inks.filter(o => same(o.arrow.from, item.arrow.from) && o.angle === item.angle).sort((x, y) => x.length - y.length);
+    item.rank = line.indexOf(item);
+  });
+  inks.forEach(item => {
+    const narrowChain = options.chain && item.arrow.interval === "m2";
+    item.ink = arrowInk(item.arrow, item.rank, narrowChain ? INK.narrowStart : INK.start);
+  });
+  // Each interval name takes a place that is clear of every other arrow's ink, of every note name
+  // and of the other interval names. A chain prefers the middle of the ink. A fan prefers the place
+  // nearest its own shaft, and among equally near places the one with the most room from the other arrows.
+  const noteBoxes = [...gNames.children].map(t => { const b = t.getBBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width / 2, h: b.height / 2 }; });
+  inks.forEach(item => {
+    const here = place => [place.x, place.y];
+    // Room between a place and the ink of the other arrows: their shafts and their heads.
+    // (A box at distance d from a line reaches the line when d is less than the box's reach toward the line.)
+    const room = place => Math.min(99, ...inks.filter(other => other !== item).map(other => Math.min(
+      pointToSegment(here(place), other.ink.tail, other.ink.base) - other.ink.shaftHalf,
+      pointToSegment(here(place), other.ink.base, other.ink.tip) - other.ink.half) - Math.max(reachToward(other.ink.normal), NAME_HALF[1])));
+    const clear = place => room(place) > 0.8
+      && noteBoxes.every(n => Math.abs(place.x - n.x) > n.w + NAME_HALF[0] + 0.8 || Math.abs(place.y - n.y) > n.h + NAME_HALF[1] + 0.8);
+    const lineHalf = Math.max(...inks.filter(o => same(o.arrow.from, item.arrow.from) && o.angle === item.angle).map(o => o.ink.shaftHalf));
+    item.places = namePlaces(item.ink, lineHalf).filter(clear);
+    if (!options.chain) item.places = item.places.map(place => ({ ...place, room: room(place) })).sort((p, q) => p.gap - q.gap || q.room - p.room).slice(0, 40);
+  });
+  // Give every arrow one of its places, no two names touching: the first arrangement found, taking each arrow's places in order.
+  const taken = [];
+  const apart = (p, q) => Math.abs(p.x - q.x) > 2 * NAME_HALF[0] + 1 || Math.abs(p.y - q.y) > 2 * NAME_HALF[1] + 1;
+  const arrange = i => {
+    if (i === inks.length) return true;
+    for (const place of inks[i].places) {
+      if (!taken.every(t => apart(place, t))) continue;
+      taken.push(place);
+      if (arrange(i + 1)) return true;
+      taken.pop();
+    }
+    return false;
+  };
+  if (!arrange(0)) throw new Error(`${(inks.find(item => !item.places.length) || inks[0]).arrow.id}: no clear place for the interval names`);
+  inks.forEach((item, i) => { item.name = taken[i]; });
+  // Longer arrows of a line first, so that shorter ones lie on top.
+  const inkLayer = el("g", { class: "ink-layer" }, group), nameLayer = el("g", { class: "name-layer" }, group);
+  [...inks].sort((x, y) => y.rank - x.rank).forEach(item => {
+    const arrow = item.arrow, ink = item.ink;
+    const g = el("g", { class: "arrow " + sizeClass(arrow.interval), "data-id": arrow.id, "data-interval": arrow.interval, "data-from": ink.from.label, "data-to": ink.to.label, "data-rank": item.rank, "data-visible": ink.visible.toFixed(3), "data-tip": ink.tip.map(v => v.toFixed(2)).join(","), opacity: 0 }, inkLayer);
+    el("path", { d: ink.d, class: "halo", "stroke-width": INK.halo * 2 }, g);
+    el("path", { d: ink.shaftD, class: "ink" }, g);
+    el("path", { d: ink.headD, class: "ink" }, g);
+    drawn.push({ arrow, g });
+  });
+  // Interval names lie above all the ink of the stack.
+  inks.forEach(item => {
+    const name = el("text", { x: item.name.x.toFixed(2), y: item.name.y.toFixed(2), class: "arrow-name " + sizeClass(item.arrow.interval), "data-for": item.arrow.id, opacity: 0 }, nameLayer);
+    name.textContent = item.arrow.interval;
+    drawn.find(d => d.arrow === item.arrow).name = name;
+  });
+  // Reveal in the order given, one after another, unless the caller sets each arrow's visibility itself.
+  const order = arrows.map(arrow => drawn.find(d => d.arrow === arrow));
+  if (!options.manual) order.forEach((d, i) => {
+    const reveal = () => { d.g.setAttribute("opacity", 1); d.name.setAttribute("opacity", 1); };
+    if (STILL || !options.stagger) reveal();
+    else timers.push(setTimeout(reveal, 120 + i * 280));
+  });
+  return order;
+}
+// Lesson 1. Every interval-arrow of the arrow-stack of seconds stays where it was built.
+// The seven steps from the tonic up to one P8 above are shown at full strength, and the
+// other steps faintly.
+const FAINT = 0.3;
+function lightChain(scene, stepIndex, build) {
+  const tonic = scene.steps[stepIndex].tonic;
+  const first = scene.arrows.findIndex(arrow => same(arrow.from, tonic));
+  const count = CONTRACTS.lessons.FaTi_Diatonic_Traversal.steps_from_each_tonic;
+  chainDrawn.forEach((d, i) => {
+    const lit = i >= first && i < first + count;
+    const set = value => { d.g.setAttribute("opacity", value); d.name.setAttribute("opacity", value); };
+    d.g.setAttribute("data-state", lit ? "lit" : "faint");
+    if (build && !STILL && lit) { set(FAINT); timers.push(setTimeout(() => set(1), 120 + (i - first) * 280)); }
+    else set(lit ? 1 : FAINT);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// The two lessons.
+// ---------------------------------------------------------------------------
+const TEXT = {
+  FaTi_Diatonic_Traversal: {
+    rule: "The diatonic scale is one Circle of Seconds. Each mode starts the circle on a different note, its tonic. The seven tonics are one stack of M5s, from Fa up to Ti. No step changes, and no note moves.",
+    mode: step => `${step.mode}: the Circle of Seconds from ${nameOf(step.tonic)}`,
+  },
+  FaTi_Interval_Traversal: {
+    rule: "The seven tonics are one stack of M5s, from Fa up to Ti. From each tonic, six interval-arrows reach the other six White Notes. Each interval has two sizes: major (M) is the larger size, and minor (m) is the smaller size.",
+    mode: step => `${step.mode}: six intervals from ${nameOf(step.tonic)}`,
+  },
+};
+const nameOf = note => CELL.get(key(note)).name;
+const state = { lesson: LESSONS[0], step: 0 };
+let timers = [];
+let chainGroup = null;      // lesson 1: the one arrow-stack of seconds, built once
+let chainDrawn = [];
+let fanGroup = null;        // lesson 2: the fan of the current tonic
+const $ = id => document.getElementById(id);
+
+function stepSpans(labels) {
+  return labels.map(label => `<span class="step ${sizeClass(label)}">${label}</span>`).join(" ");
+}
+function caption() {
+  const scene = SCENES[state.lesson], step = scene.steps[state.step], n = scene.steps.length;
+  $("rule").textContent = TEXT[state.lesson].rule;
+  $("mode").textContent = TEXT[state.lesson].mode(step);
+  const mode = KERNEL.modes.find(m => same(m.tonic, step.tonic));
+  if (state.lesson === "FaTi_Diatonic_Traversal") {
+    $("steps").innerHTML = `Steps from ${nameOf(step.tonic)}: ${stepSpans(mode.steps)}`;
+  } else {
+    const major = step.arrows.filter(a => sizeClass(a.interval) === "major").length;
+    $("steps").innerHTML = `From ${nameOf(step.tonic)}: ${stepSpans(step.arrows.map(a => a.interval))}. Major intervals: ${major} of ${step.arrows.length}.`;
+  }
+  const tonics = scene.steps.map((s, i) => (i === state.step ? `<span class="tonic-name">${nameOf(s.tonic)}</span>` : nameOf(s.tonic))).join(" ");
+  $("line").innerHTML = `Tonics along the M5-line: ${tonics}. Brightness rank ${state.step + 1} of ${n} (1 = brightest).`;
+  $("count").textContent = `${state.step + 1} of ${n}`;
+  $("prev").disabled = state.step === 0;
+  $("next").disabled = state.step === n - 1;
+  for (const id of LESSONS) $("tab-" + id).setAttribute("aria-pressed", String(id === state.lesson));
+}
+function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+function show(replay) {
+  const scene = SCENES[state.lesson], step = scene.steps[state.step];
+  clearTimers();
+  if (state.lesson === "FaTi_Diatonic_Traversal") {
+    if (fanGroup) { fanGroup.remove(); fanGroup = null; }
+    const build = !chainGroup || replay;
+    if (build) {
+      if (chainGroup) chainGroup.remove();
+      chainGroup = el("g", { id: "circle-of-seconds" }, gArrows);
+      chainDrawn = drawArrows(scene.arrows, chainGroup, { chain: true, manual: true });
+    }
+    lightChain(scene, state.step, build);
+  } else {
+    if (chainGroup) { chainGroup.remove(); chainGroup = null; chainDrawn = []; }
+    if (fanGroup) fanGroup.remove();
+    fanGroup = el("g", { id: "fan", "data-tonic": CELL.get(key(step.tonic)).label }, gArrows);
+    drawArrows(step.arrows, fanGroup, { chain: false, stagger: true });
+  }
+  placeIndicator(step.tonic);
+  caption();
+  const hash = `#${state.lesson}/${state.step + 1}`;
+  if (location.hash !== hash) history.replaceState(null, "", location.pathname + location.search + hash);
+}
+function go(lesson, step, replay) {
+  const n = SCENES[lesson].steps.length;
+  const changed = lesson !== state.lesson;
+  state.lesson = lesson;
+  state.step = Math.max(0, Math.min(n - 1, step));
+  show(replay || changed);
+}
+function fromHash() {
+  const m = /^#([A-Za-z_]+)\/(\d+)$/.exec(location.hash);
+  if (m && LESSONS.includes(m[1])) return { lesson: m[1], step: Number(m[2]) - 1 };
+  return { lesson: LESSONS[0], step: 0 };
+}
+
+// ---------------------------------------------------------------------------
+// Start: check first, then draw.
+// ---------------------------------------------------------------------------
+const CHECK = { ok: false, errors: [] };
+window.LESSON = { state, check: CHECK, go, scenes: SCENES };
+try {
+  CHECK.errors = sceneErrors(SCENES, CONTRACTS);
+  if (!CHECK.errors.length) {
+    const at = fromHash();
+    go(at.lesson, at.step, true);
+    CHECK.ok = true;
+  }
+} catch (error) {
+  CHECK.errors.push(String(error && error.message ? error.message : error));
+  CHECK.ok = false;
+}
+if (!CHECK.ok) {
+  gArrows.replaceChildren();
+  gIndicator.setAttribute("opacity", 0);
+  $("banner").hidden = false;
+  $("banner").textContent = "This lesson is not shown, because it breaks the interval-arrow rule:\n" + CHECK.errors.join("\n");
+  console.error("lesson check failed: " + CHECK.errors.join(" | "));
+} else {
+  $("next").addEventListener("click", () => go(state.lesson, state.step + 1));
+  $("prev").addEventListener("click", () => go(state.lesson, state.step - 1));
+  $("replay").addEventListener("click", () => go(state.lesson, state.step, true));
+  svg.addEventListener("click", () => go(state.lesson, state.step + 1));
+  for (const id of LESSONS) $("tab-" + id).addEventListener("click", () => go(id, 0, true));
+  window.addEventListener("keydown", event => {
+    if (event.key === "ArrowRight") go(state.lesson, state.step + 1);
+    if (event.key === "ArrowLeft") go(state.lesson, state.step - 1);
+  });
+  window.addEventListener("hashchange", () => { const at = fromHash(); go(at.lesson, at.step); });
+}
+</script>
+</body>
+</html>

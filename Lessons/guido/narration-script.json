@@ -1,0 +1,61 @@
+{
+ "generated_by": "Lessons/introduction_narration/make_narration_scripts.py",
+ "use": "Edit captions.txt, not this file. 'text' is the caption; 'speak' is the sentence the voice says; 'recording' names its file in narration/.",
+ "pronunciations": {
+  "MeloPresto": "Mellow Presto",
+  "MeloSinger": "Mellow Singer",
+  "solfa": "sol-fah",
+  "diatonic": "dye-atonic",
+  "tonnetz": "tawn-etz",
+  "Petr": "Peter",
+  "SATB": "S A T B",
+  "Euler": "Oiler",
+  "Clough": "Cluff",
+  "Guido": "Gwee-doh",
+  "d'Arezzo": "dee-aRET-zoh",
+  "Majapahit": "Mah-jah-pah-hit",
+  "gyil": "Jill",
+  "roneat": "ROH-nee-aht",
+  "timbila": "tim-BEE-lah",
+  "Birifor": "Beery-for",
+  "meantone": "mean-tone"
+ },
+ "beats": [
+  {
+   "id": "guido-narration-script-01",
+   "key": "guido.goal",
+   "text": "A thousand years ago, Guido d'Arezzo invented a suite of technologies that turned novices into competent choir singers in just two years instead of ten: five times faster.",
+   "speak": "A thousand years ago, Gwee-doh dee-aRET-zoh invented a suite of technologies that turned novices into competent choir singers in just two years instead of ten: five times faster.",
+   "recording": "59c4797b75ef"
+  },
+  {
+   "id": "guido-narration-script-02",
+   "key": "guido.adds",
+   "text": "MeloPresto honors and builds on Guido's innovations, and on later innovations such as Leonhard Euler's tonnetz, David Lewin's and Richard Cohn's Neo-Riemannian theory, and John Clough's Diatonic Set Theory.",
+   "speak": "Mellow Presto honors and builds on Gwee-doh's innovations, and on later innovations such as Leonhard Oiler's tawn-etz, David Lewin's and Richard Cohn's Neo-Riemannian theory, and John Cluff's Dye-atonic Set Theory.",
+   "recording": "98cbc6ffc99f"
+  },
+  {
+   "id": "guido-narration-script-03",
+   "key": "guido.same",
+   "text": "We think that the MeloPresto Music System could accelerate music education today by as much as Guido's innovations did — five times faster — for both instrumentalists and singers. If we work together, then we could accelerate music education all around the world, for free, starting with the smartphones that people already have in their pockets.",
+   "speak": "We think that the Mellow Presto Music System could accelerate music education today by as much as Gwee-doh's innovations did — five times faster — for both instrumentalists and singers. If we work together, then we could accelerate music education all around the world, for free, starting with the smartphones that people already have in their pockets.",
+   "recording": "91a442d64585"
+  },
+  {
+   "id": "guido-narration-script-04",
+   "key": "guido.launch",
+   "text": "MeloPresto launches — with a free jammer app for Android and iPhone, free lessons, free sound synthesizers, a free music notation app, and tens of thousands of free songs in MeloPresto staff notation — on Make Music Day: 21 June 2027. Let's work together to honor Guido's goal, by making music education another five times faster! Thank you for your attention.",
+   "speak": "Mellow Presto launches — with a free jammer app for Android and iPhone, free lessons, free sound synthesizers, a free music notation app, and tens of thousands of free songs in Mellow Presto staff notation — on Make Music Day: June twenty-first, 2027. Let's work together to honor Gwee-doh's goal, by making music education another five times faster! Thank you for your attention.",
+   "recording": "a03613c55b5c",
+   "emphasis": [
+    "TOGETHER",
+    "ANOTHER"
+   ],
+   "emphasis_at": [
+    45,
+    54
+   ]
+  }
+ ]
+}

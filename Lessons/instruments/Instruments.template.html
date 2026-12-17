@@ -1,0 +1,497 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Jim Plamondon
+SPDX-License-Identifier: Apache-2.0
+Built by Lessons/instruments/build_instruments_page.py. Do not edit the built page.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ (draft)</title>
+<style>
+  :root { --page: #fbf8f1; --ink: #2b1a14; --muted: #6b5a4c; --rule: #d9cdb8; --control: #efe6d3;
+    --bone: #F6EFE2; --rosewood: #4A2220; --brass: #C9A44C; --bone-edge: #8f6f3e; --rosewood-edge: #2c1211;
+    --pressed: #9ED7FF; --pressed-edge: #163E54; --case: #23201c; --steel: #647375; --deep: #25383d; --shift: #7A1720; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--page); color: var(--ink); overflow: hidden; }
+  body { font-family: Helvetica, Arial, sans-serif; line-height: 1.35; }
+  /* The whole page stands on one screen, a phone's included: the picture takes the room the words leave it. */
+  main { height: 100dvh; display: flex; flex-direction: column; max-width: 1280px; margin: 0 auto; padding: clamp(6px, 1.6vmin, 14px); gap: clamp(2px, 1vmin, 8px); }
+  #picture { flex: 1 1 auto; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
+  #stage { position: relative; width: min(100cqw, 160cqh); height: min(100cqh, 62.5cqw); background: #ffffff; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+  #words { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; }
+  h1 { font-size: clamp(0.92rem, 3.2vmin, 1.25rem); margin: 0; }
+  #where { font-size: clamp(0.72rem, 2.3vmin, 0.88rem); color: var(--muted); margin: 0; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0; }
+  #count { color: var(--muted); min-width: 6.5em; text-align: center; font-size: clamp(0.72rem, 2.3vmin, 0.88rem); }
+  button { font: inherit; font-size: clamp(0.8rem, 2.6vmin, 0.95rem); color: var(--ink); background: var(--control); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 11px; min-height: 40px; cursor: pointer; }
+  button.main { font-weight: 700; }
+  #caption { min-height: 2.7em; font-size: clamp(0.86rem, 2.9vmin, 1.08rem); line-height: 1.3; margin: 0; }
+  #note { min-height: 1.25em; font-size: clamp(0.7rem, 2.2vmin, 0.86rem); line-height: 1.25; color: var(--muted); margin: 0; }
+  /* A phone held upright: the picture as wide as the screen, the words right under it. */
+  @media (orientation: portrait) {
+    main { justify-content: center; }
+    #picture { flex: 0 1 calc((100vw - 2 * clamp(6px, 1.6vmin, 14px)) * 0.625 + 2px); }
+  }
+  /* A phone held sideways, or any short screen: the picture at the left, the words at the right. */
+  @media (orientation: landscape) and (max-height: 560px) {
+    main { flex-direction: row; align-items: stretch; }
+    #picture { flex: 1.5 1 0; }
+    #words { flex: 1 1 0; min-width: 0; overflow: hidden; justify-content: center; }
+  }
+  svg.drawing { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scene { opacity: 0; transition: opacity 500ms ease-in-out; pointer-events: none; }
+  .scene.on { opacity: 1; }
+  #media-scene.on, #drawing .scene.on { pointer-events: auto; }
+  #credit { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 8px 4px; text-align: center; font-size: clamp(0.6rem, 1.9vmin, 0.8rem); line-height: 1.2; color: var(--muted); background: rgba(255, 255, 255, 0.92); z-index: 3; }
+  #credit a { color: inherit; }
+  .phone-case { fill: var(--case); }
+  .phone-screen { fill: var(--brass); }
+  .cell .button { transition: fill 160ms, stroke 160ms; }
+  .cell.white .button { fill: var(--bone); stroke: var(--bone-edge); stroke-width: 1; }
+  .cell.other .button { fill: var(--rosewood); stroke: var(--rosewood-edge); stroke-width: 1; }
+  .cell.pressed .button { fill: var(--pressed); stroke: var(--pressed-edge); stroke-width: 2; }
+  .cell text { text-anchor: middle; dominant-baseline: central; font-weight: 600; paint-order: stroke; stroke-width: 2.2px; stroke-linejoin: round; }
+  .cell.white text { fill: #2b1a14; stroke: var(--bone); }
+  .cell.other text { fill: var(--bone); stroke: var(--rosewood); }
+  .cell.pressed text { fill: #12110c; stroke: var(--pressed); }
+  .name { font-weight: 800; fill: var(--deep); text-anchor: middle; dominant-baseline: central; }
+  .label { font-weight: 600; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+  .ink { fill: none; stroke: var(--deep); stroke-linecap: round; stroke-linejoin: round; }
+  /* Households: grey until a phone is in them, then in colour with the phone beside them. */
+  .household .home { fill: #d8d1c5; stroke: #b5ab9b; stroke-width: 3; transition: fill 400ms, stroke 400ms; }
+  .household .home-detail { fill: #f4f0e8; }
+  .household.has .home { fill: var(--deep); stroke: #16262a; }
+  .household .home-phone { opacity: 0; transition: opacity 400ms ease-out; }
+  .household.has .home-phone { opacity: 1; }
+  .household .glow { fill: none; stroke: var(--brass); stroke-width: 5; opacity: 0; transition: opacity 400ms; }
+  .household.has .glow { opacity: 0.9; }
+  .flying { transition: none; }
+  .jammer-frame { fill: #ffffff; stroke: var(--rule); stroke-width: 3; }
+  /* The phone that turns about an axis: drawn in its own picture so that it can turn in depth. */
+  #tilt { position: absolute; left: 6%; top: 10%; width: 62%; height: 80%; perspective: 1300px; display: flex; align-items: center; justify-content: center; }
+  #tilt-body { width: 100%; transform-style: preserve-3d; will-change: transform; }
+  #tilt-body svg { display: block; width: 100%; height: auto; overflow: visible; }
+  #tilt-axis, #meters { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .axis-line { stroke: var(--shift); stroke-width: 4; stroke-dasharray: 16 12; fill: none; }
+  .axis-dot { fill: var(--shift); }
+  .meter-track { fill: #eef0ee; stroke: var(--steel); stroke-width: 2; }
+  .meter-fill { fill: var(--brass); }
+  .meter-name { font-weight: 700; fill: var(--deep); dominant-baseline: central; }
+  /* Photographs and video of real instruments. */
+  #media { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #111; }
+  #media.photos { background: #fff; }
+  #media img, #media video { position: absolute; top: 0; bottom: 2.4em; left: 0; right: 0; width: 100%; height: calc(100% - 2.4em); object-fit: contain; }
+  #media img { transition: opacity 600ms ease-in-out; }
+  #media-title { position: absolute; top: 6px; left: 8px; z-index: 2; padding: 2px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.9); color: var(--deep); font-weight: 800; font-size: clamp(0.9rem, 3.4vmin, 1.6rem); }
+  #media-title:empty { display: none; }
+  #clip-link { position: absolute; bottom: 4px; z-index: 2; color: #f3e3b5; font-weight: 700; font-size: clamp(0.75rem, 2.6vmin, 1rem); }
+</style>
+</head>
+<body>
+<main>
+  <div id="picture"><div id="stage" role="img" aria-label="__TITLE__">
+    <svg class="drawing" id="drawing" viewBox="0 0 1600 1000"></svg>
+    <div id="tilt-scene" class="scene">
+      <div id="tilt"><div id="tilt-body"></div></div>
+      <svg id="tilt-axis" viewBox="0 0 1600 1000"></svg>
+      <svg id="meters" viewBox="0 0 1600 1000"></svg>
+    </div>
+    <div id="media-scene" class="scene"><div id="media"><div id="media-title"></div><a id="clip-link" target="_blank" rel="noopener" hidden></a></div></div>
+    <div id="credit" hidden></div>
+  </div></div>
+  <div id="words">
+    <h1 id="title"></h1>
+    <p id="where"></p>
+    <div class="controls">
+      <button id="play" class="main" type="button">Play</button>
+      <button id="previous" type="button">Previous</button>
+      <span id="count"></span>
+      <button id="next" type="button">Next</button>
+      <button id="again" type="button">Start again</button>
+    </div>
+    <p id="caption"></p>
+    <p id="note"></p>
+  </div>
+</main>
+<script>
+"use strict";
+const FACTS = __FACTS_JSON__;
+const SOUNDS = __SOUNDS_JSON__;
+const W = FACTS.words, NS = "http://www.w3.org/2000/svg";
+const el = (name, attrs, parent) => { const node = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, String(v)); if (parent) parent.appendChild(node); return node; };
+const text = (parent, x, y, words, cls, size, extra) => { const t = el("text", Object.assign({ x, y, class: cls, "font-size": size }, extra || {}), parent); t.textContent = words; return t; };
+const drawing = document.getElementById("drawing");
+document.getElementById("title").textContent = FACTS.title + " (draft)";
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+
+// ---- The phone held sideways, with the Kernel's button-field -------------------------------------------------------
+// Every note-button's place, outline and colour (White Notes and the others) is the exporter's; the screen's centre is
+// Re0. Every phone on the page is drawn by this one function, the households' phones included.
+const PHONE = FACTS.phone, BEZEL = 10;
+let clipCount = 0;
+function phone(parent, cx, cy, scale, opts) {
+  const g = el("g", { class: "phone", "data-held": "sideways", transform: `translate(${cx}, ${cy}) scale(${scale})` }, parent);
+  const w = PHONE.width / 2, h = PHONE.height / 2, id = "screen-" + (clipCount++);
+  const clip = el("clipPath", { id }, el("defs", {}, g));
+  el("rect", { x: -w, y: -h, width: 2 * w, height: 2 * h, rx: 6 }, clip);
+  el("rect", { class: "phone-case", x: -w - BEZEL, y: -h - BEZEL, width: 2 * (w + BEZEL), height: 2 * (h + BEZEL), rx: 26 }, g);
+  el("rect", { class: "phone-screen", x: -w, y: -h, width: 2 * w, height: 2 * h, rx: 6 }, g);
+  const field = el("g", { "clip-path": `url(#${id})` }, g), size = PHONE.active_diameter_px * 0.3;
+  for (const c of PHONE.cells) {
+    const cell = el("g", { class: "cell " + (c.white ? "white" : "other") + ((opts && opts.pressed || []).includes(c.label) ? " pressed" : ""), "data-note": c.label }, field);
+    el("path", { class: "button", d: "M" + c.vertices.map(v => v.join(",")).join("L") + "Z" }, cell);
+    text(cell, c.cx, c.cy, c.label, "", size.toFixed(2));
+  }
+  return g;
+}
+// The phone being played: one chord after another lit on its note-buttons, for as long as the step lasts.
+const CHORD_SECONDS = 1.0;
+function playChords(g, t, length) {
+  const lit = t < length ? FACTS.played[Math.floor(Math.max(0, t) / CHORD_SECONDS) % FACTS.played.length] : [];
+  for (const cell of g.querySelectorAll(".cell")) cell.classList.toggle("pressed", lit.includes(cell.dataset.note));
+}
+const photo = (parent, key, x, y, wide, high, extra) => {
+  const P = FACTS.photos[key];
+  return el("image", Object.assign({ href: P.src, x, y, width: wide, height: high, preserveAspectRatio: "xMidYMid meet", "data-photo": key }, extra || {}), parent);
+};
+
+// ---- The scenes ------------------------------------------------------------------------------------------------------
+// Each scene draws itself at a moment t of a step that lasts `length` seconds, so that its motion fills the step.
+const scenes = {}, draws = {};
+const scene = name => (scenes[name] = el("g", { class: "scene", "data-scene": name }, drawing));
+
+// The phone, being played.
+{
+  const g = scene("phone"), p = phone(g, 800, 500, 2.3);
+  draws.phone = (t, length) => playChords(p, t, length);
+}
+
+// The Thummer: Jim Plamondon's photograph of the prototype, its labels in MeloPresto's terms, drawn slowly nearer.
+{
+  const g = scene("thummer"), P = FACTS.photos.thummer, high = 900, wide = P.width * high / P.height;
+  el("rect", { x: 0, y: 0, width: 1600, height: 1000, fill: "#ffffff" }, g);
+  const image = photo(g, "thummer", 800 - wide / 2, 18, wide, high);
+  draws.thummer = (t, length) => image.setAttribute("transform", `translate(800 470) scale(${(1 + 0.06 * Math.min(1, t / length)).toFixed(4)}) translate(-800 -470)`);
+}
+
+// The phone being played; then the three jammers fly in beside it, one after another: the Thummer, the Striso, the Axis.
+{
+  const g = scene("step-up"), p = phone(g, 250, 500, 0.8);
+  const frames = [["thummer", 690], ["striso0", 1055], ["axis-still", 1420]].map(([key, x], k) => {
+    const P = FACTS.photos[key], wide = 340, high = Math.min(400, P.height * wide / P.width);
+    const fly = el("g", { class: "flying", "data-jammer": key }, g);
+    el("rect", { class: "jammer-frame", x: x - wide / 2 - 8, y: 500 - high / 2 - 8, width: wide + 16, height: high + 16, rx: 12 }, fly);
+    photo(fly, key, x - wide / 2, 500 - high / 2, wide, high);
+    return fly;
+  });
+  draws["step-up"] = (t, length) => {
+    playChords(p, t, length);
+    frames.forEach((fly, k) => {
+      const arrive = length * (0.2 + 0.17 * k), x = ease((t - arrive) / 0.9);
+      fly.setAttribute("transform", `translate(${((1 - x) * 1100).toFixed(1)} 0)`);
+      fly.style.opacity = t >= arrive ? 1 : 0;
+      fly.dataset.arrived = x >= 1 ? "1" : "0";
+    });
+  };
+}
+
+// Households of many kinds all over the world, each grey until a phone is in it. Nearly every one fills.
+const households = [];
+{
+  const g = scene("everyone");
+  // One phone with the Kernel's button-field, shown in each household at a small size.
+  const symbol = el("symbol", { id: "household-phone", viewBox: `${-PHONE.width / 2 - BEZEL} ${-PHONE.height / 2 - BEZEL} ${PHONE.width + 2 * BEZEL} ${PHONE.height + 2 * BEZEL}` }, el("defs", {}, g));
+  phone(symbol, 0, 0, 1);
+  const kinds = {
+    hut: h => { el("rect", { class: "home", x: -42, y: -40, width: 84, height: 50, rx: 8 }, h); el("path", { class: "home", d: "M-58,-36 L0,-92 L58,-36 Z" }, h); el("rect", { class: "home-detail", x: -10, y: -18, width: 20, height: 28, rx: 9 }, h); },
+    block: h => { el("rect", { class: "home", x: -38, y: -100, width: 76, height: 110 }, h); for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) el("rect", { class: "home-detail", x: -28 + c * 22, y: -90 + r * 24, width: 12, height: 14 }, h); },
+    farm: h => { el("rect", { class: "home", x: -50, y: -42, width: 100, height: 52 }, h); el("path", { class: "home", d: "M-60,-40 L0,-86 L60,-40 Z" }, h); el("rect", { class: "home-detail", x: -12, y: -22, width: 24, height: 32 }, h); el("rect", { class: "home-detail", x: 22, y: -30, width: 18, height: 16 }, h); },
+    tent: h => { el("path", { class: "home", d: "M-60,10 L0,-80 L60,10 Z" }, h); el("path", { class: "home-detail", d: "M-14,10 L0,-30 L14,10 Z" }, h); },
+    town: h => { el("rect", { class: "home", x: -34, y: -70, width: 68, height: 80 }, h); el("path", { class: "home", d: "M-42,-66 L0,-104 L42,-66 Z" }, h); el("rect", { class: "home-detail", x: -22, y: -56, width: 16, height: 16 }, h); el("rect", { class: "home-detail", x: 6, y: -56, width: 16, height: 16 }, h); el("rect", { class: "home-detail", x: -8, y: -24, width: 16, height: 34 }, h); },
+  };
+  const names = Object.keys(kinds), COLS = 6, ROWS = 5;
+  // The households left without a phone: nearly every household has one, not every one.
+  const without = new Set([8, 23]);
+  for (let row = 0; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
+    const i = row * COLS + col, x = 110 + col * 250 + (row % 2) * 40, y = 140 + row * 190;
+    const h = el("g", { class: "household", "data-kind": names[(i * 7 + row) % names.length], "data-phone": without.has(i) ? "0" : "1", "data-order": (i * 13) % (COLS * ROWS), transform: `translate(${x} ${y})` }, g);
+    kinds[h.dataset.kind](h);
+    const ph = el("g", { class: "home-phone" }, h);
+    el("rect", { class: "glow", x: 50, y: -40, width: 98, height: 52, rx: 12 }, ph);
+    el("use", { href: "#household-phone", x: 56, y: -34, width: 86, height: 40 }, ph);
+    households.push(h);
+  }
+  const filling = households.filter(h => h.dataset.phone === "1").sort((p, q) => p.dataset.order - q.dataset.order);
+  draws.everyone = (t, length) => filling.forEach((h, k) => h.classList.toggle("has", t >= 0.4 + (k + 1) / filling.length * Math.max(1, length - 1.6)));
+}
+
+// Several note-buttons pressed together, lit; beside it, the motion sensors inside the phone, moving.
+{
+  const g = scene("expressive"), p = phone(g, 560, 480, 1.75);
+  const s = el("g", { transform: "translate(1300, 480)" }, g);
+  el("rect", { x: -230, y: -230, width: 460, height: 460, rx: 26, fill: "#f4f1ea", stroke: "#8b8577", "stroke-width": 4 }, s);
+  text(s, 0, -185, W["sensors.heading"], "name", 38);
+  const chip = el("g", {}, s);
+  el("rect", { x: -55, y: -55, width: 110, height: 110, rx: 10, fill: "#2e2b28" }, chip);
+  for (let i = 0; i < 6; i++) for (const side of [-1, 1]) el("rect", { x: side * 55 + (side < 0 ? -12 : 0), y: -45 + i * 17, width: 12, height: 7, fill: "#9a9184" }, chip);
+  // Three axes of rotation: a turn, a bow and a lean.
+  el("path", { class: "ink", d: "M-150,95 A150,45 0 0 0 150,95", "stroke-width": 6 }, s);
+  text(s, 0, 175, W["axis.turn"], "label", 32);
+  el("path", { class: "ink", d: "M-150,-110 A45,150 0 0 0 -150,90", "stroke-width": 6 }, s);
+  text(s, -195, -10, W["axis.bow"], "label", 32, { transform: "rotate(-90, -195, -10)" });
+  el("path", { class: "ink", d: "M95,-110 A110,110 0 0 1 150,40", "stroke-width": 6 }, s);
+  text(s, 190, -60, W["axis.lean"], "label", 32);
+  draws.expressive = (t, length) => { playChords(p, t, length); chip.setAttribute("transform", `rotate(${(t < length ? 12 * Math.sin(2 * Math.PI * t / 2.4) : 0).toFixed(2)})`); };
+}
+
+// The phone being played.
+{
+  const g = scene("sixty"), p = phone(g, 800, 500, 2.3);
+  draws.sixty = (t, length) => playChords(p, t, length);
+}
+
+// ---- The phone that turns, for the three motion demonstrations ------------------------------------------------------
+const tiltScene = document.getElementById("tilt-scene"), tiltBody = document.getElementById("tilt-body");
+// One phone for each demonstration, each pressing the notes its demonstration holds.
+const tiltPhones = {};
+for (const [name, demo] of Object.entries(FACTS.demos)) {
+  const svg = el("svg", { viewBox: `${-PHONE.width / 2 - 20} ${-PHONE.height / 2 - 20} ${PHONE.width + 40} ${PHONE.height + 40}`, "data-demo": name }, tiltBody);
+  phone(svg, 0, 0, 1, { pressed: demo.notes });
+  tiltPhones[name] = svg;
+}
+const tiltAxis = document.getElementById("tilt-axis"), meters = document.getElementById("meters");
+// The axis the phone turns about: a turn about the upright line, a bow about the level line, a lean about the line
+// that points at the viewer.
+const AXES = {
+  yaw: () => el("line", { class: "axis-line", x1: 594, y1: 40, x2: 594, y2: 960 }, tiltAxis),
+  pitch: () => el("line", { class: "axis-line", x1: 60, y1: 500, x2: 1130, y2: 500 }, tiltAxis),
+  roll: () => { el("circle", { class: "axis-dot", cx: 594, cy: 500, r: 6 }, tiltAxis); el("circle", { cx: 594, cy: 500, r: 62, fill: "none", stroke: "#7A1720", "stroke-width": 4, "stroke-dasharray": "14 10" }, tiltAxis); },
+};
+const METERS = { vibrato: ["vibrato_intensity", "tremolo_intensity"], arousal: ["arousal"], bend: ["blue_axis"] };
+const METER_NAME = { vibrato_intensity: W["meter.vibrato"], tremolo_intensity: W["meter.tremolo"], arousal: W["meter.arousal"], blue_axis: W["meter.bend"] };
+const along = (path, t) => { if (t <= path[0][0]) return path[0][1]; for (let i = 1; i < path.length; i++) if (t <= path[i][0]) return path[i - 1][1] + (path[i][1] - path[i - 1][1]) * (t - path[i - 1][0]) / (path[i][0] - path[i - 1][0]); return path[path.length - 1][1]; };
+// The phone's angle from the control paths: MeloPresto Jammer's full value at 60 degrees, the Blue Axis's lean included.
+function angles(name, t) {
+  const c = FACTS.demos[name].controls, full = FACTS.full_tilt_degrees;
+  if (name === "vibrato") return { yaw: full * along(c.vibrato_intensity, t) - full * along(c.tremolo_intensity, t), pitch: 0, roll: 0 };
+  if (name === "arousal") return { yaw: 0, pitch: full * along(c.arousal, t), roll: 0 };
+  return { yaw: 0, pitch: 0, roll: full * along(c.blue_axis, t) };
+}
+let meterFills = {};
+function showDemo(name) {
+  tiltAxis.replaceChildren(); meters.replaceChildren(); meterFills = {};
+  AXES[FACTS.demos[name].axis]();
+  for (const [other, svg] of Object.entries(tiltPhones)) svg.style.display = other === name ? "block" : "none";
+  METERS[name].forEach((key, i) => {
+    const y = 380 + i * 170;
+    text(meters, 1405, y - 45, METER_NAME[key], "meter-name", 34, { style: "text-anchor: middle" });
+    el("rect", { class: "meter-track", x: 1260, y: y - 18, width: 290, height: 40, rx: 8 }, meters);
+    meterFills[key] = el("rect", { class: "meter-fill", x: 1260, y: y - 18, width: 0, height: 40, rx: 8 }, meters);
+    if (key === "blue_axis") {
+      // The Blue Axis runs from -1 to +1, rest at the middle; the two landings it stops at are marked by their limits.
+      el("line", { x1: 1405, y1: y - 28, x2: 1405, y2: y + 32, stroke: "#647375", "stroke-width": 3 }, meters);
+      for (const [stop, word] of [["septimal", W["meter.septimal"]], ["undecimal", W["meter.undecimal"]]]) {
+        const x = 1405 + FACTS.landings[stop] * 145;
+        el("line", { class: "landing", "data-landing": stop, x1: x, y1: y - 26, x2: x, y2: y + 30, stroke: "#7A1720", "stroke-width": 4 }, meters);
+        text(meters, x, y + 62, word, "label", 28);
+      }
+    }
+  });
+}
+function drawDemo(name, t) {
+  const a = angles(name, t);
+  tiltBody.style.transform = `rotateY(${a.yaw.toFixed(3)}deg) rotateX(${a.pitch.toFixed(3)}deg) rotateZ(${a.roll.toFixed(3)}deg)`;
+  tiltBody.dataset.yaw = a.yaw; tiltBody.dataset.pitch = a.pitch; tiltBody.dataset.roll = a.roll; tiltBody.dataset.t = t;
+  for (const [key, fill] of Object.entries(meterFills)) {
+    const v = along(FACTS.demos[name].controls[key], t);
+    if (key === "blue_axis") { const w = Math.abs(v) * 145; fill.setAttribute("x", v >= 0 ? 1405 : 1405 - w); fill.setAttribute("width", w); }
+    else fill.setAttribute("width", Math.max(0, Math.min(1, v)) * 290);
+  }
+}
+
+// ---- Credits --------------------------------------------------------------------------------------------------------
+// Each third-party photograph and video is credited while it is shown, its linked words opening its source.
+const creditBox = document.getElementById("credit");
+function credit(keys) {
+  creditBox.hidden = keys.length === 0;
+  creditBox.dataset.keys = keys.join(" ");
+  const parts = [];
+  keys.forEach((key, i) => {
+    const c = FACTS.credits[key], [before, after] = c.text.split(c.link), a = document.createElement("a");
+    a.href = c.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = c.link; a.dataset.credit = key;
+    if (i) parts.push(" · ");
+    parts.push(before, a, after);
+  });
+  creditBox.replaceChildren(...parts);
+}
+
+// ---- Sounds: the narration and the demonstrations, decoded when the page opens ------------------------------------
+// Each step's sentence is spoken in Jim Plamondon's cloned voice. Every sound is made ready at once, so Play starts at
+// once. Narration, demonstration and video never sound together: the sentence first, then the step's own sound.
+const VOICES = Object.fromEntries(Object.entries(FACTS.narration || {}).map(([key, v]) => { const a = new Audio(v.src); a.preload = "auto"; a.load(); return [key, a]; }));
+const DEMO_SOUNDS = Object.fromEntries(Object.entries(SOUNDS).map(([name, src]) => { const a = new Audio(src); a.preload = "auto"; a.load(); return [name, a]; }));
+const EVENTS = [];
+const mark = (type, key) => EVENTS.push({ type, key, t: performance.now() });
+for (const [key, a] of Object.entries(VOICES)) { a.addEventListener("playing", () => mark("voice-playing", key)); a.addEventListener("ended", () => mark("voice-ended", key)); }
+for (const [name, a] of Object.entries(DEMO_SOUNDS)) { a.addEventListener("playing", () => mark("demo-playing", name)); a.addEventListener("ended", () => mark("demo-ended", name)); }
+const soundOn = () => true;   // every page always plays its sound (owner decision 4a, 2026-11-28)
+const voiceSeconds = key => FACTS.narration && FACTS.narration[key] ? FACTS.narration[key].seconds : 0;
+let voice = null;
+function speak(key) {
+  if (!soundOn() || !VOICES[key]) return false;
+  voice = VOICES[key]; voice.currentTime = 0; voice.play().catch(() => {});
+  return true;
+}
+// Wait for the sentence to end, then go on.
+function afterVoice(then) {
+  if (!voice) { then(); return; }
+  const v = voice;
+  const done = () => { v.removeEventListener("ended", done); if (voice === v) timer = setTimeout(then, 300); };
+  if (v.ended) done(); else v.addEventListener("ended", done);
+}
+
+// ---- Photographs and video of real instruments -------------------------------------------------------------------
+const mediaScene = document.getElementById("media-scene"), mediaBox = document.getElementById("media"), clipLink = document.getElementById("clip-link");
+let video = null, mediaPhotos = [];
+function clearMedia() { if (video) { video.pause(); video.remove(); video = null; } for (const img of mediaPhotos) img.remove(); mediaPhotos = []; }
+// The step's photographs one after another (over `photoTime` seconds), then its video, which plays from its start to
+// its end. The video waits, showing its first frame, until it is told to play.
+function startMedia(step, photoTime, ended) {
+  const m = step.media;
+  document.getElementById("media-title").textContent = m.title || "";
+  clipLink.hidden = !m.watch;
+  if (m.watch) { clipLink.href = m.watch; clipLink.textContent = W["clip.link"]; } else clipLink.removeAttribute("href");
+  mediaPhotos = (m.photos || []).map(key => { const img = document.createElement("img"); img.src = FACTS.photos[key].src; img.alt = m.title || ""; img.dataset.photo = key; img.style.opacity = 0; mediaBox.insertBefore(img, clipLink); return img; });
+  const each = mediaPhotos.length ? photoTime / mediaPhotos.length : 0;
+  const showPhoto = t => { mediaPhotos.forEach((img, i) => { img.style.opacity = t < photoTime && Math.min(mediaPhotos.length - 1, Math.floor(t / each)) === i ? 1 : 0; img.style.transform = `scale(${(1 + 0.04 * ((t % each) / each)).toFixed(4)})`; }); };
+  const loadVideo = () => {
+    mediaBox.classList.remove("photos");
+    credit(m.credit ? [m.credit] : []);
+    video = document.createElement("video");
+    video.playsInline = true; video.controls = true; video.muted = !soundOn(); video.preload = "auto"; video.dataset.start = m.start; video.dataset.media = m.video;
+    video.addEventListener("loadedmetadata", () => { video.currentTime = m.start; }, { once: true });
+    video.addEventListener("playing", () => mark("video-playing", m.video));
+    video.addEventListener("ended", () => { mark("video-ended", m.video); if (ended) ended(); }, { once: true });
+    video.src = FACTS.videos[m.video];
+    mediaBox.insertBefore(video, clipLink);
+    return video;
+  };
+  const playVideo = () => { const v = video || loadVideo(); const go = () => v.play().catch(() => {}); if (v.readyState >= 1) go(); else v.addEventListener("loadedmetadata", go, { once: true }); };
+  if (mediaPhotos.length) { mediaBox.classList.add("photos"); credit([m.photo_credit]); } else loadVideo();
+  return { showPhoto, photoTime, loadVideo, playVideo };
+}
+
+// ---- Steps -------------------------------------------------------------------------------------------------------------
+const STEPS = FACTS.steps, DEMO_OF = Object.fromEntries(Object.entries(FACTS.demos).map(([name, d]) => [d.step, name]));
+let index = 0, playing = false, frame = null, timer = null, audio = null, clockStart = 0;
+// How long a step without its own sound or video lasts: its sentence and 0.6 s; without its recording (a draft), its
+// reading time. Its motion fills all of it.
+const readingTime = step => Math.max(6, step.caption.split(/\s+/).length * 0.38 + 2.5);
+const spokenTime = step => soundOn() && VOICES[step.key] ? voiceSeconds(step.key) + 0.6 : readingTime(step);
+const lengthOf = step => DEMO_OF[step.key] ? FACTS.demos[DEMO_OF[step.key]].length + 0.4 : step.media ? null : spokenTime(step);
+// The Striso's photographs stand for 3 s each, or longer while its sentence is spoken.
+const photoTimeOf = step => (step.media.photos || []).length ? Math.max(step.media.photos.length * step.media.photo_seconds, soundOn() && VOICES[step.key] ? voiceSeconds(step.key) + 0.6 : 0) : 0;
+function stopMotion() {
+  if (frame) cancelAnimationFrame(frame); frame = null; if (timer) clearTimeout(timer); timer = null;
+  if (audio) { audio.pause(); audio = null; } if (voice) { voice.pause(); voice = null; } clearMedia();
+}
+const next = () => { if (!playing) return; if (index < STEPS.length - 1) show(index + 1); else setPlaying(false); };
+// A clip's step may say one more sentence once its clip ends (step.after): the caption becomes that sentence, the voice
+// says it over the clip's last frame, and then the page goes on.
+function sayAfter(step) {
+  const after = step.after;
+  document.getElementById("caption").textContent = after.caption;
+  document.getElementById("stage").dataset.after = after.key;
+  mark("after", after.key);
+  if (speak(after.key)) afterVoice(next); else timer = setTimeout(next, readingTime(after) * 1000);
+}
+function setScene(step) {
+  for (const [name, g] of Object.entries(scenes)) g.classList.toggle("on", name === step.scene);
+  tiltScene.classList.toggle("on", step.scene === "tilt");
+  mediaScene.classList.toggle("on", step.scene === "media");
+  document.getElementById("caption").textContent = step.caption;
+  document.getElementById("where").textContent = FACTS.lesson;
+  document.getElementById("count").textContent = `Step ${index + 1} of ${STEPS.length}`;
+  const demo = DEMO_OF[step.key];
+  const notes = [step.media && step.media.watch ? W["note.clip"] : demo && SOUNDS[demo] ? W["note.sound"] : "", VOICES[step.key] ? W["note.narration"] : ""];
+  document.getElementById("note").textContent = notes.filter(Boolean).join(" ");
+  document.getElementById("stage").dataset.step = step.key;
+  delete document.getElementById("stage").dataset.after;
+  document.getElementById("stage").dataset.scene = step.scene;
+  credit(step.scene === "thummer" ? ["thummer"] : []);
+  if (demo) { showDemo(demo); drawDemo(demo, 0); }
+}
+function show(i) {
+  stopMotion();
+  index = Math.max(0, Math.min(STEPS.length - 1, i));
+  const step = STEPS[index];
+  setScene(step);
+  mark("step", step.key);
+  const spoken = speak(step.key);
+  if (step.media) {
+    // The sentence over the photographs or the video's first frame; then the video plays with its own sound.
+    const photoTime = photoTimeOf(step), m = startMedia(step, photoTime, step.after ? () => sayAfter(step) : next);
+    if (photoTime) {
+      const begun = performance.now();
+      const tick = () => { const t = (performance.now() - begun) / 1000; m.showPhoto(t); if (t < photoTime) frame = requestAnimationFrame(tick); else { frame = null; m.showPhoto(photoTime); afterVoice(m.playVideo); } };
+      frame = requestAnimationFrame(tick);
+    } else if (spoken) afterVoice(m.playVideo); else m.playVideo();
+    return;
+  }
+  const demo = DEMO_OF[step.key];
+  if (demo) {
+    // The sentence over the phone at rest; then the demonstration, the phone turning in time with its sound.
+    const begin = () => {
+      const length = lengthOf(step);
+      if (DEMO_SOUNDS[demo] && soundOn()) { audio = DEMO_SOUNDS[demo]; audio.currentTime = 0; audio.play().catch(() => {}); }
+      clockStart = performance.now();
+      const tick = () => {
+        let t = (performance.now() - clockStart) / 1000;
+        if (audio && audio.currentTime > 0 && !audio.ended) t = audio.currentTime;   // the picture follows the sound
+        drawDemo(demo, Math.min(t, length));
+        frame = t < length ? requestAnimationFrame(tick) : null;
+      };
+      frame = requestAnimationFrame(tick);
+      if (playing) timer = setTimeout(next, length * 1000);
+    };
+    if (spoken) afterVoice(begin); else begin();
+    return;
+  }
+  const length = lengthOf(step);
+  clockStart = performance.now();
+  const tick = () => { const t = (performance.now() - clockStart) / 1000; drawAt(step, Math.min(t, length), length); frame = t < length ? requestAnimationFrame(tick) : null; };
+  frame = requestAnimationFrame(tick);
+  if (playing) timer = setTimeout(next, length * 1000);
+}
+function drawAt(step, t, length) {
+  const demo = DEMO_OF[step.key];
+  if (demo) drawDemo(demo, t);
+  else if (draws[step.scene]) draws[step.scene](t, length);
+  if (step.scene === "step-up") credit(["thummer", "striso-photos", "axis-video"].filter((_, k) => t >= length * (0.2 + 0.17 * k)));
+}
+function setPlaying(on) { playing = on; document.getElementById("play").textContent = on ? "Pause" : "Play"; }
+document.getElementById("play").addEventListener("click", () => { if (playing) { setPlaying(false); stopMotion(); } else { setPlaying(true); show(index); } });
+document.getElementById("next").addEventListener("click", () => show(index + 1));
+document.getElementById("previous").addEventListener("click", () => show(index - 1));
+document.getElementById("again").addEventListener("click", () => { setPlaying(false); show(0); });
+setScene(STEPS[0]); drawAt(STEPS[0], 0, lengthOf(STEPS[0]));
+// For the check: show a step; or show it frozen at a moment t of its motion, its photographs or its video.
+function still(i, t) {
+  setPlaying(false); stopMotion();
+  index = i; const step = STEPS[i];
+  setScene(step);
+  if (step.media) {
+    const photoTime = photoTimeOf(step), m = startMedia(step, photoTime, null);
+    if (t < photoTime) m.showPhoto(t);
+    else { const v = video || m.loadVideo(); credit(step.media.credit ? [step.media.credit] : []); v.addEventListener("loadedmetadata", () => { v.currentTime = step.media.start + t - photoTime; }, { once: true }); }
+  } else drawAt(step, t, lengthOf(step));
+}
+window.INST = { facts: FACTS, sounds: Object.keys(SOUNDS), show: i => { setPlaying(false); show(i); }, play: () => { setPlaying(true); show(0); }, still, angles,
+  afterCaption: i => { const st = STEPS[i]; if (st.after) { document.getElementById("caption").textContent = st.after.caption; document.getElementById("stage").dataset.after = st.after.key; } return !!st.after; },
+  lengthOf: i => lengthOf(STEPS[i]), photoTimeOf: i => photoTimeOf(STEPS[i]), audio: () => audio, voice: () => voice, video: () => video, index: () => index, playing: () => playing, events: () => EVENTS,
+  ready: () => Object.values(VOICES).concat(Object.values(DEMO_SOUNDS)).every(a => a.readyState >= 4) };
+</script>
+</body>
+</html>

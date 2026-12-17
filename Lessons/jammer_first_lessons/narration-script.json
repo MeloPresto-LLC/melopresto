@@ -1,0 +1,830 @@
+{
+ "generated_by": "Lessons/jammer_first_lessons/build_jammer_lessons.py",
+ "use": "Edit lesson-text.txt, not this file. 'text' is the caption; 'speak' is the sentence the voice says; 'recording' names its file in narration/ (narrate_beats.py makes the missing ones in the owner's cloned voice).",
+ "pronunciations": {
+  "MeloPresto": "Mellow Presto",
+  "MeloSinger": "Mellow Singer",
+  "solfa": "sol-fah",
+  "diatonic": "dye-atonic",
+  "tonnetz": "tawn-etz"
+ },
+ "beats": [
+  {
+   "id": "meet_the_jammer-01",
+   "key": "meet.free-play",
+   "lesson": "Meet the Jammer",
+   "text": "This is the MeloPresto™ Jammer app on a smartphone. The screen is a button-field: an arrangement of note-buttons. Each note-button controls one note.",
+   "speak": "This is the Mellow Presto Jammer app on a smartphone. The screen is a button-field: an arrangement of note-buttons. Each note-button controls one note.",
+   "recording": "dd3e559f4be3"
+  },
+  {
+   "id": "meet_the_jammer-02",
+   "key": "meet.note-names",
+   "lesson": "Meet the Jammer",
+   "text": "Each note-button shows a note name: a solfa syllable and an octave number.",
+   "speak": "Each note-button shows a note name: a sol-fah syllable and an octave number.",
+   "recording": "f726098a4dfa"
+  },
+  {
+   "id": "meet_the_jammer-03",
+   "key": "meet.sideways-count",
+   "lesson": "Meet the Jammer",
+   "text": "Held sideways, the phone shows two octaves with many chromatic notes.",
+   "speak": "Held sideways, the phone shows two octaves with many chromatic notes.",
+   "recording": "66a58beeea8d"
+  },
+  {
+   "id": "meet_the_jammer-04",
+   "key": "meet.white-notes",
+   "lesson": "Meet the Jammer",
+   "text": "The light note-buttons are the White Notes: Do, Re, Mi, Fa, So, La and Ti.",
+   "speak": "The light note-buttons are the White Notes: Doh, Ray, Mee, Fah, Soh, Lah and Tee.",
+   "recording": "2a9918b4e05a"
+  },
+  {
+   "id": "meet_the_jammer-05",
+   "key": "meet.other-notes",
+   "lesson": "Meet the Jammer",
+   "text": "The dark note-buttons are the chromatic notes: flats on the left, sharps on the right.",
+   "speak": "The dark note-buttons are the chromatic notes: flats on the left, sharps on the right.",
+   "recording": "8fc3eecef441"
+  },
+  {
+   "id": "meet_the_jammer-06",
+   "key": "meet.turn-upright",
+   "lesson": "Meet the Jammer",
+   "text": "Turn the phone upright, and you get many octaves, but only the White Notes.",
+   "speak": "Turn the phone upright, and you get many octaves, but only the White Notes.",
+   "recording": "6751ee90a176"
+  },
+  {
+   "id": "meet_the_jammer-07",
+   "key": "meet.turn-sideways",
+   "lesson": "Meet the Jammer",
+   "text": "Turn the phone sideways again.",
+   "speak": "Turn the phone sideways again.",
+   "recording": "51796717c0d8"
+  },
+  {
+   "id": "meet_the_jammer-08",
+   "key": "meet.play-do",
+   "lesson": "Meet the Jammer",
+   "text": "Play Do₀. MeloSinger, the Jammer’s default synthesizer, sings the name of each note.",
+   "speak": "Play Doh zero. Mellow Singer, the Jammer’s default synthesizer, sings the name of each note.",
+   "recording": "5560b4bcfcc2"
+  },
+  {
+   "id": "meet_the_jammer-09",
+   "key": "meet.shift-control",
+   "lesson": "Meet the Jammer",
+   "text": "The two volume buttons are the SHIFT control. Hold either volume button, or both. The word SHIFT appears in the upper-left corner of the screen.",
+   "speak": "The two volume buttons are the SHIFT control. Hold either volume button, or both. The word SHIFT appears in the upper-left corner of the screen.",
+   "recording": "9f2e46593719"
+  },
+  {
+   "id": "meet_the_jammer-10",
+   "key": "meet.shift-tap-do",
+   "lesson": "Meet the Jammer",
+   "text": "While SHIFT is held, tap Do₀. Each note-button now shows a pitch-name under its note name: the name of the pitch that the note sounds. Do₀ sounds C4.",
+   "speak": "While SHIFT is held, tap Doh zero. Each note-button now shows a pitch-name under its note name: the name of the pitch that the note sounds. Doh zero sounds C four.",
+   "recording": "243475e19e7c"
+  },
+  {
+   "id": "meet_the_jammer-11",
+   "key": "meet.shift-tap-target",
+   "lesson": "Meet the Jammer",
+   "text": "Now tap the note-button whose pitch you want on Do₀. Tap So₀, which sounds G4.",
+   "speak": "Now tap the note-button whose pitch you want on Doh zero. Tap Soh zero, which sounds G four.",
+   "recording": "b8ab0dd8d0e5"
+  },
+  {
+   "id": "meet_the_jammer-12",
+   "key": "meet.shift-release",
+   "lesson": "Meet the Jammer",
+   "text": "Release the volume button. The key has changed. No note, no note name and no note-button moved; the position of the pitches, underneath the buttons, is all that changed.",
+   "speak": "Release the volume button. The key has changed. No note, no note name and no note-button moved; the position of the pitches, underneath the buttons, is all that changed.",
+   "recording": "8abeb6ce2324"
+  },
+  {
+   "id": "meet_the_jammer-13",
+   "key": "meet.play-do-in-new-key",
+   "lesson": "Meet the Jammer",
+   "text": "Play Do₀. Do₀ now sounds G4: the pitch that was on So₀ moved to Do₀.",
+   "speak": "Play Doh zero. Doh zero now sounds G four: the pitch that was on Soh zero moved to Doh zero.",
+   "recording": "216bc6f6579c"
+  },
+  {
+   "id": "meet_the_jammer-14",
+   "key": "meet.shift-again",
+   "lesson": "Meet the Jammer",
+   "text": "Hold SHIFT and tap Do₀ again. The pitch-names show the new key: Do₀ sounds G4.",
+   "speak": "Hold SHIFT and tap Doh zero again. The pitch-names show the new key: Doh zero sounds G four.",
+   "recording": "6785c07505da"
+  },
+  {
+   "id": "meet_the_jammer-15",
+   "key": "meet.shift-back",
+   "lesson": "Meet the Jammer",
+   "text": "To change back, tap Fa₋₁, which now sounds C4, and release the volume button.",
+   "speak": "To change back, tap Fah minus one, which now sounds C four, and release the volume button.",
+   "recording": "55d4f3665139"
+  },
+  {
+   "id": "meet_the_jammer-16",
+   "key": "meet.play-do-again",
+   "lesson": "Meet the Jammer",
+   "text": "Play Do₀. It sounds C4 again.",
+   "speak": "Play Doh zero. It sounds C four again.",
+   "recording": "152ecdce061e"
+  },
+  {
+   "id": "meet_the_jammer-17",
+   "key": "meet.upright-white-notes",
+   "lesson": "Meet the Jammer",
+   "text": "Turn the phone upright to see the White Notes alone. The White Notes are the notes of the diatonic scale.",
+   "speak": "Turn the phone upright to see the White Notes alone. The White Notes are the notes of the dye-atonic scale.",
+   "recording": "afef27f1a70d"
+  },
+  {
+   "id": "diatonic_do_mode-01",
+   "key": "do.play-up",
+   "lesson": "Diatonic Do-mode",
+   "text": "The phone is upright. Play the White Notes upward, from Do₋₁ to Do₀.",
+   "speak": "The phone is upright. Play the White Notes upward, from Doh minus one to Doh zero.",
+   "recording": "549734d09e61"
+  },
+  {
+   "id": "diatonic_do_mode-02",
+   "key": "do.singer-and-arrows",
+   "lesson": "Diatonic Do-mode",
+   "text": "MeloSinger sings the name of each note. An interval-arrow points from each note to the next note, and names the interval between the two notes.",
+   "speak": "Mellow Singer sings the name of each note. An interval-arrow points from each note to the next note, and names the interval between the two notes.",
+   "recording": "9f8188adfbe3"
+  },
+  {
+   "id": "diatonic_do_mode-04",
+   "key": "do.look-at-M2",
+   "lesson": "Diatonic Do-mode",
+   "text": "Look at the blue arrows, labeled M2. Those arrows represent the Major Second. Each of them has the same length and direction, pointing from its starting note-button to the next button to its right. That is, the Major Second has “the same shape” everywhere on the button-field.",
+   "speak": "Look at the blue arrows, labeled, capital M, two. Those arrows represent the Major Second. Each of them has the same length and direction, pointing from its starting note-button to the next button to its right. That is, the Major Second has the same shape everywhere on the button-field.",
+   "recording": "71b327155363"
+  },
+  {
+   "id": "diatonic_do_mode-05",
+   "key": "do.look-at-small-m2",
+   "lesson": "Diatonic Do-mode",
+   "text": "Now look at the red arrows, labeled with an m2. The m2 is the minor second. As you can see, the minor second arrows both point far up-and-leftward — that is, all minor second arrows have “the same shape”.",
+   "speak": "Now look at the red arrows, labeled with a lower-case m, two. The em two is the minor second. As you can see, the minor second arrows both point far up-and-leftward — that is, all minor second arrows have the same shape.",
+   "recording": "0c0dc58d3c9f"
+  },
+  {
+   "id": "diatonic_do_mode-06",
+   "key": "do.play-on",
+   "lesson": "Diatonic Do-mode",
+   "text": "Play on, from Do₀ up to Do₁.",
+   "speak": "Play on, from Doh zero up to Doh one.",
+   "recording": "76013edbe81b"
+  },
+  {
+   "id": "diatonic_do_mode-08",
+   "key": "do.named",
+   "lesson": "Diatonic Do-mode",
+   "text": "That was Diatonic Do-mode: the intervals followed the interval-cycle of the diatonic scale, starting on Do.",
+   "speak": "That was Dye-atonic Doh-mode: the intervals followed the interval-cycle of the dye-atonic scale, starting on Doh.",
+   "recording": "1096e887c2e1"
+  },
+  {
+   "id": "diatonic_do_mode-09",
+   "key": "do.cycle",
+   "lesson": "Diatonic Do-mode",
+   "text": "The interval-cycle of Diatonic Do-mode is M2, M2, m2, M2, M2, M2, m2. After the seventh interval, the cycle starts again on the next Do.",
+   "speak": "The interval-cycle of Dye-atonic Doh-mode is: Major second. Major second. Minor second. Major second. Major second. Major second. Minor second. After the seventh interval, the cycle starts again on the next Doh.",
+   "recording": "192174e20f8f",
+   "cue_words": [
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18
+   ]
+  },
+  {
+   "id": "the_seven_modes-01",
+   "key": "modes.start-re",
+   "lesson": "The seven modes",
+   "text": "A mode is a starting position in the interval-cycle. Do-mode starts the interval-cycle on Do. Now start the same interval-cycle on Re: Re-mode.",
+   "speak": "A mode is a starting position in the interval-cycle. Doh-mode starts the interval-cycle on Doh. Now start the same interval-cycle on Ray: Ray-mode.",
+   "recording": "b54677be1ea1"
+  },
+  {
+   "id": "the_seven_modes-03",
+   "key": "modes.after-re",
+   "lesson": "The seven modes",
+   "text": "That was Re-mode. Mi-mode starts the interval-cycle on Mi.",
+   "speak": "That was Ray-mode. Mee-mode starts the interval-cycle on Mee.",
+   "recording": "be055db284f8"
+  },
+  {
+   "id": "the_seven_modes-05",
+   "key": "modes.after-mi",
+   "lesson": "The seven modes",
+   "text": "That was Mi-mode. Fa-mode starts the interval-cycle on Fa.",
+   "speak": "That was Mee-mode. Fah-mode starts the interval-cycle on Fah.",
+   "recording": "cf6a6496b528"
+  },
+  {
+   "id": "the_seven_modes-06",
+   "key": "modes.and-so-on",
+   "lesson": "The seven modes",
+   "text": "Fa₋₁ So₋₁ La₋₁ Ti₋₁ Do₀ Re₀ Mi₀ Fa₀. And so on, for each note in the diatonic cycle.",
+   "speak": "And so on, for each note in the dye-atonic cycle.",
+   "recording": "156884c97fe2"
+  },
+  {
+   "id": "the_seven_modes-07",
+   "key": "modes.stack-of-fifths",
+   "lesson": "The seven modes",
+   "text": "Now put the seven modes in another order: along the Stack of Fifths. From Fa, each tonic is one M5 above the tonic before: Fa, Do, So, Re, La, Mi, Ti.",
+   "speak": "Now put the seven modes in another order: along the Stack of Fifths. From Fah, each tonic is one major fifth above the tonic before: Fah, Doh, Soh, Ray, Lah, Mee, Tee.",
+   "recording": "c4ebce3f6ef6"
+  },
+  {
+   "id": "the_seven_modes-08",
+   "key": "modes.fan-fa",
+   "lesson": "The seven modes",
+   "text": "From Fa, six interval-arrows point to the other six White Notes. The number in each name is the degree of the mode that the arrow points to. In Fa-mode all six intervals are major.",
+   "speak": "From Fah, six interval-arrows point to the other six White Notes. The number in each name is the degree of the mode that the arrow points to. In Fah-mode all six intervals are major.",
+   "recording": "6e5dd4525110"
+  },
+  {
+   "id": "the_seven_modes-09",
+   "key": "modes.fan-do",
+   "lesson": "The seven modes",
+   "text": "One M5 up: Do. In Do-mode the fourth is minor: m4.",
+   "speak": "One major fifth up: Doh. In Doh-mode the fourth is minor.",
+   "recording": "89f69fe2f016"
+  },
+  {
+   "id": "the_seven_modes-10",
+   "key": "modes.fan-so",
+   "lesson": "The seven modes",
+   "text": "One M5 up: So. In So-mode the seventh is also minor: m7.",
+   "speak": "One major fifth up: Soh. In Soh-mode the seventh is also minor.",
+   "recording": "f37b2a9b5f3a"
+  },
+  {
+   "id": "the_seven_modes-11",
+   "key": "modes.fan-re",
+   "lesson": "The seven modes",
+   "text": "One M5 up: Re. In Re-mode the third is also minor: m3.",
+   "speak": "One major fifth up: Ray. In Ray-mode the third is also minor.",
+   "recording": "551560750deb"
+  },
+  {
+   "id": "the_seven_modes-12",
+   "key": "modes.fan-la",
+   "lesson": "The seven modes",
+   "text": "One M5 up: La. In La-mode the sixth is also minor: m6.",
+   "speak": "One major fifth up: Lah. In Lah-mode the sixth is also minor.",
+   "recording": "3d67eefea7a5"
+  },
+  {
+   "id": "the_seven_modes-13",
+   "key": "modes.fan-mi",
+   "lesson": "The seven modes",
+   "text": "One M5 up: Mi. In Mi-mode the second is also minor: m2.",
+   "speak": "One major fifth up: Mee. In Mee-mode the second is also minor.",
+   "recording": "8a7afa63e23b"
+  },
+  {
+   "id": "the_seven_modes-14",
+   "key": "modes.fan-ti",
+   "lesson": "The seven modes",
+   "text": "One M5 up: Ti. In Ti-mode the fifth is also minor: m5. All six intervals are minor.",
+   "speak": "One major fifth up: Tee. In Tee-mode the fifth is also minor. All six intervals are minor.",
+   "recording": "2d653306722d"
+  },
+  {
+   "id": "the_seven_modes-15",
+   "key": "modes.one-flip",
+   "lesson": "The seven modes",
+   "text": "At each step along the Stack of Fifths, one interval flips from major to minor.",
+   "speak": "At each step along the Stack of Fifths, one interval flips from major to minor.",
+   "recording": "aadd0e61a4cd"
+  },
+  {
+   "id": "the_seven_modes-16",
+   "key": "modes.one-or-two-sizes",
+   "lesson": "The seven modes",
+   "text": "Every interval of the diatonic scale has one size or two sizes.",
+   "speak": "Every interval of the dye-atonic scale has one size or two sizes.",
+   "recording": "c8bb327f1c3a"
+  },
+  {
+   "id": "the_seven_modes-17",
+   "key": "modes.perfect",
+   "lesson": "The seven modes",
+   "text": "The unison and the octave have one size, and they are called Perfect. P1 is the Perfect Unison, and P8 is the Perfect Octave.",
+   "speak": "The unison and the octave have one size, and they are called Perfect. P one is the Perfect Unison, and P eight is the Perfect Octave.",
+   "recording": "7f0fcb998e7a"
+  },
+  {
+   "id": "the_seven_modes-18",
+   "key": "modes.minor-and-major",
+   "lesson": "The seven modes",
+   "text": "Every other interval has two sizes. The size that spans the narrower pitch-range is called minor, and the size that spans the wider pitch-range is called major.",
+   "speak": "Every other interval has two sizes. The size that spans the narrower pitch-range is called minor, and the size that spans the wider pitch-range is called major.",
+   "recording": "4f411993e9b1"
+  },
+  {
+   "id": "the_seven_modes-19",
+   "key": "modes.pitch-width",
+   "lesson": "The seven modes",
+   "text": "Pitch-width is how far apart two pitches are. In standard tuning, the M2 is 200 cents wide, and the m2 is 100 cents wide. A cent is one twelve-hundredth of an octave.",
+   "speak": "Pitch-width is how far apart two pitches are. In standard tuning, the major second is 200 cents wide, and the minor second is 100 cents wide. A cent is one twelve-hundredth of an octave.",
+   "recording": "28254a47f2f4"
+  },
+  {
+   "id": "the_seven_modes-20",
+   "key": "modes.not-arrow-length",
+   "lesson": "The seven modes",
+   "text": "Pitch-width is not arrow-length. The m2 arrow is longer than the M2 arrow, and the m2 is the narrower interval.",
+   "speak": "Pitch-width is not arrow-length. The minor second arrow is longer than the major second arrow, and the minor second is the narrower interval.",
+   "recording": "5512688fe310"
+  },
+  {
+   "id": "two_circles-01",
+   "key": "circles.one-octave",
+   "lesson": "Two circles",
+   "text": "From Do₀ up to Do₁ is one octave: seven seconds, in Do-mode’s order.",
+   "speak": "From Doh zero up to Doh one is one octave: seven seconds, in Doh-mode’s order.",
+   "recording": "d8dfee3d5653"
+  },
+  {
+   "id": "two_circles-02",
+   "key": "circles.lift",
+   "lesson": "Two circles",
+   "text": "Lift the seven notes off the button-field and set them around a circle. This is the Diatonic Circle of Seconds.",
+   "speak": "Lift the seven notes off the button-field and set them around a circle. This is the Dye-atonic Circle of Seconds.",
+   "recording": "bbe326bcdfa7"
+  },
+  {
+   "id": "two_circles-03",
+   "key": "circles.re-at-top",
+   "lesson": "Two circles",
+   "text": "Re is at the top. On every MeloPresto circle, Re is at the top.",
+   "speak": "Ray is at the top. On every Mellow Presto circle, Ray is at the top.",
+   "recording": "8d215eb92028"
+  },
+  {
+   "id": "two_circles-04",
+   "key": "circles.arcs",
+   "lesson": "Two circles",
+   "text": "Each arc is one second, named M2 or m2. The M2 is the wider second, so its arc is the longer one.",
+   "speak": "Each arc is one second: a major second or a minor second. The major second is the wider second, so its arc is the longer one.",
+   "recording": "26798ded10b9"
+  },
+  {
+   "id": "two_circles-05",
+   "key": "circles.once-around",
+   "lesson": "Two circles",
+   "text": "Once around the circle is one Perfect Octave.",
+   "speak": "Once around the circle is one Perfect Octave.",
+   "recording": "d8982ae98704"
+  },
+  {
+   "id": "two_circles-06",
+   "key": "circles.mode-do",
+   "lesson": "Two circles",
+   "text": "Start on Do and sing once around the circle. This is Do-mode.",
+   "speak": "Start on Doh and sing once around the circle. This is Doh-mode.",
+   "recording": "d93fd4410bf6"
+  },
+  {
+   "id": "two_circles-07",
+   "key": "circles.mode-re",
+   "lesson": "Two circles",
+   "text": "Start the same circle on Re, and it is Re-mode.",
+   "speak": "Start the same circle on Ray, and it is Ray-mode.",
+   "recording": "869a745396ed"
+  },
+  {
+   "id": "two_circles-08",
+   "key": "circles.mode-mi",
+   "lesson": "Two circles",
+   "text": "Start on Mi, and it is Mi-mode. And so on, for all of the other modes.",
+   "speak": "Start on Mee, and it is Mee-mode. And so on, for all of the other modes.",
+   "recording": "9860ffc1bb02"
+  },
+  {
+   "id": "two_circles-09",
+   "key": "circles.one-circle",
+   "lesson": "Two circles",
+   "text": "Seven modes, one circle. Only the starting note changed.",
+   "speak": "Seven modes, one circle. Only the starting note changed.",
+   "recording": "1839666b4f66"
+  },
+  {
+   "id": "two_circles-10",
+   "key": "circles.same-as-field",
+   "lesson": "Two circles",
+   "text": "The circle shows what the button-field shows: the same seven notes and the same seconds, in the same order.",
+   "speak": "The circle shows what the button-field shows: the same seven notes and the same seconds, in the same order.",
+   "recording": "16d25e8b3dde"
+  },
+  {
+   "id": "two_circles-11",
+   "key": "circles.cycle-is-plain",
+   "lesson": "Two circles",
+   "text": "On the button-field, the interval-cycle starts again in each octave. On the circle, you can see that it is one cycle, with no first note and no last note.",
+   "speak": "On the button-field, the interval-cycle starts again in each octave. On the circle, you can see that it is one cycle, with no first note and no last note.",
+   "recording": "f0f2e3ed8155"
+  },
+  {
+   "id": "two_circles-12",
+   "key": "circles.thirds",
+   "lesson": "Two circles",
+   "text": "Now take every other note. Each step is a third, and this is the Diatonic Circle of Thirds.",
+   "speak": "Now take every other note. Each step is a third, and this is the Dye-atonic Circle of Thirds.",
+   "recording": "899423878aa5"
+  },
+  {
+   "id": "the_triads-01",
+   "key": "triads.intro",
+   "lesson": "The triads",
+   "text": "Start on any note and take the next two notes around the circle. Three notes, each a third above the note before, make a triad.",
+   "speak": "Start on any note and take the next two notes around the circle. Three notes, each a third above the note before, make a triad.",
+   "recording": "361fdfc4818b"
+  },
+  {
+   "id": "the_triads-02",
+   "key": "triads.every-mode",
+   "lesson": "The triads",
+   "text": "Every mode has a triad on its tonic. Here are all seven, clockwise around the circle, from Do₋₂.",
+   "speak": "Every mode has a triad on its tonic. Here are all seven, clockwise around the circle, starting on a low Doh.",
+   "recording": "358c301cb501"
+  },
+  {
+   "id": "the_triads-10",
+   "key": "triads.to-field",
+   "lesson": "The triads",
+   "text": "Now set the notes back on the button-field. There, a triad is an arrow-stack: one interval-arrow for each third, the second starting where the first ends.",
+   "speak": "Now set the notes back on the button-field. There, a triad is an arrow-stack: one interval-arrow for each third, the second starting where the first ends.",
+   "recording": "b81715b2e149"
+  },
+  {
+   "id": "the_triads-19",
+   "key": "triads.major-stack",
+   "lesson": "The triads",
+   "text": "Look at the triad of Do-mode. Its arrow-stack is an M3 and then an m3.",
+   "speak": "Look at the triad of Doh-mode. Its arrow-stack is a major third and then a minor third.",
+   "recording": "04a9498d3f99"
+  },
+  {
+   "id": "the_triads-20",
+   "key": "triads.major-slide-one",
+   "lesson": "The triads",
+   "text": "Slide the same arrow-stack up and to the left, to Fa. It fits: this is the triad of Fa-mode.",
+   "speak": "Slide the same arrow-stack up and to the left, to Fah. It fits: this is the triad of Fah-mode.",
+   "recording": "7e67ba007d98"
+  },
+  {
+   "id": "the_triads-21",
+   "key": "triads.major-slide-two",
+   "lesson": "The triads",
+   "text": "Slide it to the right, to So. It fits again: this is the triad of So-mode.",
+   "speak": "Slide it to the right, to Soh. It fits again: this is the triad of Soh-mode.",
+   "recording": "ac28f9ec6bf5"
+  },
+  {
+   "id": "the_triads-22",
+   "key": "triads.major-triad",
+   "lesson": "The triads",
+   "text": "This triad starts with a major third, M3, so it is called a major triad.",
+   "speak": "This triad starts with a major third, so it is called a major triad.",
+   "recording": "9ce63c95b0ec"
+  },
+  {
+   "id": "the_triads-23",
+   "key": "triads.major-modes",
+   "lesson": "The triads",
+   "text": "So-mode, Fa-mode and Do-mode all begin with a major triad. They are the major modes.",
+   "speak": "Soh-mode, Fah-mode and Doh-mode all begin with a major triad. They are the major modes.",
+   "recording": "47523d21f22d"
+  },
+  {
+   "id": "the_triads-24",
+   "key": "triads.minor-stack",
+   "lesson": "The triads",
+   "text": "Now the triad of Re-mode. Its arrow-stack is an m3 and then an M3: the same two thirds, in the other order.",
+   "speak": "Now the triad of Ray-mode. Its arrow-stack is a minor third and then a major third: the same two thirds, in the other order.",
+   "recording": "560ccb3aee1a"
+  },
+  {
+   "id": "the_triads-25",
+   "key": "triads.minor-slide-one",
+   "lesson": "The triads",
+   "text": "Slide this arrow-stack to the right, to Mi. It fits: this is the triad of Mi-mode.",
+   "speak": "Slide this arrow-stack to the right, to Mee. It fits: this is the triad of Mee-mode.",
+   "recording": "83c88b1ed01b"
+  },
+  {
+   "id": "the_triads-26",
+   "key": "triads.minor-slide-two",
+   "lesson": "The triads",
+   "text": "Slide it up and to the left, to La. It fits again: this is the triad of La-mode.",
+   "speak": "Slide it up and to the left, to Lah. It fits again: this is the triad of Lah-mode.",
+   "recording": "cbfbfe6209b5"
+  },
+  {
+   "id": "the_triads-27",
+   "key": "triads.minor-triad",
+   "lesson": "The triads",
+   "text": "This triad starts with a minor third, m3, so it is called a minor triad.",
+   "speak": "This triad starts with a minor third, so it is called a minor triad.",
+   "recording": "ec950aeaa045"
+  },
+  {
+   "id": "the_triads-28",
+   "key": "triads.minor-modes",
+   "lesson": "The triads",
+   "text": "La-mode, Mi-mode and Re-mode all begin with a minor triad. They are the minor modes.",
+   "speak": "Lah-mode, Mee-mode and Ray-mode all begin with a minor triad. They are the minor modes.",
+   "recording": "1904a0b047ed"
+  },
+  {
+   "id": "the_triads-29",
+   "key": "triads.ti",
+   "lesson": "The triads",
+   "text": "One mode is left: Ti-mode. Its triad is two minor thirds, m3 and m3: Ti, Re, Fa.",
+   "speak": "One mode is left: Tee-mode. Its triad is two minor thirds: Tee, Ray, Fah.",
+   "recording": "9cc682ce3fc6"
+  },
+  {
+   "id": "the_triads-30",
+   "key": "triads.engine",
+   "lesson": "The triads",
+   "text": "Ti, Re, Fa is neither a major triad nor a minor triad. It is the engine that drives harmony in tonal music, as later lessons explain.",
+   "speak": "Tee, Ray, Fah is neither a major triad nor a minor triad. It is the engine that drives harmony in tonal music, as later lessons explain.",
+   "recording": "55b9f30d3f70"
+  },
+  {
+   "id": "chord_names-01",
+   "key": "names.chords",
+   "lesson": "Chord names",
+   "text": "A triad is one kind of chord, and every chord has a name. A chord built by stacking thirds is called tertian, which means from thirds.",
+   "speak": "A triad is one kind of chord, and every chord has a name. A chord built by stacking thirds is called tertian, which means from thirds.",
+   "recording": "8f6bf3da61f2"
+  },
+  {
+   "id": "chord_names-02",
+   "key": "names.on-circle",
+   "lesson": "Chord names",
+   "text": "The notes of a tertian chord are neighbors on the Diatonic Circle of Thirds. Stack thirds on a mode’s tonic, and the stack becomes that mode’s alone as soon as it holds both Ti and Fa.",
+   "speak": "The notes of a tertian chord are neighbors on the Dye-atonic Circle of Thirds. Stack thirds on a mode’s tonic, and the stack becomes that mode’s alone as soon as it holds both Tee and Fah.",
+   "recording": "fb962ceb1f66"
+  },
+  {
+   "id": "chord_names-03",
+   "key": "names.unique-ti",
+   "lesson": "Chord names",
+   "text": "From Ti, two thirds are enough: Ti, Re, Fa. This is the shortest tertian chord that belongs to one mode alone.",
+   "speak": "From Tee, two thirds are enough: Tee, Ray, Fah. This is the shortest tertian chord that belongs to one mode alone.",
+   "recording": "2647c1b2e3f0"
+  },
+  {
+   "id": "chord_names-04",
+   "key": "names.unique-so",
+   "lesson": "Chord names",
+   "text": "From So it takes three thirds: So, Ti, Re, Fa.",
+   "speak": "From Soh it takes three thirds: Soh, Tee, Ray, Fah.",
+   "recording": "4111bb227ca1"
+  },
+  {
+   "id": "chord_names-05",
+   "key": "names.unique-rest",
+   "lesson": "Chord names",
+   "text": "From Mi it takes four thirds. From Do and from Fa, five. From La and from Re, six.",
+   "speak": "From Mee it takes four thirds. From Doh and from Fah, five. From Lah and from Ray, six.",
+   "recording": "61f4551015df"
+  },
+  {
+   "id": "chord_names-06",
+   "key": "names.degrees",
+   "lesson": "Chord names",
+   "text": "A chord name counts degrees. You have met the degrees of a mode: the number in an interval’s name is the degree that its arrow points to. Now set the notes back on the button-field.",
+   "speak": "A chord name counts degrees. You have met the degrees of a mode: the number in an interval’s name is the degree that its arrow points to. Now set the notes back on the button-field.",
+   "recording": "32f204791bb4"
+  },
+  {
+   "id": "chord_names-07",
+   "key": "names.do5-notes",
+   "lesson": "Chord names",
+   "text": "Here is the triad of Do-mode: Do, the first degree; Mi, the third degree; and So, the fifth degree.",
+   "speak": "Here is the triad of Doh-mode: Doh, the first degree; Mee, the third degree; and Soh, the fifth degree.",
+   "recording": "86f19a097721"
+  },
+  {
+   "id": "chord_names-08",
+   "key": "names.do5-sum",
+   "lesson": "Chord names",
+   "text": "From Do to Mi is an M3. From Mi to So is an m3. Together they reach from Do to So: one M5.",
+   "speak": "From Doh to Mee is a major third. From Mee to Soh is a minor third. Together they reach from Doh to Soh: one major fifth.",
+   "recording": "66ef5053a530"
+  },
+  {
+   "id": "chord_names-09",
+   "key": "names.do5-name",
+   "lesson": "Chord names",
+   "text": "The stack of thirds ends on the fifth degree of Do-mode, so the chord’s name is Do5.",
+   "speak": "The stack of thirds ends on the fifth degree of Doh-mode, so the chord’s name is Doh five.",
+   "recording": "901d4982a408"
+  },
+  {
+   "id": "chord_names-10",
+   "key": "names.re5",
+   "lesson": "Chord names",
+   "text": "The triad of Re-mode: an m3, then an M3. Together they reach one M5, the fifth degree of Re-mode. Its name is Re5.",
+   "speak": "The triad of Ray-mode: a minor third, then a major third. Together they reach one major fifth, the fifth degree of Ray-mode. Its name is Ray five.",
+   "recording": "c55922e01fd6"
+  },
+  {
+   "id": "chord_names-11",
+   "key": "names.so5",
+   "lesson": "Chord names",
+   "text": "The triad of So-mode: an M3, then an m3. Together they reach one M5, the fifth degree of So-mode. Its name is So5.",
+   "speak": "The triad of Soh-mode: a major third, then a minor third. Together they reach one major fifth, the fifth degree of Soh-mode. Its name is Soh five.",
+   "recording": "e50e254bb630"
+  },
+  {
+   "id": "chord_names-12",
+   "key": "names.ti5",
+   "lesson": "Chord names",
+   "text": "The triad of Ti-mode: an m3, then another m3. Together they reach one m5: in Ti-mode the fifth degree is minor. Its name is Ti5.",
+   "speak": "The triad of Tee-mode: a minor third, then another minor third. Together they reach one minor fifth: in Tee-mode the fifth degree is minor. Its name is Tee five.",
+   "recording": "2e0f316a0ac0"
+  },
+  {
+   "id": "chord_names-13",
+   "key": "names.do7",
+   "lesson": "Chord names",
+   "text": "Now stack one more third on Do5: Do, Mi, So, Ti. The stack ends on the seventh degree of Do-mode, so this chord’s name is Do7.",
+   "speak": "Now stack one more third on Doh five: Doh, Mee, Soh, Tee. The stack ends on the seventh degree of Doh-mode, so this chord’s name is Doh seven.",
+   "recording": "2914044431a9"
+  },
+  {
+   "id": "chord_names-14",
+   "key": "names.re7",
+   "lesson": "Chord names",
+   "text": "One more third on Re5 gives Re7: Re, Fa, La, Do.",
+   "speak": "One more third on Ray five gives Ray seven: Ray, Fah, Lah, Doh.",
+   "recording": "4d2806ce2133"
+  },
+  {
+   "id": "chord_names-15",
+   "key": "names.so7",
+   "lesson": "Chord names",
+   "text": "One more third on So5 gives So7: So, Ti, Re, Fa.",
+   "speak": "One more third on Soh five gives Soh seven: Soh, Tee, Ray, Fah.",
+   "recording": "bc6aba969185"
+  },
+  {
+   "id": "chord_names-16",
+   "key": "names.ti7",
+   "lesson": "Chord names",
+   "text": "One more third on Ti5 gives Ti7: Ti, Re, Fa, La.",
+   "speak": "One more third on Tee five gives Tee seven: Tee, Ray, Fah, Lah.",
+   "recording": "7bbc7e2dc68b"
+  },
+  {
+   "id": "chord_names-17",
+   "key": "names.form",
+   "lesson": "Chord names",
+   "text": "Every one of these names has the form XxN. Xx is the shape root: the note whose mode gives the thirds. N is the numeral: the highest degree that the stack of thirds reaches.",
+   "speak": "Every one of these names has the same form. First comes the shape root: the note whose mode gives the thirds. Then comes the numeral: the highest degree that the stack of thirds reaches.",
+   "recording": "c61074699e14"
+  },
+  {
+   "id": "chord_names-18",
+   "key": "names.shortest",
+   "lesson": "Chord names",
+   "text": "The shortest chords that belong to one mode alone are therefore named Ti5, So7, Mi9, Do11, Fa11, La13 and Re13.",
+   "speak": "The shortest chords that belong to one mode alone are therefore named Tee five, Soh seven, Mee nine, Doh eleven, Fah eleven, Lah thirteen and Ray thirteen.",
+   "recording": "0a623b785967"
+  },
+  {
+   "id": "chord_names-19",
+   "key": "names.turn",
+   "lesson": "Chord names",
+   "text": "Now turn the phone sideways. Notes outside the White Notes come into view.",
+   "speak": "Now turn the phone sideways. Notes outside the White Notes come into view.",
+   "recording": "735f87f132db"
+  },
+  {
+   "id": "chord_names-20",
+   "key": "names.so7-again",
+   "lesson": "Chord names",
+   "text": "Here is So7 once more, as an arrow-stack on So: an M3, an m3 and another m3.",
+   "speak": "Here is Soh seven once more, as an arrow-stack on Soh: a major third, a minor third and another minor third.",
+   "recording": "fa855b94f1c1"
+  },
+  {
+   "id": "chord_names-21",
+   "key": "names.re-so7",
+   "lesson": "Chord names",
+   "text": "Start the same arrow-stack on Re. It reaches Fi, La and Do. This chord’s name is Re:So7: the chord shape So7, started on Re.",
+   "speak": "Start the same arrow-stack on Ray. It reaches Fee, Lah and Doh. This chord’s name is Ray Soh seven: the chord shape Soh seven, started on Ray.",
+   "recording": "da179bbf2145"
+  },
+  {
+   "id": "chord_names-22",
+   "key": "names.five-of-five",
+   "lesson": "Chord names",
+   "text": "In Do-mode, So is the fifth degree, and Re is a fifth above So. So Re:So7 is So of So, or Five of Five. Musicians call such a chord a secondary dominant.",
+   "speak": "In Doh-mode, Soh is the fifth degree, and Ray is a fifth above Soh. That makes Ray Soh seven the Soh of Soh, or Five of Five. Musicians call such a chord a secondary dominant.",
+   "recording": "c94c3ad601e6"
+  },
+  {
+   "id": "chord_names-23",
+   "key": "names.borrowed",
+   "lesson": "Chord names",
+   "text": "Re:So7 borrows one note, Fi, from the Parallel Major Notes. The next lesson shows where the Parallel Major Notes lie.",
+   "speak": "Ray Soh seven borrows one note, Fee, from the Parallel Major Notes. The next lesson shows where the Parallel Major Notes lie.",
+   "recording": "f938c3fe5319"
+  },
+  {
+   "id": "the_tonnetz-01",
+   "key": "tonnetz.sideways",
+   "lesson": "The tonnetz",
+   "text": "Here is the button-field once more, with the phone held sideways and Re₀ at its centre.",
+   "speak": "Here is the button-field once more, with the phone held sideways and Ray zero at its centre.",
+   "recording": "44bbdedfc56c"
+  },
+  {
+   "id": "the_tonnetz-02",
+   "key": "tonnetz.widen",
+   "lesson": "The tonnetz",
+   "text": "Now let the button-field grow past the edges of the phone. Re₀ is still at its centre.",
+   "speak": "Now let the button-field grow past the edges of the phone. Ray zero is still at its centre.",
+   "recording": "ec30eb254393"
+  },
+  {
+   "id": "the_tonnetz-03",
+   "key": "tonnetz.even",
+   "lesson": "The tonnetz",
+   "text": "In each row, fade every second note-button, keeping Re₀. The note-buttons that remain are called Re[Even], and the faded ones Re[Odd].",
+   "speak": "In each row, fade every second note-button, keeping Ray zero. The note-buttons that remain are called Ray Even, and the faded ones Ray Odd.",
+   "recording": "64a224cf22eb"
+  },
+  {
+   "id": "the_tonnetz-04",
+   "key": "tonnetz.edges",
+   "lesson": "The tonnetz",
+   "text": "Join each Re[Even] note-button to its neighbors: the notes one M5, one M3 or one m3 away. This network of notes is MeloPresto’s tonnetz.",
+   "speak": "Join each Ray Even note-button to its neighbors: the notes one major fifth, one major third or one minor third away. This network of notes is Mellow Presto's tawn-etz.",
+   "recording": "e85488473a97"
+  },
+  {
+   "id": "the_tonnetz-05",
+   "key": "tonnetz.triangles",
+   "lesson": "The tonnetz",
+   "text": "Every triangle of the tonnetz holds the three notes of a triad. A triangle that points up is a major triad. A triangle that points down is a minor triad.",
+   "speak": "Every triangle of the tawn-etz holds the three notes of a triad. A triangle that points up is a major triad. A triangle that points down is a minor triad.",
+   "recording": "f9cdcd0f7172"
+  },
+  {
+   "id": "the_tonnetz-06",
+   "key": "tonnetz.white",
+   "lesson": "The tonnetz",
+   "text": "Start with Do5. These are the major and minor triads of the White Notes: Do5, Fa5, So5, Re5, Mi5 and La5.",
+   "speak": "Start with Doh five. These are the major and minor triads of the White Notes: Doh five, Fah five, Soh five, Ray five, Mee five and Lah five.",
+   "recording": "e6a126adb532"
+  },
+  {
+   "id": "the_tonnetz-07",
+   "key": "tonnetz.minor",
+   "lesson": "The tonnetz",
+   "text": "Next come the triads of the Parallel Minor Notes, starting with Do:La5: the chord shape La5, started on Do. Then Fa:Re5, So:Mi5, Me:Do5, Le:Fa5 and Te:So5.",
+   "speak": "Next come the triads of the Parallel Minor Notes, starting with Doh Lah five: the chord shape Lah five, started on Doh. Then Fah Ray five, Soh Mee five, May Doh five, Lay Fah five and Tay Soh five.",
+   "recording": "21f5ecf42fd3"
+  },
+  {
+   "id": "the_tonnetz-08",
+   "key": "tonnetz.major",
+   "lesson": "The tonnetz",
+   "text": "Last come the triads of the Parallel Major Notes: La:Do5, Re:Fa5, Mi:So5, Fi:La5, Ti:Re5 and Di:Mi5.",
+   "speak": "Last come the triads of the Parallel Major Notes: Lah Doh five, Ray Fah five, Mee Soh five, Fee Lah five, Tee Ray five and Dee Mee five.",
+   "recording": "ff984d26b3bd"
+  },
+  {
+   "id": "the_tonnetz-09",
+   "key": "tonnetz.sides",
+   "lesson": "The tonnetz",
+   "text": "Each collection has its own color. The Parallel Minor Notes lie to the left — flatward — of the White Notes, and the Parallel Major Notes lie to the right — sharpward.",
+   "speak": "Each collection has its own color. The Parallel Minor Notes lie to the left — flatward — of the White Notes, and the Parallel Major Notes lie to the right — sharpward.",
+   "recording": "91f724571c1d"
+  }
+ ]
+}

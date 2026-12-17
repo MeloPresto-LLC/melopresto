@@ -1,0 +1,73 @@
+{
+ "generated_by": "Lessons/introduction_narration/make_narration_scripts.py",
+ "use": "Edit captions.txt, not this file. 'text' is the caption; 'speak' is the sentence the voice says; 'recording' names its file in narration/.",
+ "pronunciations": {
+  "MeloPresto": "Mellow Presto",
+  "MeloSinger": "Mellow Singer",
+  "solfa": "sol-fah",
+  "diatonic": "dye-atonic",
+  "tonnetz": "tawn-etz",
+  "Petr": "Peter",
+  "SATB": "S A T B",
+  "Euler": "Oiler",
+  "Clough": "Cluff",
+  "Guido": "Gwee-doh",
+  "d'Arezzo": "dee-aRET-zoh",
+  "Majapahit": "Mah-jah-pah-hit",
+  "gyil": "Jill",
+  "roneat": "ROH-nee-aht",
+  "timbila": "tim-BEE-lah",
+  "Birifor": "Beery-for",
+  "meantone": "mean-tone"
+ },
+ "beats": [
+  {
+   "id": "introducing-narration-script-01",
+   "key": "intro.suite",
+   "text": "The MeloPresto Music System is a suite of new music-making technologies — new instruments, new staff notation, new tonnetz, new nomenclature, even a new theory of music (called Dynamic Tonality).",
+   "speak": "The Mellow Presto Music System is a suite of new music-making technologies — new instruments, new staff notation, new tawn-etz, new nomenclature, even a new theory of music (called Dynamic Tonality).",
+   "recording": "89cb9b155453",
+   "cue_words": [
+    13,
+    15,
+    18,
+    20,
+    22
+   ],
+   "cue_lengths": [
+    2,
+    3,
+    2,
+    2,
+    4
+   ]
+  },
+  {
+   "id": "introducing-narration-script-02",
+   "key": "intro.designed",
+   "text": "The MeloPresto Music System — 'MeloPresto' — is designed to do what Guido d'Arezzo's invention of sight-singing did a thousand years ago: radically reduce the time needed to attain musical competence.",
+   "speak": "The Mellow Presto Music System — 'Mellow Presto' — is designed to do what Gwee-doh dee-aRET-zoh's invention of sight-singing did a thousand years ago: radically reduce the time needed to attain musical competence.",
+   "recording": "e5abf891faf8"
+  },
+  {
+   "id": "introducing-narration-script-03",
+   "key": "intro.competence",
+   "text": "MeloPresto defines 'musical competence' as being able to *knowledgeably* compose, improvise, and perform one's own music, while directly playing every note (without AI).",
+   "speak": "Mellow Presto defines 'musical competence' as being able to knowledgeably compose, improvise, and perform one's own music, while directly playing every note (without A I).",
+   "recording": "2c5372212874",
+   "emphasis": [
+    "KNOWLEDGEABLY"
+   ],
+   "emphasis_at": [
+    9
+   ]
+  },
+  {
+   "id": "introducing-narration-script-04",
+   "key": "intro.alternative",
+   "text": "The MeloPresto Music System is not a reform of the West's current music system; it is an alternative to it, which a MeloPresto-trained musician can use for a lifetime, as they grow in musical mastery, alone and in mixed ensembles. Let's dive in!",
+   "speak": "The Mellow Presto Music System is not a reform of the West's current music system; it is an alternative to it, which a Mellow Presto-trained musician can use for a lifetime, as they grow in musical mastery, alone and in mixed ensembles. Let's dive in!",
+   "recording": "429ac423e02f"
+  }
+ ]
+}

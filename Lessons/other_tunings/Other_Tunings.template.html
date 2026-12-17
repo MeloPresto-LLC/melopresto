@@ -1,0 +1,425 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Jim Plamondon
+SPDX-License-Identifier: Apache-2.0
+Built by Lessons/other_tunings/build_other_tunings.py: the tunings and their widths of the M5 from the One fingering
+page's music.json (the same tuning slider); every word and every link from captions.txt; the narration, the Canon and
+the video from the builder's sources. Do not edit the built page.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__PLAIN_TITLE__ (draft)</title>
+<style>
+  :root { --page: #fbf8f1; --ink: #2b1a14; --muted: #6b5a4c; --rule: #d9cdb8; --control: #efe6d3; --track: #647375; --here: #7A1720; --link: #1f5a7a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--page); color: var(--ink); overflow: hidden; }
+  body { font-family: Helvetica, Arial, sans-serif; line-height: 1.4; }
+  /* The whole page stands on one screen, a phone's included: the picture takes the room the words leave it. */
+  main { height: 100dvh; display: flex; flex-direction: column; max-width: 1280px; margin: 0 auto; padding: clamp(6px, 1.6vmin, 14px); gap: clamp(2px, 1vmin, 8px); }
+  #picture { flex: 1 1 auto; min-height: 0; display: flex; }
+  #words { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; }
+  /* A phone held sideways, or any short screen: the picture at the left, the words at the right. */
+  @media (orientation: landscape) and (max-height: 560px) {
+    main { flex-direction: row; align-items: stretch; }
+    #picture { flex: 1.45 1 0; min-width: 0; }
+    #words { flex: 1 1 0; min-width: 0; overflow: hidden; justify-content: center; }
+  }
+  h1 { font-size: clamp(0.92rem, 3.2vmin, 1.25rem); margin: 0; }
+  #stage { position: relative; flex: 1 1 auto; min-width: 0; background: #ffffff; border-radius: 12px; border: 1px solid var(--rule); font-size: clamp(11px, 2.5vmin, 18px); overflow: hidden; }
+  /* The slider: a vertical track; a tuning's mark, its name (left) and its music (right) share one height, the
+     tuning's width of the M5. --f is that width's place between the lowest (0) and the highest (1). */
+  #slider { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; --pad-top: 3.6em; --pad-bottom: 3.6em; }
+  .at { position: absolute; top: calc(var(--pad-top) + (1 - var(--f)) * (100% - var(--pad-top) - var(--pad-bottom))); transform: translateY(-50%); }
+  #track { position: absolute; left: var(--x); top: var(--pad-top); bottom: var(--pad-bottom); width: 6px; margin-left: -3px; background: var(--track); border-radius: 3px; }
+  .mark { left: var(--x); width: 22px; height: 3px; margin-left: -11px; background: var(--track); }
+  #knob { left: var(--x); width: 1.5em; height: 1.5em; margin-left: -0.75em; border-radius: 50%; background: var(--here); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--here); transition: top 1.2s ease-in-out; }
+  .instant #knob { transition: none; }
+  #slider-title { position: absolute; left: var(--x); top: 0.6em; transform: translateX(-50%); font-weight: 800; }
+  #readout { position: absolute; left: var(--x); bottom: 0.6em; transform: translateX(-50%); font-weight: 700; white-space: nowrap; }
+  .name { right: calc(100% - var(--x) + 1.4em); font-weight: 700; white-space: nowrap; text-align: right; line-height: 1.2; }
+  .music { left: calc(var(--x) + 1.4em); right: 0.6em; line-height: 1.2; }
+  .music .set { white-space: nowrap; display: inline-block; margin-right: 0.35em; }
+  .name, .music { color: var(--ink); opacity: 0.45; transition: color 0.4s, opacity 0.4s; }
+  .here.name, .here.music { opacity: 1; color: var(--here); }
+  .music a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+  .here.music a { color: var(--here); }
+  /* While media shows on a narrow picture, the media takes the place of the labels. */
+  .compact .music { display: none; }
+  /* The media: the Canon's notation, or a video beside its notation, at the right of the slider. */
+  #media { position: absolute; top: 0; bottom: 0; right: 0; left: 100%; opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+  .with-media #media { opacity: 1; pointer-events: auto; }
+  #media video { position: absolute; background: #000; border-radius: 6px; display: none; }
+  #media video.on { display: block; }
+  /* A notation: its head (pinned at the left) and its music (scrolling under the playhead), two copies of one picture. */
+  .score { position: absolute; overflow: hidden; display: none; align-items: center; justify-content: center; }
+  .score.on { display: flex; }
+  .score svg { flex: 0 0 auto; display: block; overflow: hidden; }
+  .score-body { flex: 0 0 auto; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .score-body::-webkit-scrollbar { display: none; }
+  .score .head { fill: #c0303c; opacity: 0; mix-blend-mode: multiply; }
+  .score .head.lit { opacity: 0.75; }
+  .score .playhead { stroke: var(--here); opacity: 0.55; }
+  #credit { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 6px 3px; text-align: center; font-size: clamp(0.6rem, 1.9vmin, 0.8rem); line-height: 1.2; color: var(--muted); }
+  #credit a { color: inherit; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0; }
+  button { font: inherit; font-size: clamp(0.8rem, 2.6vmin, 0.95rem); color: var(--ink); background: var(--control); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 11px; min-height: 40px; cursor: pointer; }
+  button.main { font-weight: 700; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  #where { min-width: 6.5em; text-align: center; font-size: clamp(0.72rem, 2.3vmin, 0.88rem); color: var(--muted); }
+  #caption { font-size: clamp(0.84rem, 2.8vmin, 1.05rem); line-height: 1.3; margin: 0; }
+  #note { font-size: clamp(0.68rem, 2.2vmin, 0.86rem); line-height: 1.25; color: var(--muted); margin: 0; }
+</style>
+</head>
+<body>
+<main>
+  <div id="picture"><div id="stage" role="img" aria-label="__PLAIN_TITLE__">
+    <div id="slider"></div>
+    <div id="media"><div id="credit"></div></div>
+  </div></div>
+  <div id="words">
+    <h1 id="title">__TITLE__ (draft)</h1>
+    <div class="controls">
+      <button id="play" class="main" type="button">Play</button>
+      <button id="previous" type="button">Previous</button>
+      <span id="where"></span>
+      <button id="next" type="button">Next</button>
+      <button id="replay" type="button">Start again</button>
+    </div>
+    <p id="caption"></p>
+    <p id="note"></p>
+  </div>
+</main>
+<script>
+"use strict";
+const FACTS = __FACTS_JSON__;
+const $ = id => document.getElementById(id);
+const make = (tag, attrs, parent, text) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v); if (text !== undefined) n.textContent = text; if (parent) parent.appendChild(n); return n; };
+const NS = "http://www.w3.org/2000/svg";
+const draw = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v)); if (parent) parent.appendChild(n); return n; };
+const stage = $("stage"), slider = $("slider"), mediaBox = $("media"), creditBox = $("credit");
+
+// ---- The slider: the same tunings and the same widths of the M5 as the One fingering page's -----------------------
+const T = FACTS.tunings;
+const widths = T.map(t => t.generator_cents), lowest = Math.min(...widths), highest = Math.max(...widths);
+const place = g => (g - lowest) / (highest - lowest);
+make("div", { id: "slider-title" }, slider, FACTS.words.slider_title);
+make("div", { id: "track" }, slider);
+const rows = {};
+for (const t of T) {
+  const f = place(t.generator_cents).toFixed(5);
+  const mark = make("div", { class: "at mark", "data-tuning": t.name, style: `--f:${f}` }, slider);
+  const name = make("div", { class: "at name", "data-tuning": t.name, style: `--f:${f}` }, slider, t.name);
+  const music = make("div", { class: "at music", "data-tuning": t.name, style: `--f:${f}` }, slider);
+  if (t.label) make("span", { class: "set" }, music, t.label);
+  t.sets.forEach((s, i) => {
+    // Culture, then the instrument in italics, then the author, whose name links to the work.
+    const set = make("span", { class: "set", "data-set": i }, music);
+    set.append(s.culture + " ");
+    make("i", {}, set, s.instrument);
+    set.append(" ");
+    make("a", { href: s.url, target: "_blank", rel: "noopener", title: s.work }, set, s.author);
+    if (i < t.sets.length - 1) set.append(";");
+  });
+  rows[t.name] = [mark, name, music];
+}
+const knob = make("div", { id: "knob", class: "at" }, slider);
+const readout = make("div", { id: "readout" }, slider);
+function setTuning(name) {
+  const t = T.find(x => x.name === name);
+  knob.style.setProperty("--f", place(t.generator_cents).toFixed(5));
+  readout.textContent = `M5 = ${t.generator_cents.toFixed(1)}¢`;
+  for (const [n, els] of Object.entries(rows)) for (const e of els) e.classList.toggle("here", n === name);
+  slider.dataset.tuning = name;
+}
+function instantly(f) { stage.classList.add("instant"); f(); void stage.offsetHeight; stage.classList.remove("instant"); }
+
+// ---- The notations: MeloPresto Score's picture, each notehead lit while it sounds, and a playhead ------------------
+const MEDIA = FACTS.media, SCORES = {};
+for (const [name, m] of Object.entries(MEDIA)) {
+  const n = m.notation, [vx, vy, vw, vh] = n.view_box;
+  const box = make("div", { class: "score", "data-media": name, role: "img", "aria-label": m.credit.text }, mediaBox);
+  // The picture is MeloPresto Score's own marks, drawn twice: the system's head (clef, M5 label, scale dots and their
+  // names, time signature) pinned at the left, and its music, which scrolls under the playhead. Each copy has ids of
+  // its own. One system is shown at a time (most notations have one).
+  const copy = (cls, tag, parent) => { const svg = draw("svg", { class: cls, preserveAspectRatio: "xMidYMid meet" }, parent); svg.innerHTML = n.marks.split(n.id_token).join(`${name}-${tag}-`); return svg; };
+  const headSvg = copy("head-copy", "h", box);
+  const body = make("div", { class: "score-body" }, box);
+  const bodySvg = copy("body-copy", "b", body);
+  // A notehead is lit by a glow of the page's red, larger than the head, laid over the picture by multiplying, so
+  // that the black head stays black and the white about it turns red. A note tied over lights its tied heads with it.
+  const heads = n.heads.map((boxes, k) => boxes.map(([x0, y0, x1, y1]) => { const pad = (y1 - y0) * 0.55; return draw("rect", { class: "head", "data-note": k, x: x0 - pad, y: y0 - pad, width: x1 - x0 + 2 * pad, height: y1 - y0 + 2 * pad, rx: (y1 - y0) }, bodySvg); }));
+  const playhead = draw("line", { class: "playhead", x1: 0, x2: 0, y1: 0, y2: 0, "stroke-width": vw / 900, visibility: "hidden" }, bodySvg);
+  SCORES[name] = { box, headSvg, body, bodySvg, heads, playhead, n, lit: new Set(), system: -1, headRatio: 1, bodyRatio: 1, headFrac: 1, cut: vx };
+  setSystem(SCORES[name], 0);
+}
+// Showing a system: the head's band and the music's band of the page, their shapes, and the playhead's length.
+function setSystem(S, i) {
+  if (S.system === i) return false;
+  const [vx, , vw] = S.n.view_box, sys = S.n.systems[i];
+  S.system = i; S.cut = sys.cut;
+  S.headSvg.setAttribute("viewBox", `${vx} ${sys.y} ${sys.cut - vx} ${sys.h}`);
+  S.bodySvg.setAttribute("viewBox", `${sys.cut} ${sys.y} ${vx + vw - sys.cut} ${sys.h}`);
+  S.playhead.setAttribute("y1", sys.y + sys.h * 0.03); S.playhead.setAttribute("y2", sys.y + sys.h * 0.97);
+  S.headRatio = (sys.cut - vx) / sys.h; S.bodyRatio = (vx + vw - sys.cut) / sys.h; S.headFrac = sys.head_frac;
+  S.box.dataset.system = i;
+  return true;
+}
+// Each video of the page has its own element, decoded when the page opens.
+const VIDEOS = {};
+for (const [name, m] of Object.entries(MEDIA)) if (m.kind === "video") {
+  const v = make("video", { playsinline: "", preload: "auto", "data-media": name }, null);
+  v.src = m.src; v.load(); mediaBox.insertBefore(v, creditBox); VIDEOS[name] = v;
+}
+const videoOf = name => VIDEOS[name] || null;
+let shown = null;   // the media on view: a name of MEDIA, or null
+let drawn = { media: null, t: -1, lit: [], x: null, system: 0 };
+// The music at a moment t of its sound: the notes lit, and the playhead's place.
+function drawScore(name, t) {
+  const S = SCORES[name], runs = S.n.runs, run = runs.find(r => t >= r.from && t < r.to);
+  const lit = new Set();
+  let x = null, system = 0;
+  if (run) {
+    for (const [on, off, k] of run.lit) if (t >= on && t < off) lit.add(k);
+    // The playhead glides from onset to onset within a system, and waits at the last onset of a system.
+    const m = run.marks, j = m.findLastIndex(([at]) => t >= at);
+    if (j >= 0) { system = m[j][2]; x = j + 1 < m.length && m[j + 1][2] === system ? m[j][1] + (m[j + 1][1] - m[j][1]) * (t - m[j][0]) / (m[j + 1][0] - m[j][0]) : m[j][1]; }
+  } else if (t >= runs[runs.length - 1].to) system = S.system;
+  // The system shown is the system of the note sounding.
+  if (setSystem(S, system)) { drawn = { ...drawn, media: name, t }; fit(); }
+  for (const k of S.lit) if (!lit.has(k)) for (const h of S.heads[k]) h.classList.remove("lit");
+  for (const k of lit) if (!S.lit.has(k)) for (const h of S.heads[k]) h.classList.add("lit");
+  S.lit = lit;
+  if (x === null) S.playhead.setAttribute("visibility", "hidden");
+  else { S.playhead.setAttribute("x1", x); S.playhead.setAttribute("x2", x); S.playhead.setAttribute("visibility", "visible"); }
+  // The playhead is kept in view: the notation scrolls inside its own box.
+  // The music scrolls to keep the playhead about a third of the way in, and never so far that a lit note slips under
+  // the pinned head.
+  const [vx, , vw] = S.n.view_box, toPx = u => (u - S.cut) / (vx + vw - S.cut) * S.bodySvg.clientWidth;
+  if (x === null) { if (!run && t < runs[0].from) S.body.scrollLeft = 0; }
+  else {
+    const litLeft = Math.min(Infinity, ...[...lit].map(k => { const [x0, y0, , y1] = S.n.heads[k][0]; return toPx(x0 - (y1 - y0)); }));
+    S.body.scrollLeft = Math.max(0, Math.min(toPx(x) - S.body.clientWidth * 0.35, litLeft - S.body.clientWidth * 0.05));
+  }
+  drawn = { media: name, t, lit: [...lit].sort((a, b) => a - b), x, system: S.system };
+}
+function showMedia(name) {
+  shown = name;
+  for (const [n, S] of Object.entries(SCORES)) S.box.classList.toggle("on", n === name);
+  const m = name && MEDIA[name];
+  for (const [n, v] of Object.entries(VIDEOS)) v.classList.toggle("on", n === name);
+  stage.classList.toggle("with-media", !!m);
+  creditBox.replaceChildren();
+  if (m) {
+    const c = m.credit;
+    if (c.link && c.text.includes(c.link)) {
+      const [before, after] = c.text.split(c.link);
+      creditBox.append(before); make("a", { href: c.url, target: "_blank", rel: "noopener" }, creditBox, c.link); creditBox.append(after);
+    } else creditBox.textContent = c.text;
+    drawScore(name, -1);
+  }
+  stage.dataset.media = name || "";
+  fit();
+}
+
+// ---- Layout -----------------------------------------------------------------------------------------------------
+// With no media the slider takes the whole picture. With media: on a wide picture the slider and its labels take the
+// left (at most 42% of it) and the media the rest; on a narrow one the slider keeps only its names and track, and the
+// media takes the labels' place. The notation is drawn tall enough that a notehead stands about head px high (7 to
+// 10, by the size of the picture), or as tall as its box allows; if it is then wider than its box, it scrolls inside
+// the box, the playhead kept in view.
+const GAP = 8;
+function fit() {
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const compact = !!shown && W < 760;
+  stage.classList.toggle("compact", compact);
+  const nameWidth = Math.max(...[...slider.querySelectorAll(".name")].map(n => n.scrollWidth));
+  const labelWidth = Math.max(...[...slider.querySelectorAll(".music .set")].map(n => n.offsetWidth));
+  const em = parseFloat(getComputedStyle(stage).fontSize);
+  const x = Math.round(compact ? nameWidth + 40 : Math.max(nameWidth + 40, Math.min((shown ? W * 0.42 : W) * 0.28, nameWidth + 120)));
+  const sliderW = !shown ? W : compact ? Math.round(nameWidth + 58) : Math.round(Math.min(W * 0.42, x + 1.4 * em + labelWidth + 24));
+  slider.style.width = sliderW + "px";
+  slider.style.setProperty("--x", `${x}px`);
+  // Above the track: the title, then half the highest tuning's label (centred on its mark); below: half the lowest
+  // tuning's label, then the readout. The track takes every other pixel, so that marks close in width stay apart.
+  const half = name => Math.max(...rows[name].slice(1).map(e => e.offsetHeight)) / 2, gap = 6;
+  const top = T.reduce((a, b) => (b.generator_cents > a.generator_cents ? b : a)).name, low = T.reduce((a, b) => (b.generator_cents < a.generator_cents ? b : a)).name;
+  const title = $("slider-title"), readoutBox = $("readout");
+  slider.style.setProperty("--pad-top", `${Math.ceil(title.offsetTop + title.offsetHeight + gap + half(top))}px`);
+  slider.style.setProperty("--pad-bottom", `${Math.ceil(slider.clientHeight - readoutBox.offsetTop + gap + half(low))}px`);
+  mediaBox.style.left = sliderW + "px";
+  if (!shown) return;
+  const m = MEDIA[shown], S = SCORES[shown];
+  const pad = 6, mw = W - sliderW - 2 * pad, mh = H - creditBox.offsetHeight - 2 * pad;
+  let score = { x: pad, y: pad, w: mw, h: mh };
+  if (m.kind === "video") {
+    const ratio = m.width / m.height;
+    // A row (the video at the left, its notation at the right) or a column (the video above, its notation under
+    // it): whichever shows the video larger, the notation keeping at least 45% of the width or 44% of the height.
+    const rw = Math.min(mw * 0.55, mh * ratio), ch = Math.min(mh * 0.56, mw / ratio);
+    let vw, vh, vx, vy;
+    if (rw * (rw / ratio) >= ch * ratio * ch) {
+      vw = rw; vh = vw / ratio; vx = pad; vy = pad + (mh - vh) / 2;
+      score = { x: pad + vw + GAP, y: pad, w: mw - vw - GAP, h: mh };
+    } else {
+      vh = ch; vw = vh * ratio; vx = pad + (mw - vw) / 2; vy = pad;
+      score = { x: pad, y: pad + vh + GAP, w: mw, h: mh - vh - GAP };
+    }
+    Object.assign(videoOf(shown).style, { left: vx + "px", top: vy + "px", width: vw + "px", height: vh + "px" });
+  }
+  Object.assign(S.box.style, { left: score.x + "px", top: score.y + "px", width: score.w + "px", height: score.h + "px" });
+  const head = Math.max(7, Math.min(10, Math.min(W, H) / 40));
+  // The head takes at most 55% of the box's width; the music fills the rest, and scrolls if it is wider.
+  const h = Math.max(20, Math.min(score.h - 10, head / S.headFrac, 0.55 * score.w / S.headRatio)), hw = h * S.headRatio, bw = h * S.bodyRatio;
+  Object.assign(S.headSvg.style, { width: hw + "px", height: h + "px" });
+  Object.assign(S.bodySvg.style, { width: bw + "px", height: h + "px" });
+  Object.assign(S.body.style, { width: Math.min(bw, score.w - hw) + "px", height: h + "px" });
+  if (drawn.media === shown) drawScore(shown, drawn.t);
+}
+
+// ---- Sounds -----------------------------------------------------------------------------------------------------
+// Every sound is decoded when the page opens, so that it starts the moment it is called for. Each sound's start and
+// end, and each step's start, are written in LOG for the check.
+const LOG = [], clock = () => performance.now() / 1000, VOICE = {};
+const track = (a, name, audible = () => true) => {
+  a.addEventListener("playing", () => { if (audible()) LOG.push({ what: "start", name, at: clock() }); });
+  for (const e of ["ended", "pause"]) a.addEventListener(e, () => LOG.push({ what: "end", name, how: e, at: clock() }));
+};
+for (const [key, v] of Object.entries(FACTS.narration)) { const a = new Audio(v.src); a.preload = "auto"; a.load(); VOICE[key] = a; track(a, "voice:" + key); }
+const CANON_AUDIO = MEDIA.canon ? new Audio(MEDIA.canon.src) : null;
+if (CANON_AUDIO) { CANON_AUDIO.preload = "auto"; CANON_AUDIO.load(); CANON_AUDIO.volume = MEDIA.canon.volume; track(CANON_AUDIO, "canon"); }
+for (const [name, v] of Object.entries(VIDEOS)) track(v, "video:" + name, () => !v.muted);
+const soundOn = () => true;   // every page always plays its sound (owner decision 4a, 2026-11-28)
+const quiet = a => { if (!a.paused) a.pause(); };
+function silence() { for (const a of Object.values(VOICE)) quiet(a); if (CANON_AUDIO) quiet(CANON_AUDIO); for (const v of Object.values(VIDEOS)) quiet(v); }
+
+// ---- Steps ------------------------------------------------------------------------------------------------------
+// A step: its sentence, the knob gliding to the step's tuning as the sentence starts; then, in a step with media, the
+// media plays; then TAIL seconds, and the next step. A sentence without its recording (a draft) lasts its reading time.
+const STEPS = FACTS.steps, TAIL = 0.6, BEFORE_MEDIA = 0.4;
+const readingTime = s => Math.max(4, s.caption.split(/\s+/).length * 0.38 + 2.5);
+let index = 0, playing = false, frame = null, phase = "rest", phaseStart = 0, speaking = null, finished = false;
+function render(i) {
+  const s = STEPS[i];
+  $("where").textContent = `Step ${i + 1} of ${STEPS.length}`;
+  $("previous").disabled = i === 0;
+  $("next").disabled = i === STEPS.length - 1;
+  $("caption").textContent = s.caption;
+  stage.dataset.step = s.key;
+}
+// A step as it stands when it begins: its words, the knob at the tuning the step starts from, no media.
+function setStep(i) {
+  index = i;
+  render(i);
+  showMedia(null);
+  instantly(() => setTuning(STEPS[i].from));
+  fit();
+}
+function stop() {
+  playing = false; if (frame) cancelAnimationFrame(frame); frame = null; silence(); speaking = null; phase = "rest";
+  $("play").textContent = "Play";
+}
+function startStep(i) {
+  setStep(i);
+  const s = STEPS[i];
+  LOG.push({ what: "step", index: i, say: s.key, label: s.key, tuning: s.from, at: clock() });
+  if (s.tuning !== s.from) requestAnimationFrame(() => setTuning(s.tuning));   // the glide, as the sentence starts
+  speaking = soundOn() && VOICE[s.key] ? VOICE[s.key] : null;
+  if (speaking) { speaking.currentTime = 0; speaking.play().catch(() => {}); }
+  phase = "say"; phaseStart = clock();
+}
+function startMedia(name, offset = 0) {
+  const m = MEDIA[name];
+  showMedia(name);
+  phase = "media"; phaseStart = clock() - offset;
+  if (m.kind === "video") {
+    const video = videoOf(name);
+    video.muted = !soundOn(); video.volume = m.volume; video.currentTime = offset;
+    video.play().catch(() => {});
+  } else if (soundOn()) { CANON_AUDIO.currentTime = offset; CANON_AUDIO.play().catch(() => {}); }
+  LOG.push({ what: "media", name, at: clock() });
+}
+// The media's own clock: the video's or the Canon's time while it sounds, else the page's.
+function mediaTime(name) {
+  const m = MEDIA[name];
+  if (m.kind === "video") return videoOf(name).currentTime;
+  if (soundOn() && CANON_AUDIO && !CANON_AUDIO.paused) return CANON_AUDIO.currentTime;
+  if (soundOn() && CANON_AUDIO && CANON_AUDIO.ended) return m.seconds;
+  return clock() - phaseStart;
+}
+function tick() {
+  if (!playing) return;
+  const s = STEPS[index], elapsed = clock() - phaseStart;
+  if (phase === "say") {
+    const done = speaking ? speaking.ended || (speaking.paused && speaking.currentTime > 0) : elapsed >= readingTime(s);
+    if (done) {
+      if (s.media && MEDIA[s.media]) { showMedia(s.media); phase = "before"; phaseStart = clock(); }
+      else { phase = "tail"; phaseStart = clock(); }
+    }
+  } else if (phase === "before") {
+    if (elapsed >= BEFORE_MEDIA) startMedia(s.media);
+  } else if (phase === "media") {
+    const m = MEDIA[s.media], t = mediaTime(s.media);
+    drawScore(s.media, t);
+    const over = m.kind === "video" ? videoOf(s.media).ended : (soundOn() ? CANON_AUDIO.ended : t >= m.seconds);
+    if (over) { LOG.push({ what: "media-end", name: s.media, at: clock() }); phase = "tail"; phaseStart = clock(); }
+  } else if (phase === "tail") {
+    if (elapsed >= TAIL) {
+      LOG.push({ what: "left", index, tuning: slider.dataset.tuning, knob_off: knobOff(), at: clock() });
+      if (index === STEPS.length - 1) { stop(); finished = true; LOG.push({ what: "finished", at: clock() }); return; }
+      startStep(index + 1);
+    }
+  }
+  frame = requestAnimationFrame(tick);
+}
+function knobOff() {
+  const k = knob.getBoundingClientRect(), mark = rows[slider.dataset.tuning][0].getBoundingClientRect();
+  return Math.abs((k.y + k.height / 2) - (mark.y + mark.height / 2));
+}
+// Play goes on from the start of the step shown, or, once a play has run to its end, from the first step.
+function play() {
+  stop();
+  if (finished) { finished = false; index = 0; }
+  playing = true; $("play").textContent = "Pause";
+  startStep(index); frame = requestAnimationFrame(tick);
+}
+// Showing a step: every sound stops, and the page stays paused on the step as it stands when it begins.
+function show(i) { stop(); finished = false; setStep(Math.max(0, Math.min(STEPS.length - 1, i))); }
+$("play").addEventListener("click", () => { if (playing) stop(); else play(); });
+$("next").addEventListener("click", () => show(index + 1));
+$("previous").addEventListener("click", () => show(index - 1));
+$("replay").addEventListener("click", () => show(0));
+$("note").textContent = FACTS.words.narration_note + " " + FACTS.words.note;
+setStep(0);
+addEventListener("resize", fit);
+if (document.fonts) document.fonts.ready.then(fit);
+if (typeof ResizeObserver === "function") new ResizeObserver(() => fit()).observe(stage);
+
+// ---- For the check ----------------------------------------------------------------------------------------------
+const signature = () => [Math.round(knob.getBoundingClientRect().top), slider.dataset.tuning, $("caption").textContent, shown, drawn.lit.join(","), drawn.x === null ? "" : Math.round(drawn.x)].join("|");
+const sounding = () => [...Object.entries(VOICE).map(([k, a]) => ["voice:" + k, a]), ["canon", CANON_AUDIO], ...Object.entries(VIDEOS).map(([k, v]) => ["video:" + k, v])]
+  .filter(([, a]) => a && !a.paused && !a.ended && !(a.tagName === "VIDEO" && a.muted)).map(([n]) => n);
+// A step frozen at moment t of its media (paused); or its media played from offset seconds.
+async function still(i, t) {
+  show(i);
+  const s = STEPS[i];
+  if (!s.media || !MEDIA[s.media]) return;
+  // The media plays after the sentence, when the knob has reached the step's tuning.
+  instantly(() => setTuning(s.tuning));
+  showMedia(s.media);
+  const video = videoOf(s.media);
+  if (video) await new Promise(resolve => { const go = () => { video.addEventListener("seeked", resolve, { once: true }); video.currentTime = t; }; if (video.readyState >= 1) go(); else video.addEventListener("loadedmetadata", go, { once: true }); });
+  drawScore(s.media, t);
+}
+function playMedia(i, offset = 0) {
+  stop(); setStep(i); playing = true; $("play").textContent = "Pause";
+  instantly(() => setTuning(STEPS[i].tuning));
+  startMedia(STEPS[i].media, offset); frame = requestAnimationFrame(tick);
+}
+window.TUNINGS = { facts: FACTS, steps: STEPS, log: LOG, signature, sounding, state: () => ({ playing, index, phase, shown }), drawn: () => drawn,
+  still, playMedia, show, play, stop, fit, readingTime, setTuning, knobOff, videos: VIDEOS, video: () => videoOf(shown), canon: CANON_AUDIO, voice: VOICE,
+  ready: () => Object.values(VOICE).concat(CANON_AUDIO ? [CANON_AUDIO] : []).every(a => a.readyState >= 4) && Object.values(VIDEOS).every(v => v.readyState >= 3) };
+</script>
+</body>
+</html>

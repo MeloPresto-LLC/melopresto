@@ -1,0 +1,36 @@
+# MeloPresto: the words of every step of Neo_Riemannian_Flips.html ([nr.…]).
+#
+# SPDX-FileCopyrightText: 2026 Jim Plamondon
+# SPDX-License-Identifier: Apache-2.0
+#
+# build_neo_riemannian.py reads this file: change a sentence here and build again. No sentence of the page is written
+# anywhere else. The sentences are the owner's text of 2026-11-28 (Plans/Handover_Introduction_Animatics_20261127.md,
+# "Jim's two new animatics of 2026-11-28"), split into steps at its semicolons. Words between asterisks are shown in
+# italics; in a spoken: line the same words are written in capitals, and the voice emphasises them.
+# cues: the phrases at which the page shows its pictures, parted by |; narrate_beats.py --cues measures when each is said.
+
+# Shows: exactly the last step of The tonnetz.
+[nr.central]
+caption: The tonnetz is central to neo-Riemannian theory.
+
+# Shows: everything fades except Do5, its edges, and the triads Mi5, La5 and Do:La5; then what remains grows to
+# twice its size. At "green m3 edge" that edge is lit; at "Leading Tone flip" the edge is labelled L and Mi5 is lit.
+[nr.leading]
+caption: In neo-Riemannian theory, chord movement from Do5 across its triangle's green m3 edge is called a Leading Tone flip, abbreviated L;
+cues: green m3 edge | Leading Tone flip
+
+# At "blue M3 edge" that edge is lit; at "Relative flip" it is labelled R and La5 is lit.
+[nr.relative]
+caption: movement from Do5 across its blue M3 edge takes you to Do5's *relative* minor triad, La5, so it's called the *Relative* flip;
+spoken: movement from Do5 across its blue M3 edge takes you to Do5's RELATIVE minor triad, La5, so it's called the RELATIVE flip;
+cues: blue M3 edge | Relative flip
+
+# At "red M5 edge" that edge is lit; at "Parallel flip" it is labelled P and Do:La5 is lit.
+[nr.parallel]
+caption: and movement from Do5 across its red M5 edge takes you to Do5's *parallel* minor, Do:La5, so it's called the *Parallel* flip.
+spoken: and movement from Do5 across its red M5 edge takes you to Do5's PARALLEL minor, Do:La5, so it's called the PARALLEL flip.
+cues: red M5 edge | Parallel flip
+
+# Shows: the three labelled flips.
+[nr.instrument]
+caption: In the MeloPresto Music System, neo-Riemannian theory is built right into the instrument.

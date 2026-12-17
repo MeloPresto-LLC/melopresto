@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Jim Plamondon
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "jammer-lessons-voice"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+[workspace]
+[dependencies]
+melosinger = { path = "../../sdk/audio/melosinger" }
+serde_json = "1"

@@ -1,0 +1,47 @@
+# MeloPresto: the words of every step of After_Guido.html ([guido.…]).
+#
+# SPDX-FileCopyrightText: 2026 Jim Plamondon
+# SPDX-License-Identifier: Apache-2.0
+#
+# build_guido.py reads this file: change a sentence here and build again. No sentence of the page is written anywhere
+# else. The page is silent: nothing here is recorded. A "spoken:" line is kept for a later narration and is not shown.
+# A caption may not hold the word that sounds like "two" in the sense of "also"; the build refuses it.
+# The sentences are copied verbatim from Plans/MeloPresto_Introduction_Scripts_DRAFT.txt, section 7.
+
+[page.guido]
+title: MeloPresto™: a thousand years after Guido
+
+[lesson.guido]
+title: A thousand years after Guido
+
+# Shows: a drawing of a monk teaching singers.
+[guido.goal]
+caption: A thousand years ago, Guido d'Arezzo invented a suite of technologies that turned novices into competent choir singers in just two years instead of ten: five times faster.
+
+# Shows: the Re[Even] tonnetz with every triad named in MeloPresto's chord names (the White Notes, the Parallel
+# Minor Notes and the Parallel Major Notes, as on the brain-geometry page), the tuning slider at its left, and the
+# one-octave MeloPresto Staff laid across it along its isotones.
+# The two names in this sentence were blanks in your note ([XXX?]); I filled them: Neo-Riemannian theory grew from
+# David Lewin's transformational theory and was named by Richard Cohn; Diatonic Set Theory is chiefly John Clough's.
+[guido.adds]
+caption: MeloPresto honors and builds on Guido's innovations, and on later innovations such as Leonhard Euler's tonnetz, David Lewin's and Richard Cohn's Neo-Riemannian theory, and John Clough's Diatonic Set Theory.
+
+# Shows: people of every age playing and singing together, some with phones.
+[guido.same]
+caption: We think that the MeloPresto Music System could accelerate music education today by as much as Guido's innovations did — five times faster — for both instrumentalists and singers. If we work together, then we could accelerate music education all around the world, for free, starting with the smartphones that people already have in their pockets.
+
+# Shows: the date, and the MeloPresto name.
+[guido.launch]
+caption: MeloPresto launches — with a free jammer app for Android and iPhone, free lessons, free sound synthesizers, a free music notation app, and tens of thousands of free songs in MeloPresto staff notation — on Make Music Day: 21 June 2027. Let's work together to honor Guido's goal, by making music education another five times faster! Thank you for your attention.
+spoken: MeloPresto launches — with a free jammer app for Android and iPhone, free lessons, free sound synthesizers, a free music notation app, and tens of thousands of free songs in MeloPresto staff notation — on Make Music Day: June twenty-first, 2027. Let's work TOGETHER to honor Guido's goal, by making music education ANOTHER five times faster! Thank you for your attention.
+
+# ---- The words drawn in the pictures (not sentences of the script) ----
+# Shows: the launch.
+[guido.launch.picture]
+name: MeloPresto™
+day: Make Music Day
+date: 21 June 2027
+
+# Shows: the note under the picture.
+[guido.narration]
+note: Narration: Jim Plamondon's voice, cloned.

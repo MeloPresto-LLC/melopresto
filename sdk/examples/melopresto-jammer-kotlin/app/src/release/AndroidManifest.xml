@@ -1,0 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 Jim Plamondon -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Inherit INTERNET for local Score pairing. Never allow cleartext app traffic. -->
+    <application android:usesCleartextTraffic="false" />
+</manifest>

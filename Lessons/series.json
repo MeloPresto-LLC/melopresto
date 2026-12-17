@@ -1,0 +1,22 @@
+{
+ "title": "The MeloPresto Music System",
+ "index": "The_MeloPresto_Music_System.html",
+ "use": "The order of the narrated introduction animatics. The index page (build_series.py) and every page's Proceed button (introduction_narration/series_controls.py) read this file and nothing else. 'dir' is the page's folder under Lessons/; 'running_time' is the page's length played through without a stop, measured in Google Chrome on 2026-11-28 (a page made of several earlier pages adds their measured times).",
+ "pages": [
+  {"file": "Introducing_MeloPresto.html", "dir": "introducing", "title": "Introducing MeloPresto", "running_time": "0:58"},
+  {"file": "Meet_the_Jammer.html", "dir": "jammer_first_lessons", "title": "Meet the Jammer", "running_time": "2:04"},
+  {"file": "Diatonic_Do_Mode_and_the_Seven_Modes.html", "dir": "jammer_first_lessons", "title": "Diatonic Do-mode and the seven modes", "running_time": "4:11"},
+  {"file": "Two_Circles_and_the_Triads.html", "dir": "jammer_first_lessons", "title": "Two circles and the triads", "running_time": "4:19"},
+  {"file": "Chord_Names.html", "dir": "jammer_first_lessons", "title": "Chord names", "running_time": "3:46"},
+  {"file": "The_Tonnetz.html", "dir": "jammer_first_lessons", "title": "The tonnetz", "running_time": "1:34"},
+  {"file": "Neo_Riemannian_Flips.html", "dir": "neo_riemannian", "title": "Neo-Riemannian flips", "running_time": "0:45"},
+  {"file": "Diatonic_Set_Theory.html", "dir": "diatonic_set_theory", "title": "Diatonic Set Theory", "running_time": "0:51"},
+  {"file": "Staff_Introduction.html", "dir": "staff_introduction", "title": "Introducing the MeloPresto Staff", "running_time": "4:11"},
+  {"file": "Crescent_Clef_SATB.html", "dir": "crescent_clef_satb", "title": "The crescent clef", "running_time": "1:52"},
+  {"file": "One_Fingering.html", "dir": "crescent_clef_satb", "title": "One fingering", "running_time": "1:58"},
+  {"file": "Other_Tunings.html", "dir": "other_tunings", "title": "Other tunings", "running_time": "4:06"},
+  {"file": "Staff_Across_Field_and_Brain_Geometry.html", "dir": "staff_cross_field", "title": "The staff laid across the button-field, and the geometry the brain uses", "running_time": "2:59"},
+  {"file": "Instruments.html", "dir": "instruments", "title": "Instruments", "running_time": "3:54"},
+  {"file": "After_Guido.html", "dir": "guido", "title": "A thousand years after Guido", "running_time": "1:11"}
+ ]
+}

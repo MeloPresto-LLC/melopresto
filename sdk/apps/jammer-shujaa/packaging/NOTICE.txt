@@ -1,0 +1,49 @@
+Jammer Shujaa — private development distribution
+Copyright 2026 Jim Plamondon and the respective upstream contributors.
+
+The MeloPresto Kernel uses MPL-2.0. SDK/application code uses Apache-2.0,
+except where individual source files or assets carry their own notices.
+The bundled songs and tutorial retain their source provenance and licenses.
+Noto Sans is distributed under the SIL Open Font License in the application's
+fonts/OFL-NotoSans.txt resource. No license grants trademark certification.
+
+corresponding-source.tar.gz contains the supplied MeloPresto Kernel and SDK
+source, build scripts, and the complete cached Rust dependency source packages
+in the workspace resolution. This includes unmodified Symphonia 0.5.5 (MPL-2.0)
+and timestretch 0.15.0 (MIT), with their original notices. The archive includes
+additional workspace packages; components.json does not assert that every
+listed package is linked into each binary. Cargo.lock records registry hashes.
+File notices govern their respective source; this package does not relicense
+third-party code. All changes to MeloPresto source are included in the archive.
+
+Steinberg VST3 SDK v3.8.1_build_84 and its pinned used submodules use MIT.
+Their original license texts are in vst3-sdk. Build scripts record exact pins.
+Source: https://github.com/steinbergmedia/vst3sdk/tree/3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96
+
+The two audio hosts include ODDSound's MTS-ESP master source, unmodified
+(Copyright 2021 ODDSound Ltd.), under a licence that permits use, copying,
+modification and distribution for any purpose. Its text is in mts-esp.
+Source: https://github.com/ODDSound/MTS-ESP/tree/f214739b8832e7f297cb9970d0c0efbf783f1462
+
+The MeloPresto Jammer Android package contains the host library of AAP (Audio
+Plugins For Android), atsushieno/aap-core 0.12.2, unmodified, under the MIT
+licence, with cmidi2 (MIT) compiled into it. Their licence texts are in aap;
+aap/sources.json records where each was read and its checksum.
+Source: https://github.com/atsushieno/aap-core/tree/cfd220babd200e59a938829ef7536c0a3bef788a
+
+Kotlin, Compose Multiplatform, AndroidX and Skiko use Apache-2.0. The jvm
+directory retains published artifact metadata and embedded notices; component
+versions and artifact checksums are in components.json. JNA is used under its
+Apache-2.0 option. JmDNS uses Apache-2.0; SLF4J uses MIT; JSON-java 20240303 is
+public domain. Graphics notices retain Skia and its pinned dependency notices;
+graphics/sources.json records their exact retrieval URLs and checksums.
+
+The unmodified Eclipse Temurin runtime preserves its own legal directory at
+Contents/runtime/Contents/Home/legal. OpenJDK uses GPL-2.0 with the Classpath
+Exception for the relevant libraries; the bundled legal texts govern each
+component. Runtime version is in its release file; the original build-runtime
+release metadata is retained in temurin-build-runtime-release.txt.
+Source: https://github.com/adoptium/jdk17u/tree/jdk-17.0.19%2B10_adopt
+
+This build uses the expressly authorized private research MIDI identity 0x007D.
+It is not a public release, App Store package, or certification claim.

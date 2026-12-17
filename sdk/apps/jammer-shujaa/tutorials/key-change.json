@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "source_sha256": "c04afff2065cb3dfba19662a6efa88d80960bfadf5938380c1a719ff4643dde8",
+  "rendered_sha256": "12c6a7decf5da8d5395458fee62c3ab8227d021fe41c9b993267ac4ea4bfa103",
+  "source": "Actual MeloPresto Jammer Android emulator screen recording, 10 September 2026, captured from commit 50da489; gesture handlers unchanged since calibration checkpoint.",
+  "duration_seconds": 20,
+  "steps": [
+    {
+      "start": 0,
+      "end": 3,
+      "title": "Follow the announced change",
+      "body": "Watch the requested preset\non your phone."
+    },
+    {
+      "start": 3,
+      "end": 5,
+      "title": "1  Hold Volume",
+      "body": "Hold either Volume key.\nKeep it held until step 3."
+    },
+    {
+      "start": 5,
+      "end": 10.2,
+      "title": "2  Tap the preset",
+      "body": "Choose the requested\nkey and mode.\nThe change is still pending."
+    },
+    {
+      "start": 10.2,
+      "end": 14,
+      "title": "3  Release on cue",
+      "body": "Releasing Volume commits\nthe change.\nIts timing is scored."
+    },
+    {
+      "start": 14,
+      "end": 20,
+      "title": "4  Resume the notes",
+      "body": "The phone now shows\nRe\u2080 / Re mode.\nPlay the required notes."
+    }
+  ]
+}

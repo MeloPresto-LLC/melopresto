@@ -1,0 +1,45 @@
+{
+  "schema_version": "melo-realtime-export/v1",
+  "rows": [
+    {
+      "id": "SRC-KERNEL-01",
+      "title": "Fixture source SRC-KERNEL-01",
+      "publisher": "Fixture Publisher",
+      "version": "1",
+      "publication_date": "2026-01-01",
+      "accessed_date": "2026-07-25",
+      "source_kind": "repo_code",
+      "independence_group": "melo-kernel",
+      "location": "fixture://SRC-KERNEL-01",
+      "locator": "section 1",
+      "found_by": "gatherer-a",
+      "verified_by": "gatherer-a",
+      "rights_class": "fact",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "Fixture.",
+      "notes": "Fixture."
+    },
+    {
+      "id": "SRC-STD-01",
+      "title": "Fixture source SRC-STD-01",
+      "publisher": "Fixture Publisher",
+      "version": "1",
+      "publication_date": "2026-01-01",
+      "accessed_date": "2026-07-25",
+      "source_kind": "official_standard",
+      "independence_group": "mma-standards",
+      "location": "fixture://SRC-STD-01",
+      "locator": "section 1",
+      "found_by": "gatherer-a",
+      "verified_by": "gatherer-a",
+      "rights_class": "fact",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "Fixture.",
+      "notes": "Fixture."
+    }
+  ]
+}

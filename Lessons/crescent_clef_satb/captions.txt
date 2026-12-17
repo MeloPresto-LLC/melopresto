@@ -1,0 +1,71 @@
+# MeloPresto: the words of every step of Crescent_Clef_SATB.html ([clef.…]) and of One_Fingering.html ([sus.…]).
+#
+# SPDX-FileCopyrightText: 2026 Jim Plamondon
+# SPDX-License-Identifier: Apache-2.0
+#
+# build_page.py and build_tuning_page.py read this file: change a sentence here and build again. No sentence of either
+# page is written anywhere else.
+# The song's words are not written.
+
+[page.clef]
+title: MeloPresto™: one clef to rule them all
+
+# The note under the picture of both pages, while the narration plays.
+[narration.credit]
+note: Narration: Jim Plamondon's voice, cloned.
+
+[clef.stack]
+caption: Happy Birthday to You in four parts, on a single, continuous, multi-octave stack of MeloPresto staves. Every octave uses the same crescent clef. A pitch-name next to the diamond-shaped tonic indicator shows the pitch of the tonic.
+
+[clef.soprano]
+caption: Lift the soprano part onto a staff of its own. Its clef is the same crescent clef, cut to the soprano's notes.
+
+[clef.alto]
+caption: Lift the alto part onto a staff of its own. Its clef is the same crescent clef, cut to the alto's notes.
+
+[clef.tenor]
+caption: Lift the tenor part from the bass. The result is MeloPresto's open SATB system. One clef symbol serves all four.
+
+[clef.sung]
+caption: MeloSinger sings the four parts in tonic solfa.
+
+[clef.lead]
+caption: The same song as a jazz lead sheet in 31-edo — a division of the octave into 31 equal-width pieces — with MeloPresto's chord names.
+
+[clef.phone]
+caption: Below it, a phone held sideways plays along. La₋₁ is at the center of its screen in place of Re₀, shifting Re₀ up and left so that every note of the lead sheet — which are sharpward, rather than flatward — has a note-button. This tuning gives an excellent approximation of the 4:5:6:7 'barbershop seventh' chord. Using MeloPresto's electronic transposition, only 17 note-buttons are needed, per octave, to play all of the intervals of 31-edo that were used in the Meantone Era or in jazz today.
+
+[sus.tuning]
+caption: A tuning is one number: the width of the M5. The tuning slider, on the left, changes it.
+
+[sus.bar-one]
+caption: The same three notes in every bar: Do, Mi, So. First bar: 12-edo.
+
+[sus.bar-two]
+caption: Second bar: the slider at the bottom, 7-edo. Mi sinks, and so do the other scale dots.
+spoken: Second bar: the slider at the bottom, 7-edo. Here, Mi sinks, and so do the other scale dots.
+
+[sus.bar-three]
+caption: Third bar: the slider at the top, 5-edo. Mi rises to meet Fa.
+
+[sus.bar-four]
+caption: Fourth bar: 31-edo. Mi settles close to the 5/4 ratio-line, a just major third.
+spoken: Fourth bar: 31-edo. Mi settles close to the five to four ratio-line, a just major third.
+
+[sus.limits]
+caption: 31-edo lies within the tuning range of the 7-limit and 11-limit intervals, so the staff adds their ratio-lines in blue, because these are, arguably, some of the 'Blue Notes'.
+
+# Shows: the four bars at rest after the sentence; then the whole page plays again from the first bar, with the
+# tuning slider and the sound.
+[sus.listen-again]
+caption: Every bar is the same three notes: Do-Mi-So, the major triad on Do. But listen again to how its sound changes as the tuning slider moves.
+
+# Shows: the four bars at rest, at the last bar's tuning.
+[sus.tension]
+caption: In the last two bars, Mi is tuned almost as high as Fa, making the triad sound like a sus4 chord — a chord of tension. In the final bar, Mi comes back to rest as a pure major third, resolving the tension.
+spoken: In the last two bars, Mi is tuned almost as high as Fa, making the triad sound like a suss four chord — a chord of tension. In the final bar, Mi comes back to rest as a pure major third, resolving the tension.
+
+# Shows: after the sentence, the third and fourth bars play once more, the chord struck again at the third bar's
+# tuning, the slider moving to the fourth bar's.
+[sus.polyphonic-bend]
+caption: The polyphonic tuning bend — a unique feature of Dynamic Tonality, which is easy to control in MeloPresto — thus provides an entirely new method of controlling the fundamental element of tonality: harmonic tension and release.

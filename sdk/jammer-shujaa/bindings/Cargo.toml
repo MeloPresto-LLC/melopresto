@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Jim Plamondon
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "jammer-shujaa-bindings"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license = "Apache-2.0"
+workspace = "../../../Libraries/melo"
+[lib]
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+jammer-shujaa-core = {path="../core"}
+melo-api = {path="../../../Libraries/melo/crates/melo-api"}
+serde_json = "1"
+uniffi = "0.31.2"
+thiserror = "2"

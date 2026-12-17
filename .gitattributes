@@ -1,0 +1,30 @@
+* text=auto
+
+*.md text eol=lf
+*.toml text eol=lf
+*.rs text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.js text eol=lf
+*.ts text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.wav binary
+*.mp3 binary
+*.flac binary
+*.wasm binary
+*.zip binary
+*.app binary
+
+Libraries/melo/hosts/vst3/e2e/fixtures/*.mscz binary
+
+# Preserve the exact upstream notice bytes verified by sources.json.
+sdk/apps/jammer-shujaa/packaging/notices/graphics/*.txt -text -whitespace

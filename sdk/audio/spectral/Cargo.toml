@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 Jim Plamondon
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "melo-audio-spectral"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license = "Apache-2.0"
+description = "Spectral analysis and partial relocation for Dynamic Tonality, an SDK experiment that reads the Kernel only through melo-api."
+workspace = "../../../Libraries/melo"
+
+[dependencies]
+melo-api = { path = "../../../Libraries/melo/crates/melo-api" }
+realfft = "3.5.0"
+
+[dev-dependencies]
+serde_json = "1"
+
+[lib]
+path = "src/lib.rs"

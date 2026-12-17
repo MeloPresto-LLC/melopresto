@@ -1,0 +1,35 @@
+{
+  "schema": "melo-lesson-contracts/v2",
+  "traversal": {
+    "from": ["Fa", -2],
+    "to": ["Ti", 1],
+    "steps": [["M5", 1], ["M5", 1], ["M5", 1], ["M5", 1], ["M5", 1], ["M5", 1]]
+  },
+  "lessons": {
+    "FaTi_Diatonic_Traversal": {
+      "construction": {
+        "from": ["Fa", -2],
+        "to": ["Ti", 2],
+        "steps": [
+          ["M2", 1], ["M2", 1], ["M2", 1], ["m2", 1], ["M2", 1], ["M2", 1], ["m2", 1],
+          ["M2", 1], ["M2", 1], ["M2", 1], ["m2", 1], ["M2", 1], ["M2", 1], ["m2", 1],
+          ["M2", 1], ["M2", 1], ["M2", 1], ["m2", 1], ["M2", 1], ["M2", 1], ["m2", 1],
+          ["M2", 1], ["M2", 1], ["M2", 1], ["m2", 1], ["M2", 1], ["M2", 1], ["m2", 1],
+          ["M2", 1], ["M2", 1], ["M2", 1]
+        ]
+      },
+      "steps_from_each_tonic": 7
+    },
+    "FaTi_Interval_Traversal": {
+      "fans": [
+        {"tonic": "Fa", "intervals": ["M2", "M3", "M4", "M5", "M6", "M7"]},
+        {"tonic": "Do", "intervals": ["M2", "M3", "m4", "M5", "M6", "M7"]},
+        {"tonic": "So", "intervals": ["M2", "M3", "m4", "M5", "M6", "m7"]},
+        {"tonic": "Re", "intervals": ["M2", "m3", "m4", "M5", "M6", "m7"]},
+        {"tonic": "La", "intervals": ["M2", "m3", "m4", "M5", "m6", "m7"]},
+        {"tonic": "Mi", "intervals": ["m2", "m3", "m4", "M5", "m6", "m7"]},
+        {"tonic": "Ti", "intervals": ["m2", "m3", "m4", "m5", "m6", "m7"]}
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+    "schema_version": "melo-realtime-export/v1",
+    "rows": [
+        {
+            "id": "REC-0001",
+            "domain": "midi1",
+            "subject": "n1_projection",
+            "claim_class": "derived",
+            "decision_state": "n/a",
+            "evidence_state": "verified",
+            "code_status": "latent",
+            "statement": "N1 = 62 + 12*nPer + 7*nGen, projected into the 7-bit note-number space.",
+            "value": "62 + 12*nPer + 7*nGen",
+            "units": "MIDI note number",
+            "valid_range": "0-127",
+            "load_bearing": true,
+            "contested": false,
+            "confidence": "high",
+            "source": [
+                "SRC-KERNEL-01",
+                "SRC-STD-01"
+            ],
+            "alternatives": [],
+            "consumers": [
+                "OutputMode"
+            ],
+            "test_ids": [
+                "VEC-0001"
+            ],
+            "notes": "Fixture."
+        }
+    ]
+}

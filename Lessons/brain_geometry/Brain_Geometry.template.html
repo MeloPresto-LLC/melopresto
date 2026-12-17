@@ -1,0 +1,272 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Jim Plamondon
+SPDX-License-Identifier: Apache-2.0
+Lessons/brain_geometry/Brain_Geometry.html is a GENERATED FILE (GEN-001, GEN-002). Source of truth:
+  Lessons/brain_geometry/Brain_Geometry.template.html   (this page, with one JSON placeholder)
+  Lessons/brain_geometry/captions.txt                   (every sentence and every word drawn in a picture)
+  Lessons/brain_geometry/build_brain_geometry.py        (the checks; embeds the Kernel facts and the video)
+  Lessons/brain_geometry/prepare_video.py               (the chunk of the tonal-map video, ipanema_chunk.mp4)
+  tools/jammer_lessons_export                           (every Kernel fact on the page, through melo-api)
+Rebuild: python3 Lessons/brain_geometry/build_brain_geometry.py
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeloPresto: the geometry the brain uses (draft)</title>
+<style>
+  :root { --page: #fbf8f1; --ink: #2b1a14; --muted: #6b5a4c; --rule: #d9cdb8; --control: #efe6d3;
+          --bone: #F6EFE2; --rosewood: #4A2220; --brass: #C9A44C; --bone-edge: #8f6f3e; --rosewood-edge: #2c1211; --shift: #7A1720; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: var(--ink); }
+  body { font-family: Helvetica, Arial, sans-serif; line-height: 1.4; }
+  /* The whole page stands on one screen, a phone's included: the picture takes the height the words leave it. */
+  main { max-width: 1280px; margin: 0 auto; padding: clamp(6px, 2vmin, 16px); }
+  h1 { font-size: clamp(0.95rem, 3.4vmin, 1.3rem); margin: 0 0 clamp(2px, 1vmin, 8px); }
+  .stage { position: relative; margin: 0 auto; width: min(100%, calc((100dvh - var(--words, 200px)) * var(--aspect, 1.5))); }
+  svg#stage { display: block; width: 100%; height: auto; background: #ffffff; border-radius: 12px; border: 1px solid var(--rule); }
+  /* The video stands over the picture, in the frame the picture leaves for it. */
+  video#clip { position: absolute; display: block; background: #000; border-radius: 6px; transition: opacity 450ms ease-in-out; }
+  #credit { position: absolute; margin: 0; text-align: center; line-height: 1.25; color: var(--muted); transition: opacity 450ms ease-in-out; }
+  #credit a { color: var(--shift); }
+  .still video#clip, .playing video#clip, .still #credit, .playing #credit { transition: none; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: clamp(4px, 1.4vmin, 10px) 0; }
+  button { font: inherit; color: var(--ink); background: var(--control); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 14px; min-height: 44px; cursor: pointer; }
+  button.main { font-weight: 700; min-width: 5.5em; }
+  #count { color: var(--muted); min-width: 6.5em; text-align: center; }
+  #note { min-height: 1.2em; font-size: clamp(0.7rem, 2.4vmin, 0.85rem); color: var(--muted); margin: 0; }
+  #caption { min-height: 2.8em; font-size: clamp(0.9rem, 3.2vmin, 1.05rem); line-height: 1.3; margin: 2px 0; }
+  .scene { transition: opacity 450ms ease-in-out; }
+  .still .scene, .playing #scene-tonnetz { transition: none; }
+  .serif { font-family: Georgia, "Times New Roman", serif; }
+  .note-name { text-anchor: middle; dominant-baseline: central; pointer-events: none; font-weight: 700; font-size: 11px; }
+  .triad-name { font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: var(--rosewood); stroke: var(--bone); stroke-width: 2.4px; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
+  .legend text { font-size: 17px; font-weight: 600; dominant-baseline: central; fill: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <div class="stage" id="frame">
+    <svg id="stage" role="img" aria-label="The geometry the brain uses" viewBox="0 0 1000 660">
+      <g id="scene-paper" class="scene"></g>
+      <g id="scene-head" class="scene"></g>
+      <g id="scene-tonnetz" class="scene"></g>
+    </svg>
+    <video id="clip" playsinline preload="auto"></video>
+    <p id="credit"></p>
+  </div>
+  <div class="controls">
+    <button id="play" class="main" type="button">Play</button>
+    <button id="previous" type="button">Previous</button>
+    <span id="count"></span>
+    <button id="next" type="button">Next</button>
+    <button id="replay" type="button">Start again</button>
+  </div>
+  <p id="caption"></p>
+  <p id="note"></p>
+</main>
+<script>
+"use strict";
+const FACTS = __FACTS_JSON__;
+const NS = "http://www.w3.org/2000/svg";
+const el = (name, attrs, parent) => { const node = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v); if (parent) parent.appendChild(node); return node; };
+const text = (parent, attrs, words) => { const node = el("text", attrs, parent); node.textContent = words; return node; };
+const svg = document.getElementById("stage"), VIEW = { width: 1000, height: 660 };
+const L = FACTS.labels, STEPS = FACTS.steps, V = FACTS.video, TIME = FACTS.timing;
+const clamp = x => Math.min(1, Math.max(0, x)), ease = x => { x = clamp(x); return x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2; };
+document.getElementById("title").textContent = FACTS.title;
+const fit = () => { document.getElementById("credit").style.fontSize = `${Math.max(7, svg.getBoundingClientRect().width * 0.019).toFixed(1)}px`; document.documentElement.style.setProperty("--aspect", (VIEW.width / VIEW.height).toFixed(4)); document.documentElement.style.setProperty("--words", (document.querySelector("main").offsetHeight - svg.getBoundingClientRect().height + 2) + "px"); };
+// Words that must fit a width: split at spaces into lines of at most `most` characters.
+const lines = (words, most) => words.split(" ").reduce((out, word) => { const last = out[out.length - 1]; if (last && (last + " " + word).length <= most) out[out.length - 1] = last + " " + word; else out.push(word); return out; }, []);
+
+// ==== The paper, typeset ===============================================================================================
+{
+  const g = document.getElementById("scene-paper");
+  el("rect", { x: 170, y: 60, width: 660, height: 540, rx: 6, fill: "#fffdf8", stroke: "#cbbfa9", "stroke-width": 2 }, g);
+  text(g, { x: 500, y: 128, "text-anchor": "middle", "font-size": 30, "letter-spacing": 6, class: "serif", "font-weight": 700, fill: "#7a1720" }, L["paper-journal"].split(",")[0].toUpperCase());
+  el("line", { x1: 230, y1: 152, x2: 770, y2: 152, stroke: "#cbbfa9", "stroke-width": 2 }, g);
+  const title = lines(L["paper-title"], 30);
+  title.forEach((line, i) => text(g, { x: 500, y: 222 + i * 50, "text-anchor": "middle", "font-size": 40, "font-weight": 700, class: "serif paper-title" }, line));
+  const authors = lines(L["paper-authors"], 46), top = 222 + title.length * 50 + 30;
+  authors.forEach((line, i) => text(g, { x: 500, y: top + i * 34, "text-anchor": "middle", "font-size": 25, class: "serif paper-authors" }, line));
+  text(g, { x: 500, y: top + authors.length * 34 + 44, "text-anchor": "middle", "font-size": 22, "font-style": "italic", fill: "#4d3d30", class: "serif paper-journal" }, L["paper-journal"]);
+}
+
+// ==== A head from the side, the marked area at the front of the brain ==================================================
+const headMark = (() => {
+  const g = el("g", { transform: "translate(290, 100) scale(1.32)" }, document.getElementById("scene-head"));
+  const line = { fill: "none", stroke: "#2b1a14", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round" };
+  el("path", { ...line, d: "M300 385 C300 340 330 300 335 240 C345 150 280 70 190 70 C130 70 95 105 90 150 C88 170 85 180 80 190 L62 232 C60 238 62 242 70 244 L74 252 C70 256 70 262 76 264 C71 268 71 274 78 278 C76 290 78 300 92 306 C110 312 140 300 160 300 C175 330 180 360 178 385" }, g);
+  el("ellipse", { ...line, cx: 238, cy: 205, rx: 15, ry: 26, id: "ear" }, g);
+  el("path", { ...line, "stroke-width": 2, d: "M233 192 C243 196 243 212 234 218" }, g);
+  // The brain, and a few of its folds.
+  el("path", { ...line, stroke: "#8a6f5a", "stroke-width": 2.4, d: "M112 168 C105 112 160 86 210 88 C270 90 316 140 310 205 C306 240 282 252 252 248 C226 262 190 252 176 240 C150 246 118 226 112 168 Z" }, g);
+  for (const d of ["M150 110 C165 125 160 145 175 160", "M205 95 C200 125 215 140 205 170", "M255 110 C245 135 262 150 250 180", "M290 160 C270 170 275 190 255 200", "M180 200 C200 215 225 210 240 225", "M130 200 C145 195 150 215 165 215"]) el("path", { ...line, stroke: "#b09a86", "stroke-width": 1.8, d }, g);
+  const mark = el("ellipse", { cx: 134, cy: 140, rx: 23, ry: 17, fill: "#c62a26", "fill-opacity": 0.55, stroke: "#c62a26", "stroke-width": 2.5, id: "brain-mark" }, g);
+  const label = el("g", { id: "brain-label" }, document.getElementById("scene-head"));
+  el("line", { x1: 456, y1: 268, x2: 360, y2: 128, stroke: "#c62a26", "stroke-width": 2 }, label);
+  text(label, { x: 150, y: 112, "text-anchor": "start", "font-size": 24, fill: "#7a1720", "font-weight": 700 }, L["brain-area"]);
+  return { mark, label };
+})();
+
+// ==== The video =========================================================================================================
+// It stands in the middle of the picture at its own shape, as large as the picture allows.
+const clip = document.getElementById("clip"), frame = document.getElementById("frame");
+const BOX = (() => { const h = 560, w = h * V.width / V.height; return { x: (VIEW.width - w) / 2, y: 22, w, h }; })();
+Object.assign(clip.style, { left: `${100 * BOX.x / VIEW.width}%`, top: `${100 * BOX.y / VIEW.height}%`, width: `${100 * BOX.w / VIEW.width}%`, height: `${100 * BOX.h / VIEW.height}%` });
+clip.src = V.src;
+// The credit, under the video: its link opens the video's own page in a new tab.
+const credit = document.getElementById("credit");
+{
+  const words = L["video-credit"], link = L["video-credit-link"], at = words.indexOf(link);
+  const a = document.createElement("a");
+  Object.assign(a, { href: V.page, target: "_blank", rel: "noopener", textContent: link });
+  credit.append(words.slice(0, at), a, words.slice(at + link.length));
+  Object.assign(credit.style, { left: "4%", width: "92%", top: `${100 * (BOX.y + BOX.h + 8) / VIEW.height}%` });
+}
+
+// ==== MeloPresto's tonnetz, every triad named ============================================================================
+// As the first lessons draw it: the wider button-field on its brass ground, the Re[Odd] note-buttons almost invisible,
+// the Re[Even] note-buttons joined by M5, M3 and m3 edges, each triangle tinted by the diatonic collection of its triad
+// and named with the Kernel's name for it, and a legend of the edges and the collections.
+// The legend names the collections in the order the tonnetz shows them, from left to right: the Parallel Minor Notes,
+// the White Notes, then the Parallel Major Notes (owner, 2026-11-27).
+const LEGEND_ORDER = ["Parallel Minor Notes", "White Notes", "Parallel Major Notes"];
+const inLegendOrder = collections => { for (const c of collections) if (!LEGEND_ORDER.includes(c.name)) throw new Error(`the legend has no place for ${c.name}`); return [...collections].sort((a, b) => LEGEND_ORDER.indexOf(a.name) - LEGEND_ORDER.indexOf(b.name)); };
+const TINT = { "White Notes": "#FBF6EC", "Parallel Minor Notes": "#9DB9DF", "Parallel Major Notes": "#E7A27F" };
+const EDGE_COLOUR = { M5: "#c62a26", M3: "#2456c0", m3: "#21823f" };
+{
+  const T = FACTS.tonnetz, g = document.getElementById("scene-tonnetz");
+  const xs = T.cells.flatMap(c => c.outline.map(v => v[0])), ys = T.cells.flatMap(c => c.outline.map(v => v[1]));
+  const box = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  const k = Math.min(960 / (box.x1 - box.x0 + 16), 540 / (box.y1 - box.y0 + 16));
+  const world = el("g", { transform: `translate(${500 - k * (box.x0 + box.x1) / 2}, ${290 - k * (box.y0 + box.y1) / 2}) scale(${k})` }, g);
+  el("rect", { x: box.x0 - 8, y: box.y0 - 8, width: box.x1 - box.x0 + 16, height: box.y1 - box.y0 + 16, rx: 10, fill: "var(--brass)" }, world);
+  const at = new Map(T.cells.map(c => [c.label, c]));
+  const triangles = el("g", { id: "triangles" }, world), edges = el("g", { id: "edges" }, world), buttons = el("g", { id: "buttons" }, world), names = el("g", { id: "triad-names" }, world);
+  for (const t of T.triangles) {
+    const nodes = t.nodes.map(l => at.get(l));
+    el("polygon", { class: "triangle", "data-name": t.name, "data-collection": t.collection, points: nodes.map(c => `${c.x},${c.y}`).join(" "), fill: TINT[t.collection], "fill-opacity": 0.82 }, triangles);
+    // The name stands on the line from the triangle's apex to the middle of its base, clear of the apex note-button.
+    const major = t.quality === "major", apex = major ? nodes[2] : nodes[0], base = major ? [nodes[0], nodes[1]] : [nodes[1], nodes[2]];
+    const bx = (base[0].x + base[1].x) / 2, by = base[0].y, s = 0.76;
+    text(names, { class: "triad-name", "data-name": t.name, "data-collection": t.collection, x: (apex.x + s * (bx - apex.x)).toFixed(2), y: (apex.y + s * (by - apex.y)).toFixed(2) }, t.name);
+  }
+  for (const e of T.edges) el("line", { class: "edge", "data-interval": e.interval, x1: at.get(e.from).x, y1: at.get(e.from).y, x2: at.get(e.to).x, y2: at.get(e.to).y, stroke: EDGE_COLOUR[e.interval], "stroke-width": 2.2, "stroke-linecap": "round" }, edges);
+  for (const c of T.cells) {
+    const b = el("g", { class: "note-button", "data-label": c.label, opacity: c.even ? 1 : 0.13 }, buttons);
+    el("polygon", { points: c.outline.map(v => v.join(",")).join(" "), fill: c.white ? "var(--bone)" : "var(--rosewood)", stroke: c.white ? "var(--bone-edge)" : "var(--rosewood-edge)", "stroke-width": 1 }, b);
+    if (c.even) text(b, { class: "note-name", x: c.x, y: c.y, fill: c.white ? "#2b1a14" : "#f6efe2" }, c.name);
+  }
+  // The legend, under the button-field.
+  const legend = el("g", { class: "legend", id: "tonnetz-legend" }, g);
+  Object.keys(EDGE_COLOUR).forEach((interval, i) => { const x = 40 + i * 90; el("line", { x1: x, y1: 610, x2: x + 30, y2: 610, stroke: EDGE_COLOUR[interval], "stroke-width": 4, "stroke-linecap": "round" }, legend); text(legend, { x: x + 38, y: 610 }, interval); });
+  inLegendOrder(T.collections).forEach((collection, i) => { const x = 330 + i * 225; el("rect", { x, y: 600, width: 30, height: 20, rx: 3, fill: TINT[collection.name], "fill-opacity": 0.82, stroke: "var(--muted)", "stroke-width": 0.8, class: "legend-collection", "data-collection": collection.name }, legend); text(legend, { x: x + 38, y: 610 }, collection.name); });
+}
+
+// ==== Steps =============================================================================================================
+// Each step draws a moment `t` seconds into it. Play runs the whole page by itself, spoken: on entering a
+// step its caption shows and its narration (the owner's voice, cloned) starts; the step lasts as long as its narration
+// and 0.6 s, or as long as its motion, whichever is longer. At [why.ipanema] the narration is spoken over the playing
+// video, whose sound dips under it and comes back when it ends; [why.tonnetz] is spoken during the cross-fade, the
+// video's sound dipped under it as it fades; [why.so] is spoken with the tonnetz whole. A step whose recording is
+// missing (a draft) lasts its reading time (about three words a second).
+const scene = id => document.getElementById(id);
+const VOICE = FACTS.narration, DIP = 0.25, RAMP = 0.4, AFTER = 0.6;
+const voices = new Map(STEPS.map(s => { if (!VOICE[s.key]) return [s.key, null]; const a = new Audio(); a.preload = "auto"; a.src = VOICE[s.key].src; a.load(); return [s.key, a]; }));
+const LOG = [];
+// While the page plays, the video's sound follows the voice itself: dipped while it is heard, back up after it ends
+// (voiceDone: the step's time when it ended).
+let voiceDone = null, live = false;
+const now = () => performance.now() / 1000;
+for (const [key, a] of voices) if (a) { a.addEventListener("playing", () => LOG.push({ what: "voice-start", key, at: now() })); a.addEventListener("ended", () => { LOG.push({ what: "voice-end", key, at: now() }); voiceDone = clock; }); }
+const spoken = k => VOICE[STEPS[k].key] ? VOICE[STEPS[k].key].seconds : 0;
+const heard = k => !live || !spoken(k) ? spoken(k) : speaking() ? Infinity : voiceDone ?? spoken(k);
+// How loud the video's own sound is at `t` seconds into a step whose narration lasts `s` seconds: dipped to DIP while
+// the voice speaks, back to full over RAMP seconds after it.
+const under = (t, s) => s > 0 ? DIP + (1 - DIP) * clamp((t - s) / RAMP) : 1;
+function shown(parts) {
+  for (const id of ["scene-paper", "scene-head", "scene-tonnetz"]) { const o = parts[id] || 0; scene(id).style.opacity = o; scene(id).style.visibility = o > 0 ? "visible" : "hidden"; }
+  const v = parts.video || 0;
+  // The credit stands where the tonnetz's legend comes in: it fades out in the first half of the video's fade, and the
+  // legend fades in during the second half, so that the two never stand together.
+  const c = clamp(2 * v - 1), legend = clamp(1 - 2 * v);
+  clip.style.opacity = v; clip.style.visibility = v > 0 ? "visible" : "hidden";
+  credit.style.opacity = c; credit.style.visibility = c > 0 ? "visible" : "hidden";
+  document.getElementById("tonnetz-legend").style.opacity = parts["scene-tonnetz"] ? legend : 0;
+  // The sound falls with the picture, and dips under the narration.
+  clip.volume = clamp(v * (parts.under ?? 1));
+}
+const PLAN = [
+  // The paper stands for the first part of the step, then the head; the marked area and its name follow.
+  { motion: () => TIME.paper + 2, draw(t, len) { const paper = Math.max(TIME.paper, 0.45 * len), f = ease((t - paper) / 0.8); shown({ "scene-paper": 1 - f, "scene-head": f }); headMark.mark.style.opacity = 0.25 + 0.75 * ease((t - paper - 0.6) / 1); headMark.label.style.opacity = ease((t - paper - 1.2) / 1); }, video: null },
+  { motion: () => V.ipanema_seconds, fixed: true, draw(t) { shown({ video: 1, under: under(t, heard(1)) }); }, video: t => t },
+  { motion: () => TIME.fade, draw(t) { const f = clamp(t / TIME.fade); shown({ video: 1 - f, "scene-tonnetz": f, under: under(t, heard(2)) }); }, video: t => t <= TIME.fade ? V.ipanema_seconds + t : null },
+  { motion: () => 0, draw() { shown({ "scene-tonnetz": 1 }); }, video: null },
+];
+// How long each step stands: its narration and AFTER seconds or its motion; without a recording, its reading time.
+const reading = k => Math.max(PLAN[k].motion() + (PLAN[k].video ? 0 : 2.5), 3 + STEPS[k].caption.split(" ").length / 3);
+const lengthOf = k => PLAN[k].fixed ? PLAN[k].motion() : VOICE[STEPS[k].key] ? Math.max(spoken(k) + AFTER, PLAN[k].motion()) : reading(k);
+let step = 0, clock = 0, playing = false, frameId = null, began = 0;
+function hush() { for (const a of voices.values()) if (a && !a.paused) a.pause(); }
+function speak(k) {
+  hush();
+  const a = voices.get(STEPS[k].key);
+  if (!a) return;
+  a.currentTime = 0; a.volume = 1;
+  a.play().catch(() => {});
+}
+const speaking = () => [...voices.values()].some(a => a && !a.paused && !a.ended);
+// Keep the video at the step's time: running while the page plays, still otherwise.
+function videoAt(k, t, running) {
+  const want = PLAN[k].video ? Math.min(PLAN[k].video(t), V.seconds - 0.05) : null;
+  if (want === null) { if (!clip.paused) clip.pause(); return; }
+  if (Math.abs(clip.currentTime - want) > (running ? 0.35 : 0.02)) clip.currentTime = want;
+  if (running && clip.paused) clip.play().catch(() => { clip.muted = true; clip.play().catch(() => {}); });
+  if (!running && !clip.paused) clip.pause();
+}
+function draw(k, t, running = false) {
+  step = k; clock = t; live = running;
+  PLAN[k].draw(t, lengthOf(k)); videoAt(k, t, running);
+  // A caption may mark words in bold with ** and **: they are drawn as <strong>; every other character is text.
+  const cap = document.getElementById("caption"); cap.textContent = "";
+  STEPS[k].caption.split("**").forEach((part, i) => { if (!part) return; if (i % 2) { const b = document.createElement("strong"); b.textContent = part; cap.appendChild(b); } else cap.appendChild(document.createTextNode(part)); });
+  document.getElementById("count").textContent = `Step ${k + 1} of ${PLAN.length}`;
+  svg.dataset.step = STEPS[k].key; svg.dataset.t = t;
+}
+function enter(k) { voiceDone = null; began = performance.now(); LOG.push({ what: "step", key: STEPS[k].key, at: now() }); draw(k, 0, true); speak(k); }
+function run(k) {
+  if (frameId) cancelAnimationFrame(frameId);
+  document.body.classList.remove("still"); document.body.classList.add("playing");
+  playing = true; document.getElementById("play").textContent = "Pause";
+  enter(k);
+  const tick = () => {
+    if (!playing) return;
+    const t = (performance.now() - began) / 1000, len = lengthOf(step);
+    // A step moves on when its time is over and its narration has ended.
+    if (t < len || speaking()) { draw(step, Math.min(t, len), true); frameId = requestAnimationFrame(tick); return; }
+    if (step < PLAN.length - 1) { enter(step + 1); frameId = requestAnimationFrame(tick); return; }
+    LOG.push({ what: "end", at: now() }); stop();
+  };
+  frameId = requestAnimationFrame(tick);
+}
+function stop() { if (frameId) cancelAnimationFrame(frameId); frameId = null; playing = false; hush(); clip.pause(); document.getElementById("play").textContent = "Play"; }
+// Previous, Next and Start again stop any sound; while the page plays, it plays on from the step they move to.
+const go = k => { const was = playing; stop(); if (was) run(k); else draw(k, 0); };
+document.getElementById("play").addEventListener("click", () => { if (playing) stop(); else run(step === PLAN.length - 1 && clock >= lengthOf(step) - 0.01 ? 0 : step); });
+document.getElementById("next").addEventListener("click", () => go(Math.min(step + 1, PLAN.length - 1)));
+document.getElementById("previous").addEventListener("click", () => go(Math.max(step - 1, 0)));
+document.getElementById("replay").addEventListener("click", () => { stop(); draw(0, 0); });
+document.getElementById("note").textContent = L["narration-note"];
+draw(0, 0);
+fit(); addEventListener("resize", fit);
+window.BRAIN = { facts: { ...FACTS, video: { ...V, src: undefined }, narration: Object.fromEntries(Object.entries(VOICE).map(([k, v]) => [k, { seconds: v.seconds, recording: v.recording }])) },
+  lengthOf, reading, motion: k => PLAN[k].motion(), fit, log: LOG, under, DIP, speaking, voices,
+  sample: () => ({ at: now(), step: STEPS[step].key, t: clock, playing, voice: speaking(), voices: [...voices.entries()].filter(([, a]) => a && !a.paused && !a.ended).map(([k]) => k),
+    video: !clip.paused && Number(clip.style.opacity) > 0, videoVolume: clip.muted ? 0 : clip.volume * (clip.paused ? 0 : 1), moving: clock < PLAN[step].motion() }),
+  still: (k, t) => { stop(); document.body.classList.add("still"); document.body.classList.remove("playing"); draw(k, t); } };
+</script>
+</body>
+</html>

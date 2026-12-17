@@ -1,0 +1,11 @@
+{
+ "use": "What Diatonic_Set_Theory.html must show, from the owner's text of 2026-11-28 and the Re-centred well-formed scales of GitHub/melo-papers/Papers/theory/Theory.md section 5.5 (each a band of consecutive note-classes on the M5 line, centred on Re). build_diatonic_set_theory.py checks it against the Kernel and stops on a difference; verify_diatonic_set_theory.js checks the page against it. The page's scene cannot change it.",
+ "field": {"note_classes": [-10, 10], "rows": [-4, 5], "first_rows": [-4, 4]},
+ "scales": [
+  {"label": "Pentatonic", "rows": [-4, -3], "note_classes": [-2, 2], "owner_notes": ["So₁", "La₁", "Do₂", "Re₂", "Mi₂"]},
+  {"label": "Diatonic", "rows": [-2, -1], "note_classes": [-3, 3], "is": "the White Notes"},
+  {"label": "Chromatic", "rows": [0, 1], "note_classes": [-6, 6], "is": "both chromatic scales, with both Si and Le", "holds": ["Si", "Le"]},
+  {"label": "17 notes", "rows": [2, 3], "note_classes": [-8, 8]},
+  {"label": "19 notes", "rows": [4, 5], "note_classes": [-9, 9], "added_row": 5}
+ ]
+}

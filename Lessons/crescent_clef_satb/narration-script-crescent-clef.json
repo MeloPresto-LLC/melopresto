@@ -1,0 +1,74 @@
+{
+ "generated_by": "Lessons/introduction_narration/make_narration_scripts.py",
+ "use": "Edit captions.txt, not this file. 'text' is the caption; 'speak' is the sentence the voice says; 'recording' names its file in narration/.",
+ "pronunciations": {
+  "MeloPresto": "Mellow Presto",
+  "MeloSinger": "Mellow Singer",
+  "solfa": "sol-fah",
+  "diatonic": "dye-atonic",
+  "tonnetz": "tawn-etz",
+  "Petr": "Peter",
+  "SATB": "S A T B",
+  "Euler": "Oiler",
+  "Clough": "Cluff",
+  "Guido": "Gwee-doh",
+  "d'Arezzo": "dee-aRET-zoh",
+  "Majapahit": "Mah-jah-pah-hit",
+  "gyil": "Jill",
+  "roneat": "ROH-nee-aht",
+  "timbila": "tim-BEE-lah",
+  "Birifor": "Beery-for",
+  "meantone": "mean-tone"
+ },
+ "beats": [
+  {
+   "id": "crescent_clef_satb-narration-script-crescent-clef-01",
+   "key": "clef.stack",
+   "text": "Happy Birthday to You in four parts, on a single, continuous, multi-octave stack of MeloPresto staves. Every octave uses the same crescent clef. A pitch-name next to the diamond-shaped tonic indicator shows the pitch of the tonic.",
+   "speak": "Happy Birthday to You in four parts, on a single, continuous, multi-octave stack of Mellow Presto staves. Every octave uses the same crescent clef. A pitch-name next to the diamond-shaped tonic indicator shows the pitch of the tonic.",
+   "recording": "46a44a911031"
+  },
+  {
+   "id": "crescent_clef_satb-narration-script-crescent-clef-02",
+   "key": "clef.soprano",
+   "text": "Lift the soprano part onto a staff of its own. Its clef is the same crescent clef, cut to the soprano's notes.",
+   "speak": "Lift the soprano part onto a staff of its own. Its clef is the same crescent clef, cut to the soprano's notes.",
+   "recording": "22527ffd3632"
+  },
+  {
+   "id": "crescent_clef_satb-narration-script-crescent-clef-03",
+   "key": "clef.alto",
+   "text": "Lift the alto part onto a staff of its own. Its clef is the same crescent clef, cut to the alto's notes.",
+   "speak": "Lift the alto part onto a staff of its own. Its clef is the same crescent clef, cut to the alto's notes.",
+   "recording": "622cb00f7982"
+  },
+  {
+   "id": "crescent_clef_satb-narration-script-crescent-clef-04",
+   "key": "clef.tenor",
+   "text": "Lift the tenor part from the bass. The result is MeloPresto's open SATB system. One clef symbol serves all four.",
+   "speak": "Lift the tenor part from the bass. The result is Mellow Presto's open S A T B system. One clef symbol serves all four.",
+   "recording": "4882cffdb3cd"
+  },
+  {
+   "id": "crescent_clef_satb-narration-script-crescent-clef-05",
+   "key": "clef.sung",
+   "text": "MeloSinger sings the four parts in tonic solfa.",
+   "speak": "Mellow Singer sings the four parts in tonic sol-fah.",
+   "recording": "d381ee961870"
+  },
+  {
+   "id": "crescent_clef_satb-narration-script-crescent-clef-06",
+   "key": "clef.lead",
+   "text": "The same song as a jazz lead sheet in 31-edo — a division of the octave into 31 equal-width pieces — with MeloPresto's chord names.",
+   "speak": "The same song as a jazz lead sheet in thirty-one E D O — a division of the octave into 31 equal-width pieces — with Mellow Presto's chord names.",
+   "recording": "2aaff0d53bb0"
+  },
+  {
+   "id": "crescent_clef_satb-narration-script-crescent-clef-07",
+   "key": "clef.phone",
+   "text": "Below it, a phone held sideways plays along. La₋₁ is at the center of its screen in place of Re₀, shifting Re₀ up and left so that every note of the lead sheet — which are sharpward, rather than flatward — has a note-button. This tuning gives an excellent approximation of the 4:5:6:7 'barbershop seventh' chord. Using MeloPresto's electronic transposition, only 17 note-buttons are needed, per octave, to play all of the intervals of 31-edo that were used in the Meantone Era or in jazz today.",
+   "speak": "Below it, a phone held sideways plays along. Lah minus one is at the center of its screen in place of Ray zero, shifting Ray zero up and left so that every note of the lead sheet — which are sharpward, rather than flatward — has a note-button. This tuning gives an excellent approximation of the 4:5:6:7 'barbershop seventh' chord. Using Mellow Presto's electronic transposition, only 17 note-buttons are needed, per octave, to play all of the intervals of thirty-one E D O that were used in the Mean-tone Era or in jazz today.",
+   "recording": "415a6a1181aa"
+  }
+ ]
+}

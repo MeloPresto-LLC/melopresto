@@ -1,0 +1,24 @@
+{
+  "coordinates": {
+    "androidx.activity:activity-compose": "Apache-2.0",
+    "androidx.core:core": "Apache-2.0",
+    "androidx.compose:compose-bom": "Apache-2.0",
+    "androidx.compose.foundation:foundation": "Apache-2.0",
+    "androidx.compose.material3:material3": "Apache-2.0",
+    "androidx.compose.ui:ui": "Apache-2.0",
+    "androidx.compose.ui:ui-graphics": "Apache-2.0",
+    "net.java.dev.jna:jna": "Apache-2.0 OR LGPL-2.1-or-later",
+    "org.java-websocket:Java-WebSocket": "MIT",
+    "org.jmdns:jmdns": "Apache-2.0",
+    "org.jetbrains.kotlin:kotlin-stdlib": "Apache-2.0",
+    "org.jetbrains.kotlin:kotlin-test": "Apache-2.0",
+    "org.jetbrains.kotlinx:kotlinx-coroutines-android": "Apache-2.0",
+    "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm": "Apache-2.0",
+    "org.jetbrains.kotlinx:kotlinx-serialization-json": "Apache-2.0",
+    "org.json:json": "JSON"
+  },
+  "aliases": {
+    "compose.*": "Apache-2.0",
+    "kotlin:test": "Apache-2.0"
+  }
+}

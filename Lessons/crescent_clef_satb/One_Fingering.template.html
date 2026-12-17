@@ -1,0 +1,307 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Jim Plamondon
+SPDX-License-Identifier: Apache-2.0
+Built by Lessons/crescent_clef_satb/build_tuning_page.py from MeloPresto Score's own exports. Do not edit the built page.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeloPresto: one fingering, a new kind of tension (draft)</title>
+<style>
+  :root { --page: #fbf8f1; --ink: #2b1a14; --rule: #d9cdb8; --control: #efe6d3; --knob: #7A1720; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: var(--ink); }
+  body { font-family: Helvetica, Arial, sans-serif; line-height: 1.4; }
+  /* The whole page stands on one screen, a phone's included: the picture takes the height the words leave it. */
+  main { max-width: 1280px; margin: 0 auto; padding: clamp(6px, 2vmin, 16px); }
+  h1 { font-size: clamp(0.95rem, 3.4vmin, 1.3rem); margin: 0 0 clamp(2px, 1vmin, 8px); }
+  svg { display: block; margin: 0 auto; width: min(100%, calc((100dvh - var(--words, 200px)) * var(--aspect, 3))); height: auto; background: #ffffff; border-radius: 12px; border: 1px solid var(--rule); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(4px, 1vmin, 8px); margin: clamp(4px, 1.4vmin, 10px) 0; }
+  button { font: inherit; color: var(--ink); background: var(--control); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 14px; min-height: 44px; cursor: pointer; }
+  button.main { font-weight: 700; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  #caption { min-height: 2.8em; font-size: clamp(0.9rem, 3.2vmin, 1.05rem); line-height: 1.3; margin: 2px 0; }
+  #note { min-height: 1.3em; font-size: clamp(0.72rem, 2.4vmin, 0.9rem); line-height: 1.25; color: #6b5a4c; margin: 0; }
+  @media (max-height: 520px), (max-width: 520px) { button { min-height: 36px; padding: 4px 10px; } }
+  #limit-lines polyline { transition: stroke-width 600ms ease-in-out; }
+  .ratio-name { font-size: 118px; font-weight: 700; dominant-baseline: central; opacity: 0; transition: opacity 600ms ease-in-out; }
+  .named .ratio-name { opacity: 1; }
+  .cover { fill: #ffffff; }
+  .slider-track { stroke: #647375; stroke-width: 26; stroke-linecap: round; }
+  .slider-mark { stroke: #647375; stroke-width: 16; }
+  .slider-name { font-size: 150px; font-weight: 700; dominant-baseline: central; fill: #25383d; }
+  .slider-title { font-size: 170px; font-weight: 800; dominant-baseline: central; fill: #25383d; }
+  .slider-readout { font-size: 150px; font-weight: 700; dominant-baseline: central; fill: #25383d; }
+  .slider-knob { fill: var(--knob); stroke: #fff; stroke-width: 16; }
+</style>
+</head>
+<body>
+<main>
+  <h1>MeloPresto™: one fingering, a new kind of tension (draft)</h1>
+  <svg id="stage" role="img" aria-label="Four bars of Do, Mi, So, each in another tuning, with a tuning slider at the left">
+__SVG__
+    <g id="slider"></g>
+    <g id="ratio-names"></g>
+  </svg>
+  <div class="controls">
+    <button id="play" class="main" type="button">Play</button>
+    <button id="previous" type="button">Previous</button>
+    <span id="where"></span>
+    <button id="next" type="button">Next</button>
+    <button id="replay" type="button">Start again</button>
+  </div>
+  <p id="caption"></p>
+  <p id="note"></p>
+</main>
+<script>
+"use strict";
+const FACTS = __FACTS_JSON__;
+const AUDIO = __AUDIO_JSON__;
+const NARRATION = __NARRATION_JSON__;   // the owner's recordings of the sentences, by caption key
+const NS = "http://www.w3.org/2000/svg";
+const el = (name, attrs, parent) => { const node = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v); if (parent) parent.appendChild(node); return node; };
+const svg = document.getElementById("stage");
+const bars = FACTS.bars, HOME = FACTS.home;
+// The picture is MeloPresto Score's page, cut to the staff, with room at the left for the tuning slider.
+const SLIDER_X = bars[0].left - 2900;
+const NAMES_X = bars[bars.length - 1].right + 150;
+const VIEW = { x: SLIDER_X - 500, y: FACTS.staff_top - 760, width: NAMES_X + 760 - (SLIDER_X - 500), height: FACTS.do_y - FACTS.staff_top + 1500 };
+svg.setAttribute("viewBox", `${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`);
+// The picture is as wide as the screen, or as tall as the words leave room for, whichever is smaller.
+const fit = () => { document.documentElement.style.setProperty("--aspect", (VIEW.width / VIEW.height).toFixed(4)); document.documentElement.style.setProperty("--words", (document.querySelector("main").offsetHeight - svg.getBoundingClientRect().height + 2) + "px"); };
+
+// ---- The tuning slider, on the left: one number, the width of the M5 ---------------------------------------------
+const slider = document.getElementById("slider");
+const widths = bars.map(b => b.generator_cents), lowest = Math.min(...widths), highest = Math.max(...widths);
+const sliderTop = FACTS.staff_top - 330, sliderBottom = FACTS.do_y + 330;
+const sy = g => sliderBottom - (g - lowest) / (highest - lowest) * (sliderBottom - sliderTop);
+el("text", { class: "slider-title", x: SLIDER_X - 330, y: sliderTop - 260 }, slider).textContent = "Tuning";
+el("line", { class: "slider-track", x1: SLIDER_X, y1: sliderTop, x2: SLIDER_X, y2: sliderBottom }, slider);
+for (const bar of [...bars].sort((p, q) => p.generator_cents - q.generator_cents)) {
+  el("line", { class: "slider-mark", "data-tuning": bar.name, x1: SLIDER_X - 60, y1: sy(bar.generator_cents), x2: SLIDER_X + 60, y2: sy(bar.generator_cents) }, slider);
+  el("text", { class: "slider-name", "data-tuning": bar.name, x: SLIDER_X + 130, y: sy(bar.generator_cents) }, slider).textContent = bar.name;
+}
+const knob = el("circle", { class: "slider-knob", cx: SLIDER_X, cy: sy(HOME), r: 80 }, slider);
+const readout = el("text", { class: "slider-readout", x: SLIDER_X - 330, y: sliderBottom + 300 }, slider);
+
+// ---- The time of the four bars -----------------------------------------------------------------------------------
+// The builder gives one path of the width of the M5 over time; the sound was made on the same path.
+// The first play of the four bars, when narrated, has a timeline of its own (FACTS.narrated): each bar's tuning
+// stands while its sentence is said. Every other play keeps the plain timeline.
+const TIME = FACTS.time, starts = TIME.starts, END = TIME.end, AFTER = 7, TOTAL = END + AFTER, REPLAY = FACTS.replay;
+const TOLD = FACTS.narrated || null;
+let T = TIME;   // the timeline being drawn
+function tuningAt(t, time = T) {
+  const end = time.end, at = Math.min(Math.max(t, 0), end) / time.step, i = Math.min(Math.floor(at), time.path.length - 2), g = time.path[i] + (time.path[i + 1] - time.path[i]) * (at - i);
+  const glide = time.glides.find(s => t > s.from && t < s.to);
+  return { g, at: glide ? null : Math.max(0, time.starts.findLastIndex(s => t >= s - 0.13)), sliding: !!glide };
+}
+// Every sentence is from captions.txt, by way of the builder.
+const SAID = FACTS.captions;
+const CAPTIONS = ["sus.bar-one", "sus.bar-two", "sus.bar-three", "sus.bar-four"].map(key => SAID[key]);
+const OPENING = SAID["sus.tuning"], CLOSING = SAID["sus.limits"];
+const LISTEN = SAID["sus.listen-again"], TENSION = SAID["sus.tension"], BEND = SAID["sus.polyphonic-bend"];
+
+// ---- The programme -------------------------------------------------------------------------------------------------
+// What Play does, in order: the sentence about the tuning slider; the four bars; then the sentences that follow, each
+// held for its reading time; the four bars again; and, last, the third and fourth bars once more, the chord struck
+// again at the third bar's tuning.
+// A "play" segment runs the timeline from `from` to `to` (seconds of the four bars) with its own sound; a "hold"
+// segment shows the bars at rest at `at`. This is the programme of a draft without narration, on reading time.
+const READING = [
+  { kind: "hold", at: -1, seconds: 6, caption: OPENING },
+  { kind: "play", sound: "full", from: 0, to: END, caption: null },
+  { kind: "hold", at: END, seconds: AFTER, caption: CLOSING },
+  { kind: "hold", at: END, seconds: 6, caption: LISTEN },
+  { kind: "play", sound: "full", from: 0, to: END, caption: LISTEN },
+  { kind: "hold", at: END, seconds: 9, caption: TENSION },
+  { kind: "hold", at: END, seconds: 9, caption: BEND },
+  { kind: "play", sound: "bars34", from: REPLAY.offset, to: REPLAY.offset + REPLAY.end, caption: BEND },
+];
+// With sound, the programme is narrated: the sentence about the tuning slider as Play is pressed; the four bars on
+// the narrated timeline, each bar's sentence said while its tuning stands, over the held chord; then each sentence
+// said in a hold of its own length (the sentence and 0.6 s). A play waits for its chord's release to die away
+// (FACTS.audible_end) before a sentence is said. The two replays keep the plain timeline and sound, unnarrated.
+const SPOKEN = FACTS.spoken || {}, TAIL = 0.6, hold = key => SPOKEN[key] + TAIL;
+const BAR_KEYS = ["sus.bar-one", "sus.bar-two", "sus.bar-three", "sus.bar-four"];
+const NARRATED = TOLD ? [
+  { kind: "hold", at: -1, seconds: hold("sus.tuning"), caption: OPENING, say: "sus.tuning" },
+  { kind: "play", sound: "narrated", time: TOLD, from: 0, to: TOLD.end, caption: null, bars: BAR_KEYS },
+  { kind: "hold", time: TOLD, at: TOLD.end, seconds: hold("sus.limits"), caption: CLOSING, say: "sus.limits" },
+  { kind: "hold", time: TOLD, at: TOLD.end, seconds: hold("sus.listen-again"), caption: LISTEN, say: "sus.listen-again" },
+  { kind: "play", sound: "full", from: 0, to: END, caption: LISTEN },
+  { kind: "hold", at: END, seconds: hold("sus.tension"), caption: TENSION, say: "sus.tension" },
+  { kind: "hold", at: END, seconds: hold("sus.polyphonic-bend"), caption: BEND, say: "sus.polyphonic-bend" },
+  { kind: "play", sound: "bars34", from: REPLAY.offset, to: REPLAY.offset + REPLAY.end, caption: BEND },
+] : null;
+let PROGRAMME = READING;
+
+// ---- The steps -----------------------------------------------------------------------------------------------------
+// One step for each narrated sentence, in order; a replay of the bars that no sentence is said over belongs to the
+// step of the sentence before it. A step begins in a segment of the programme (both programmes have the same
+// segments); a bar's step begins as that bar's sentence begins (its time's `said`), within the four bars.
+const STEPS = [
+  { seg: 0, say: "sus.tuning" },
+  ...BAR_KEYS.map((say, bar) => ({ seg: 1, bar, say })),
+  { seg: 2, say: "sus.limits" }, { seg: 3, say: "sus.listen-again" }, { seg: 5, say: "sus.tension" }, { seg: 6, say: "sus.polyphonic-bend" },
+];
+// Where step i begins in a programme: its segment, the timeline drawn, the time drawn, and how far into the segment's
+// sound (seconds) a play from that step starts.
+function stepStart(i, programme) {
+  const st = STEPS[i], s = programme[st.seg], time = s.time || TIME;
+  if (st.bar == null) return { seg: st.seg, time, at: s.kind === "play" ? s.from : s.at, offset: 0 };
+  return { seg: st.seg, time, at: time.said[st.bar], offset: time.said[st.bar] - s.from };
+}
+// The step a play is at: in the four bars, the bar whose sentence has begun (before the first, the step before them).
+function stepAt(seg, t) {
+  if (seg === STEPS.find(st => st.bar != null).seg) { const k = T.said.findLastIndex(s => t >= s); return k < 0 ? STEPS.findIndex(st => st.bar != null) - 1 : STEPS.findIndex(st => st.bar === k); }
+  return STEPS.findLastIndex(st => st.seg <= seg);
+}
+
+// The ratio-lines that only the last bar has, named at the right in two columns: the 7-limit, then the 11-limit.
+const ratioNames = document.getElementById("ratio-names");
+for (const line of FACTS.limit_lines) {
+  const text = el("text", { class: "ratio-name", "data-ratio": line.ratio, x: NAMES_X + (line.limit === 7 ? 0 : 330), y: line.y, fill: line.stroke }, ratioNames);
+  text.textContent = line.ratio;
+}
+const limitLines = [...document.querySelectorAll("#limit-lines polyline")], plainWidth = limitLines.map(line => Number(line.getAttribute("stroke-width")) || 1);
+
+// ---- Drawing one moment ------------------------------------------------------------------------------------------
+const restHeads = new Map([...svg.querySelectorAll(".rest-head")].map(g => [g.dataset.tuning, g]));
+const movers = [...svg.querySelectorAll(".moving")];
+const heightOf = (name, g) => 1200 * FACTS.classes[name][0] + g * FACTS.classes[name][1];
+let now = -1, reference = false;
+function draw(t, caption = null) {
+  now = t;
+  const starts = T.starts, END = T.end;
+  const started = t >= 0, state = tuningAt(Math.max(0, t)), bar = started ? Math.max(0, starts.findLastIndex(s => t >= s)) : -1, closing = !reference && t >= END;
+  // The sentence of a bar is shown from the moment it is said: on the narrated timeline the first bar's waits for the strike to drop.
+  const told = started ? T.said.findLastIndex(s => t >= s) : -1;
+  // The scale dots and their names: Score's own drawing of the tuning at rest; between tunings, the 12-edo dots
+  // moved to the heights of the slider's width of the M5.
+  for (const [name, node] of restHeads) node.style.opacity = !state.sliding && bars[state.at].name === name ? 1 : 0;
+  document.getElementById("moving-head").style.opacity = state.sliding ? 1 : 0;
+  for (const node of movers) {
+    node.setAttribute("transform", `translate(0, ${(-(heightOf(node.dataset.class, state.g) - heightOf(node.dataset.class, HOME)) * FACTS.per_cent).toFixed(3)})`);
+    // A scale dot is drawn only within the staff's frame, as MeloPresto Score draws it.
+    // MeloPresto Score draws a scale dot whose centre is no more than half a dot (50 cents) above the frame's top line.
+    node.style.opacity = FACTS.do_y - heightOf(node.dataset.class, state.g) * FACTS.per_cent >= FACTS.staff_top - 50 * FACTS.per_cent ? 1 : 0;
+  }
+  knob.setAttribute("cy", sy(state.g).toFixed(2));
+  readout.textContent = `M5 = ${state.g.toFixed(1)}¢`;
+  // A bar is shown plainly from the moment it sounds; its "M5=" label appears with it.
+  for (const cover of svg.querySelectorAll(".cover")) cover.style.opacity = reference || Number(cover.dataset.bar) <= bar ? 0 : 0.82;
+  for (const label of svg.querySelectorAll(".bar-label")) label.style.opacity = !reference && Number(label.dataset.bar) <= bar ? 1 : 0;
+  document.getElementById("score-label").style.opacity = reference ? 1 : 0;
+  slider.style.opacity = reference ? 0 : 1;
+  // Once the last bar has sounded, the ratio-lines its tuning adds are drawn heavier and named.
+  limitLines.forEach((line, i) => line.setAttribute("stroke-width", closing ? plainWidth[i] * 2.6 : plainWidth[i]));
+  ratioNames.classList.toggle("named", closing);
+  document.getElementById("caption").textContent = caption !== null ? caption : told < 0 ? OPENING : closing ? CLOSING : CAPTIONS[told];
+  svg.dataset.bar = bar; svg.dataset.sliding = state.sliding ? "1" : "0"; svg.dataset.cents = String(state.g); svg.dataset.closing = closing ? "1" : "0";
+}
+
+// ---- Playing -----------------------------------------------------------------------------------------------------
+// Every sound, the chords and the sentences, is decoded when the page opens, so the sound starts the moment Play is
+// pressed. Each sound's start and end, and each step's start, are written in LOG for the check.
+const SOUNDS = {}, VOICE = {}, LOG = [], clock = () => performance.now() / 1000;
+const track = (a, name) => { a.addEventListener("playing", () => LOG.push({ what: "start", name, at: clock() })); for (const e of ["ended", "pause"]) a.addEventListener(e, () => LOG.push({ what: "end", name, how: e, at: clock() })); };
+for (const [key, src] of Object.entries(AUDIO || {})) { const a = new Audio(src); a.preload = "auto"; a.load(); SOUNDS[key] = a; track(a, "chord:" + key); }
+for (const [key, src] of Object.entries(NARRATION || {})) { const a = new Audio(src); a.preload = "auto"; a.load(); VOICE[key] = a; track(a, "voice:" + key); }
+const hasSound = () => Object.keys(SOUNDS).length > 0;
+let playing = false, frame = null, current = null, speaking = null, segment = 0, segmentStart = 0, segmentOffset = 0, saidBars = 0;
+let stage = 0, finished = false, lastShown = -1;
+// A play that starts within a held chord starts the chord at that point of its sound, at that bar's held level (no
+// fresh sforzando), rising from silence over FADE_IN seconds so that it does not click.
+const FADE_IN = 0.1;
+const chosen = () => hasSound() && NARRATED && Object.keys(VOICE).length ? NARRATED : READING;
+function setStep(i) {
+  stage = i;
+  document.getElementById("where").textContent = `Step ${i + 1} of ${STEPS.length}`;
+  document.getElementById("previous").disabled = i === 0; document.getElementById("next").disabled = i === STEPS.length - 1;
+  svg.dataset.step = i;
+  fit();   // the words of this step may take more lines than the last step's
+}
+function quiet(a) { if (!a.paused) a.pause(); }
+function silence() { for (const a of Object.values(SOUNDS)) quiet(a); current = null; }
+function hush() { for (const a of Object.values(VOICE)) quiet(a); speaking = null; }
+function say(key) { hush(); const a = VOICE[key]; if (!a) return; speaking = a; a.currentTime = 0; a.play().catch(() => {}); }
+function stop() { playing = false; if (frame) cancelAnimationFrame(frame); frame = null; silence(); hush(); T = TIME; document.getElementById("play").textContent = "Play"; }
+function begin(index, offset = 0) {
+  segment = index; segmentStart = performance.now() - offset * 1000; segmentOffset = offset;
+  const s = PROGRAMME[index];
+  T = s.time || TIME;
+  // A play from a bar's step says that bar's sentence and those after it.
+  saidBars = s.bars ? T.said.filter(x => x < s.from + offset).length : 0;
+  LOG.push({ what: "step", index, kind: s.kind, offset, say: s.say || null, label: s.say || (s.kind === "play" ? `the ${s.sound === "bars34" ? "third and fourth bars" : "four bars"} (${s.sound} sound${s.bars ? ", narrated" : ""}${offset ? `, from ${offset.toFixed(2)} s` : ""})` : "hold"), at: clock() });
+  if (s.kind === "play") {
+    // A new strike: whatever still rings stops, and this segment's sound starts from its beginning, or, in a play
+    // from a later bar's step, from that bar's place in the same sound.
+    silence();
+    if (hasSound()) { current = SOUNDS[s.sound]; current.volume = offset > 0 ? 0 : 1; current.currentTime = offset; current.play().catch(() => {}); }
+  } else if (s.say && hasSound()) say(s.say);
+}
+function tick() {
+  if (!playing) return;
+  const s = PROGRAMME[segment], elapsed = (performance.now() - segmentStart) / 1000;
+  let done;
+  if (s.kind === "play") {
+    // The picture follows the sound's own clock while it sounds.
+    const heard = current && current.currentTime > 0 && !current.ended ? current.currentTime : current ? segmentOffset : elapsed;
+    const t = Math.min(s.from + Math.max(heard, segmentOffset), s.to);
+    if (current && current.volume < 1) current.volume = Math.min(1, Math.max(0, (current.currentTime - segmentOffset) / FADE_IN));
+    draw(t, s.caption);
+    // A narrated play says each bar's sentence when its time comes.
+    if (s.bars && current && saidBars < s.bars.length && heard > 0 && Math.max(heard, segmentOffset) >= T.said[saidBars]) { LOG.push({ what: "bar", index: saidBars, say: s.bars[saidBars], label: s.bars[saidBars], at: clock() }); say(s.bars[saidBars]); saidBars += 1; }
+    const clockNow = current ? (current.ended ? Infinity : current.currentTime) : elapsed;
+    // A sentence follows only once the chord's release has died away (a time of the sound's own clock).
+    const next = PROGRAMME[segment + 1], until = current && next && next.say && FACTS.audible_end ? FACTS.audible_end[s.sound] : 0;
+    done = clockNow >= Math.max(s.to - s.from, until) && (!speaking || speaking.ended || speaking.paused);
+  } else {
+    draw(s.at, s.caption);
+    done = elapsed >= s.seconds && (!speaking || speaking.ended || speaking.paused);
+  }
+  // The step shown follows the play; each step's first picture is written in LOG for the check.
+  const at = Math.max(stage, stepAt(segment, now));
+  if (at !== lastShown) { setStep(at); lastShown = at; LOG.push({ what: "shown", step: at, signature: signature(), at: clock() }); }
+  // Once a chord's release has died away (40 dB under its held level) the rest of its file is stopped, so that the
+  // sentence that follows is said alone.
+  if (done && s.kind === "play" && PROGRAMME[segment + 1] && PROGRAMME[segment + 1].say) silence();
+  if (done) {
+    if (segment === PROGRAMME.length - 1) { playing = false; finished = true; T = TIME; LOG.push({ what: "finished", at: clock() }); document.getElementById("play").textContent = "Play"; return; }
+    begin(segment + 1);
+  }
+  frame = requestAnimationFrame(tick);
+}
+// Play goes on from the step shown, or, once a play has run to the end, from the first step.
+function play() {
+  stop();
+  PROGRAMME = chosen();
+  if (finished) { finished = false; stage = 0; }
+  playing = true; reference = false; lastShown = -1; document.getElementById("play").textContent = "Pause";
+  const from = stepStart(stage, PROGRAMME);
+  begin(from.seg, from.offset); frame = requestAnimationFrame(tick);
+}
+// Showing a step: every sound stops, and the picture, the slider and the words are as they stand when that step
+// begins in a play from the start. The page stays paused.
+function show(i) {
+  stop(); reference = false; finished = false;
+  const index = Math.max(0, Math.min(STEPS.length - 1, i)), programme = chosen(), from = stepStart(index, programme);
+  T = from.time; draw(from.at, programme[from.seg].caption); setStep(index);
+}
+document.getElementById("play").addEventListener("click", () => { if (playing) stop(); else play(); });
+document.getElementById("next").addEventListener("click", () => show(stage + 1));
+document.getElementById("previous").addEventListener("click", () => show(stage - 1));
+document.getElementById("replay").addEventListener("click", () => show(0));
+document.getElementById("note").textContent = (Object.keys(AUDIO || {}).length ? `The chord is played sforzando and held on MeloPresto's sound engine (${FACTS.sound}) while the tuning slides.` : "No sound in this draft.") + " The notation is MeloPresto Score's." + (Object.keys(NARRATION || {}).length ? " " + FACTS.credit : "");
+show(0);
+fit(); addEventListener("resize", fit);
+// For the check: what is drawn and said, and what sounds.
+const signature = () => [svg.dataset.cents, svg.dataset.bar, svg.dataset.closing, document.getElementById("caption").textContent].join("|");
+const sounding = () => [...Object.entries(SOUNDS).map(([k, a]) => ["chord:" + k, a]), ...Object.entries(VOICE).map(([k, a]) => ["voice:" + k, a])].filter(([, a]) => !a.paused && !a.ended).map(([k]) => k);
+window.TUNE = { signature, sounding, facts: FACTS, programme: READING, narrated: NARRATED, sounds: SOUNDS, voice: VOICE, log: LOG, state: () => ({ playing, segment, stage, programme: PROGRAMME === NARRATED ? "narrated" : "reading" }), play, stop, go: show, steps: STEPS, stepStart: i => stepStart(i, chosen()), show: (i, t) => { stop(); reference = false; const s = READING[i]; draw(s.kind === "play" ? Math.min(s.from + (t || 0), s.to) : s.at, s.caption); }, starts, end: END, total: TOTAL, fit, still: t => { stop(); reference = false; draw(t); }, reference: () => { stop(); reference = true; draw(0); }, tuningAt, heightOf };
+</script>
+</body>
+</html>

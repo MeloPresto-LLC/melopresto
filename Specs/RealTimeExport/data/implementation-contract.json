@@ -1,0 +1,1258 @@
+{
+  "schema_version": "melo-realtime-export/v1",
+  "rows": [
+    {
+      "id": "ENUM-CAPABILITY-PROVENANCE",
+      "kind": "enum",
+      "name": "CapabilityProvenance",
+      "owner": "melo-realtime-session",
+      "values": [
+        "ManualOverride",
+        "ReceiverReport",
+        "ProbeObserved",
+        "BuiltInProfile",
+        "ConservativeAssumption"
+      ],
+      "fields": [],
+      "statement": "Every capability fact carries its own evidence origin; one source never replaces the whole capability record.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "ENUM-CAPABILITY-STATUS",
+      "kind": "enum",
+      "name": "CapabilityKnowledge",
+      "owner": "melo-realtime-session",
+      "values": [
+        "Confirmed",
+        "Unknown"
+      ],
+      "fields": [],
+      "statement": "Silence or timeout means unknown, never unsupported and never supported.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "ENUM-DIAGNOSTIC-CODE",
+      "kind": "enum",
+      "name": "ExportDiagnosticCode",
+      "owner": "melo-realtime-export",
+      "values": [
+        "AccidentalBankOverflow",
+        "CapabilityUnknown",
+        "ConfigurationFailed",
+        "ConflictingGlobalPitchBend",
+        "FingerprintMismatch",
+        "IncompleteSnapshot",
+        "IntegrityMismatch",
+        "InverseUndefined",
+        "LatticeOutOfScope",
+        "ModeUnavailable",
+        "NonstandardTypeTag",
+        "NoteOutOfRange",
+        "OrganizationIdentityMissing",
+        "PrimeLimitOutOfDomain",
+        "QueueOverflow",
+        "SnapshotFieldOutOfRange",
+        "SnapshotSequenceGap",
+        "StaleRevision",
+        "TransportDisconnected",
+        "UnknownMessageVersion",
+        "UnmatchedNoteOff",
+        "UnsupportedControl",
+        "VoiceCapacityExhausted"
+      ],
+      "fields": [],
+      "statement": "Diagnostics are stable machine-readable results; protocols may encode them but may not invent a second meaning.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "ENUM-LEGACY-BASIC-POLICY",
+      "kind": "enum",
+      "name": "LegacyMidi1BasicPolicy",
+      "owner": "melo-realtime-session",
+      "values": [
+        "PolyphonicQuantized",
+        "MonophonicResidualBend"
+      ],
+      "fields": [],
+      "statement": "Basic MIDI exposes chord-preserving quantization and monophonic residual bend as separate honest policies.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "ENUM-OUTPUT-MODE",
+      "kind": "enum",
+      "name": "OutputModeName",
+      "owner": "melo-api",
+      "values": [
+        "NativeMidi2",
+        "LegacyMidi2",
+        "LegacyMidi1Mpe",
+        "LegacyMidi1Mts",
+        "LegacyMidi1Basic",
+        "NativeOsc",
+        "LegacyOscMapped",
+        "Vst3TuningExpression",
+        "Vst3NoteOnTuning",
+        "ClapTuningExpression",
+        "MtsEspMaster",
+        "Unavailable"
+      ],
+      "fields": [],
+      "statement": "Exactly one explicit output mode is selected for one destination at a time.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "ENUM-RECEIVER-CATEGORY",
+      "kind": "enum",
+      "name": "ReceiverCategoryKind",
+      "owner": "melo-realtime-session",
+      "values": [
+        "MeloCompatible",
+        "Legacy"
+      ],
+      "fields": [],
+      "statement": "A receiver either implements the MeloPresto native contract or it does not; uncertainty belongs to capability knowledge, not to a third receiver category.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "ENUM-SCHEDULER-LANE",
+      "kind": "enum",
+      "name": "SchedulerLane",
+      "owner": "melo-realtime-export",
+      "values": [
+        "LifeCycle",
+        "Continuous",
+        "Configuration"
+      ],
+      "fields": [],
+      "statement": "Life-cycle, continuous, and configuration work use separately bounded queues with different loss rules.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "INV-CAPABILITY-MERGE",
+      "kind": "invariant",
+      "name": "capabilities_merge_per_fact",
+      "owner": "melo-realtime-session",
+      "values": [],
+      "fields": [],
+      "statement": "Capability facts merge separately in the order manual override, current receiver report or successful probe, matching built-in profile, then conservative assumption; a timeout cannot erase stronger evidence.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "INV-COMPLETE-SNAPSHOT",
+      "kind": "invariant",
+      "name": "complete_snapshot_commit",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [],
+      "statement": "A receiver exposes a new Dynamic Tonality snapshot only after its version, revision, fingerprint, definition, tuning, and integrity checks all pass; partial state never becomes current.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "INV-CONFIG-OFF-HOT-PATH",
+      "kind": "invariant",
+      "name": "configuration_off_hot_path",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [],
+      "statement": "Discovery, profiles, setup, acknowledgements, retry, and refresh run outside the real-time note path.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "INV-CONTINUOUS-LATEST-WINS",
+      "kind": "invariant",
+      "name": "continuous_latest_value_wins",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [],
+      "statement": "Continuous values use bounded latest-value slots, unchanged-value suppression, declared pacing, and explicit coalesced or dropped counters.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "INV-HOT-PATH-NO-ALLOCATE-BLOCK",
+      "kind": "invariant",
+      "name": "hot_path_never_allocates_or_blocks",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [],
+      "statement": "Note and continuous-event processing performs no heap allocation, lock wait, device discovery, file access, or network wait.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "INV-LEGACY-REPORT",
+      "kind": "invariant",
+      "name": "legacy_projection_reports_every_loss",
+      "owner": "melo-realtime-session",
+      "values": [],
+      "fields": [],
+      "statement": "Every altered, quantized, omitted, unsupported, or rate-limited MeloPresto value appears in the compatibility report generated from the same selected profile and control map.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "INV-LIFECYCLE-RESERVED",
+      "kind": "invariant",
+      "name": "life_cycle_capacity_is_reserved",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [],
+      "statement": "Matched Note Off, panic, all-sound-off, and required recovery cannot be dropped or starved by note starts, continuous data, or configuration traffic.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "INV-MODE-STABLE-WHILE-ACTIVE",
+      "kind": "invariant",
+      "name": "mode_and_destination_stable_while_notes_are_active",
+      "owner": "melo-realtime-session",
+      "values": [],
+      "fields": [],
+      "statement": "A requested destination or mode change drains matched releases and bounded reset before activating a newly configured encoder.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "INV-NO-IMPLICIT-VOICE-STEAL",
+      "kind": "invariant",
+      "name": "voice_stealing_is_never_implicit",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [],
+      "statement": "When no MIDI Polyphonic Expression member channel is free, the default is to omit the new note with a diagnostic; voice stealing requires an explicit profile policy and matched release.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "INV-ORDERED-NOTE-START",
+      "kind": "invariant",
+      "name": "note_start_is_one_ordered_operation",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [],
+      "statement": "Required pitch and expression initialization precede the corresponding Note On and remain ordered with it as one start operation.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "INV-PURE-CODECS",
+      "kind": "invariant",
+      "name": "codecs_are_pure_and_pitch_arithmetic_free",
+      "owner": "melo-midi and melo-osc",
+      "values": [],
+      "fields": [],
+      "statement": "Protocol codecs accept validated final frequency and identity, perform no device or socket input/output, and never duplicate Kernel pitch arithmetic.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "INV-TIMEOUT-UNKNOWN",
+      "kind": "invariant",
+      "name": "discovery_timeout_means_unknown",
+      "owner": "melo-realtime-session",
+      "values": [],
+      "fields": [],
+      "statement": "A discovery timeout records unknown capability and its evidence; it never silently selects native behavior or erases profile or manual evidence.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-CAPABILITY-STATUS",
+      "kind": "structure",
+      "name": "CapabilityStatus",
+      "owner": "melo-realtime-session",
+      "values": [],
+      "fields": [
+        {
+          "name": "knowledge",
+          "type": "CapabilityKnowledge",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Whether the individual fact is confirmed or unknown."
+        },
+        {
+          "name": "value",
+          "type": "Option<CapabilityValue>",
+          "required": false,
+          "units": "not_applicable",
+          "meaning": "The reported or inferred value when known."
+        },
+        {
+          "name": "provenance",
+          "type": "CapabilityProvenance",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "The evidence origin for this individual fact."
+        },
+        {
+          "name": "observed_at",
+          "type": "Option<MonotonicTime>",
+          "required": false,
+          "units": "nanoseconds",
+          "meaning": "Local observation time for expiry and reconnect handling."
+        }
+      ],
+      "statement": "One capability fact with its own knowledge and provenance; this is not a whole-device replacement record.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-COMPATIBILITY-REPORT",
+      "kind": "structure",
+      "name": "CompatibilityReport",
+      "owner": "melo-realtime-session",
+      "values": [],
+      "fields": [
+        {
+          "name": "report_id",
+          "type": "ReportId",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Stable reference used by the selected output mode."
+        },
+        {
+          "name": "endpoint",
+          "type": "EndpointIdentity",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Receiver, firmware, route, and profile identity."
+        },
+        {
+          "name": "selected_mode",
+          "type": "OutputModeName",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "The mode whose behavior this report describes."
+        },
+        {
+          "name": "pitch_error",
+          "type": "PitchErrorSummary",
+          "required": true,
+          "units": "cents",
+          "meaning": "Per-note and maximum pitch error, including omissions."
+        },
+        {
+          "name": "control_results",
+          "type": "Vec<ControlCompatibility>",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Mapping or omission and evidence for every MeloPresto expression value."
+        },
+        {
+          "name": "queue_results",
+          "type": "QueueCounters",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Coalesced, dropped, rejected, and protected-release counts."
+        },
+        {
+          "name": "setup",
+          "type": "SetupSummary",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Required receiver configuration and successful or failed probes."
+        },
+        {
+          "name": "fallback",
+          "type": "Option<OutputModeName>",
+          "required": false,
+          "units": "not_applicable",
+          "meaning": "Honest lower mode when the selected mode becomes unavailable."
+        }
+      ],
+      "statement": "The report makes every loss and unsupported behavior visible and is generated from the same validated profile and map used for output.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-DT-DEFINITION",
+      "kind": "structure",
+      "name": "DtDefinition",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [
+        {
+          "name": "informative_name",
+          "type": "String",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Human-readable temperament name; never the identity by itself."
+        },
+        {
+          "name": "prime_basis",
+          "type": "[u8; 5]",
+          "required": true,
+          "units": "prime numbers 2,3,5,7,11",
+          "meaning": "Ordered prime basis used by every monzo."
+        },
+        {
+          "name": "period_monzo",
+          "type": "[i32; 5]",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Exact period interval as prime exponents."
+        },
+        {
+          "name": "generator_monzo",
+          "type": "[i32; 5]",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Exact generator interval as prime exponents."
+        },
+        {
+          "name": "comma_monzos",
+          "type": "Vec<[i32; 5]>",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Ordered exact comma sequence defining the temperament."
+        },
+        {
+          "name": "subgroup_basis_monzos",
+          "type": "Vec<[i32; 5]>",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Exact subgroup basis when narrower than the full prime limit."
+        },
+        {
+          "name": "canonical_mapping",
+          "type": "String",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Readable canonical integer mapping or matrix syntax."
+        },
+        {
+          "name": "prime_limit",
+          "type": "u8",
+          "required": true,
+          "units": "prime limit",
+          "meaning": "Highest supported prime for this definition."
+        }
+      ],
+      "statement": "The complete MeloPresto and Dynamic Tonality temperament definition is encoded with exact 11-limit-capable monzos in addition to its informative name.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-DT-SNAPSHOT",
+      "kind": "structure",
+      "name": "DtSnapshot",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [
+        {
+          "name": "schema_version",
+          "type": "u16",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Native data-structure version."
+        },
+        {
+          "name": "revision",
+          "type": "u64",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Monotonic complete-state revision."
+        },
+        {
+          "name": "definition",
+          "type": "DtDefinition",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Exact temperament definition."
+        },
+        {
+          "name": "tuning",
+          "type": "DtTuning",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Current continuously variable tuning."
+        },
+        {
+          "name": "fingerprint",
+          "type": "TemperamentFingerprint",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Recomputed identity of the definition."
+        },
+        {
+          "name": "effective_sequence",
+          "type": "u64",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "First performance-event sequence that uses this snapshot."
+        }
+      ],
+      "statement": "Definition and current tuning travel together as one validated revision even when a transport sends their fields by different mechanisms.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-DT-TUNING",
+      "kind": "structure",
+      "name": "DtTuning",
+      "owner": "dt-tuning",
+      "values": [],
+      "fields": [
+        {
+          "name": "period_cents",
+          "type": "f64",
+          "required": true,
+          "units": "cents",
+          "meaning": "Current width of the period interval."
+        },
+        {
+          "name": "generator_cents",
+          "type": "f64",
+          "required": true,
+          "units": "cents",
+          "meaning": "Current width of the generator interval."
+        },
+        {
+          "name": "reference_tone_hz",
+          "type": "f64",
+          "required": true,
+          "units": "hertz",
+          "meaning": "Current movable reference frequency."
+        },
+        {
+          "name": "tone_diamond_x",
+          "type": "f32",
+          "required": true,
+          "units": "percent",
+          "meaning": "Current Tone Diamond horizontal coordinate."
+        },
+        {
+          "name": "tone_diamond_y",
+          "type": "f32",
+          "required": true,
+          "units": "percent",
+          "meaning": "Current Tone Diamond vertical coordinate."
+        }
+      ],
+      "statement": "The current tuning contains swept numeric values only; it does not redefine temperament identity.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-EXPORT-DIAGNOSTIC",
+      "kind": "structure",
+      "name": "ExportDiagnostic",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [
+        {
+          "name": "sequence",
+          "type": "u64",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Performance or configuration sequence associated with the result."
+        },
+        {
+          "name": "code",
+          "type": "ExportDiagnosticCode",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Stable machine-readable diagnostic."
+        },
+        {
+          "name": "severity",
+          "type": "DiagnosticSeverity",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Information, warning, or error."
+        },
+        {
+          "name": "detail",
+          "type": "String",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Human-readable context without changing the code meaning."
+        },
+        {
+          "name": "voice_id",
+          "type": "Option<VoiceId>",
+          "required": false,
+          "units": "not_applicable",
+          "meaning": "Affected voice when the result is per-note."
+        },
+        {
+          "name": "report_id",
+          "type": "Option<ReportId>",
+          "required": false,
+          "units": "not_applicable",
+          "meaning": "Related compatibility report when applicable."
+        }
+      ],
+      "statement": "Diagnostics expose omissions, uncertainty, loss, recovery, and invalid input without substituting an incorrect sound.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-EXPORT-EVENT",
+      "kind": "structure",
+      "name": "ExportEvent",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [
+        {
+          "name": "sequence",
+          "type": "u64",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Monotonic event sequence."
+        },
+        {
+          "name": "kind",
+          "type": "ExportEventKind",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Note start, note end, expression, snapshot, reset, or panic."
+        },
+        {
+          "name": "voice_id",
+          "type": "Option<VoiceId>",
+          "required": false,
+          "units": "not_applicable",
+          "meaning": "Opaque voice identity for matched note life cycle."
+        },
+        {
+          "name": "lattice",
+          "type": "Option<LatticePoint>",
+          "required": false,
+          "units": "not_applicable",
+          "meaning": "Exact note identity when the event is per-note."
+        },
+        {
+          "name": "sounding_pitch",
+          "type": "Option<SoundingPitch>",
+          "required": false,
+          "units": "not_applicable",
+          "meaning": "Kernel-validated final pitch for a note."
+        },
+        {
+          "name": "strength",
+          "type": "Option<f32>",
+          "required": false,
+          "units": "0 through 1",
+          "meaning": "Normalized note strength when applicable."
+        },
+        {
+          "name": "expression",
+          "type": "Option<ExpressionSnapshot>",
+          "required": false,
+          "units": "not_applicable",
+          "meaning": "One existing motion/expression snapshot."
+        },
+        {
+          "name": "snapshot_revision",
+          "type": "u64",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Complete Dynamic Tonality snapshot used by this event."
+        }
+      ],
+      "statement": "One protocol-neutral event is the only input to every projector; no projector is derived from another wire representation.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-EXPORT-STATE",
+      "kind": "structure",
+      "name": "ExportState",
+      "owner": "melo-realtime-export, melo-midi, melo-osc, and platform transport",
+      "values": [],
+      "fields": [
+        {
+          "name": "phase",
+          "type": "ExportPhase",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Inactive, configuring, active, draining, recovering, or unavailable."
+        },
+        {
+          "name": "active_snapshot",
+          "type": "Option<DtSnapshot>",
+          "required": false,
+          "units": "not_applicable",
+          "meaning": "Last fully committed snapshot."
+        },
+        {
+          "name": "pending_snapshot",
+          "type": "Option<DtSnapshot>",
+          "required": false,
+          "units": "not_applicable",
+          "meaning": "Complete staged snapshot awaiting validation or acknowledgement."
+        },
+        {
+          "name": "mode",
+          "type": "OutputMode",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Current immutable selected mode."
+        },
+        {
+          "name": "active_voices",
+          "type": "BoundedVoiceTable",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Matched notes and allocated protocol resources."
+        },
+        {
+          "name": "last_expression",
+          "type": "ExpressionSnapshot",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Last emitted continuous semantic values."
+        },
+        {
+          "name": "lane_state",
+          "type": "[LaneState; 3]",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Bounded state and counters for the three scheduler lanes."
+        },
+        {
+          "name": "recovery",
+          "type": "RecoveryState",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Reconnect, reset, and complete-refresh progress."
+        }
+      ],
+      "statement": "State ownership is split by domain, codec, and platform transport while preserving one observable export state.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-EXPRESSION-SNAPSHOT",
+      "kind": "structure",
+      "name": "ExpressionSnapshot",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [
+        {
+          "name": "arousal",
+          "type": "f32",
+          "required": true,
+          "units": "normalized -1 through 1",
+          "meaning": "Existing phone-motion arousal semantic value."
+        },
+        {
+          "name": "blue_axis",
+          "type": "f32",
+          "required": true,
+          "units": "normalized -1 through 1",
+          "meaning": "Existing Blue Axis semantic value."
+        },
+        {
+          "name": "motion_vibrato_intensity",
+          "type": "f32",
+          "required": true,
+          "units": "normalized 0 through 1",
+          "meaning": "Existing motion-vibrato intensity."
+        },
+        {
+          "name": "tremolo_intensity",
+          "type": "f32",
+          "required": true,
+          "units": "normalized 0 through 1",
+          "meaning": "Existing tremolo intensity."
+        }
+      ],
+      "statement": "The exporter snapshots the four existing semantic motion values exactly once and never reinterprets raw sensors.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-LATTICE-POINT",
+      "kind": "structure",
+      "name": "LatticePoint",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [
+        {
+          "name": "n_per",
+          "type": "i32",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Signed period coordinate."
+        },
+        {
+          "name": "n_gen",
+          "type": "i32",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Signed generator coordinate."
+        }
+      ],
+      "statement": "The exact rank-2 note identity from which every external projection is derived.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-LEGACY-CONTROL-MAP",
+      "kind": "structure",
+      "name": "LegacyControlMap",
+      "owner": "melo-realtime-session",
+      "values": [],
+      "fields": [
+        {
+          "name": "map_version",
+          "type": "u32",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Version of this receiver-specific data map."
+        },
+        {
+          "name": "source_semantic",
+          "type": "ExpressionSemantic",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "MeloPresto meaning being projected."
+        },
+        {
+          "name": "scope",
+          "type": "ControlScope",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Per-note or global application."
+        },
+        {
+          "name": "destination",
+          "type": "ControlDestination",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "MIDI control or OSC address and argument position."
+        },
+        {
+          "name": "source_range",
+          "type": "NumericRange",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Accepted MeloPresto range."
+        },
+        {
+          "name": "target_range",
+          "type": "NumericRange",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Receiver range."
+        },
+        {
+          "name": "invert",
+          "type": "bool",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Whether the mapping reverses direction."
+        },
+        {
+          "name": "dead_zone",
+          "type": "f32",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Neutral region around the source resting value."
+        },
+        {
+          "name": "curve",
+          "type": "ControlCurve",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Declared linear or shaped transformation."
+        },
+        {
+          "name": "smoothing",
+          "type": "SmoothingPolicy",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Time-domain smoothing applied before pacing."
+        },
+        {
+          "name": "preferred_rate",
+          "type": "f32",
+          "required": true,
+          "units": "updates per second",
+          "meaning": "Preferred receiver update frequency."
+        },
+        {
+          "name": "maximum_rate",
+          "type": "f32",
+          "required": true,
+          "units": "updates per second",
+          "meaning": "Hard receiver update ceiling."
+        },
+        {
+          "name": "unchanged_threshold",
+          "type": "f32",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Minimum source change that emits an update."
+        },
+        {
+          "name": "neutral_value",
+          "type": "f32",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Value restored during reset or disconnect."
+        },
+        {
+          "name": "required_capability",
+          "type": "CapabilityPredicate",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Capability that must be confirmed before use."
+        }
+      ],
+      "statement": "A product-maintained data map translates MeloPresto semantics directly into one legacy receiver's documented controls; it is not an installed executable adapter.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-OUTPUT-CAPABILITIES",
+      "kind": "structure",
+      "name": "OutputCapabilities",
+      "owner": "melo-realtime-session",
+      "values": [],
+      "fields": [
+        {
+          "name": "endpoint",
+          "type": "EndpointIdentity",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Stable device, firmware, transport, and route identity."
+        },
+        {
+          "name": "bidirectional",
+          "type": "CapabilityStatus",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Whether discovery replies can return on this route."
+        },
+        {
+          "name": "protocols",
+          "type": "CapabilityMap",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Confirmed or unknown MIDI 1, MIDI 2, and OSC facilities."
+        },
+        {
+          "name": "profiles",
+          "type": "CapabilityMap",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "MIDI Capability Inquiry profiles and properties."
+        },
+        {
+          "name": "microtuning",
+          "type": "CapabilityMap",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "MPE, MIDI Tuning Standard, per-note pitch, and native MeloPresto facilities."
+        },
+        {
+          "name": "controls",
+          "type": "CapabilityMap",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Supported controls or OSC addresses, types, ranges, and units."
+        },
+        {
+          "name": "resolution",
+          "type": "CapabilityMap",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Nominal and effective value precision."
+        },
+        {
+          "name": "pacing",
+          "type": "CapabilityMap",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Update rate, minimum spacing, burst, and overload behavior."
+        },
+        {
+          "name": "ordering",
+          "type": "CapabilityMap",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Observed or guaranteed delivery and ordering properties."
+        },
+        {
+          "name": "cache_key",
+          "type": "CapabilityCacheKey",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Endpoint and firmware key that invalidates stale evidence."
+        }
+      ],
+      "statement": "Capabilities preserve confirmed and unknown facts with provenance instead of pretending one handshake describes every receiver feature.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-OUTPUT-MODE",
+      "kind": "structure",
+      "name": "OutputMode",
+      "owner": "melo-realtime-session",
+      "values": [],
+      "fields": [
+        {
+          "name": "name",
+          "type": "OutputModeName",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "One of the eight explicit modes."
+        },
+        {
+          "name": "category",
+          "type": "ReceiverCategory",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Native MeloPresto-compatible or legacy receiver."
+        },
+        {
+          "name": "selected_profile",
+          "type": "Option<ProfileId>",
+          "required": false,
+          "units": "not_applicable",
+          "meaning": "Profile or built-in map that justifies the mode."
+        },
+        {
+          "name": "reason",
+          "type": "String",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Evidence-backed selection explanation."
+        },
+        {
+          "name": "confidence",
+          "type": "SelectionConfidence",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Confirmed, profile-backed, manually forced, or unavailable."
+        },
+        {
+          "name": "report_id",
+          "type": "ReportId",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Compatibility report generated from the same evidence."
+        }
+      ],
+      "statement": "Mode selection is explicit, stable while notes are active, and linked to its report.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-RECEIVER-CATEGORY",
+      "kind": "structure",
+      "name": "ReceiverCategory",
+      "owner": "melo-realtime-session",
+      "values": [],
+      "fields": [
+        {
+          "name": "kind",
+          "type": "ReceiverCategoryKind",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "MeloCompatible or Legacy only."
+        }
+      ],
+      "statement": "Receiver category is separate from whether individual capabilities are known.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-SCHEDULER-POLICY",
+      "kind": "structure",
+      "name": "SchedulerPolicy",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [
+        {
+          "name": "life_cycle_capacity",
+          "type": "usize",
+          "required": true,
+          "units": "events",
+          "meaning": "Reserved bounded capacity for releases and recovery."
+        },
+        {
+          "name": "continuous_slots",
+          "type": "usize",
+          "required": true,
+          "units": "slots",
+          "meaning": "Fixed latest-value slots by semantic and voice."
+        },
+        {
+          "name": "configuration_capacity",
+          "type": "usize",
+          "required": true,
+          "units": "operations",
+          "meaning": "Bounded off-path setup and discovery work."
+        },
+        {
+          "name": "reserved_release_capacity",
+          "type": "usize",
+          "required": true,
+          "units": "events",
+          "meaning": "Life-cycle slots that note starts cannot consume."
+        },
+        {
+          "name": "preferred_rate",
+          "type": "f32",
+          "required": true,
+          "units": "updates per second",
+          "meaning": "Normal continuous update frequency."
+        },
+        {
+          "name": "maximum_rate",
+          "type": "f32",
+          "required": true,
+          "units": "updates per second",
+          "meaning": "Hard continuous update ceiling."
+        },
+        {
+          "name": "minimum_spacing",
+          "type": "u64",
+          "required": true,
+          "units": "nanoseconds",
+          "meaning": "Minimum spacing between applicable messages."
+        },
+        {
+          "name": "maximum_burst",
+          "type": "u16",
+          "required": true,
+          "units": "messages",
+          "meaning": "Largest permitted continuous burst."
+        },
+        {
+          "name": "unchanged_threshold",
+          "type": "f32",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Minimum semantic change that schedules output."
+        }
+      ],
+      "statement": "The three bounded lanes and their pacing are explicit configuration, not hidden queue behavior.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-SOUNDING-PITCH",
+      "kind": "structure",
+      "name": "SoundingPitch",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [
+        {
+          "name": "frequency_hz",
+          "type": "f64",
+          "required": true,
+          "units": "hertz",
+          "meaning": "Kernel-validated final sounding frequency."
+        }
+      ],
+      "statement": "Codecs receive the final pitch as a frequency, never the ingredients needed to recalculate it. How a protocol states that frequency, such as a note number and an offset, is that protocol's codec's arithmetic.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-TEMPERAMENT-FINGERPRINT",
+      "kind": "structure",
+      "name": "TemperamentFingerprint",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [
+        {
+          "name": "algorithm_version",
+          "type": "u16",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Canonicalization and digest algorithm version."
+        },
+        {
+          "name": "canonical_identity",
+          "type": "String",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Readable canonical monzo, subgroup, comma, and mapping representation."
+        },
+        {
+          "name": "sha256",
+          "type": "[u8; 32]",
+          "required": true,
+          "units": "256 bits",
+          "meaning": "Digest of the canonical identity."
+        }
+      ],
+      "statement": "The fingerprint identifies the exact definition independently of its human-readable name and is recomputed on receipt.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    },
+    {
+      "id": "STRUCT-VOICE-ID",
+      "kind": "structure",
+      "name": "VoiceId",
+      "owner": "melo-realtime-export",
+      "values": [],
+      "fields": [
+        {
+          "name": "token",
+          "type": "NonZeroU64",
+          "required": true,
+          "units": "not_applicable",
+          "meaning": "Opaque life-cycle identity with no musical or wire meaning."
+        }
+      ],
+      "statement": "An opaque identifier pairs one note start with exactly one release without reusing note number or channel as identity.",
+      "source": [
+        "SRC-IMPLEMENTATION-PLAN"
+      ]
+    }
+  ]
+}

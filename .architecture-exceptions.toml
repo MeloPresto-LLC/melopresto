@@ -1,0 +1,7 @@
+# Temporary, owned architecture exceptions.
+#
+# Exception fields mirror Code_Architecture_Rules.md section 4. These entries
+# document current transition state; they do not weaken the underlying rules.
+#
+# No exception is recorded. On 2026-11-11 melo-notation-labels and melo-song
+# became Kernel crates (MPL-2.0) and melo-synth-bridge moved behind melo-api.

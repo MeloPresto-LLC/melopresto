@@ -1,0 +1,180 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Jim Plamondon
+SPDX-License-Identifier: Apache-2.0
+Generated deliverable: rebuild with Lessons/staff_introduction/build_staff_introduction.py. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducing the MeloPresto Staff</title>
+<style>
+@font-face { font-family:Edwin; src:url(data:font/otf;base64,__EDWIN__) format("opentype"); font-weight:400; font-style:normal; }
+:root { color-scheme:light; --page:#fbf8f1; --ink:#2b1a14; --rule:#d9cdb8; --control:#efe6d3; --bone:#f6efe2; --brass:#c9a44c; --rosewood:#4a2220; }
+* { box-sizing:border-box } html,body { margin:0; background:var(--page); color:var(--ink) } body { font-family:Helvetica,Arial,sans-serif; line-height:1.4 }
+main { max-width:1280px; margin:0 auto; padding:clamp(6px,2vmin,16px) }
+h1 { font-size:clamp(.95rem,3.4vmin,1.3rem); margin:0 0 clamp(2px,1vmin,8px) }
+#stage { display:block; margin:0 auto; width:min(100%,calc((100dvh - var(--words,220px)) * 1.973684)); height:auto; background:#fffdf8; border:1px solid var(--rule); border-radius:12px }
+.controls { display:flex; flex-wrap:wrap; align-items:center; gap:clamp(4px,1vmin,8px); margin:clamp(4px,1.4vmin,10px) 0 }
+button { font:inherit; color:var(--ink); background:var(--control); border:1px solid var(--rule); border-radius:8px; padding:8px 14px; min-height:44px; cursor:pointer }
+button.main { font-weight:700 } button:disabled { opacity:.45; cursor:default }
+#caption { min-height:2.8em; font-size:clamp(.8rem,3vmin,1.05rem); line-height:1.3; margin:2px 0 }
+#note { min-height:2.6em; font-size:clamp(.68rem,2.3vmin,.9rem); line-height:1.25; color:#6b5a4c; margin:0 }
+details { max-width:1280px; margin:0 auto; padding:0 16px; font-size:12px } pre { white-space:pre-wrap; overflow-wrap:anywhere }
+.staff-line,.octave { fill:none; stroke-width:2.75 }
+.octave { stroke:#e03030 }
+.scale-dot,.head { fill:#000 } .scale-label,.indicator { font-family:Edwin,serif; fill:#000; font-weight:400 }
+.stem { stroke:#000; stroke-width:2.6 } .note { opacity:1 } .note.dim { opacity:.2 }
+#playback-cursor { stroke:#c62a26; opacity:.55; pointer-events:none }
+.cell .button { transition:fill 90ms,stroke 90ms }
+.cell.white .button { fill:#F6EFE2; stroke:#8f6f3e; stroke-width:1 }
+.cell.other .button { fill:#4A2220; stroke:#2c1211; stroke-width:1 }
+.cell.pressed .button { fill:#9ED7FF; stroke:#163E54; stroke-width:2 }
+.cell text { text-anchor:middle; dominant-baseline:central; font-weight:600; paint-order:stroke; stroke-width:2.4px; stroke-linejoin:round }
+.cell.white text { fill:#2b1a14; stroke:#F6EFE2 }
+.cell.other text { fill:#F6EFE2; stroke:#4A2220 }
+.cell.pressed text { fill:#12110c; stroke:#9ED7FF }
+.cell.re0 .button { stroke:#7A1720; stroke-width:3 }
+.center-mark { fill:none; stroke:#7A1720; stroke-width:2; stroke-dasharray:5 4 }
+.slider-name { font-size:16px; text-anchor:end; dominant-baseline:central } .culture { font-size:12px; fill:#796953; dominant-baseline:central }
+#error { color:#a42020; font-weight:600 } @media(max-height:520px),(max-width:520px){button{min-height:36px;padding:4px 10px}}
+</style></head><body>
+<main><h1>Introducing the MeloPresto Staff</h1>
+<svg id="stage" viewBox="0 0 1500 760" role="img" aria-label="MeloPresto staff and synchronized landscape jammer"></svg>
+<div class="controls"><button id="play" class="main" type="button">Play</button><button id="previous" type="button">Previous</button><span id="where"></span><button id="next" type="button">Next</button><button id="replay" type="button">Start again</button></div>
+<p id="caption" aria-live="polite"></p><p id="error" hidden></p>
+<p id="note">Narration: Jim Plamondon's voice, cloned. Notes sung by MeloSinger. <span id="duration"></span></p></main>
+<details><summary>Voice and music credits</summary><pre>__NOTICES__</pre></details>
+<script>
+'use strict';
+const F=__FACTS__, $=id=>document.getElementById(id), SVG=$('stage'), NS='http://www.w3.org/2000/svg';
+const S=F.steps, I=Object.fromEntries(S.map((s,i)=>[s.key,i]));
+const node=(tag,attrs,parent=SVG)=>{const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs||{}))n.setAttribute(k,v);parent.append(n);return n};
+const txt=(t,attrs,p)=>{const n=node('text',attrs,p);n.textContent=t;return n};
+const show=(n,on)=>n.style.visibility=on?'visible':'hidden';
+const clamp=x=>Math.max(0,Math.min(1,x)), ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+const settings=new Map(F.settings.map(s=>[s.pitch+'|'+s.tuning,s]));
+const at=(p,t)=>settings.get(p+'|'+t), notes=at('C4','12-edo').notes;
+const glyph=Object.fromEntries(F.glyphs.glyphs.map(g=>[g.slug,g]));
+function glyphNode(slug,x,y,scale,parent){const g=glyph[slug],n=node('g',{transform:`translate(${x} ${y}) scale(${scale}) translate(${-g.anchor_x} ${-g.anchor_y})`},parent);n.innerHTML=g.markup;return n;}
+const E=F.presentation,TOP=105,BOTTOM=405,UNIT=(BOTTOM-TOP)/1200,DOT=440;
+const CLEF_LEFT=DOT+E.dot_to_clef_left_cents*UNIT,TIP=CLEF_LEFT+800*UNIT,LEFT=DOT-130,END=1450;
+const yy=c=>BOTTOM-c*UNIT;
+const lines=node('g',{id:'ratio-lines'}),octaves=node('g',{id:'octaves'});
+for(const c of[0,1200])node('line',{x1:TIP,y1:yy(c),x2:END,y2:yy(c),class:'octave'},octaves);
+for(const r of F.model.ji_lines.filter(r=>r.visible)){
+ node('line',{x1:LEFT,y1:yy(r.cents),x2:END,y2:yy(r.cents),stroke:r.limit===3?'#9040c0':'#209040','stroke-dasharray':r.limit===3?'11 5.5':'2.75 5.5',class:'staff-line','data-ratio':r.ratio},lines);
+ txt(r.ratio.replace('/',':'),{x:END+9,y:yy(r.cents)+4,'font-size':13,fill:r.limit===3?'#9040c0':'#209040'},lines);
+}
+const clef=glyphNode('crescent-clef',TIP,TOP,(BOTTOM-TOP)/glyph['crescent-clef'].design_height,SVG);clef.id='clef';
+function notehead(path,center,scale,parent,cls){return node('path',{d:path,transform:`scale(${scale*UNIT}) translate(${-center[0]} ${-center[1]})`,class:cls},parent);}
+const dots=node('g',{id:'scale-dots'}),dotNodes=notes.map((n,i)=>{
+ const g=node('g',{'data-label':n.label},dots);
+ notehead(E.dot_path,E.dot_center,E.dot_scale,g,'scale-dot');
+ // Score's split-label layout leaves room on both sides even at coincident pitches.
+ txt(n.label,{x:(n.nGen<=0?-E.left_label_cents:E.right_label_cents)*UNIT,y:0,class:'scale-label','text-anchor':n.nGen<=0?'end':'start','font-size':E.label_em_cents*UNIT,'dominant-baseline':'central'},g);return g;
+});
+// Keep the Kernel outline; use the accepted Score renderer's larger display size and pen.
+const ringScale=E.ring_cents*UNIT/glyph['tonic-indicator'].design_height;
+const ring=glyphNode('tonic-indicator',DOT,BOTTOM,ringScale,SVG);ring.id='tonic';ring.dataset.scale=ringScale;
+for(const p of ring.querySelectorAll('path,polygon,polyline'))p.setAttribute('stroke-width',E.ring_pen_cents*UNIT/ringScale);
+const pitch=txt('C4',{x:DOT+E.right_label_cents*UNIT,y:BOTTOM,class:'indicator',id:'pitch','font-size':E.label_em_cents*UNIT,'dominant-baseline':'central'});
+const meter=node('g',{id:'meter'});for(const y of[222,294])txt('4',{x:TIP-65,y,'font-family':'Edwin','font-size':96,'font-weight':400,'text-anchor':'middle','dominant-baseline':'central'},meter);
+const score=node('g',{id:'score'}), positions=[910,975,1040,1105,1190,1255,1320,1385];
+const noteNodes=notes.map((n,i)=>{const g=node('g',{class:'note','data-label':n.label},score);
+ notehead(E.head_path,E.head_center,E.head_scale,g,'head');
+ node('line',{x1:14,y1:-3,x2:14,y2:-62,class:'stem'},g);return g;});
+const bars=node('g',{id:'bars'});for(const x of[1148,1435])node('line',{x1:x,y1:TOP,x2:x,y2:BOTTOM,stroke:'#000','stroke-width':2},bars);
+node('line',{x1:1441,y1:TOP,x2:1441,y2:BOTTOM,stroke:'#000','stroke-width':4},bars);
+const cursor=node('line',{id:'playback-cursor',x1:positions[0],x2:positions[0],y1:TOP-E.cursor_overhang_cents*UNIT,y2:BOTTOM+E.cursor_overhang_cents*UNIT,'stroke-width':E.cursor_width_cents*UNIT});
+const tune=txt('M5= 700.0¢',{x:CLEF_LEFT-260*UNIT,y:TOP-E.tuning_above_cents*UNIT,class:'indicator',id:'tuning-indicator','font-size':E.tuning_em_cents*UNIT});
+// Same pane geometry, materials, labels and press illumination as Crescent Clef SATB.
+const phone=node('g',{id:'phone',transform:'translate(625 500) scale(.88)'}),P=F.phone;
+node('rect',{x:-10,y:-10,width:P.width+20,height:P.height+20,rx:26,fill:'#23201c'},phone);
+node('rect',{x:0,y:0,width:P.width,height:P.height,rx:6,fill:'#C9A44C'},phone);
+const defs=node('defs',{},phone),clip=node('clipPath',{id:'phone-clip'},defs);node('rect',{x:0,y:0,width:P.width,height:P.height,rx:6},clip);
+const field=node('g',{'clip-path':'url(#phone-clip)'},phone),cells=new Map();
+for(const c of P.cells){const g=node('g',{class:'cell '+(c.white?'white':'other')+(c.nPer===0&&c.nGen===0?' re0':''),'data-label':c.label},field);
+ node('polygon',{class:'button',points:c.vertices.map(v=>(v[0]+P.width/2)+','+(v[1]+P.height/2)).join(' ')},g);
+ const label=txt(c.name||c.label.replace(/[₀-₉]/g,''),{x:c.cx+P.width/2,y:c.cy+P.height/2,'font-size':P.active_diameter_px*.30},g);
+ const octave=node('tspan',{'font-size':P.active_diameter_px*.30*.68,dy:'.36em'},label);
+ octave.textContent=[...c.label.slice(c.name.length)].map(ch=>'₋₀₁₂₃₄₅₆₇₈₉'.includes(ch)?'−0123456789'['₋₀₁₂₃₄₅₆₇₈₉'.indexOf(ch)]:ch).join('');
+ cells.set(c.label,g);}
+node('circle',{cx:P.width/2,cy:P.height/2,r:P.active_diameter_px*.62,class:'center-mark'},field);
+const slider=node('g',{id:'slider'}),high=Math.max(...F.tunings.map(t=>t.generator_cents)),low=Math.min(...F.tunings.map(t=>t.generator_cents));
+const sy=g=>105+(high-g)/(high-low)*490;
+txt('Tuning',{x:149,y:56,'font-size':22,'font-weight':650,'text-anchor':'middle'},slider);
+node('line',{x1:145,y1:105,x2:145,y2:595,stroke:'#a99b86','stroke-width':6,'stroke-linecap':'round'},slider);
+// Label leaders prevent close tunings (31-edo and quarter-comma meantone) from colliding.
+const tuningRows=F.tunings.slice().sort((a,b)=>b.generator_cents-a.generator_cents);let last=60;
+for(const t of tuningRows){const y=sy(t.generator_cents),labelY=Math.max(last+32,y);last=labelY;
+ node('line',{x1:138,y1:y,x2:152,y2:y,stroke:'#645b50','stroke-width':2},slider);
+ node('polyline',{points:`133,${y} 118,${labelY} 110,${labelY}`,fill:'none',stroke:'#c7b99f'},slider);
+ const label=txt(t.name==='¼-comma meantone'?'¼-comma':t.name,{x:105,y:labelY,class:'slider-name','data-tuning':t.name},slider);
+ if(t.name==='¼-comma meantone'){label.setAttribute('y',labelY-6);txt('meantone',{x:105,y:labelY+8,class:'slider-name','font-size':12},slider).style.fontSize='12px';}
+ const cultural=(F.cultures[t.name]||[]).map(c=>c[0]+' '+c[1]);
+ if(F.culture_labels?.[t.name])cultural.push(F.culture_labels[t.name]);
+ cultural.forEach((name,j)=>txt(name,{x:166,y:labelY+(j-(cultural.length-1)/2)*16,class:'culture'},slider));
+}
+const knob=node('circle',{cx:145,cy:sy(700),r:10,fill:'#4a2220',stroke:'#fffdf8','stroke-width':3,id:'knob'},slider);
+const readout=txt('12-edo',{x:145,y:669,'text-anchor':'middle','font-size':19,'font-weight':650},slider);
+let index=0,playing=false,elapsed=0,phase='voice',raf=0,base=0,holdStart=0,heard=[],epoch=0;
+const voice=new Audio(),music=new Audio();voice.preload='auto';music.preload='auto';
+const spans=S.map(s=>s.seconds+(F.tracks[s.key]?.seconds||0)+.6);
+function timing(){return playing ? phase==='voice'?voice.currentTime:phase==='music'?S[index].seconds+.3+music.currentTime:base+(performance.now()-holdStart)/1000 : elapsed;}
+function draw(i,t){
+ const step=S[i],key=step.key,has=k=>i>=I[k],pastCue=t>=(step.cue??0);
+ let p=has('staff.a')?'A3':has('staff.watch')?'C5':'C4';
+ if(key==='staff.watch'&&!pastCue)p='C4';if(key==='staff.a'&&!pastCue)p='C5';
+ let g=700;
+ const seven=at('A3','7-edo').generator_cents,five=at('A3','5-edo').generator_cents;
+ if(has('staff.widen'))g=seven;if(has('staff.moving'))g=five;if(has('staff.return'))g=700;
+ const motion=ease(t/Math.max(1,step.seconds*.88));
+ if(key==='staff.widen')g=700+(seven-700)*motion;
+ if(key==='staff.moving')g=seven+(five-seven)*motion;
+ if(key==='staff.return')g=five+(700-five)*motion;
+ const a=at(p,'7-edo'),b=at(p,'5-edo'),u=(g-seven)/(five-seven);
+ const heights=a.notes.map((n,j)=>n.cents+(b.notes[j].cents-n.cents)*u);
+ show(octaves,has('staff.tips'));show(lines,has('staff.ratios'));show(ring,has('staff.tonic'));show(pitch,has('staff.pitch'));show(meter,has('staff.time'));
+ show(score,has('staff.scale'));show(bars,has('staff.scale'));show(phone,has('staff.scale'));show(tune,has('staff.tuning'));show(slider,has('staff.slider'));
+ pitch.textContent=p;tune.textContent='M5= '+g.toFixed(1)+'¢';
+ for(const line of octaves.children)line.setAttribute('x1',has('staff.lower')?LEFT:TIP);knob.setAttribute('cy',sy(g));
+ const nearest=F.tunings.find(x=>Math.abs(x.generator_cents-g)<.005);readout.textContent=nearest?.name||g.toFixed(2)+'¢';
+ for(const el of slider.querySelectorAll('[data-tuning]'))el.setAttribute('font-weight',el.dataset.tuning===nearest?.name?'750':'400');
+ const track=F.tracks[key],mt=t-step.seconds-.3;
+ const order=track&&mt>=0?Math.floor(mt/track.beat):-1,active=track&&order>=0&&order<track.indices.length?track.indices[order]:-1;
+ const separated=clamp((g-(five-2))/2)*15*UNIT;
+ dotNodes.forEach((n,j)=>{
+   const x=DOT+([3,6].includes(j)?separated:0);n.setAttribute('transform',`translate(${x} ${yy(heights[j])})`);
+   let visible=has('staff.white')||(j===0&&has('staff.lower'))||(j===7&&has('staff.upper'));
+   if(key==='staff.lower'&&j===0&&!pastCue)visible=false;if(key==='staff.upper'&&j===7&&!pastCue)visible=false;
+   show(n,visible);
+ });
+ noteNodes.forEach((n,j)=>{n.setAttribute('transform',`translate(${positions[j]} ${yy(heights[j])})`);n.classList.toggle('active',j===active);
+   n.classList.toggle('dim',key==='staff.pentatonic'&&[3,6].includes(j));
+   // The initial reading notates each quarter note as MeloSinger sings it.
+   show(n,has('staff.up')||(key==='staff.scale'&&order>=j));
+ });
+ for(const[label,n]of cells)n.classList.toggle('pressed',active>=0&&label===notes[active].label&&mt%track.beat<track.beat-.07);
+ show(cursor,active>=0);
+ if(active>=0){const next=track.indices[order+1],end=next===undefined?1435:positions[next];const x=positions[active]+(end-positions[active])*clamp(mt/track.beat-order);cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);}
+ // Accepted lesson emphasis dims the other marks; no added glow or halo.
+ const focus=key==='staff.dots'?dots:key==='staff.tonic'?ring:['staff.pitch','staff.watch','staff.a'].includes(key)?pitch:key==='staff.time'?meter:key==='staff.tuning'?tune:null;
+ for(const el of[lines,octaves,clef,dots,ring,pitch,meter,score,bars,tune,phone,slider])el.style.opacity=focus&&el!==focus?'.2':'1';
+ SVG.dataset.pitch=p;SVG.dataset.generator=g;SVG.dataset.active=active;SVG.dataset.step=key;
+}
+function fit(){document.documentElement.style.setProperty('--words',(document.querySelector('main').offsetHeight-SVG.getBoundingClientRect().height+32)+'px')}
+function ui(){ $('where').textContent=`Step ${index+1} of ${S.length}`;$('caption').textContent=S[index].caption;$('play').textContent=playing?'Pause':'Play';$('previous').disabled=index===0;$('next').disabled=index===S.length-1;requestAnimationFrame(fit); }
+function frame(){if(!playing)return;elapsed=timing();draw(index,elapsed);if(phase==='gap'&&elapsed>=S[index].seconds+.3){phase='music';music.currentTime=0;music.play().catch(failed)}if(phase==='tail'&&elapsed>=spans[index]){if(index===S.length-1){pause();return}select(index+1,true);return}raf=requestAnimationFrame(frame);}
+function failed(e){pause();$('error').hidden=false;$('error').textContent='Playback needs a click on Play. '+(e?.message||'');}
+async function begin(){if(playing)return;if(index===S.length-1&&phase==='tail'&&elapsed>=spans[index])select(0);const token=epoch;playing=true;$('error').hidden=true;ui();try{if(phase==='voice')await voice.play();else if(phase==='music')await music.play();else{base=elapsed;holdStart=performance.now()}if(token!==epoch)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}catch(e){if(token===epoch&&playing&&e.name!=='AbortError')failed(e)}}
+function pause(){elapsed=timing();playing=false;voice.pause();music.pause();cancelAnimationFrame(raf);ui();draw(index,elapsed);}
+function select(i,play=false){epoch++;playing=false;voice.pause();music.pause();cancelAnimationFrame(raf);index=Math.max(0,Math.min(S.length-1,i));elapsed=0;phase='voice';voice.src=S[index].voice;voice.currentTime=0;const track=F.tracks[S[index].key];if(track)music.src=track.src;else music.removeAttribute('src');ui();draw(index,0);if(play)begin();}
+voice.addEventListener('ended',()=>{if(!playing)return;heard.push({key:S[index].key,kind:'voice'});phase=F.tracks[S[index].key]?'gap':'tail';base=S[index].seconds;holdStart=performance.now()});
+music.addEventListener('ended',()=>{if(!playing)return;heard.push({key:S[index].key,kind:'music',indices:F.tracks[S[index].key].indices});phase='tail';base=S[index].seconds+.3+F.tracks[S[index].key].seconds;holdStart=performance.now()});
+$('play').onclick=()=>playing?pause():begin();$('next').onclick=()=>select(index+1);$('previous').onclick=()=>select(index-1);$('replay').onclick=()=>select(0);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();playing?pause():begin()}if(e.code==='ArrowRight')select(index+1);if(e.code==='ArrowLeft')select(index-1)});
+const total=Math.round(spans.reduce((a,b)=>a+b,0));$('duration').textContent=`${Math.floor(total/60)}:${String(total%60).padStart(2,'0')} · ${S.length} steps`;
+window.STAFF_INTRO={facts:F,steps:S,show:(i,t=0)=>{select(i);elapsed=t;draw(i,t)},draw,play:begin,pause,state:()=>({index,playing,elapsed:timing(),phase}),heard,voice,music};
+window.MELO_SERIES_PAGE={atLast:()=>index===S.length-1,busy:()=>playing};
+window.addEventListener('resize',fit);
+// Score centers label ink on its dot, independent of the font's line-box metrics.
+document.fonts.ready.then(()=>{for(const label of[...dots.querySelectorAll('text'),pitch]){const b=label.getBBox();label.setAttribute('y',+label.getAttribute('y')-b.y-b.height/2+(label===pitch?BOTTOM:0));}fit();});
+select(0);
+</script></body></html>

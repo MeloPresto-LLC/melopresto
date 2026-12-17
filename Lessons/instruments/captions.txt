@@ -1,0 +1,117 @@
+# MeloPresto: the words of every step of Instruments.html (section 6 of the introduction, "Instruments: from a phone to a jammer").
+#
+# SPDX-FileCopyrightText: 2026 Jim Plamondon
+# SPDX-License-Identifier: Apache-2.0
+#
+# build_instruments_page.py reads this file: change a sentence here and build again. No sentence of the page is
+# written anywhere else. A line that begins "#" is a note; the build ignores it. The page is silent: nothing here is
+# recorded, and a "spoken:" line is kept only for a later narration.
+#
+# The titles, captions and "# Shows:" lines below are copied unchanged from Jim's draft,
+# Plans/MeloPresto_Introduction_Scripts_DRAFT.txt, section 6, on 26 November 2026.
+
+[page.instruments]
+title: MeloPresto™: instruments
+
+[lesson.instruments]
+title: From a phone to a jammer
+
+# Shows: the button-field on a phone, as on page A.
+[inst.phone]
+caption: A beginner starts with free lessons, on a free app, on a smartphone that's already in their pocket. That's the beginner's 'jammer' instrument.
+
+# Shows: your photograph of the prototype Thummer (Wikimedia Commons, CC BY-SA 4.0), its labels changed to
+# MeloPresto's terms: left and right button-field, note-buttons. The page credits the photograph.
+[inst.thummer]
+caption: The Thummer was an early jammer, with a button-field for each hand.
+
+# Shows: the clip "Thummer - Motion Horns", from 0:17 to its end, with its own sound. The narration stops while it plays.
+[inst.motion]
+caption: Sensors inside the Thummer follow its motion, and the motion shapes the sound.
+
+# Shows: the clip "Thummer - Healy 01", whole, with its own sound. The narration stops while it plays.
+[inst.joysticks]
+caption: Under each thumb the Thummer has a joystick. Listen to their expressive power: the thumbs shape each note while the fingers go on playing.
+
+# Said in the same step, after the clip "Thummer - Healy 01" ends (owner, 2026-11-28).
+[inst.joysticks-after]
+caption: The Thummer is no longer available, but other jammers are. Let's look at a couple.
+
+# Shows: the Striso itself: its maker's photographs, then its maker's video of it being played (Striso @ Boombalfestival
+# 2014, Piers Titus van der Torren). The picture's title is "Striso".
+[inst.striso]
+caption: The Striso is a jammer available today. Each of its buttons senses how hard it is pressed and which way it is pushed, and the Striso senses its own motion.
+
+# Shows and sounds: the Axis itself, played: John Moriarty's video "How to Make Microtonal Music with an AXiS-49 or
+# QWERTY Keyboard", from 1:44 to 1:56.9 (its first section, before the instrument leaves the screen), with its own sound.
+[inst.axis]
+caption: The Axis is an isomorphic keyboard of hexagonal keys.
+
+# Shows: the smartphone's screen being played; then the three jammers (the Thummer, the Striso and the Axis) fly onto
+# the screen beside it, one after another, while the sentence is read.
+[inst.step-up]
+caption: When you need the expressive power of a dedicated device, the player steps up from a smartphone to a jammer. Every interval shape stays the same.
+
+
+# ---- The closing steps of this section. They lead into Guido. ----
+
+# Shows: households of many kinds, all around the world, nearly every one with a smartphone in it.
+[inst.everyone]
+caption: Nearly every household on the planet already has access to a smartphone. Therefore, a smartphone is the ideal beginner's instrument for a new, globally-conscious music education system.
+
+# Shows: several note-buttons on the phone pressed at once; a small picture shows the motion sensors inside it.
+[inst.expressive]
+caption: And it can be musically expressive! It plays many notes at the same time, and most smartphones have motion sensors inside.
+
+# Shows and sounds: the phone moves about one axis while a note is held; the note takes on vibrato, then tremolo.
+[inst.vibrato]
+caption: One axis of motion can control vibrato and tremolo.
+
+# Shows and sounds: the phone moves about a second axis; the held note grows brighter and stronger, then calms.
+[inst.arousal]
+caption: Another can control arousal.
+
+# Shows and sounds: the phone moves about a third axis; the held note's pitch bends away and comes back.
+[inst.bend]
+caption: Another can control pitch bending.
+
+# Shows: the phone alone.
+[inst.free]
+caption: That is pretty good for a free app on a smartphone that you already own!
+
+# Shows: the phone being played.
+[inst.sixty]
+caption: Combine that with MeloPresto's free core lessons, free notation software, and free access to tens of thousands of songs in MeloPresto notation, and everyone in the world can learn to knowledgeably make their own music in less than 60 hours of dedicated study.
+
+
+# ============================================================================
+# The words on the pictures and in the small line under the caption. Claude wrote these to go with the drawings;
+# they are not from the draft script. Change any of them. Each is "name: words"; leave the names as they are.
+# ============================================================================
+[inst.words]
+name.striso: Striso
+name.axis: Axis
+sensors.heading: motion sensors
+axis.turn: turn
+axis.bow: bow
+axis.lean: lean
+meter.vibrato: vibrato
+meter.tremolo: tremolo
+meter.arousal: arousal
+meter.bend: Blue Axis: pitch bend
+meter.septimal: 7-limit
+meter.undecimal: 11-limit
+clip.motion: Thummer - Motion Horns (from 0:17)
+clip.joysticks: Thummer - Healy 01
+clip.link: Watch on YouTube
+note.clip: The page goes on by itself when the clip ends.
+note.sound: The sound is MeloPresto's sound engine playing Pipes; the tilt of the phone and the sound follow one path.
+note.narration: Narration: Jim Plamondon's voice, cloned.
+credit.thummer: Photo: Jim Plamondon, CC BY-SA 4.0, via Wikimedia Commons; labels changed to MeloPresto's terms.
+credit.thummer.link: Wikimedia Commons
+credit.striso-photos: Photos: striso.org
+credit.striso-photos.link: striso.org
+credit.striso-video: Video: Piers Titus van der Torren, on YouTube
+credit.striso-video.link: YouTube
+credit.axis-video: Video: John Moriarty, on YouTube
+credit.axis-video.link: YouTube

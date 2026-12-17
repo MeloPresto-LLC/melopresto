@@ -1,0 +1,185 @@
+# Split-unit map for the current MeloPresto source units.
+#
+# Public-destined units may be copied into the `melopresto` repository only
+# after the checks pass. The private unit is destined for `melopresto-private`.
+
+schema_version = 1
+
+private_path_denylist = [
+  "Business/",
+  "2032_Independent_Analysis/",
+  "Sources/",
+  "2032.app/",
+  "Backup/",
+  "Junk/",
+  "Code, old/",
+  "certification/fixtures/private/",
+  "certification/scoring/private/",
+  ".env",
+  "id_rsa",
+  "id_ed25519",
+]
+
+[[units]]
+name = "melo-canonical-docs"
+target_repo = "melopresto"
+visibility = "public-destined"
+description = "Canonical terminology, product, and schema docs migrated from workspace root."
+source_prefixes = [
+  "Nomenclature.md",
+  "MeloPresto.md",
+  "MeloPresto_Schema.md",
+]
+intended_license = "CC-BY-4.0"
+license_status = "Owned public documentation."
+build_commands = ["manual documentation review before public promotion"]
+
+[[units]]
+name = "melo-rust-workspace"
+target_repo = "melopresto"
+visibility = "public-destined"
+description = "Rust workspace: kernel crates, public API wrapper, bindings, and host glue."
+source_prefixes = [
+  "Libraries/melo/",
+]
+intended_license = "MPL-2.0 Kernel, Apache-2.0 API, bindings and build files, CC-BY-4.0 owned documentation."
+license_status = "Per-crate manifests and REUSE apply. Exclude private instructions and controls."
+build_commands = [
+  "cd Libraries/melo && cargo test --workspace",
+  "cd Libraries/melo && tools/run_cargo_deny.sh",
+  "cd Libraries/melo && tools/run_reuse_lint.sh",
+]
+
+[[units]]
+name = "melo-sdk-browser"
+target_repo = "melopresto"
+visibility = "public-destined"
+description = "Apache SDK browser prototypes, examples, and adoption-surface UI demonstrating melo-wasm/melo-api usage."
+source_prefixes = [
+  "sdk/web/melo-sim/dist/MeloPresto_Simulator.html",
+  "sdk/web/melo-sim/src/MeloPresto_Simulator.base.html",
+  "sdk/web/melo-sim/src/MeloPresto_Simulator.base.html.license",
+  "sdk/web/melo-sound/",
+  "sdk/web/ui/",
+]
+intended_license = "Apache-2.0 for SDK/example code unless a file-level review chooses otherwise; generated demo deliverables must be labeled."
+license_status = "Generated demos retain component terms. Rebuild from SDK source."
+build_commands = [
+  "manual browser/prototype checks before public release",
+]
+
+[[units]]
+name = "melo-sdk-notation"
+target_repo = "melopresto"
+visibility = "public-destined"
+description = "Apache SDK notation display data, schemas, and offline validators."
+source_prefixes = [
+  "sdk/notation/",
+]
+intended_license = "Apache-2.0 for SDK notation schemas, validators, and display-pack data unless a later provenance review selects a narrower file-level license."
+license_status = "Provisional display packs are experimental."
+build_commands = [
+  "python3 sdk/notation/note-labels/tools/validate_note_label_packs.py",
+  "cd Libraries/melo && cargo test -p melo-musicxml-conversion",
+  "cd Libraries/melo && cargo test -p melo-staff-glyph-markup",
+]
+
+[[units]]
+name = "melo-sdk-realtime-export"
+target_repo = "melopresto"
+visibility = "public-destined"
+description = "Apache real-time export receiver profiles, schemas, examples, and interoperability configuration data."
+source_prefixes = [
+  "sdk/realtime-export/",
+]
+intended_license = "Apache-2.0 for schemas, profiles, examples, and interoperability configuration data."
+license_status = "Public-destined SDK data with per-file SPDX sidecars; receiver capability claims remain evidence-linked and are revalidated during interoperability testing."
+build_commands = [
+  "cd Libraries/melo && cargo test -p melo-api --test realtime_profiles",
+]
+
+[[units]]
+name = "melo-specs-and-content"
+target_repo = "melopresto"
+visibility = "public-destined"
+description = "Specs, notation notes, lessons, songs, and MeloPresto Sound library data that may be promoted after rights review."
+source_prefixes = [
+  "Specs/",
+  "Lessons/",
+  "Songs/",
+  "Notations/",
+  "Sounds/library/",
+]
+intended_license = "Maker/content works are licensed by maker; MeloPresto LLC-owned maker/content works default to CC-BY-4.0 with attribution. Exciters, bodies, and temperaments receive no MeloPresto copyright claim in the underlying functional system/fact/model, but files still need provenance/source-of-truth metadata."
+license_status = "Preserve explicit third-party terms. Exclude private media and unverified MIDI imports."
+build_commands = [
+  "manual content/provenance review before public release",
+]
+
+[[units]]
+name = "melo-business-public"
+target_repo = "melopresto"
+visibility = "public-destined"
+description = "Public business, certification, reference-design, BOM, and investor-review materials screened from the workspace business folder."
+source_prefixes = [
+  "business-public/",
+]
+intended_license = "CC-BY-4.0"
+license_status = "Screened public materials only."
+build_commands = [
+  "manual business/provenance review before public release",
+  "python3 tools/check_dependency_boundaries.py",
+]
+
+[[units]]
+name = "melo-tools"
+target_repo = "melopresto"
+visibility = "public-destined"
+description = "Development and boundary-check tooling."
+source_prefixes = [
+  "tools/",
+]
+intended_license = "Apache-2.0 for public dev/checker tooling unless a file is actually Kernel code, third-party material, or a private trade-secret tool."
+license_status = "First-party tools use Apache-2.0."
+build_commands = [
+  "python3 tools/check_architecture_rules.py",
+  "python3 tools/check_dependency_boundaries.py",
+  "python3 -m pytest tools/test_dependency_boundaries.py -q",
+  "tools/check_split_readiness.sh",
+]
+
+[[units]]
+name = "melo-jammer-browser"
+target_repo = "melopresto"
+visibility = "public-destined"
+description = "Browser Jammer example with a playable Wicki button field using the shared melo-wasm bundle and sound library."
+source_prefixes = [
+  "sdk/examples/melopresto-jammer/",
+]
+intended_license = "Apache-2.0 for first-party example code."
+license_status = "Both files carry Apache-2.0 headers. The shared browser bundle and its assets retain their own terms."
+build_commands = [
+  "python3 sdk/web/melo-sound/build_wasm.py",
+  "python3 sdk/web/melo-sound/build_prototype.py",
+  "NODE_PATH=$(npm root -g) node tools/check_browser_apps.js",
+]
+
+[[units]]
+name = "melo-jammer-kotlin"
+target_repo = "melopresto"
+visibility = "public-destined"
+description = "Kotlin Multiplatform Jammer for Android and iOS, including the Rust engine, Android AAP host and packaged synth integration."
+source_prefixes = [
+  "sdk/examples/melopresto-jammer-kotlin/",
+]
+intended_license = "Apache-2.0 for first-party application and binding code. Linked Kernel code remains MPL-2.0. Third-party software and assets retain their own terms."
+license_status = "Preserve Gradle, Roboto, AAP and voice notices. Exclude signing procedures and credentials."
+build_commands = [
+  "cd Libraries/melo && cargo test --locked -p melopresto-jammer-engine",
+  # Set aap.core.aar in local.properties or ORG_GRADLE_PROJECT_aapCoreAar in CI to the absolute path of the verified aap-core 0.12.2 AAR.
+  "cd sdk/examples/melopresto-jammer-kotlin && ./gradlew :app:testDebugUnitTest :app:assembleDebug",
+  "cd sdk/examples/melopresto-jammer-kotlin/iosApp && ./build_ios.sh simulator",
+  "python3 tools/check-jammer-license-notices.py",
+  "python3 tools/check-jammer-no-gpl.py",
+  "python3 tools/check-jammer-platform.py --ios",
+]

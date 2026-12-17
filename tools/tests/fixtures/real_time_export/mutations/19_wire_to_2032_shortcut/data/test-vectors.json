@@ -1,0 +1,84 @@
+{
+  "schema_version": "melo-realtime-export/v1",
+  "rows": [
+    {
+      "id": "VEC-0001",
+      "kind": "positive",
+      "projection": "midi1",
+      "description": "Fixture vector VEC-0001.",
+      "behavior_ids": [
+        "BHV-01"
+      ],
+      "record_ids": [
+        "REC-0001"
+      ],
+      "source": [
+        "SRC-KERNEL-01"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": 0
+      },
+      "expected": {
+        "N1": 62,
+        "L": 0,
+        "N2": 62,
+        "channel": 1
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py recomputes the projection independently.",
+      "notes": "Fixture."
+    },
+    {
+      "id": "VEC-0002",
+      "kind": "boundary",
+      "projection": "midi1",
+      "description": "Fixture vector VEC-0002.",
+      "behavior_ids": [
+        "BHV-01"
+      ],
+      "record_ids": [
+        "REC-0001"
+      ],
+      "source": [
+        "SRC-KERNEL-01"
+      ],
+      "inputs": {
+        "nPer": -5,
+        "nGen": -3
+      },
+      "expected": {
+        "N1": -19
+      },
+      "expected_disposition": "omit",
+      "oracle": "check_realtime_export.py recomputes the projection independently.",
+      "notes": "Fixture."
+    },
+    {
+      "id": "VEC-0005",
+      "kind": "falsification",
+      "projection": "cross_projection",
+      "description": "Fixture vector for a round-trip rule.",
+      "behavior_ids": [
+        "BHV-01"
+      ],
+      "record_ids": [
+        "REC-0001"
+      ],
+      "source": [
+        "SRC-KERNEL-01"
+      ],
+      "inputs": {
+        "N1": 13,
+        "channel": 2
+      },
+      "expected": {
+        "dtf0_index": 141,
+        "namespaces_disjoint": true
+      },
+      "expected_disposition": "state_only",
+      "oracle": "check_realtime_export.py recomputes the inverse independently.",
+      "notes": "Fixture only."
+    }
+  ]
+}

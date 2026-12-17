@@ -1,0 +1,52 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: MeloPresto Rust Workspace
+Source: https://github.com/MeloPresto-LLC/melopresto
+
+Files:
+ crates/dt-lattice/*
+ crates/melo-defaults/*
+ crates/melo-octave/*
+ crates/melo-intervals/*
+ crates/melo-note-class/*
+ crates/melo-note/*
+ crates/melo-scale/*
+ crates/melo-staff/*
+ crates/melo-chord/*
+ crates/melo-theory/*
+ crates/dt-geometry/*
+ crates/dt-layouts/*
+ crates/melo-wicki/*
+ crates/dt-sound/*
+ crates/dt-synth/*
+ crates/dt-tuning/*
+ crates/melo-sound/*
+ crates/melo-notation-labels/*
+ crates/melo-song/*
+Copyright: 2026 Jim Plamondon
+License: MPL-2.0
+
+Files:
+ crates/melo-api/*
+ crates/melo-song-assembler/*
+ crates/melo-wasm/*
+ crates/melo-synth-bridge/*
+ hosts/vst3/*
+Copyright: 2026 Jim Plamondon
+License: Apache-2.0
+
+Files:
+ .gitignore
+ Cargo.toml
+ Cargo.lock
+ .reuse/dep5
+Copyright: 2026 Jim Plamondon
+License: Apache-2.0
+
+Files:
+ README.md
+ MODEL_TOUR.md
+ MotionSensing.md
+ LICENSE_ARCHITECTURE.md
+ NOTICE.md
+Copyright: 2026 Jim Plamondon
+License: CC-BY-4.0

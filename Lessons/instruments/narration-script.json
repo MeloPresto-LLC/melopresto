@@ -1,0 +1,130 @@
+{
+ "generated_by": "Lessons/introduction_narration/make_narration_scripts.py",
+ "use": "Edit captions.txt, not this file. 'text' is the caption; 'speak' is the sentence the voice says; 'recording' names its file in narration/.",
+ "pronunciations": {
+  "MeloPresto": "Mellow Presto",
+  "MeloSinger": "Mellow Singer",
+  "solfa": "sol-fah",
+  "diatonic": "dye-atonic",
+  "tonnetz": "tawn-etz",
+  "Petr": "Peter",
+  "SATB": "S A T B",
+  "Euler": "Oiler",
+  "Clough": "Cluff",
+  "Guido": "Gwee-doh",
+  "d'Arezzo": "dee-aRET-zoh",
+  "Majapahit": "Mah-jah-pah-hit",
+  "gyil": "Jill",
+  "roneat": "ROH-nee-aht",
+  "timbila": "tim-BEE-lah",
+  "Birifor": "Beery-for",
+  "meantone": "mean-tone"
+ },
+ "beats": [
+  {
+   "id": "instruments-narration-script-01",
+   "key": "inst.phone",
+   "text": "A beginner starts with free lessons, on a free app, on a smartphone that's already in their pocket. That's the beginner's 'jammer' instrument.",
+   "speak": "A beginner starts with free lessons, on a free app, on a smartphone that's already in their pocket. That's the beginner's 'jammer' instrument.",
+   "recording": "8106dca91d0d"
+  },
+  {
+   "id": "instruments-narration-script-02",
+   "key": "inst.thummer",
+   "text": "The Thummer was an early jammer, with a button-field for each hand.",
+   "speak": "The Thummer was an early jammer, with a button-field for each hand.",
+   "recording": "c06d4f04e1f0"
+  },
+  {
+   "id": "instruments-narration-script-03",
+   "key": "inst.motion",
+   "text": "Sensors inside the Thummer follow its motion, and the motion shapes the sound.",
+   "speak": "Sensors inside the Thummer follow its motion, and the motion shapes the sound.",
+   "recording": "a0e1e31a909e"
+  },
+  {
+   "id": "instruments-narration-script-04",
+   "key": "inst.joysticks",
+   "text": "Under each thumb the Thummer has a joystick. Listen to their expressive power: the thumbs shape each note while the fingers go on playing.",
+   "speak": "Under each thumb the Thummer has a joystick. Listen to their expressive power: the thumbs shape each note while the fingers go on playing.",
+   "recording": "a5c9cd221241"
+  },
+  {
+   "id": "instruments-narration-script-05",
+   "key": "inst.joysticks-after",
+   "text": "The Thummer is no longer available, but other jammers are. Let's look at a couple.",
+   "speak": "The Thummer is no longer available, but other jammers are. Let's look at a couple.",
+   "recording": "e4d4750315c6"
+  },
+  {
+   "id": "instruments-narration-script-06",
+   "key": "inst.striso",
+   "text": "The Striso is a jammer available today. Each of its buttons senses how hard it is pressed and which way it is pushed, and the Striso senses its own motion.",
+   "speak": "The Striso is a jammer available today. Each of its buttons senses how hard it is pressed and which way it is pushed, and the Striso senses its own motion.",
+   "recording": "24adc927e2ec"
+  },
+  {
+   "id": "instruments-narration-script-07",
+   "key": "inst.axis",
+   "text": "The Axis is an isomorphic keyboard of hexagonal keys.",
+   "speak": "The Axis is an isomorphic keyboard of hexagonal keys.",
+   "recording": "58e1bab002f8"
+  },
+  {
+   "id": "instruments-narration-script-08",
+   "key": "inst.step-up",
+   "text": "When you need the expressive power of a dedicated device, the player steps up from a smartphone to a jammer. Every interval shape stays the same.",
+   "speak": "When you need the expressive power of a dedicated device, the player steps up from a smartphone to a jammer. Every interval shape stays the same.",
+   "recording": "5b5b8974f3eb"
+  },
+  {
+   "id": "instruments-narration-script-09",
+   "key": "inst.everyone",
+   "text": "Nearly every household on the planet already has access to a smartphone. Therefore, a smartphone is the ideal beginner's instrument for a new, globally-conscious music education system.",
+   "speak": "Nearly every household on the planet already has access to a smartphone. Therefore, a smartphone is the ideal beginner's instrument for a new, globally-conscious music education system.",
+   "recording": "048f5a0ff6d9"
+  },
+  {
+   "id": "instruments-narration-script-10",
+   "key": "inst.expressive",
+   "text": "And it can be musically expressive! It plays many notes at the same time, and most smartphones have motion sensors inside.",
+   "speak": "And it can be musically expressive! It plays many notes at the same time, and most smartphones have motion sensors inside.",
+   "recording": "024dd2dd6a66"
+  },
+  {
+   "id": "instruments-narration-script-11",
+   "key": "inst.vibrato",
+   "text": "One axis of motion can control vibrato and tremolo.",
+   "speak": "One axis of motion can control vibrato and tremolo.",
+   "recording": "4c8348089433"
+  },
+  {
+   "id": "instruments-narration-script-12",
+   "key": "inst.arousal",
+   "text": "Another can control arousal.",
+   "speak": "Another can control arousal.",
+   "recording": "d99a5be57904"
+  },
+  {
+   "id": "instruments-narration-script-13",
+   "key": "inst.bend",
+   "text": "Another can control pitch bending.",
+   "speak": "Another can control pitch bending.",
+   "recording": "d63299d1f9fb"
+  },
+  {
+   "id": "instruments-narration-script-14",
+   "key": "inst.free",
+   "text": "That is pretty good for a free app on a smartphone that you already own!",
+   "speak": "That is pretty good for a free app on a smartphone that you already own!",
+   "recording": "9c691461024b"
+  },
+  {
+   "id": "instruments-narration-script-15",
+   "key": "inst.sixty",
+   "text": "Combine that with MeloPresto's free core lessons, free notation software, and free access to tens of thousands of songs in MeloPresto notation, and everyone in the world can learn to knowledgeably make their own music in less than 60 hours of dedicated study.",
+   "speak": "Combine that with Mellow Presto's free core lessons, free notation software, and free access to tens of thousands of songs in Mellow Presto notation, and everyone in the world can learn to knowledgeably make their own music in less than 60 hours of dedicated study.",
+   "recording": "cf9176786eeb"
+  }
+ ]
+}

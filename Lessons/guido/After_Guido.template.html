@@ -1,0 +1,441 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Jim Plamondon
+SPDX-License-Identifier: Apache-2.0
+Built by Lessons/guido/build_guido.py: the staff from MeloPresto Score's own export; the button-field, the tonnetz,
+its triad names and the heights of the notes from the Kernel; every sentence from captions.txt. Do not edit the built page.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__PLAIN_TITLE__ (draft)</title>
+<style>
+  :root { --page: #fbf8f1; --ink: #2b1a14; --muted: #6b5a4c; --rule: #d9cdb8; --control: #efe6d3; --bone: #F6EFE2; --bone-edge: #8f6f3e; --rosewood: #4A2220; --rosewood-edge: #2c1211; --brass: #C9A44C; --isotone: #7A1720; --knob: #7A1720; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: var(--ink); }
+  body { font-family: Helvetica, Arial, sans-serif; line-height: 1.4; }
+  /* The whole page stands on one screen, a phone's included: the picture takes the height the words leave it. */
+  main { max-width: 1280px; margin: 0 auto; padding: clamp(6px, 2vmin, 16px); }
+  h1 { font-size: clamp(0.95rem, 3.4vmin, 1.3rem); margin: 0 0 clamp(2px, 1vmin, 8px); }
+  #stage { display: block; margin: 0 auto; width: min(100%, calc((100dvh - var(--words, 200px)) * var(--aspect, 2))); height: auto; background: #ffffff; border-radius: 12px; border: 1px solid var(--rule); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: clamp(4px, 1.4vmin, 10px) 0; }
+  button { font: inherit; color: var(--ink); background: var(--control); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px; min-height: 44px; cursor: pointer; }
+  button.main { font-weight: 700; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  #where { min-width: 6.5em; text-align: center; font-size: 0.9rem; }
+  #caption { font-size: clamp(0.85rem, 3.1vmin, 1.05rem); line-height: 1.3; margin: 2px 0; }
+  #note { font-size: clamp(0.72rem, 2.4vmin, 0.9rem); line-height: 1.25; color: var(--muted); margin: 0; }
+  #measure { position: absolute; visibility: hidden; left: -9999px; top: 0; }
+  /* Each step's picture fades in and out. */
+  .pic { transition: opacity 700ms ease-in-out; }
+  .instant .pic { transition: none; }
+  /* The drawings: plain lines, the page's own. */
+  .ink { fill: none; stroke: #2b1a14; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .panel { fill: #f4ead3; stroke: #d9cdb8; stroke-width: 3; }
+  .sound { fill: none; stroke: #8f6f3e; stroke-width: 4; stroke-linecap: round; }
+  .launch-name { font-size: 150px; font-weight: 800; text-anchor: middle; fill: var(--rosewood); }
+  .launch-day { font-size: 92px; font-weight: 700; text-anchor: middle; fill: #7a5a14; }
+  .launch-date { font-size: 80px; font-weight: 600; text-anchor: middle; fill: #2b1a14; }
+  /* Step 2, in the button-field's units: the tonnetz as Brain_Geometry.html draws it; the isotones and the slider as
+     Staff_Across_Field.html draws them. */
+  .note-name { text-anchor: middle; dominant-baseline: central; font-weight: 700; font-size: 11px; }
+  .triad-name { font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: var(--rosewood); stroke: var(--bone); stroke-width: 2.4px; paint-order: stroke; stroke-linejoin: round; }
+  .legend text { font-size: 12px; font-weight: 600; dominant-baseline: central; fill: var(--ink); }
+  .isotone { stroke: var(--isotone); stroke-width: 1.3; }
+  .joined { fill: none; stroke: var(--isotone); stroke-width: 2; }
+  .centre { fill: var(--isotone); stroke: #fff; stroke-width: 0.8; }
+  .slider-track { stroke: #647375; stroke-width: 3; stroke-linecap: round; }
+  .slider-mark { stroke: #647375; stroke-width: 2; }
+  .slider-lead { stroke: #9aa8a0; stroke-width: 1; }
+  .slider-name { font-size: 10px; font-weight: 700; dominant-baseline: central; fill: #25383d; }
+  .slider-name.here { fill: var(--isotone); }
+  .slider-title { font-size: 12px; font-weight: 800; dominant-baseline: central; fill: #25383d; }
+  .slider-readout { font-size: 11px; font-weight: 700; dominant-baseline: central; fill: #25383d; }
+  .slider-knob { fill: var(--knob); stroke: #fff; stroke-width: 2; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">__TITLE__ (draft)</h1>
+  <svg id="stage" viewBox="0 0 1700 800" role="img" aria-label="__PLAIN_TITLE__">
+    <g id="pic-goal" class="pic"></g>
+    <g id="pic-adds" class="pic"><g id="world">
+      <g id="ground"></g><g id="triangles"></g><g id="edges"></g><g id="buttons"></g><g id="isotones"></g><g id="names"></g>
+      <g id="staff-clipped" clip-path="url(#staff-clip)"><g id="staff">
+__STAFF_SVG__
+      </g></g>
+      <g id="slider"></g><g id="legend" class="legend"></g>
+    </g></g>
+    <g id="pic-same" class="pic"></g>
+    <g id="pic-launch" class="pic"></g>
+  </svg>
+  <div class="controls">
+    <button id="play" class="main" type="button">Play</button>
+    <button id="previous" type="button">Previous</button>
+    <span id="where"></span>
+    <button id="next" type="button">Next</button>
+    <button id="replay" type="button">Start again</button>
+  </div>
+  <p id="caption"></p>
+  <p id="note"></p>
+</main>
+<p id="measure"></p>
+<script>
+"use strict";
+const FACTS = __FACTS_JSON__;
+const NS = "http://www.w3.org/2000/svg";
+const el = (name, attrs, parent) => { const node = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v); if (parent) parent.appendChild(node); return node; };
+const svg = document.getElementById("stage");
+const W = 1700, H = 800;
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const ease = x => { x = clamp01(x); return x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2; };
+
+// ---- Drawing people: plain figures, the page's own -------------------------------------------------------------------
+// One figure stands on `base` at `x`, `h` tall, facing `dir` (1 to the right, -1 to the left).
+// The button-field of MeloPresto Jammer held sideways: the Kernel's note-buttons on the held-sideways screen (their places,
+// outlines and colors: the White Notes bone, the others rosewood), scaled down once and clipped to the screen, as
+// the Jammer's first lessons draw the phone held sideways. Nothing here is placed by hand.
+let phoneCount = 0;
+function drawPhoneField(parent, cx, cy, scale) {
+  const P = FACTS.phone, id = `phone-screen-${phoneCount++}`;
+  const clip = el("clipPath", { id, clipPathUnits: "userSpaceOnUse" }, el("defs", {}, parent));
+  el("rect", { x: -P.width / 2, y: -P.height / 2, width: P.width, height: P.height }, clip);
+  const field = el("g", { class: "phone-field", transform: `translate(${cx.toFixed(3)}, ${cy.toFixed(3)}) scale(${scale.toFixed(6)})` }, parent);
+  const clipped = el("g", { "clip-path": `url(#${id})` }, field);
+  for (const c of P.cells) el("polygon", { class: "phone-cell", "data-label": c.label, "data-white": c.white ? "1" : "0", points: c.outline.map(v => v.join(",")).join(" "),
+    fill: c.white ? "#F6EFE2" : "#4A2220", stroke: c.white ? "#8f6f3e" : "#2c1211", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }, clipped);
+}
+// A limb: a thick, round-ended stroke with an ink outline (the ink drawn first and wider).
+function limb(parent, d, width, colour) {
+  el("path", { d, fill: "none", stroke: "#2b1a14", "stroke-linecap": "round", "stroke-linejoin": "round" }, parent).style.strokeWidth = width + 7;
+  el("path", { d, fill: "none", stroke: colour, "stroke-linecap": "round", "stroke-linejoin": "round" }, parent).style.strokeWidth = width;
+}
+const filled = (parent, name, attrs, fill) => { const node = el(name, { ...attrs, class: "ink" }, parent); node.style.fill = fill; return node; };
+function person(parent, o) {
+  const g = el("g", { class: "person", "data-age": o.age || "" }, parent);
+  const { x, base, h } = o, dir = o.dir || 1, r = h * (o.age === "child" ? 0.13 : 0.105);
+  const headY = base - h + r, neck = headY + r, shoulder = neck - r * 0.12;
+  const wTop = h * 0.2, wBottom = o.robe ? h * 0.36 : h * 0.23, arm = h * 0.05;
+  const bodyEnd = o.robe ? base : neck + h * 0.42;
+  // Legs below a coat, or a robe to the ground.
+  if (!o.robe) {
+    for (const s of [-1, 1]) {
+      el("path", { d: `M${x + s * h * 0.055},${bodyEnd - 10} L${x + s * h * 0.06},${base - h * 0.015}`, fill: "none", stroke: o.legs || "#3a3a46", "stroke-linecap": "round" }, g).style.strokeWidth = h * 0.065;
+      el("ellipse", { cx: x + s * h * 0.06 + dir * h * 0.02, cy: base - h * 0.01, rx: h * 0.05, ry: h * 0.02, fill: "#2b1a14" }, g);
+    }
+  }
+  // Arms behind the body: a singer's free arm hangs at the side.
+  if (!o.robe && !o.phone) limb(g, `M${x - dir * wTop * 0.42},${shoulder + arm * 0.5} Q${x - dir * wTop * 0.75},${shoulder + h * 0.2} ${x - dir * wTop * 0.62},${shoulder + h * 0.34}`, arm, o.cloth);
+  filled(g, "path", { d: `M${x - wTop / 2},${shoulder} Q${x - wTop * 0.7},${(shoulder + bodyEnd) / 2} ${x - wBottom / 2},${bodyEnd} L${x + wBottom / 2},${bodyEnd} Q${x + wTop * 0.7},${(shoulder + bodyEnd) / 2} ${x + wTop / 2},${shoulder} Z` }, o.cloth);
+  // Head, hair, eyes and mouth: a singer's mouth is open, with the sound coming from it.
+  filled(g, "circle", { cx: x, cy: headY, r }, o.skin);
+  if (o.hair) el("path", { d: `M${x - r},${headY} A${r},${r} 0 0 1 ${x + r},${headY} L${x + r * 0.9},${headY - r * 0.15} Q${x},${headY - r * 0.62} ${x - r * 0.9},${headY - r * 0.15} Z`, fill: o.hair, stroke: "#2b1a14", "stroke-width": 3, "stroke-linejoin": "round" }, g);
+  for (const s of [-0.12, 0.34]) el("circle", { cx: x + dir * r * s, cy: headY + r * 0.05, r: Math.max(2.5, r * 0.08), fill: "#2b1a14" }, g);
+  if (o.sing) el("ellipse", { cx: x + dir * r * 0.24, cy: headY + r * 0.5, rx: r * 0.14, ry: r * 0.19, fill: "#5a1c1c" }, g);
+  else el("path", { d: `M${x + dir * r * 0.02},${headY + r * 0.45} Q${x + dir * r * 0.22},${headY + r * 0.62} ${x + dir * r * 0.44},${headY + r * 0.43}`, fill: "none", stroke: "#2b1a14", "stroke-width": 3, "stroke-linecap": "round" }, g);
+  if (o.sing) for (let i = 1; i <= 3; i++) {
+    const cx = x + dir * r * 0.6, cy = headY + r * 0.45, rr = r * (0.45 + 0.42 * i);
+    el("path", { class: "sound", d: `M${cx + dir * rr * Math.cos(0.5)},${cy - rr * Math.sin(0.5)} A${rr},${rr} 0 0 ${dir > 0 ? 1 : 0} ${cx + dir * rr * Math.cos(0.5)},${cy + rr * Math.sin(0.5)}` }, g);
+  }
+  if (o.robe) return g;
+  // Arms in front: both hands hold a phone sideways; or a singer's other hand is raised and open.
+  if (o.phone) {
+    // The phone held sideways, its screen in the proportions of the Kernel's held-sideways screen.
+    const P = FACTS.phone, sw = h * 0.25, sh = sw * P.height / P.width, bezel = sh * 0.11, cx = x + dir * h * 0.03, cy = shoulder + h * 0.2;
+    const hand = arm * 0.62;
+    for (const s of [-1, 1]) limb(g, `M${x + s * wTop * 0.42},${shoulder + arm * 0.6} Q${x + s * wTop * 0.62},${cy + h * 0.06} ${cx + s * (sw / 2 + bezel + hand * 0.55)},${cy + sh * 0.1}`, arm, o.cloth);
+    const phone = el("g", { class: "phone" }, g);
+    el("rect", { class: "phone-case", x: cx - sw / 2 - bezel, y: cy - sh / 2 - bezel, width: sw + 2 * bezel, height: sh + 2 * bezel, rx: bezel * 1.4, fill: "#23201c" }, phone);
+    el("rect", { class: "phone-screen", x: cx - sw / 2, y: cy - sh / 2, width: sw, height: sh, fill: "#C9A44C" }, phone);
+    drawPhoneField(phone, cx, cy, sw / P.width);
+    // The hands hold the phone by its ends, on the case, clear of the screen.
+    for (const s of [-1, 1]) el("circle", { cx: cx + s * (sw / 2 + bezel + hand * 0.55), cy: cy + sh * 0.1, r: hand, fill: o.skin, stroke: "#2b1a14", "stroke-width": 3 }, g);
+  } else {
+    const hand = [x + dir * wTop * 1.25, shoulder - h * 0.02];
+    limb(g, `M${x + dir * wTop * 0.42},${shoulder + arm * 0.6} Q${x + dir * wTop * 0.95},${shoulder + h * 0.12} ${hand[0]},${hand[1]}`, arm, o.cloth);
+    el("circle", { cx: hand[0], cy: hand[1] - arm * 0.3, r: arm * 0.7, fill: o.skin, stroke: "#2b1a14", "stroke-width": 3 }, g);
+  }
+  return g;
+}
+
+// ---- Step 1: Guido teaching singers -------------------------------------------------------------------------------------
+{
+  const g = document.getElementById("pic-goal");
+  el("rect", { class: "panel", x: 120, y: 40, width: 1460, height: 720, rx: 26 }, g);
+  // Two round arches of a cloister, behind.
+  for (const ax of [420, 1280]) el("path", { class: "ink", d: `M${ax - 150},690 L${ax - 150},260 A150,150 0 0 1 ${ax + 150},260 L${ax + 150},690`, stroke: "#c9b48d", "stroke-width": 10 }, g);
+  el("path", { class: "ink", d: "M150,692 L1550,692", "stroke-width": 5 }, g);
+  // The monk: a hooded habit, a tonsure, a book in one hand and the other hand raised, open, towards the singers.
+  const monk = el("g", { id: "monk" }, g), mx = 500;
+  el("path", { class: "ink", d: `M${mx - 72},330 Q${mx - 108},520 ${mx - 122},690 L${mx + 122},690 Q${mx + 104},520 ${mx + 76},330 Z`, fill: "#7b5a3c" }, monk).style.fill = "#7b5a3c";
+  el("path", { class: "ink", d: `M${mx - 66},470 L${mx + 72},470`, stroke: "#e3cf9a", "stroke-width": 8 }, monk);
+  el("path", { class: "ink", d: `M${mx + 30},470 q8,60 -4,120`, stroke: "#e3cf9a", "stroke-width": 7 }, monk);
+  el("path", { class: "ink", d: `M${mx - 88},360 Q${mx},300 ${mx + 92},360 Q${mx},392 ${mx - 88},360 Z`, fill: "#6a4b30" }, monk).style.fill = "#6a4b30";
+  el("circle", { class: "ink", cx: mx + 6, cy: 270, r: 52, fill: "#e8c9a4" }, monk).style.fill = "#e8c9a4";
+  el("path", { d: `M${mx - 44},262 A52,52 0 0 1 ${mx + 56},262`, fill: "none", stroke: "#5a3b22", "stroke-width": 15, "stroke-linecap": "round" }, monk);
+  el("circle", { cx: mx + 30, cy: 272, r: 4.5, fill: "#2b1a14" }, monk); el("circle", { cx: mx + 50, cy: 272, r: 4.5, fill: "#2b1a14" }, monk);
+  el("ellipse", { cx: mx + 38, cy: 300, rx: 7, ry: 9, fill: "#5a1c1c" }, monk);
+  filled(monk, "path", { d: `M${mx + 58},352 L${mx + 104},420 L${mx + 196},262 L${mx + 160},238 Z` }, "#7b5a3c");
+  filled(monk, "ellipse", { cx: mx + 158, cy: 236, rx: 9, ry: 20, transform: `rotate(-35 ${mx + 158} 236)` }, "#e8c9a4");
+  filled(monk, "path", { d: `M${mx + 160},240 C${mx + 150},200 ${mx + 160},166 ${mx + 182},164 C${mx + 206},162 ${mx + 214},196 ${mx + 204},244 Z` }, "#e8c9a4");
+  for (const fx of [172, 184, 196]) el("path", { d: `M${mx + fx},${176 + Math.abs(fx - 184) * 0.4} L${mx + fx},${198}`, fill: "none", stroke: "#2b1a14", "stroke-width": 2.5, "stroke-linecap": "round" }, monk);
+  el("path", { class: "ink", d: `M${mx - 110},430 L${mx - 20},410 L${mx - 10},470 L${mx - 100},492 Z`, fill: "#7a2f22" }, monk).style.fill = "#7a2f22";
+  el("path", { class: "ink", d: `M${mx - 104},438 L${mx - 18},418`, stroke: "#f6efe2", "stroke-width": 5 }, monk);
+  // The singers: novices in plain robes, facing him, singing.
+  const singers = el("g", { id: "singers" }, g);
+  const robes = [["#d7dde6", "#f1c9a5", "#5a3b22", 380], ["#e7dcc3", "#c68a5c", "#2b1a14", 330], ["#d7dde6", "#e0b48a", "#8a5a2a", 400], ["#e7dcc3", "#8d5a3b", "#1c1410", 300]];
+  [880, 1060, 1250, 1430].forEach((sx, i) => person(singers, { x: sx, base: 690, h: robes[i][3], dir: -1, robe: true, cloth: robes[i][0], skin: robes[i][1], hair: robes[i][2], sing: true, age: robes[i][3] < 340 ? "child" : "" }));
+}
+
+
+// ---- Step 2: the tonnetz, the tuning slider and the staff laid across them, at 12-edo ---------------------------------------
+// Everything is drawn in the units of the Kernel's --cross button-field, scaled once to the stage.
+// The legend names the collections in the order the tonnetz shows them, from left to right: the Parallel Minor Notes,
+// the White Notes, then the Parallel Major Notes (owner, 2026-11-27).
+const LEGEND_ORDER = ["Parallel Minor Notes", "White Notes", "Parallel Major Notes"];
+const inLegendOrder = collections => { for (const c of collections) if (!LEGEND_ORDER.includes(c.name)) throw new Error(`the legend has no place for ${c.name}`); return [...collections].sort((a, b) => LEGEND_ORDER.indexOf(a.name) - LEGEND_ORDER.indexOf(b.name)); };
+const TINT = { "White Notes": "#FBF6EC", "Parallel Minor Notes": "#9DB9DF", "Parallel Major Notes": "#E7A27F" };
+const EDGE_COLOUR = { M5: "#c62a26", M3: "#2456c0", m3: "#21823f" };
+const FIELD = FACTS.field, at = new Map(FACTS.cells.map(c => [c.label, c]));
+const SLIDER_X = FIELD.left - 300;   // as Staff_Across_Field.html
+const BOX = { x0: Math.min(SLIDER_X - 40, FACTS.staff_box[0]) - 6, y0: Math.min(FIELD.top - 8, FACTS.staff_box[1]) - 6, x1: FIELD.right + 16, y1: FIELD.bottom + 52 };
+const FK = Math.min((W - 40) / (BOX.x1 - BOX.x0), (H - 40) / (BOX.y1 - BOX.y0));
+const worldTransform = `translate(${(W / 2 - FK * (BOX.x0 + BOX.x1) / 2).toFixed(3)}, ${(H / 2 - FK * (BOX.y0 + BOX.y1) / 2).toFixed(3)}) scale(${FK.toFixed(6)})`;
+const world = document.getElementById("world");
+world.setAttribute("transform", worldTransform);
+{
+  // The ground and the tonnetz, as Brain_Geometry.html draws them: the button-field on brass, the Re[Odd] note-buttons
+  // almost invisible, each triangle tinted by the diatonic collection of its triad and named with the Kernel's name.
+  el("rect", { x: FIELD.left - 8, y: FIELD.top - 8, width: FIELD.right - FIELD.left + 16, height: FIELD.bottom - FIELD.top + 16, rx: 10, fill: "var(--brass)" }, document.getElementById("ground"));
+  const triangles = document.getElementById("triangles"), edges = document.getElementById("edges"), buttons = document.getElementById("buttons"), names = document.getElementById("names");
+  for (const t of FACTS.tonnetz.triangles) {
+    const nodes = t.nodes.map(l => at.get(l));
+    el("polygon", { class: "triangle", "data-name": t.name, "data-collection": t.collection, "data-nodes": t.nodes.join(" "), points: nodes.map(c => `${c.x},${c.y}`).join(" "), fill: TINT[t.collection], "fill-opacity": 0.82 }, triangles);
+    // The name stands on the line from the triangle's apex to the middle of its base, clear of the apex note-button.
+    const major = t.quality === "major", apex = major ? nodes[2] : nodes[0], base = major ? [nodes[0], nodes[1]] : [nodes[1], nodes[2]];
+    const bx = (base[0].x + base[1].x) / 2, by = base[0].y, s = 0.76;
+    el("text", { class: "triad-name", "data-name": t.name, "data-collection": t.collection, x: (apex.x + s * (bx - apex.x)).toFixed(2), y: (apex.y + s * (by - apex.y)).toFixed(2) }, names).textContent = t.name;
+  }
+  for (const e of FACTS.tonnetz.edges) el("line", { class: "edge", "data-interval": e.interval, x1: at.get(e.from).x, y1: at.get(e.from).y, x2: at.get(e.to).x, y2: at.get(e.to).y, stroke: EDGE_COLOUR[e.interval], "stroke-width": 2.2, "stroke-linecap": "round" }, edges);
+  for (const c of FACTS.cells) {
+    const b = el("g", { class: "note-button", "data-label": c.label, "data-x": c.x, "data-y": c.y, opacity: c.even ? 1 : 0.13 }, buttons);
+    el("polygon", { points: c.outline.map(v => v.join(",")).join(" "), fill: c.white ? "var(--bone)" : "var(--rosewood)", stroke: c.white ? "var(--bone-edge)" : "var(--rosewood-edge)", "stroke-width": 1 }, b);
+    if (c.even) el("text", { class: "note-name", x: c.x, y: c.y, fill: c.white ? "#2b1a14" : "#f6efe2" }, names).textContent = c.name;
+  }
+  // The isotones: from each scale dot of the staff, through the centre of every note-button that sounds that pitch.
+  const isotones = document.getElementById("isotones");
+  for (const line of FACTS.isotones) el("line", { class: "isotone", "data-note": line.note, x1: line.x1, y1: line.y1, x2: line.x2, y2: line.y2 }, isotones);
+  // A note-button that an isotone passes through is ringed and its centre marked, as on Staff_Across_Field.html. A
+  // Re[Odd] note-button keeps the tonnetz's fade under its ring, so that it is not taken for a node of the tonnetz.
+  for (const label of Object.keys(FACTS.joined)) {
+    el("polygon", { class: "joined", "data-note": label, points: at.get(label).outline.map(v => v.join(",")).join(" ") }, isotones);
+    el("circle", { class: "centre", "data-note": label, cx: at.get(label).x, cy: at.get(label).y, r: 2.6 }, isotones);
+  }
+  // The staff: MeloPresto Score's page, turned and scaled once by the builder so that each scale dot lies on its isotone.
+  // Its lines run on as far as the button-field; the isotones carry the notes' heights across it.
+  const m = FACTS.staff_matrix;
+  document.getElementById("staff").setAttribute("transform", `matrix(${m.map(v => v.toFixed(8)).join(", ")})`);
+  const defs = el("defs", {}, world), clip = el("clipPath", { id: "staff-clip", clipPathUnits: "userSpaceOnUse" }, defs);
+  el("rect", { x: BOX.x0 - 1000, y: BOX.y0 - 1000, width: FACTS.clip_x - (BOX.x0 - 1000), height: BOX.y1 - BOX.y0 + 2000 }, clip);
+  // The tuning slider, as Staff_Across_Field.html draws it, held at 12-edo.
+  const slider = document.getElementById("slider"), tunings = [...FACTS.slider].sort((p, q) => p.generator_cents - q.generator_cents);
+  const lowest = tunings[0].generator_cents, highest = tunings[tunings.length - 1].generator_cents;
+  const sliderTop = FIELD.top + 26, sliderBottom = FIELD.bottom - 30, sy = g => sliderBottom - (g - lowest) / (highest - lowest) * (sliderBottom - sliderTop);
+  el("line", { class: "slider-track", x1: SLIDER_X, y1: sliderTop, x2: SLIDER_X, y2: sliderBottom }, slider);
+  el("text", { class: "slider-title", x: SLIDER_X - 10, y: FIELD.top + 4 }, slider).textContent = "Tuning";
+  let lastY = Infinity;
+  for (const tuning of tunings) {
+    const y = sy(tuning.generator_cents), labelY = Math.min(y, lastY - 12);
+    lastY = labelY;
+    el("line", { class: "slider-mark", "data-tuning": tuning.name, x1: SLIDER_X - 6, y1: y, x2: SLIDER_X + 6, y2: y }, slider);
+    if (Math.abs(labelY - y) > 0.5) el("line", { class: "slider-lead", x1: SLIDER_X + 6, y1: y, x2: SLIDER_X + 12, y2: labelY }, slider);
+    el("text", { class: "slider-name" + (tuning.name === FACTS.tuning ? " here" : ""), "data-tuning": tuning.name, x: SLIDER_X + 14, y: labelY }, slider).textContent = tuning.name;
+  }
+  el("circle", { class: "slider-knob", cx: SLIDER_X, cy: sy(FACTS.generator_cents), r: 7 }, slider);
+  el("text", { class: "slider-readout", x: SLIDER_X - 10, y: FIELD.bottom - 6 }, slider).textContent = `M5 = ${FACTS.generator_cents.toFixed(1)} cents`;
+  // The legend, under the button-field: the edges, the collections and the isotones.
+  const legend = document.getElementById("legend"), ly = FIELD.bottom + 30;
+  let x = FIELD.left;
+  for (const interval of Object.keys(EDGE_COLOUR)) { el("line", { x1: x, y1: ly, x2: x + 22, y2: ly, stroke: EDGE_COLOUR[interval], "stroke-width": 3, "stroke-linecap": "round" }, legend); el("text", { x: x + 28, y: ly }, legend).textContent = interval; x += 62; }
+  for (const collection of inLegendOrder(FACTS.tonnetz.collections)) {
+    el("rect", { class: "legend-collection", "data-collection": collection.name, x, y: ly - 7, width: 22, height: 14, rx: 2, fill: TINT[collection.name], "fill-opacity": 0.82, stroke: "var(--muted)", "stroke-width": 0.6 }, legend);
+    el("text", { x: x + 28, y: ly }, legend).textContent = collection.name; x += 40 + collection.name.length * 6.6;
+  }
+  el("line", { class: "isotone", x1: x, y1: ly, x2: x + 22, y2: ly }, legend); el("text", { x: x + 28, y: ly }, legend).textContent = "isotones";
+}
+
+// ---- Step 3: people of every age, playing and singing together -------------------------------------------------------------
+{
+  const g = document.getElementById("pic-same");
+  el("rect", { class: "panel", x: 60, y: 40, width: 1580, height: 720, rx: 26 }, g);
+  el("path", { class: "ink", d: "M90,700 L1610,700", "stroke-width": 5 }, g);
+  const people = [
+    { x: 220, h: 270, age: "child", phone: true, cloth: "#d0a040", skin: "#c68a5c", hair: "#1c1410", dir: 1 },
+    { x: 420, h: 450, age: "elder", sing: true, cloth: "#6a9a4b", skin: "#f1c9a5", hair: "#d8d8d8", dir: 1 },
+    { x: 640, h: 390, age: "teen", phone: true, cloth: "#3f7fa8", skin: "#8d5a3b", hair: "#1c1410", dir: 1 },
+    { x: 860, h: 470, age: "adult", sing: true, cloth: "#c25b3f", skin: "#e0b48a", hair: "#5a3b22", dir: -1 },
+    { x: 1080, h: 330, age: "child", sing: true, phone: true, cloth: "#9b6fb0", skin: "#f5d6b8", hair: "#a0522d", dir: -1 },
+    { x: 1290, h: 455, age: "adult", phone: true, cloth: "#5c6f7a", skin: "#a86b45", hair: "#2b1a14", dir: -1 },
+    { x: 1490, h: 430, age: "elder", sing: true, cloth: "#7a5a14", skin: "#c68a5c", hair: "#e2e2e2", dir: -1 },
+  ];
+  for (const p of people) person(g, { ...p, base: 700 });
+}
+
+// ---- Step 4: the launch ----------------------------------------------------------------------------------------------------
+{
+  const g = document.getElementById("pic-launch"), P = FACTS.picture;
+  el("rect", { class: "panel", x: 60, y: 40, width: 1580, height: 720, rx: 26 }, g);
+  // The sun of the June solstice, the day of Make Music Day.
+  const sun = el("g", { id: "sun" }, g);
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; el("line", { x1: 1450 + 92 * Math.cos(a), y1: 170 + 92 * Math.sin(a), x2: 1450 + 130 * Math.cos(a), y2: 170 + 130 * Math.sin(a), stroke: "#C9A44C", "stroke-width": 12, "stroke-linecap": "round" }, sun); }
+  el("circle", { cx: 1450, cy: 170, r: 72, fill: "#C9A44C" }, sun);
+  el("text", { class: "launch-name", x: 850, y: 380 }, g).textContent = P.name;
+  el("text", { class: "launch-day", x: 850, y: 530 }, g).textContent = P.day;
+  el("text", { class: "launch-date", x: 850, y: 650 }, g).textContent = P.date;
+}
+
+
+// ---- The steps -------------------------------------------------------------------------------------------------------------
+const PICTURES = { "guido.goal": "pic-goal", "guido.adds": "pic-adds", "guido.same": "pic-same", "guido.launch": "pic-launch" };
+const STEPS = FACTS.steps;
+document.getElementById("note").textContent = FACTS.note;
+
+// ---- Each step's entrance: the parts of its picture come in one after another, then the picture drifts gently -----------
+// A step's picture is drawn for any moment `t` seconds into it, so the check can stop it anywhere. `length` is the step's
+// whole length: the picture grows by 3% over it, so that nothing stands dead while the narration speaks.
+const ENTRANCE = { "guido.goal": 4.2, "guido.adds": 4.4, "guido.same": 3.6, "guido.launch": 3.4 };
+const show = (node, t, from, over, rise = 0) => { const k = ease((t - from) / over); node.style.opacity = k; if (rise) node.setAttribute("transform", `translate(0, ${((1 - k) * rise).toFixed(2)})`); };
+const drift = (id, t, length) => document.getElementById(id).setAttribute("transform", `translate(${W / 2}, ${H / 2}) scale(${(1 + 0.03 * clamp01(t / length)).toFixed(5)}) translate(${-W / 2}, ${-H / 2})`);
+const DRAW = {
+  "guido.goal": t => {
+    show(document.getElementById("monk"), t, 0, 1.2, 30);
+    document.querySelectorAll("#singers .person").forEach((node, i) => show(node, t, 1.0 + 0.55 * i, 1.0, 24));
+  },
+  "guido.adds": t => {
+    for (const id of ["ground", "triangles", "edges", "buttons", "names"]) show(document.getElementById(id), t, 0, 1.4);
+    show(document.getElementById("legend"), t, 1.0, 1.0);
+    show(document.getElementById("slider"), t, 1.4, 1.2);
+    show(document.getElementById("isotones"), t, 2.4, 1.6);
+    show(document.getElementById("staff-clipped"), t, 2.4, 1.6);
+  },
+  "guido.same": t => document.querySelectorAll("#pic-same .person").forEach((node, i) => show(node, t, 0.2 + 0.42 * i, 0.9, 30)),
+  "guido.launch": t => {
+    document.querySelectorAll("#pic-launch text").forEach((node, i) => show(node, t, 0.3 + 0.9 * i, 1.1, 20));
+    show(document.getElementById("sun"), t, 0, 1.4);
+    document.getElementById("sun").setAttribute("transform", `rotate(${(4 * t).toFixed(2)} 1450 170)`);
+  },
+};
+function drawStep(key, t, length) { DRAW[key](t); drift(PICTURES[key], t, length); svg.dataset.t = t.toFixed(2); }
+
+// ---- The narration: the owner's recordings, decoded when the page opens -------------------------------------------------------
+const NARRATION = __NARRATION_JSON__;
+const LOG = [];   // for the check: when each step began and each sound started and ended
+let audio = null, sounding = null;
+const decoded = {};
+const ready = (async () => {
+  const began = performance.now();
+  try {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    await Promise.all(Object.entries(NARRATION).map(async ([key, n]) => {
+      const bytes = Uint8Array.from(atob(n.audio.split(",")[1]), ch => ch.charCodeAt(0));
+      decoded[key] = await audio.decodeAudioData(bytes.buffer);
+    }));
+  } catch (e) { audio = null; }
+  return performance.now() - began;
+})();
+const soundOn = () => !!audio && Object.keys(decoded).length === STEPS.length;
+function silence() { if (sounding) { const s = sounding; sounding = null; try { s.onended = null; s.stop(); } catch (e) {} LOG.push({ at: performance.now(), what: "end", key: s.key, cut: true }); } }
+function speak(key) {
+  silence();
+  const source = audio.createBufferSource(); source.buffer = decoded[key]; source.connect(audio.destination); source.key = key;
+  source.onended = () => { if (sounding === source) { sounding = null; LOG.push({ at: performance.now(), what: "end", key }); } };
+  sounding = source; source.start(); LOG.push({ at: performance.now(), what: "start", key });
+}
+// A step lasts its narration and 0.6 s more, or its entrance, whichever is longer; without its recordings (a draft), its reading time.
+const reading = key => Math.max(5, 2 + 0.33 * FACTS.captions[key].split(/\s+/).length);
+const lengthOf = key => Math.max(ENTRANCE[key] + 0.8, soundOn() ? decoded[key].duration + 0.6 : reading(key));
+
+let step = 0, playing = false, frame = null, run = 0;
+function render(t, length) {
+  const key = STEPS[step];
+  for (const [name, id] of Object.entries(PICTURES)) document.getElementById(id).style.opacity = name === key ? 1 : 0;
+  drawStep(key, t === undefined ? ENTRANCE[key] + 0.8 : t, length || ENTRANCE[key] + 0.8);
+  document.getElementById("caption").textContent = FACTS.captions[key];
+  document.getElementById("where").textContent = `Step ${step + 1} of ${STEPS.length}`;
+  document.getElementById("previous").disabled = step === 0; document.getElementById("next").disabled = step === STEPS.length - 1;
+  svg.dataset.step = key;
+}
+function instantly(fn) { svg.classList.add("instant"); fn(); svg.getBoundingClientRect(); requestAnimationFrame(() => svg.classList.remove("instant")); }
+function stop() { run += 1; playing = false; if (frame) cancelAnimationFrame(frame); frame = null; silence(); document.getElementById("play").textContent = "Play"; }
+// Show a step from its start: its entrance plays, and with `voice`, its narration with it. Resolves when the step's length is over.
+function enter(index, token, voice) {
+  return new Promise(resolve => {
+    step = index;
+    const key = STEPS[step], spoken = voice && soundOn(), length = lengthOf(key), began = performance.now();
+    LOG.push({ at: began, what: "step", key, length });
+    render(0, length);
+    if (spoken) speak(key);
+    const tick = () => {
+      if (token !== run) { resolve(false); return; }
+      const t = (performance.now() - began) / 1000;
+      drawStep(key, Math.min(t, length), length);
+      if (t >= length) { frame = null; resolve(true); return; }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  });
+}
+async function play() {
+  stop();
+  const token = run; playing = true; document.getElementById("play").textContent = "Pause";
+  if (audio && audio.state === "suspended") await audio.resume();
+  if (step === STEPS.length - 1) step = 0;
+  LOG.push({ at: performance.now(), what: "play" });
+  for (let index = step; index < STEPS.length; index++) if (!(await enter(index, token, true))) return;
+  playing = false; document.getElementById("play").textContent = "Play";
+  LOG.push({ at: performance.now(), what: "done" });
+}
+// Previous and Next stop any sound and show the step, its entrance included, without narration.
+const go = to => { stop(); enter(Math.max(0, Math.min(STEPS.length - 1, to)), run, false); };
+document.getElementById("play").addEventListener("click", () => { if (playing) stop(); else play(); });
+document.getElementById("next").addEventListener("click", () => go(step + 1));
+document.getElementById("previous").addEventListener("click", () => go(step - 1));
+document.getElementById("replay").addEventListener("click", () => { stop(); step = 0; instantly(() => render()); });
+
+// ---- Fitting the page to the screen ----------------------------------------------------------------------------------------
+// The caption keeps the height of the longest sentence, so that the picture does not change size from step to step;
+// the picture is as wide as the screen, or as tall as the words leave room for, whichever is smaller.
+function fit() {
+  const caption = document.getElementById("caption"), measure = document.getElementById("measure");
+  measure.style.width = caption.getBoundingClientRect().width + "px";
+  measure.style.font = getComputedStyle(caption).font; measure.style.lineHeight = getComputedStyle(caption).lineHeight;
+  caption.style.minHeight = Math.max(...STEPS.map(key => { measure.textContent = FACTS.captions[key]; return measure.getBoundingClientRect().height; })) + "px";
+  document.documentElement.style.setProperty("--aspect", (W / H).toFixed(4));
+  document.documentElement.style.setProperty("--words", (document.querySelector("main").offsetHeight - svg.getBoundingClientRect().height + 2) + "px");
+}
+instantly(() => render());
+fit(); addEventListener("resize", fit);
+
+// ---- For the check: any step at any moment, the sound log, and the staff alone at the scale of MeloPresto Score's page -----
+window.GUIDO = {
+  facts: FACTS, steps: STEPS, fit, play, go, ready, log: LOG, entrance: ENTRANCE, lengthOf,
+  narration: Object.fromEntries(Object.entries(NARRATION).map(([k, n]) => [k, { seconds: n.seconds, recording: n.recording }])),
+  decodedSeconds: () => Object.fromEntries(Object.entries(decoded).map(([k, b]) => [k, b.duration])),
+  sounding: () => (sounding ? sounding.key : null),
+  still: (index, t) => { stop(); step = index; instantly(() => render(t)); },
+  state: () => ({ step, playing }),
+  signature: () => [...Object.values(PICTURES)].map(id => { const n = document.getElementById(id); return `${n.style.opacity}|${n.getAttribute("transform")}`; }).join(";") + svg.dataset.t,
+  reference: () => {
+    stop(); svg.classList.add("instant");
+    for (const id of Object.values(PICTURES)) document.getElementById(id).style.opacity = id === "pic-adds" ? 1 : 0;
+    document.getElementById("pic-adds").removeAttribute("transform");
+    for (const node of world.children) if (node.id !== "staff-clipped") node.style.display = "none";
+    document.getElementById("staff-clipped").style.opacity = 1;
+    world.removeAttribute("transform"); document.getElementById("staff-clipped").removeAttribute("clip-path"); document.getElementById("staff").removeAttribute("transform");
+    svg.setAttribute("viewBox", FACTS.view.join(" "));
+  },
+};
+</script>
+</body>
+</html>

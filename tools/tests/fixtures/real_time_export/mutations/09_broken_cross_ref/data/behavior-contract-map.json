@@ -1,0 +1,30 @@
+{
+  "schema_version": "melo-realtime-export/v1",
+  "rows": [
+    {
+      "id": "BHV-01",
+      "behavior": "Preserve signed lattice identity in a shared event model.",
+      "projections": [
+        "shared"
+      ],
+      "requirement_ids": [
+        "B1"
+      ],
+      "record_ids": [
+        "REC-0001"
+      ],
+      "contract_symbols": [
+        "ExportEvent"
+      ],
+      "test_vector_ids": [
+        "VEC-0001",
+        "VEC-NOPE"
+      ],
+      "source": [
+        "SRC-KERNEL-01"
+      ],
+      "status": "verified",
+      "notes": "Fixture."
+    }
+  ]
+}

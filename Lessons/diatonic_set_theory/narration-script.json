@@ -1,0 +1,110 @@
+{
+ "generated_by": "Lessons/diatonic_set_theory/ (engine_pages.narration_script)",
+ "use": "Edit captions.txt, not this file. 'text' is the caption; 'speak' is the sentence the voice says; 'recording' names its file in narration/.",
+ "pronunciations": {
+  "MeloPresto": "Mellow Presto",
+  "MeloSinger": "Mellow Singer",
+  "solfa": "sol-fah",
+  "diatonic": "dye-atonic",
+  "tonnetz": "tawn-etz",
+  "Petr": "Peter",
+  "SATB": "S A T B",
+  "Euler": "Oiler",
+  "Clough": "Cluff",
+  "Guido": "Gwee-doh",
+  "d'Arezzo": "dee-aRET-zoh",
+  "Majapahit": "Mah-jah-pah-hit",
+  "gyil": "Jill",
+  "roneat": "ROH-nee-aht",
+  "timbila": "tim-BEE-lah",
+  "Birifor": "Beery-for",
+  "meantone": "mean-tone"
+ },
+ "beats": [
+  {
+   "id": "diatonic_set_theory-01",
+   "key": "dst.intro",
+   "text": "MeloPresto also easily integrates Diatonic Set Theory into music education.",
+   "speak": "Mellow Presto also easily integrates Dye-atonic Set Theory into music education.",
+   "recording": "36821d7733d2"
+  },
+  {
+   "id": "diatonic_set_theory-02",
+   "key": "dst.field",
+   "text": "Here's an expanded MeloPresto button-field, with the seven natural notes in the center, the flats on the left, and the sharps on the right.",
+   "speak": "Here's an expanded Mellow Presto button-field, with the seven natural notes in the center, the flats on the left, and the sharps on the right.",
+   "recording": "1e01c673f14b",
+   "cue_words": [
+    8,
+    15,
+    21
+   ],
+   "cue_lengths": [
+    3,
+    4,
+    4
+   ]
+  },
+  {
+   "id": "diatonic_set_theory-03",
+   "key": "dst.scales",
+   "text": "Diatonic Set Theory defines well-formed scales, including the Pentatonic Scale; The Diatonic Scale; The Chromatic Scale;",
+   "speak": "Dye-atonic Set Theory defines well-formed scales, including the Pentatonic Scale; The Dye-atonic Scale; The Chromatic Scale;",
+   "recording": "3abf5fadd67f",
+   "cue_words": [
+    8,
+    11,
+    14
+   ],
+   "cue_lengths": [
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "id": "diatonic_set_theory-04",
+   "key": "dst.higher",
+   "text": "and higher-cardinality scales of 17 notes and 19 notes.",
+   "speak": "And higher-cardinality scales of 17 notes and 19 notes.",
+   "recording": "15f2fb8c5508",
+   "cue_words": [
+    4,
+    7
+   ],
+   "cue_lengths": [
+    2,
+    2
+   ]
+  },
+  {
+   "id": "diatonic_set_theory-05",
+   "key": "dst.embedded",
+   "text": "Each well-formed scale is symmetrically embedded in the next-higher-cardinality well-formed scale.",
+   "speak": "Each well-formed scale is symmetrically embedded in the next-higher-cardinality well-formed scale.",
+   "recording": "75acc37592fa"
+  },
+  {
+   "id": "diatonic_set_theory-06",
+   "key": "dst.teach",
+   "text": "I'm not trying to teach you Diatonic Set Theory in this one image;",
+   "speak": "I'm not trying to teach you Dye-atonic Set Theory in this one image;",
+   "recording": "50690f4f47c2"
+  },
+  {
+   "id": "diatonic_set_theory-07",
+   "key": "dst.baked",
+   "text": "I am just showing you that — like neo-Riemannian theory — Diatonic Set Theory is *baked into* the tonal geometry of the MeloPresto Music System.",
+   "speak": "I am just showing you that — like neo-Riemannian theory — Dye-atonic Set Theory is baked into the tonal geometry of the Mellow Presto Music System.",
+   "recording": "3edec04121be",
+   "emphasis": [
+    "BAKED",
+    "INTO"
+   ],
+   "emphasis_at": [
+    15,
+    16
+   ]
+  }
+ ]
+}

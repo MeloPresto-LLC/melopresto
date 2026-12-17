@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Finite source-to-Melo toolchain research handoff",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "evidence",
+        "as_of",
+        "scope",
+        "corpora",
+        "formats",
+        "adapters",
+        "gaps"
+      ],
+      "properties": {
+        "schema": {
+          "const": "melopresto.source-capabilities.v1"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/resource"
+          }
+        },
+        "scope": {
+          "type": "object"
+        },
+        "corpora": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "path",
+              "coverage",
+              "consumer",
+              "format_counts",
+              "rights_status",
+              "listing_sha256"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "coverage": {
+                "type": "string",
+                "minLength": 1
+              },
+              "consumer": {
+                "type": "string",
+                "minLength": 1
+              },
+              "format_counts": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "listing_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "formats": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "evidence",
+        "policy_version",
+        "policies",
+        "pilots",
+        "distance_semantics"
+      ],
+      "properties": {
+        "schema": {
+          "const": "melopresto.toolchain-policy-evidence.v1"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/resource"
+          }
+        },
+        "policy_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "policies": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "status",
+              "rule",
+              "sources"
+            ],
+            "properties": {
+              "sources": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "distance_semantics": {
+          "type": "object",
+          "required": [
+            "adopted_metric"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "evidence",
+        "policy_version",
+        "bulk_conversion",
+        "pilots",
+        "synthetic_cases"
+      ],
+      "properties": {
+        "schema": {
+          "const": "melopresto.toolchain-pilots.v1"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/resource"
+          }
+        },
+        "policy_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bulk_conversion": {
+          "const": false
+        },
+        "pilots": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "family",
+              "role",
+              "artifacts",
+              "stage",
+              "allow_conversion",
+              "readiness"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "family": {
+                "type": "string",
+                "minLength": 1
+              },
+              "stage": {
+                "enum": [
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              "allow_conversion": {
+                "type": "boolean"
+              },
+              "artifacts": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/resource"
+                }
+              }
+            }
+          }
+        },
+        "synthetic_cases": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "resource": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

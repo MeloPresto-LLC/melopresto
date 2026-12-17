@@ -1,0 +1,614 @@
+{
+ "simulator": {
+  "BracketLeft": {
+   "lattice": {
+    "nPer": -4,
+    "nGen": 9
+   },
+   "notes": [
+    "note_on 333"
+   ],
+   "hz": 341.8
+  },
+  "Comma": {
+   "lattice": {
+    "nPer": -3,
+    "nGen": 5
+   },
+   "notes": [
+    "note_on 61"
+   ],
+   "hz": 137.3
+  },
+  "Digit0": {
+   "lattice": {
+    "nPer": -2,
+    "nGen": 6
+   },
+   "notes": [
+    "note_on 336"
+   ],
+   "hz": 411.8
+  },
+  "Digit2": {
+   "lattice": {
+    "nPer": 6,
+    "nGen": -10
+   },
+   "notes": [
+    "note_on 192"
+   ],
+   "hz": 166.9
+  },
+  "Digit3": {
+   "lattice": {
+    "nPer": 5,
+    "nGen": -8
+   },
+   "notes": [
+    "note_on 194"
+   ],
+   "hz": 188.4
+  },
+  "Digit4": {
+   "lattice": {
+    "nPer": 4,
+    "nGen": -6
+   },
+   "notes": [
+    "note_on 68"
+   ],
+   "hz": 209.9
+  },
+  "Digit5": {
+   "lattice": {
+    "nPer": 3,
+    "nGen": -4
+   },
+   "notes": [
+    "note_on 70"
+   ],
+   "hz": 468.3
+  },
+  "Digit6": {
+   "lattice": {
+    "nPer": 2,
+    "nGen": -2
+   },
+   "notes": [
+    "note_on 72"
+   ],
+   "hz": 263.8
+  },
+  "Digit7": {
+   "lattice": {
+    "nPer": 1,
+    "nGen": 0
+   },
+   "notes": [
+    "note_on 74"
+   ],
+   "hz": 293.4
+  },
+  "Digit8": {
+   "lattice": {
+    "nPer": 0,
+    "nGen": 2
+   },
+   "notes": [
+    "note_on 76"
+   ],
+   "hz": 328.4
+  },
+  "Digit9": {
+   "lattice": {
+    "nPer": -1,
+    "nGen": 4
+   },
+   "notes": [
+    "note_on 78"
+   ],
+   "hz": 368.8
+  },
+  "Equal": {
+   "lattice": {
+    "nPer": -4,
+    "nGen": 10
+   },
+   "notes": [
+    "note_on 340"
+   ],
+   "hz": 514.1
+  },
+  "KeyA": {
+   "lattice": {
+    "nPer": 5,
+    "nGen": -10
+   },
+   "notes": [
+    "note_on 180"
+   ],
+   "hz": 83.4
+  },
+  "KeyB": {
+   "lattice": {
+    "nPer": 0,
+    "nGen": -1
+   },
+   "notes": [
+    "note_on 55"
+   ],
+   "hz": 196.5
+  },
+  "KeyC": {
+   "lattice": {
+    "nPer": 2,
+    "nGen": -5
+   },
+   "notes": [
+    "note_on 51"
+   ],
+   "hz": 78.1
+  },
+  "KeyD": {
+   "lattice": {
+    "nPer": 3,
+    "nGen": -6
+   },
+   "notes": [
+    "note_on 56"
+   ],
+   "hz": 105
+  },
+  "KeyE": {
+   "lattice": {
+    "nPer": 4,
+    "nGen": -7
+   },
+   "notes": [
+    "note_on 189"
+   ],
+   "hz": 140
+  },
+  "KeyF": {
+   "lattice": {
+    "nPer": 2,
+    "nGen": -4
+   },
+   "notes": [
+    "note_on 58"
+   ],
+   "hz": 115.7
+  },
+  "KeyG": {
+   "lattice": {
+    "nPer": 1,
+    "nGen": -2
+   },
+   "notes": [
+    "note_on 60"
+   ],
+   "hz": 131.9
+  },
+  "KeyH": {
+   "lattice": {
+    "nPer": 0,
+    "nGen": 0
+   },
+   "notes": [
+    "note_on 62"
+   ],
+   "hz": 145.3
+  },
+  "KeyI": {
+   "lattice": {
+    "nPer": -1,
+    "nGen": 3
+   },
+   "notes": [
+    "note_on 71"
+   ],
+   "hz": 244.9
+  },
+  "KeyJ": {
+   "lattice": {
+    "nPer": -1,
+    "nGen": 2
+   },
+   "notes": [
+    "note_on 64"
+   ],
+   "hz": 164.2
+  },
+  "KeyK": {
+   "lattice": {
+    "nPer": -2,
+    "nGen": 4
+   },
+   "notes": [
+    "note_on 66"
+   ],
+   "hz": 183
+  },
+  "KeyL": {
+   "lattice": {
+    "nPer": -3,
+    "nGen": 6
+   },
+   "notes": [
+    "note_on 324"
+   ],
+   "hz": 204.6
+  },
+  "KeyM": {
+   "lattice": {
+    "nPer": -2,
+    "nGen": 3
+   },
+   "notes": [
+    "note_on 59"
+   ],
+   "hz": 123.8
+  },
+  "KeyN": {
+   "lattice": {
+    "nPer": -1,
+    "nGen": 1
+   },
+   "notes": [
+    "note_on 57"
+   ],
+   "hz": 110.4
+  },
+  "KeyO": {
+   "lattice": {
+    "nPer": -2,
+    "nGen": 5
+   },
+   "notes": [
+    "note_on 73"
+   ],
+   "hz": 274.5
+  },
+  "KeyP": {
+   "lattice": {
+    "nPer": -3,
+    "nGen": 7
+   },
+   "notes": [
+    "note_on 331"
+   ],
+   "hz": 306.8
+  },
+  "KeyR": {
+   "lattice": {
+    "nPer": 3,
+    "nGen": -5
+   },
+   "notes": [
+    "note_on 63"
+   ],
+   "hz": 156.1
+  },
+  "KeyS": {
+   "lattice": {
+    "nPer": 4,
+    "nGen": -8
+   },
+   "notes": [
+    "note_on 182"
+   ],
+   "hz": 94.2
+  },
+  "KeyT": {
+   "lattice": {
+    "nPer": 2,
+    "nGen": -3
+   },
+   "notes": [
+    "note_on 65"
+   ],
+   "hz": 175
+  },
+  "KeyU": {
+   "lattice": {
+    "nPer": 0,
+    "nGen": 1
+   },
+   "notes": [
+    "note_on 69"
+   ],
+   "hz": 218
+  },
+  "KeyV": {
+   "lattice": {
+    "nPer": 1,
+    "nGen": -3
+   },
+   "notes": [
+    "note_on 53"
+   ],
+   "hz": 88.8
+  },
+  "KeyW": {
+   "lattice": {
+    "nPer": 5,
+    "nGen": -9
+   },
+   "notes": [
+    "note_on 187"
+   ],
+   "hz": 126.5
+  },
+  "KeyX": {
+   "lattice": {
+    "nPer": 3,
+    "nGen": -7
+   },
+   "notes": [
+    "note_on 177"
+   ],
+   "hz": 70
+  },
+  "KeyY": {
+   "lattice": {
+    "nPer": 1,
+    "nGen": -1
+   },
+   "notes": [
+    "note_on 67"
+   ],
+   "hz": 196.5
+  },
+  "KeyZ": {
+   "lattice": {
+    "nPer": 4,
+    "nGen": -9
+   },
+   "notes": [
+    "note_on 175"
+   ],
+   "hz": 61.9
+  },
+  "Minus": {
+   "lattice": {
+    "nPer": -3,
+    "nGen": 8
+   },
+   "notes": [
+    "note_on 338"
+   ],
+   "hz": 460.3
+  },
+  "Period": {
+   "lattice": {
+    "nPer": -4,
+    "nGen": 7
+   },
+   "notes": [
+    "note_on 319"
+   ],
+   "hz": 153.4
+  },
+  "Quote": {
+   "lattice": {
+    "nPer": -5,
+    "nGen": 10
+   },
+   "notes": [
+    "note_on 328"
+   ],
+   "hz": 255.7
+  },
+  "Semicolon": {
+   "lattice": {
+    "nPer": -4,
+    "nGen": 8
+   },
+   "notes": [
+    "note_on 326"
+   ],
+   "hz": 460.3
+  },
+  "Slash": {
+   "lattice": {
+    "nPer": -5,
+    "nGen": 9
+   },
+   "notes": [
+    "note_on 321"
+   ],
+   "hz": 172.3
+  }
+ },
+ "jammer-example": {
+  "Te₋₂ 1,-4": {
+   "notes": [
+    "note_on 46"
+   ],
+   "hz": 115.7
+  },
+  "Do₋₁ 0,-2": {
+   "notes": [
+    "note_on 48"
+   ],
+   "hz": 131.9
+  },
+  "Re₋₁ -1,0": {
+   "notes": [
+    "note_on 50"
+   ],
+   "hz": 148
+  },
+  "Mi₋₁ -2,2": {
+   "notes": [
+    "note_on 52"
+   ],
+   "hz": 164.2
+  },
+  "Fi₋₁ -3,4": {
+   "notes": [
+    "note_on 54"
+   ],
+   "hz": 185.7
+  },
+  "Me₋₁ 2,-5": {
+   "notes": [
+    "note_on 51"
+   ],
+   "hz": 156.1
+  },
+  "Fa₋₁ 1,-3": {
+   "notes": [
+    "note_on 53"
+   ],
+   "hz": 175
+  },
+  "So₋₁ 0,-1": {
+   "notes": [
+    "note_on 55"
+   ],
+   "hz": 196.5
+  },
+  "La₋₁ -1,1": {
+   "notes": [
+    "note_on 57"
+   ],
+   "hz": 220.7
+  },
+  "Ti₋₁ -2,3": {
+   "notes": [
+    "note_on 59"
+   ],
+   "hz": 247.6
+  },
+  "Di₀ -3,5": {
+   "notes": [
+    "note_on 61"
+   ],
+   "hz": 277.2
+  },
+  "Te₋₁ 2,-4": {
+   "notes": [
+    "note_on 58"
+   ],
+   "hz": 234.2
+  },
+  "Do₀ 1,-2": {
+   "notes": [
+    "note_on 60"
+   ],
+   "hz": 261.1
+  },
+  "Re₀ 0,0": {
+   "notes": [
+    "note_on 62"
+   ],
+   "hz": 293.4
+  },
+  "Mi₀ -1,2": {
+   "notes": [
+    "note_on 64"
+   ],
+   "hz": 328.4
+  },
+  "Fi₀ -2,4": {
+   "notes": [
+    "note_on 66"
+   ],
+   "hz": 368.8
+  },
+  "Me₀ 3,-5": {
+   "notes": [
+    "note_on 63"
+   ],
+   "hz": 312.2
+  },
+  "Fa₀ 2,-3": {
+   "notes": [
+    "note_on 65"
+   ],
+   "hz": 349.9
+  },
+  "So₀ 1,-1": {
+   "notes": [
+    "note_on 67"
+   ],
+   "hz": 393
+  },
+  "La₀ 0,1": {
+   "notes": [
+    "note_on 69"
+   ],
+   "hz": 438.7
+  },
+  "Ti₀ -1,3": {
+   "notes": [
+    "note_on 71"
+   ],
+   "hz": 492.6
+  },
+  "Di₁ -2,5": {
+   "notes": [
+    "note_on 73"
+   ],
+   "hz": 554.5
+  },
+  "Te₀ 3,-4": {
+   "notes": [
+    "note_on 70"
+   ],
+   "hz": 465.7
+  },
+  "Do₁ 2,-2": {
+   "notes": [
+    "note_on 72"
+   ],
+   "hz": 522.2
+  },
+  "Re₁ 1,0": {
+   "notes": [
+    "note_on 74"
+   ],
+   "hz": 586.8
+  },
+  "Mi₁ 0,2": {
+   "notes": [
+    "note_on 76"
+   ],
+   "hz": 659.5
+  },
+  "Fi₁ -1,4": {
+   "notes": [
+    "note_on 78"
+   ],
+   "hz": 740.2
+  }
+ },
+ "shujaa-example": {
+  "KeyT": {
+   "notes": [
+    "note_on 60"
+   ],
+   "hz": 131.9
+  },
+  "KeyY": {
+   "notes": [
+    "note_on 62"
+   ],
+   "hz": 145.3
+  },
+  "KeyG": {
+   "notes": [
+    "note_on 55"
+   ],
+   "hz": 196.5
+  },
+  "KeyH": {
+   "notes": [
+    "note_on 57"
+   ],
+   "hz": 110.4
+  }
+ }
+}

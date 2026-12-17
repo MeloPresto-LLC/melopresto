@@ -1,0 +1,497 @@
+# MeloPresto Jammer: first lessons. The words of every beat.
+#
+# SPDX-FileCopyrightText: 2026 Jim Plamondon
+# SPDX-License-Identifier: Apache-2.0
+#
+# How to edit this file
+#
+# - A line that starts with "#" is a note for people. The build ignores it, and so it ignores
+#   every lesson heading.
+# - A name in square brackets, such as [meet.free-play], starts a beat: one caption with the
+#   picture and the actions shown with it. Leave the names as they are. The build finds each
+#   beat's picture by its name, and stops if a name is missing, new or written twice.
+# - "caption:" is the sentence shown on the page. Write it on one line.
+# - "spoken:" is the sentence the voice says. Most beats have no "spoken:" line: the build
+#   then makes the spoken sentence from the caption. It writes each solfa name by its sound
+#   (Do becomes Doh, Re becomes Ray), it writes each word of the pronunciation list at the
+#   end of this file as the list spells it, and it writes octave numbers, pitch-names and
+#   interval names in words (Do0 becomes Doh zero, C4 becomes C four, M2 becomes major
+#   second). Add a "spoken:" line where the voice should say something else; the voice then
+#   says exactly that line, with the solfa names and the listed words still respelled.
+# - "detail:" is the small line shown under the caption, on the beats that have one. Text in
+#   {braces} stands for a list or a picture that the build makes, such as {steps}. Keep each
+#   {braces} word as it is; the words around it are yours to change.
+# - "title:" is the lesson's name on its tab at the top of the page.
+# - A note name may be typed with a plain octave number: Do0, Fa-1, Mi3. The phone's octaves
+#   run from -3 to 3, so a larger number after a solfa name is left as it is: Do5 and So7 are
+#   chord names.
+# - Some captions state a fact that the build takes from the MeloPresto Kernel: a count, a
+#   note name, a pitch-name, an interval. The build stops and names the beat if such a fact
+#   is missing from its caption or differs from the Kernel's.
+# - After an edit, build the page. Only a beat whose spoken sentence changed is narrated
+#   again; every other recording is kept.
+
+
+# ============================================================================
+# Lesson 1: Meet the Jammer
+# ============================================================================
+
+[lesson.meet]
+title: Meet the Jammer
+
+[meet.free-play]
+caption: This is the MeloPresto™ Jammer app on a smartphone. The screen is a button-field: an arrangement of note-buttons. Each note-button controls one note.
+
+[meet.note-names]
+caption: Each note-button shows a note name: a solfa syllable and an octave number.
+
+[meet.sideways-count]
+caption: Held sideways, the phone shows two octaves with many chromatic notes.
+
+[meet.white-notes]
+caption: The light note-buttons are the White Notes: Do, Re, Mi, Fa, So, La and Ti.
+
+[meet.other-notes]
+caption: The dark note-buttons are the chromatic notes: flats on the left, sharps on the right.
+
+[meet.turn-upright]
+caption: Turn the phone upright, and you get many octaves, but only the White Notes.
+
+[meet.turn-sideways]
+caption: Turn the phone sideways again.
+
+[meet.play-do]
+caption: Play Do₀. MeloSinger, the Jammer’s default synthesizer, sings the name of each note.
+
+[meet.shift-control]
+caption: The two volume buttons are the SHIFT control. Hold either volume button, or both. The word SHIFT appears in the upper-left corner of the screen.
+
+[meet.shift-tap-do]
+caption: While SHIFT is held, tap Do₀. Each note-button now shows a pitch-name under its note name: the name of the pitch that the note sounds. Do₀ sounds C4.
+
+[meet.shift-tap-target]
+caption: Now tap the note-button whose pitch you want on Do₀. Tap So₀, which sounds G4.
+
+[meet.shift-release]
+caption: Release the volume button. The key has changed. No note, no note name and no note-button moved; the position of the pitches, underneath the buttons, is all that changed.
+
+[meet.play-do-in-new-key]
+caption: Play Do₀. Do₀ now sounds G4: the pitch that was on So₀ moved to Do₀.
+
+[meet.shift-again]
+caption: Hold SHIFT and tap Do₀ again. The pitch-names show the new key: Do₀ sounds G4.
+
+[meet.shift-back]
+caption: To change back, tap Fa₋₁, which now sounds C4, and release the volume button.
+
+[meet.play-do-again]
+caption: Play Do₀. It sounds C4 again.
+
+[meet.upright-white-notes]
+caption: Turn the phone upright to see the White Notes alone. The White Notes are the notes of the diatonic scale.
+
+
+# ============================================================================
+# Lesson 2: Diatonic Do-mode
+# ============================================================================
+
+[lesson.do]
+title: Diatonic Do-mode
+
+[do.play-up]
+caption: The phone is upright. Play the White Notes upward, from Do₋₁ to Do₀.
+
+[do.singer-and-arrows]
+caption: MeloSinger sings the name of each note. An interval-arrow points from each note to the next note, and names the interval between the two notes.
+
+# (MeloSinger sings: Do₋₁ Re₋₁ Mi₋₁ Fa₋₁ So₋₁ La₋₁ Ti₋₁ Do₀. No narration.)
+
+[do.look-at-M2]
+caption: Look at the blue arrows, labeled M2. Those arrows represent the Major Second. Each of them has the same length and direction, pointing from its starting note-button to the next button to its right. That is, the Major Second has “the same shape” everywhere on the button-field.
+spoken: Look at the blue arrows, labeled, capital M, two. Those arrows represent the Major Second. Each of them has the same length and direction, pointing from its starting note-button to the next button to its right. That is, the Major Second has the same shape everywhere on the button-field.
+
+[do.look-at-small-m2]
+caption: Now look at the red arrows, labeled with an m2. The m2 is the minor second. As you can see, the minor second arrows both point far up-and-leftward — that is, all minor second arrows have “the same shape”.
+spoken: Now look at the red arrows, labeled with a lower-case m, two. The em two is the minor second. As you can see, the minor second arrows both point far up-and-leftward — that is, all minor second arrows have the same shape.
+
+[do.play-on]
+caption: Play on, from Do₀ up to Do₁.
+
+# (MeloSinger sings: Do₀ Re₀ Mi₀ Fa₀ So₀ La₀ Ti₀ Do₁. No narration.)
+
+[do.named]
+caption: That was Diatonic Do-mode: the intervals followed the interval-cycle of the diatonic scale, starting on Do.
+
+[do.cycle]
+caption: The interval-cycle of Diatonic Do-mode is M2, M2, m2, M2, M2, M2, m2. After the seventh interval, the cycle starts again on the next Do.
+spoken: The interval-cycle of Diatonic Do-mode is: Major second. Major second. Minor second. Major second. Major second. Major second. Minor second. After the seventh interval, the cycle starts again on the next Do.
+detail: Diatonic Do-mode: {steps}
+
+
+# ============================================================================
+# Lesson 3: The seven modes
+# ============================================================================
+
+[lesson.modes]
+title: The seven modes
+
+[modes.start-re]
+caption: A mode is a starting position in the interval-cycle. Do-mode starts the interval-cycle on Do. Now start the same interval-cycle on Re: Re-mode.
+detail: Re-mode: {steps}
+
+# (MeloSinger sings: Re₋₁ Mi₋₁ Fa₋₁ So₋₁ La₋₁ Ti₋₁ Do₀ Re₀. No narration.)
+
+[modes.after-re]
+caption: That was Re-mode. Mi-mode starts the interval-cycle on Mi.
+detail: Mi-mode: {steps}
+
+# (MeloSinger sings: Mi₋₁ Fa₋₁ So₋₁ La₋₁ Ti₋₁ Do₀ Re₀ Mi₀. No narration.)
+
+[modes.after-mi]
+caption: That was Mi-mode. Fa-mode starts the interval-cycle on Fa.
+detail: Fa-mode: {steps}
+
+# (MeloSinger sings Fa-mode, and then the voice says the sentence below. The caption shows the notes sung, then the sentence.)
+
+[modes.and-so-on]
+caption: And so on, for each note in the diatonic cycle.
+
+[modes.stack-of-fifths]
+caption: Now put the seven modes in another order: along the Stack of Fifths. From Fa, each tonic is one M5 above the tonic before: Fa, Do, So, Re, La, Mi, Ti.
+
+[modes.fan-fa]
+caption: From Fa, six interval-arrows point to the other six White Notes. The number in each name is the degree of the mode that the arrow points to. In Fa-mode all six intervals are major.
+detail: Fa-mode: {intervals}
+
+[modes.fan-do]
+caption: One M5 up: Do. In Do-mode the fourth is minor: m4.
+spoken: One M5 up: Do. In Do-mode the fourth is minor.
+detail: Do-mode: {intervals}
+
+[modes.fan-so]
+caption: One M5 up: So. In So-mode the seventh is also minor: m7.
+spoken: One M5 up: So. In So-mode the seventh is also minor.
+detail: So-mode: {intervals}
+
+[modes.fan-re]
+caption: One M5 up: Re. In Re-mode the third is also minor: m3.
+spoken: One M5 up: Re. In Re-mode the third is also minor.
+detail: Re-mode: {intervals}
+
+[modes.fan-la]
+caption: One M5 up: La. In La-mode the sixth is also minor: m6.
+spoken: One M5 up: La. In La-mode the sixth is also minor.
+detail: La-mode: {intervals}
+
+[modes.fan-mi]
+caption: One M5 up: Mi. In Mi-mode the second is also minor: m2.
+spoken: One M5 up: Mi. In Mi-mode the second is also minor.
+detail: Mi-mode: {intervals}
+
+[modes.fan-ti]
+caption: One M5 up: Ti. In Ti-mode the fifth is also minor: m5. All six intervals are minor.
+spoken: One M5 up: Ti. In Ti-mode the fifth is also minor. All six intervals are minor.
+detail: Ti-mode: {intervals}
+
+[modes.one-flip]
+caption: At each step along the Stack of Fifths, one interval flips from major to minor.
+
+[modes.one-or-two-sizes]
+caption: Every interval of the diatonic scale has one size or two sizes.
+
+[modes.perfect]
+caption: The unison and the octave have one size, and they are called Perfect. P1 is the Perfect Unison, and P8 is the Perfect Octave.
+spoken: The unison and the octave have one size, and they are called Perfect. P one is the Perfect Unison, and P eight is the Perfect Octave.
+
+[modes.minor-and-major]
+caption: Every other interval has two sizes. The size that spans the narrower pitch-range is called minor, and the size that spans the wider pitch-range is called major.
+
+[modes.pitch-width]
+caption: Pitch-width is how far apart two pitches are. In standard tuning, the M2 is 200 cents wide, and the m2 is 100 cents wide. A cent is one twelve-hundredth of an octave.
+detail: {pitch-width bars}
+
+[modes.not-arrow-length]
+caption: Pitch-width is not arrow-length. The m2 arrow is longer than the M2 arrow, and the m2 is the narrower interval.
+detail: {pitch-width bars}{arrow-length bars}
+
+
+# ============================================================================
+# Lesson 4: Two circles
+# ============================================================================
+
+[lesson.circles]
+title: Two circles
+
+[circles.one-octave]
+caption: From Do0 up to Do1 is one octave: seven seconds, in Do-mode's order.
+
+[circles.lift]
+caption: Lift the seven notes off the button-field and set them around a circle. This is the Diatonic Circle of Seconds.
+
+[circles.re-at-top]
+caption: Re is at the top. On every MeloPresto circle, Re is at the top.
+
+[circles.arcs]
+caption: Each arc is one second, named M2 or m2. The M2 is the wider second, so its arc is the longer one.
+spoken: Each arc is one second: a major second or a minor second. The major second is the wider second, so its arc is the longer one.
+
+[circles.once-around]
+caption: Once around the circle is one Perfect Octave.
+
+# (In each of the next seven beats, MeloSinger sings the mode once around the circle, after the sentence.)
+
+[circles.mode-do]
+caption: Start on Do and sing once around the circle. This is Do-mode.
+
+[circles.mode-re]
+caption: Start the same circle on Re, and it is Re-mode.
+
+[circles.mode-mi]
+caption: Start on Mi, and it is Mi-mode. And so on, for all of the other modes.
+
+[circles.one-circle]
+caption: Seven modes, one circle. Only the starting note changed.
+
+[circles.same-as-field]
+caption: The circle shows what the button-field shows: the same seven notes and the same seconds, in the same order.
+
+[circles.cycle-is-plain]
+caption: On the button-field, the interval-cycle starts again in each octave. On the circle, you can see that it is one cycle, with no first note and no last note.
+
+[circles.thirds]
+caption: Now take every other note. Each step is a third, and this is the Diatonic Circle of Thirds.
+
+
+# ============================================================================
+# Lesson 5: The triads
+# ============================================================================
+
+[lesson.triads]
+title: The triads
+
+[triads.intro]
+caption: Start on any note and take the next two notes around the circle. Three notes, each a third above the note before, make a triad.
+
+[triads.every-mode]
+caption: Every mode has a triad on its tonic. Here are all seven, clockwise around the circle, from Do-2.
+spoken: Every mode has a triad on its tonic. Here are all seven, clockwise around the circle, starting on a low Do.
+
+# (Seven beats with no narration: MeloSinger sings each triad, one note after another and then the
+# three notes together. The line below is the caption of each of them.)
+
+[triads.each-on-circle]
+detail: The triad of {mode}: {notes}
+
+[triads.to-field]
+caption: Now set the notes back on the button-field. There, a triad is an arrow-stack: one interval-arrow for each third, the second starting where the first ends.
+
+# (Eight beats with no narration: the triad of each mode, from Do up to the next Do, with its two
+# interval-arrows. MeloSinger sings its three notes together. The line below is the caption of each.)
+
+[triads.each-on-field]
+detail: The triad of {mode}: {notes}
+
+[triads.major-stack]
+caption: Look at the triad of Do-mode. Its arrow-stack is an M3 and then an m3.
+spoken: Look at the triad of Do-mode. Its arrow-stack is a major third and then a minor third.
+
+[triads.major-slide-one]
+caption: Slide the same arrow-stack up and to the left, to Fa. It fits: this is the triad of Fa-mode.
+
+[triads.major-slide-two]
+caption: Slide it to the right, to So. It fits again: this is the triad of So-mode.
+
+[triads.major-triad]
+caption: This triad starts with a major third, M3, so it is called a major triad.
+spoken: This triad starts with a major third, so it is called a major triad.
+
+[triads.major-modes]
+caption: So-mode, Fa-mode and Do-mode all begin with a major triad. They are the major modes.
+
+[triads.minor-stack]
+caption: Now the triad of Re-mode. Its arrow-stack is an m3 and then an M3: the same two thirds, in the other order.
+spoken: Now the triad of Re-mode. Its arrow-stack is a minor third and then a major third: the same two thirds, in the other order.
+
+[triads.minor-slide-one]
+caption: Slide this arrow-stack to the right, to Mi. It fits: this is the triad of Mi-mode.
+
+[triads.minor-slide-two]
+caption: Slide it up and to the left, to La. It fits again: this is the triad of La-mode.
+
+[triads.minor-triad]
+caption: This triad starts with a minor third, m3, so it is called a minor triad.
+spoken: This triad starts with a minor third, so it is called a minor triad.
+
+[triads.minor-modes]
+caption: La-mode, Mi-mode and Re-mode all begin with a minor triad. They are the minor modes.
+
+[triads.ti]
+caption: One mode is left: Ti-mode. Its triad is two minor thirds, m3 and m3: Ti, Re, Fa.
+spoken: One mode is left: Ti-mode. Its triad is two minor thirds: Ti, Re, Fa.
+
+[triads.engine]
+caption: Ti, Re, Fa is neither a major triad nor a minor triad. It is the engine that drives harmony in tonal music, as later lessons explain.
+
+
+# ============================================================================
+# Lesson 6: Chord names
+# ============================================================================
+
+[lesson.names]
+title: Chord names
+
+[names.chords]
+caption: A triad is one kind of chord, and every chord has a name. A chord built by stacking thirds is called tertian, which means from thirds.
+
+[names.on-circle]
+caption: The notes of a tertian chord are neighbors on the Diatonic Circle of Thirds. Stack thirds on a mode's tonic, and the stack becomes that mode's alone as soon as it holds both Ti and Fa.
+
+[names.unique-ti]
+caption: From Ti, two thirds are enough: Ti, Re, Fa. This is the shortest tertian chord that belongs to one mode alone.
+
+[names.unique-so]
+caption: From So it takes three thirds: So, Ti, Re, Fa.
+
+[names.unique-rest]
+caption: From Mi it takes four thirds. From Do and from Fa, five. From La and from Re, six.
+detail: Thirds needed: {lengths}
+
+[names.degrees]
+caption: A chord name counts degrees. You have met the degrees of a mode: the number in an interval's name is the degree that its arrow points to. Now set the notes back on the button-field.
+
+[names.do5-notes]
+caption: Here is the triad of Do-mode: Do, the first degree; Mi, the third degree; and So, the fifth degree.
+
+[names.do5-sum]
+caption: From Do to Mi is an M3. From Mi to So is an m3. Together they reach from Do to So: one M5.
+spoken: From Do to Mi is a major third. From Mi to So is a minor third. Together they reach from Do to So: one major fifth.
+
+[names.do5-name]
+caption: The stack of thirds ends on the fifth degree of Do-mode, so the chord's name is Do5.
+
+# (The line below is shown under the caption of each beat that names a chord.)
+
+[names.name-line]
+detail: {name} {degrees}
+
+[names.re5]
+caption: The triad of Re-mode: an m3, then an M3. Together they reach one M5, the fifth degree of Re-mode. Its name is Re5.
+spoken: The triad of Re-mode: a minor third, then a major third. Together they reach one major fifth, the fifth degree of Re-mode. Its name is Re5.
+
+[names.so5]
+caption: The triad of So-mode: an M3, then an m3. Together they reach one M5, the fifth degree of So-mode. Its name is So5.
+spoken: The triad of So-mode: a major third, then a minor third. Together they reach one major fifth, the fifth degree of So-mode. Its name is So5.
+
+[names.ti5]
+caption: The triad of Ti-mode: an m3, then another m3. Together they reach one m5: in Ti-mode the fifth degree is minor. Its name is Ti5.
+spoken: The triad of Ti-mode: a minor third, then another minor third. Together they reach one minor fifth: in Ti-mode the fifth degree is minor. Its name is Ti5.
+
+[names.do7]
+caption: Now stack one more third on Do5: Do, Mi, So, Ti. The stack ends on the seventh degree of Do-mode, so this chord's name is Do7.
+
+[names.re7]
+caption: One more third on Re5 gives Re7: Re, Fa, La, Do.
+
+[names.so7]
+caption: One more third on So5 gives So7: So, Ti, Re, Fa.
+
+[names.ti7]
+caption: One more third on Ti5 gives Ti7: Ti, Re, Fa, La.
+
+[names.form]
+caption: Every one of these names has the form XxN. Xx is the shape root: the note whose mode gives the thirds. N is the numeral: the highest degree that the stack of thirds reaches.
+spoken: Every one of these names has the same form. First comes the shape root: the note whose mode gives the thirds. Then comes the numeral: the highest degree that the stack of thirds reaches.
+
+[names.shortest]
+caption: The shortest chords that belong to one mode alone are therefore named Ti5, So7, Mi9, Do11, Fa11, La13 and Re13.
+
+[names.turn]
+caption: Now turn the phone sideways. Notes outside the White Notes come into view.
+
+[names.so7-again]
+caption: Here is So7 once more, as an arrow-stack on So: an M3, an m3 and another m3.
+spoken: Here is So7 once more, as an arrow-stack on So: a major third, a minor third and another minor third.
+
+[names.re-so7]
+caption: Start the same arrow-stack on Re. It reaches Fi, La and Do. This chord's name is Re:So7: the chord shape So7, started on Re.
+
+[names.five-of-five]
+caption: In Do-mode, So is the fifth degree, and Re is a fifth above So. So Re:So7 is So of So, or Five of Five. Musicians call such a chord a secondary dominant.
+spoken: In Do-mode, So is the fifth degree, and Re is a fifth above So. That makes Re:So7 the So of So, or Five of Five. Musicians call such a chord a secondary dominant.
+
+[names.borrowed]
+caption: Re:So7 borrows one note, Fi, from the Parallel Major Notes. The next lesson shows where the Parallel Major Notes lie.
+
+
+# ============================================================================
+# Lesson 7: The tonnetz
+# ============================================================================
+
+[lesson.tonnetz]
+title: The tonnetz
+
+[tonnetz.sideways]
+caption: Here is the button-field once more, with the phone held sideways and Re0 at its centre.
+
+[tonnetz.widen]
+caption: Now let the button-field grow past the edges of the phone. Re0 is still at its centre.
+
+[tonnetz.even]
+caption: In each row, fade every second note-button, keeping Re0. The note-buttons that remain are called Re[Even], and the faded ones Re[Odd].
+spoken: In each row, fade every second note-button, keeping Re0. The note-buttons that remain are called Re Even, and the faded ones Re Odd.
+
+[tonnetz.edges]
+caption: Join each Re[Even] note-button to its neighbors: the notes one M5, one M3 or one m3 away. This network of notes is MeloPresto's tonnetz.
+spoken: Join each Re Even note-button to its neighbors: the notes one major fifth, one major third or one minor third away. This network of notes is MeloPresto's tonnetz.
+
+[tonnetz.triangles]
+caption: Every triangle of the tonnetz holds the three notes of a triad. A triangle that points up is a major triad. A triangle that points down is a minor triad.
+
+[tonnetz.white]
+caption: Start with Do5. These are the major and minor triads of the White Notes: Do5, Fa5, So5, Re5, Mi5 and La5.
+
+[tonnetz.minor]
+caption: Next come the triads of the Parallel Minor Notes, starting with Do:La5: the chord shape La5, started on Do. Then Fa:Re5, So:Mi5, Me:Do5, Le:Fa5 and Te:So5.
+
+[tonnetz.major]
+caption: Last come the triads of the Parallel Major Notes: La:Do5, Re:Fa5, Mi:So5, Fi:La5, Ti:Re5 and Di:Mi5.
+
+[tonnetz.sides]
+caption: Each collection has its own color. The Parallel Minor Notes lie to the left — flatward — of the White Notes, and the Parallel Major Notes lie to the right — sharpward.
+
+
+# ============================================================================
+# Words used in the small lines under some captions
+# ============================================================================
+
+[words.units]
+cents: cents
+millimetres: mm long
+arrow: arrow
+
+
+# ============================================================================
+# How the voice says certain words: the pronunciation list
+# ============================================================================
+#
+# Each line is a word as a caption writes it, a colon, and the same word spelled so that the
+# voice says it the way you do. The build uses the spelling on the right in every spoken
+# sentence, wherever the word on the left appears, in capitals or not. A word is matched
+# whole: list a plural on a line of its own if the voice also gets it wrong.
+#
+# What to write on the right: ordinary letters only. The voice reads spelling; it takes no
+# phonetic symbols. Spell the word so that an English reader could say it in one way only, and
+# put a hyphen between its parts: dye-atonic, sol-fah. Two real words work best: Mellow Presto.
+#
+# The solfa names are not listed here. They come from MeloPresto's pronunciation pack, which
+# MeloSinger also sings: Doh, Ray, Mee, Fah, Soh, Lah, Tee, and the other 28 names.
+#
+# A change here changes the spoken sentence of every beat that uses the word, and only those
+# beats are narrated again.
+
+[pronunciations]
+MeloPresto: Mellow Presto
+MeloSinger: Mellow Singer
+solfa: sol-fah
+diatonic: dye-atonic
+tonnetz: tawn-etz

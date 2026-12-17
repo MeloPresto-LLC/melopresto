@@ -1,0 +1,279 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Jim Plamondon
+SPDX-License-Identifier: Apache-2.0
+Built by Lessons/crescent_clef_satb/build_page.py from MeloPresto Score's own exports. Do not edit the built page.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__PLAIN_TITLE__ (draft)</title>
+<style>
+  :root { --page: #fbf8f1; --ink: #2b1a14; --rule: #d9cdb8; --control: #efe6d3; --move: 2800ms; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: var(--ink); }
+  body { font-family: Helvetica, Arial, sans-serif; line-height: 1.4; }
+  /* The whole page stands on one screen, a phone's included: the picture takes the height the words leave it. */
+  main { max-width: 1280px; margin: 0 auto; padding: clamp(6px, 2vmin, 16px); }
+  h1 { font-size: clamp(0.95rem, 3.4vmin, 1.3rem); margin: 0 0 clamp(2px, 1vmin, 8px); }
+  svg { display: block; margin: 0 auto; width: min(100%, calc((100dvh - var(--words, 220px)) * var(--aspect, 1.6))); height: auto; background: #ffffff; border-radius: 12px; border: 1px solid var(--rule); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(4px, 1vmin, 8px); margin: clamp(4px, 1.4vmin, 10px) 0; }
+  button { font: inherit; color: var(--ink); background: var(--control); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 14px; min-height: 44px; cursor: pointer; }
+  button.main { font-weight: 700; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  #caption { min-height: 2.8em; font-size: clamp(0.8rem, 3vmin, 1.05rem); line-height: 1.3; margin: 2px 0; }
+  #note { min-height: 2.6em; font-size: clamp(0.68rem, 2.3vmin, 0.9rem); line-height: 1.25; color: #6b5a4c; margin: 0; }
+  @media (max-height: 520px), (max-width: 520px) { button { min-height: 36px; padding: 4px 10px; } }
+  .part { transition: transform var(--move) cubic-bezier(.45, 0, .2, 1), opacity 1200ms ease-in-out; }
+  .part .own-clef, .part .own-name, .part .own-time, .part .own-notes, .shared-clef, .shared-notes, #system, #spines, #lead, #cursor { transition: opacity 500ms ease-in-out; }
+  .spine { transition: transform var(--move) cubic-bezier(.45, 0, .2, 1); transform-box: fill-box; transform-origin: 50% 100%; }
+  #cursor { stroke: #c62a26; stroke-width: 26; opacity: 0; }
+  #lead, #phone { opacity: 0; transition: opacity 1600ms ease-in-out; }
+  /* The phone that plays along: the colors of Jammer First Lessons. */
+  .phone-case { fill: #23201c; }
+  .phone-screen { fill: #C9A44C; }
+  .cell .button { transition: fill 90ms, stroke 90ms; }
+  .cell.white .button { fill: #F6EFE2; stroke: #8f6f3e; stroke-width: 1; }
+  .cell.other .button { fill: #4A2220; stroke: #2c1211; stroke-width: 1; }
+  .cell.pressed .button { fill: #9ED7FF; stroke: #163E54; stroke-width: 2; }
+  .cell text { text-anchor: middle; dominant-baseline: central; font-weight: 600; paint-order: stroke; stroke-width: 2.4px; stroke-linejoin: round; }
+  .cell.white text { fill: #2b1a14; stroke: #F6EFE2; }
+  .cell.other text { fill: #F6EFE2; stroke: #4A2220; }
+  .cell.pressed text { fill: #12110c; stroke: #9ED7FF; }
+  .cell.re0 .button { stroke: #7A1720; stroke-width: 3; }
+  .center-mark { fill: none; stroke: #7A1720; stroke-width: 2; stroke-dasharray: 5 4; }
+</style>
+</head>
+<body>
+<main>
+  <h1>__TITLE__ (draft)</h1>
+  <svg id="stage" role="img" aria-label="A four-part song on a single, continuous, multi-octave stack of MeloPresto staves, separating into an open SATB system">
+__SVG__
+    <g id="phone"></g>
+    <g id="spines"></g>
+    <line id="cursor"/>
+  </svg>
+  <div class="controls">
+    <button id="play" class="main" type="button">Play</button>
+    <button id="previous" type="button">Previous</button>
+    <span id="where"></span>
+    <button id="next" type="button">Next</button>
+    <button id="replay" type="button">Start again</button>
+  </div>
+  <p id="caption"></p>
+  <p id="note"></p>
+</main>
+<script>
+"use strict";
+const FACTS = __FACTS_JSON__;
+const AUDIO = __AUDIO_JSON__;
+const NARRATION = __NARRATION_JSON__;   // the owner's recordings of the sentences, by caption key
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("stage");
+const parts = FACTS.parts.map(p => ({ ...p, node: document.getElementById("part-" + p.letter) }));
+const highest = parts[0], lowest = parts[parts.length - 1];
+// The picture is MeloPresto Score's page, cut to the system.
+const VIEW = { x: FACTS.extent.left - 260, y: highest.top - 420, width: FACTS.extent.right - FACTS.extent.left + 520, height: lowest.bottom - highest.top + 760 };
+svg.setAttribute("viewBox", `${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`);
+// The picture is as wide as the screen, or as tall as the words leave room for, whichever is smaller.
+const fit = () => { document.documentElement.style.setProperty("--aspect", (VIEW.width / VIEW.height).toFixed(4)); document.documentElement.style.setProperty("--words", (document.querySelector("main").offsetHeight - svg.getBoundingClientRect().height + 2) + "px"); };
+
+// The line that joins the staves at the left. MeloPresto Score draws it for the finished system (#system); while parts
+// still share a staff it is drawn here, from the top of the highest part to the bottom of the lowest.
+const spines = document.getElementById("spines"), system = document.getElementById("system");
+const SPINES = [...new Map([...system.querySelectorAll("polyline")].map(line => { const p = line.getAttribute("points").split(/[ ,]+/).map(Number); return [p[0].toFixed(1), { x: p[0], width: Number(line.getAttribute("stroke-width")) }]; })).values()];
+const spineTop = FACTS.bracket.top, spineBottom = FACTS.bracket.bottom;
+for (const spine of SPINES) {
+  const line = document.createElementNS(NS, "line");
+  for (const [k, v] of Object.entries({ class: "spine", x1: spine.x, x2: spine.x, y1: spineTop, y2: spineBottom, stroke: "#000000", "stroke-width": spine.width })) line.setAttribute(k, v);
+  spines.appendChild(line);
+}
+
+// ---- The phone that plays along with the lead sheet -------------------------------------------------------------------
+// A phone held sideways, below the lead sheet. Its button-field is the Kernel's, at the view anchor the builder took
+// from the Kernel's answer: the view nearest Re0 in which every note of the lead sheet has a note-button. It adds no
+// sound: a note-button is lit while the recording sounds its note.
+const el = (name, attrs, parent) => { const node = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v); if (parent) parent.appendChild(node); return node; };
+const PANE = FACTS.phone.pane, BEZEL = 10;
+const phoneTop = FACTS.lead_bottom + 420, phoneHeight = VIEW.y + VIEW.height - 260 - phoneTop, phoneScale = phoneHeight / (PANE.height + 2 * BEZEL);
+const phone = document.getElementById("phone");
+phone.setAttribute("transform", `translate(${VIEW.x + VIEW.width / 2}, ${phoneTop + phoneHeight / 2}) scale(${phoneScale})`);
+el("clipPath", { id: "screen-clip" }, svg.querySelector("defs")).appendChild(el("rect", { x: -PANE.width / 2, y: -PANE.height / 2, width: PANE.width, height: PANE.height, rx: 6 }));
+el("rect", { class: "phone-case", x: -PANE.width / 2 - BEZEL, y: -PANE.height / 2 - BEZEL, width: PANE.width + 2 * BEZEL, height: PANE.height + 2 * BEZEL, rx: 26 }, phone);
+el("rect", { class: "phone-screen", x: -PANE.width / 2, y: -PANE.height / 2, width: PANE.width, height: PANE.height, rx: 6 }, phone);
+const field = el("g", { "clip-path": "url(#screen-clip)" }, phone), CELLS = new Map();
+for (const c of PANE.cells) {
+  const g = el("g", { class: "cell " + (c.white ? "white" : "other") + (c.nPer === 0 && c.nGen === 0 ? " re0" : ""), "data-note": c.label }, field);
+  el("polygon", { class: "button", points: c.vertices.map(v => v.join(",")).join(" ") }, g);
+  const size = PANE.active_diameter_px * 0.30, text = el("text", { x: c.cx, y: c.cy, "font-size": size.toFixed(2) }, g);
+  text.appendChild(document.createTextNode(c.name));
+  // The octave number, written small and low beside the name, as on the first page.
+  el("tspan", { dy: "0.36em", "font-size": (size * 0.68).toFixed(2) }, text).textContent = [...c.label.slice(c.name.length)].map(ch => "₋₀₁₂₃₄₅₆₇₈₉".includes(ch) ? "−0123456789"["₋₀₁₂₃₄₅₆₇₈₉".indexOf(ch)] : ch).join("");
+  CELLS.set(c.label, g);
+}
+// The center of the screen, where Re0 is when the view is not moved.
+el("circle", { class: "center-mark", cx: 0, cy: 0, r: PANE.active_diameter_px * 0.62 }, phone);
+// The notes sounding at a time of the recording. A note is let go a moment before its end, so that a note played
+// twice in a row is seen to be pressed twice.
+const SECONDS = 60 / FACTS.music.tempo, LET_GO = 0.07;
+const soundingAt = t => FACTS.sounding.filter(e => t >= e.from * SECONDS && t < Math.max(e.from * SECONDS + 0.05, e.to * SECONDS - LET_GO)).flatMap(e => e.notes);
+let pressedNow = [];
+function pressAt(t) {
+  const labels = t == null ? [] : [...new Set(soundingAt(t))];
+  for (const [label, node] of CELLS) node.classList.toggle("pressed", labels.includes(label));
+  pressedNow = labels;
+}
+
+// ---- The stages ----------------------------------------------------------------------------------------------------
+// lifted: how many parts, from the top, have a staff of their own. The last stage is the lead sheet.
+const letters = parts.map(p => p.letter).join("");
+// Every sentence is from captions.txt, by way of the builder.
+const SAID = FACTS.captions;
+// say: the sentences said at the step, one after another; with sound, the step lasts as long as they do and 0.6 s
+// more (or its animation, if longer), and then its recording plays.
+const STAGES = [
+  { lifted: 0, caption: SAID["clef.stack"], say: ["clef.stack"] },
+  ...parts.slice(0, -1).map((p, i) => ({ lifted: i + 1, caption: SAID["clef." + p.name.toLowerCase()], say: ["clef." + p.name.toLowerCase()] })),
+  { lifted: parts.length - 1, sound: "satb", caption: SAID["clef.sung"], say: ["clef.sung"], note: "Recorded from MeloPresto Score, playing MeloSinger." },
+  { lifted: parts.length - 1, lead: true, sound: "lead", caption: SAID["clef.lead"] + " " + SAID["clef.phone"], say: ["clef.lead", "clef.phone"],
+    note: "Recorded from MeloPresto Score, playing MeloPresto Synth in 31-edo. The phone shows which note-buttons sound those notes; it adds no sound." },
+];
+let stage = 0, playing = false, run = 0, timer = null, audio = null, frame = null;
+const MOVE_MS = 2800;   // how long a part takes to lift onto its own staff, on reading time
+const instantly = work => { document.documentElement.style.setProperty("--move", "0ms"); for (const n of svg.querySelectorAll(".part, .spine, .own-clef, .own-name, .own-time, .own-notes, .shared-clef, .shared-notes, #system, #spines, #lead, #phone")) n.style.transitionDuration = "0ms"; work(); void svg.getBoundingClientRect(); document.documentElement.style.setProperty("--move", MOVE_MS + "ms"); for (const n of svg.querySelectorAll(".part, .spine, .own-clef, .own-name, .own-time, .own-notes, .shared-clef, .shared-notes, #system, #spines, #lead, #phone")) n.style.transitionDuration = ""; };
+function render() {
+  const s = STAGES[stage], done = s.lifted === parts.length - 1;
+  parts.forEach((p, i) => {
+    const own = i < s.lifted || done;   // this part has a staff of its own
+    p.node.style.transform = own ? "translateY(0px)" : `translateY(${p.lift}px)`;
+    p.node.style.opacity = s.lead ? 0 : 1;
+    p.node.querySelector(".own-clef").style.opacity = own ? 1 : 0;
+    p.node.querySelector(".own-name").style.opacity = own ? 1 : 0;
+    // A part's own stems and beams are drawn once it has a staff of its own.
+    p.node.querySelector(".own-notes").style.opacity = own ? 1 : 0;
+    // On a shared staff one time signature is written, the lowest part's.
+    p.node.querySelector(".own-time").style.opacity = own || i === parts.length - 1 ? 1 : 0;
+  });
+  // The clef and the notes of the parts that still share a staff, as MeloPresto Score writes those parts on one staff:
+  // two voices, the upper with its stems up and the lower with its stems down.
+  for (const node of svg.querySelectorAll(".shared-clef, .shared-notes")) node.style.opacity = !done && !s.lead && node.id.split("-")[1] === letters.slice(s.lifted) ? 1 : 0;
+  system.style.opacity = done && !s.lead ? 1 : 0;
+  spines.style.opacity = done ? 0 : 1;
+  const k = (spineBottom - spineTop - (s.lifted > 0 ? 0 : highest.lift)) / (spineBottom - spineTop);
+  for (const line of spines.children) line.style.transform = `scaleY(${k})`;
+  document.getElementById("lead").style.opacity = s.lead ? 1 : 0;
+  phone.style.opacity = s.lead ? 1 : 0;
+  document.getElementById("caption").textContent = s.caption + (s.sound && !AUDIO[s.sound] ? " (No sound yet in this draft.)" : "");
+  document.getElementById("note").textContent = [s.note, Object.keys(NARRATION).length ? FACTS.credit : ""].filter(Boolean).join(" ");
+  document.getElementById("where").textContent = `Step ${stage + 1} of ${STAGES.length}`;
+  document.getElementById("previous").disabled = stage === 0; document.getElementById("next").disabled = stage === STAGES.length - 1;
+  svg.dataset.stage = stage; svg.dataset.lifted = s.lifted; svg.dataset.lead = s.lead ? "1" : "0";
+  if (typeof fit === "function") fit();   // the words of this step may take more lines than the last step's
+}
+
+// ---- Sound, and the line that follows it -----------------------------------------------------------------------------
+const cursor = document.getElementById("cursor");
+const BEATS = { q: 1, h: 2, "h.": 3, "e.": 0.75, e: 0.5, s: 0.25, "q.": 1.5 };
+function timeline(measures, xs) {
+  // Each note's start in seconds and its place across the page; rests take time and have no place of their own.
+  const points = []; let beat = 0, index = 0;
+  for (const measure of measures) for (const item of measure) { const [what, length] = item.split(":"); if (what !== "r") points.push({ t: beat * 60 / FACTS.music.tempo, x: xs[index++] }); beat += BEATS[length]; }
+  points.push({ t: beat * 60 / FACTS.music.tempo, x: FACTS.extent.right });
+  return points;
+}
+const LINES = { satb: timeline(FACTS.music.satb, FACTS.onsets), lead: timeline(FACTS.music.lead, FACTS.lead_onsets) };
+// Every sound, the recordings and the sentences, is decoded when the page opens, so the sound starts the moment Play
+// is pressed. Each sound's start and end, and each step's start, are written in LOG for the check.
+const SOUNDS = {}, VOICE = {}, LOG = [], clock = () => performance.now() / 1000, SPOKEN = FACTS.spoken || {}, TAIL = 0.6;
+const track = (a, name) => { a.addEventListener("playing", () => LOG.push({ what: "start", name, at: clock() })); for (const e of ["ended", "pause"]) a.addEventListener(e, () => LOG.push({ what: "end", name, how: e, at: clock() })); };
+for (const [key, src] of Object.entries(AUDIO)) { const a = new Audio(src); a.preload = "auto"; a.load(); SOUNDS[key] = a; track(a, "sound:" + key); }
+for (const [key, src] of Object.entries(NARRATION)) { const a = new Audio(src); a.preload = "auto"; a.load(); VOICE[key] = a; track(a, "voice:" + key); }
+const narrated = () => Object.keys(VOICE).length > 0;
+let speaking = null;
+function hush() { if (speaking && !speaking.paused) speaking.pause(); speaking = null; }
+// Say one sentence; resolves once it has been said to its end (true), or when the play was stopped (false).
+function say(key, token) {
+  return new Promise(resolve => {
+    const a = VOICE[key]; if (!a || token !== run) { resolve(token === run); return; }
+    hush(); speaking = a; a.currentTime = 0;
+    LOG.push({ what: "say", say: key, at: clock() });
+    const done = () => { a.removeEventListener("ended", done); a.removeEventListener("pause", done); resolve(token === run && a.ended); };
+    a.addEventListener("ended", done); a.addEventListener("pause", done);
+    a.play().catch(() => resolve(token === run));
+  });
+}
+function stopSound() { if (audio) { audio.pause(); audio = null; } hush(); if (frame) cancelAnimationFrame(frame); frame = null; cursor.style.opacity = 0; pressAt(null); }
+function sound(key, token) {
+  return new Promise(resolve => {
+    const heard = !!AUDIO[key], points = LINES[key], length = points[points.length - 1].t;
+    // Without its recording (a draft) the four parts are only shown; the lead sheet is still followed, on a clock, so that the phone plays along.
+    if (!heard && key !== "lead") { timer = setTimeout(() => resolve(token === run), 3500); return; }
+    const y1 = key === "lead" ? highest.top - 150 : highest.top - 60, y2 = key === "lead" ? FACTS.lead_bottom + 60 : lowest.bottom + 60;
+    for (const [k, v] of Object.entries({ y1, y2 })) cursor.setAttribute(k, v);
+    const began = performance.now();
+    const step = () => {
+      if (token !== run || (heard && !audio)) return;
+      const t = heard ? audio.currentTime : (performance.now() - began) / 1000; let i = points.findIndex(p => p.t > t); if (i < 0) i = points.length - 1; i = Math.max(1, i);
+      const a = points[i - 1], b = points[i], x = a.x + (b.x - a.x) * Math.min(1, Math.max(0, (t - a.t) / Math.max(1e-6, b.t - a.t)));
+      cursor.setAttribute("x1", x); cursor.setAttribute("x2", x); cursor.style.opacity = 0.55;
+      if (key === "lead") pressAt(t);
+      if (!heard && t >= length + 0.8) { stopSound(); resolve(token === run); return; }
+      frame = requestAnimationFrame(step);
+    };
+    if (!heard) { frame = requestAnimationFrame(step); return; }
+    audio = SOUNDS[key]; audio.currentTime = 0;
+    const ended = () => { audio && audio.removeEventListener("ended", ended); stopSound(); resolve(token === run); };
+    audio.addEventListener("ended", ended);
+    audio.play().then(step).catch(() => resolve(token === run));
+  });
+}
+
+// ---- Playing through the stages ----------------------------------------------------------------------------------------
+const wait = (ms, token) => new Promise(resolve => { timer = setTimeout(() => resolve(token === run), ms); });
+function stop() { run += 1; playing = false; if (timer) clearTimeout(timer); timer = null; stopSound(); document.getElementById("play").textContent = "Play"; }
+async function play() {
+  stop();
+  const token = ++run;
+  playing = true; document.getElementById("play").textContent = "Pause";
+  if (stage === STAGES.length - 1) { stage = 0; instantly(render); }
+  for (;;) {
+    const s = STAGES[stage];
+    if (narrated()) {
+      // The step's animation lasts as long as its sentences: the parts lift while the sentence is said.
+      const words = (s.say || []).reduce((sum, key) => sum + (SPOKEN[key] || 0), 0), lasts = Math.max(MOVE_MS, words * 1000);
+      document.documentElement.style.setProperty("--move", lasts + "ms");
+      LOG.push({ what: "step", index: stage, say: (s.say || [])[0] || null, label: `step ${stage + 1}: ${(s.say || []).join(", ")}`, at: clock() });
+      render();
+      const began = performance.now();
+      for (const [i, key] of (s.say || []).entries()) {
+        if (i > 0) LOG.push({ what: "bar", say: key, label: `step ${stage + 1}: ${key}`, at: clock() });
+        if (!(await say(key, token))) return;
+      }
+      if (!(await wait(Math.max(0, Math.max(lasts, words * 1000 + TAIL * 1000) - (performance.now() - began)), token))) return;
+      if (s.sound) { LOG.push({ what: "step", index: stage, label: `step ${stage + 1}: the recording (${s.sound})`, at: clock() }); if (!(await sound(s.sound, token))) return; }
+    } else {
+      document.documentElement.style.setProperty("--move", MOVE_MS + "ms");
+      render();
+      if (!(await wait(stage === 0 ? 4500 : 4200, token))) return;
+      if (s.sound && !(await sound(s.sound, token))) return;
+    }
+    if (stage === STAGES.length - 1) break;
+    stage += 1;
+  }
+  playing = false; LOG.push({ what: "finished", at: clock() }); document.getElementById("play").textContent = "Play";
+}
+const go = to => { stop(); stage = Math.max(0, Math.min(STAGES.length - 1, to)); render(); };
+document.getElementById("play").addEventListener("click", () => { if (playing) stop(); else play(); });
+document.getElementById("next").addEventListener("click", () => go(stage + 1));
+document.getElementById("previous").addEventListener("click", () => go(stage - 1));
+document.getElementById("replay").addEventListener("click", () => { stop(); stage = 0; instantly(render); });
+instantly(render);
+fit(); addEventListener("resize", fit);
+// For the check: what is drawn and said, and what sounds.
+const signature = () => [document.getElementById("caption").textContent, ...parts.map(p => getComputedStyle(p.node).transform + getComputedStyle(p.node).opacity), getComputedStyle(document.getElementById("lead")).opacity, getComputedStyle(phone).opacity, cursor.getAttribute("x1"), pressedNow.join(",")].join("|");
+const sounding = () => [...Object.entries(SOUNDS).map(([k, a]) => ["sound:" + k, a]), ...Object.entries(VOICE).map(([k, a]) => ["voice:" + k, a])].filter(([, a]) => !a.paused && !a.ended).map(([k]) => k);
+window.CLEF = { signature, sounding, log: LOG, sounds: SOUNDS, voice: VOICE, facts: FACTS, stages: STAGES, still: index => { stop(); stage = index; instantly(render); }, go, play, state: () => ({ stage, playing }), pressAt, pressed: () => pressedNow, soundingAt, seconds: SECONDS };
+</script>
+</body>
+</html>

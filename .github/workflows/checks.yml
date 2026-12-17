@@ -1,0 +1,148 @@
+name: Public release checks
+
+permissions:
+  contents: read
+
+on:
+  # Branch pushes are covered by the pull_request trigger; listening to both
+  # ran the whole gate twice for every pull request.
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    name: CHECK-002
+    runs-on: ubuntu-latest
+    env:
+      # The complete test graph exhausted the runner disk on 2026-11-23.
+      # Debug symbols and incremental state are unnecessary for this gate;
+      # assertions, test selection and optimization settings remain unchanged.
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Restore compiled Rust dependencies
+        # Only runs on main save the cache; pull requests restore main's copy.
+        # The workspace's own crates always recompile.
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Libraries/melo
+          prefix-key: v1-no-debug-symbols
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cache-bin: "false"
+      - name: Read the cargo-deny version pinned by the gate script
+        id: cargo-deny
+        run: |
+          version="$(sed -n 's/^CARGO_DENY_VERSION="${MELO_CARGO_DENY_VERSION:-\(.*\)}"$/\1/p' Libraries/melo/tools/run_cargo_deny.sh)"
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Install the prebuilt cargo-deny binary
+        # tools/run_cargo_deny.sh uses a cargo-deny found on PATH and otherwise
+        # compiles one from source, which took about three minutes per run.
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny@${{ steps.cargo-deny.outputs.version }}
+      - uses: actions/setup-python@v5
+        with:
+          # Pinned. A floating "3.x" moved from 3.14 to 3.15, which has no
+          # sre_parse module; the Lark release that the pinned Harmalysis 0.9.1
+          # parser requires imports it, so the source-toolchain tests failed.
+          python-version: "3.14"
+      - name: Verify jq and install Python test tool
+        run: |
+          jq --version
+          python3 -m pip install pytest lxml==6.1.2 jsonschema==4.26.0 -r tools/musicxml_to_melo/requirements.txt -r tools/musicxml_to_melo/optical-image-requirements.txt
+      - name: Install checksum-pinned catalog policy engine
+        run: python3 tools/bootstrap_opa.py --install
+      - name: Fetch complete locked Rust dependency graph
+        run: |
+          cargo fetch --locked --manifest-path Libraries/melo/Cargo.toml
+          cargo fetch --locked --manifest-path sdk/audio/melosinger/Cargo.toml
+      - name: Fetch Cargo Deny advisory database
+        working-directory: Libraries/melo
+        run: tools/run_cargo_deny.sh fetch db
+      - name: Verify Jammer license and platform requirements
+        run: |
+          python3 tools/check-jammer-license-notices.py
+          python3 tools/check-jammer-no-gpl.py
+          python3 tools/check-jammer-platform.py --ios
+          tools/check-music-system-version
+      - name: Split readiness
+        env:
+          MELO_CARGO_DENY_NETWORK: "1"
+        run: tools/check_split_readiness.sh
+      - name: Retain validated receiver catalog
+        uses: actions/upload-artifact@v4
+        with:
+          name: receiver-catalog
+          path: build/receiver-catalog/receiver-profiles.json
+          if-no-files-found: error
+
+  rust:
+    name: Rust workspace
+    runs-on: ubuntu-latest
+    env:
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - working-directory: Libraries/melo
+        run: |
+          cargo metadata --locked --format-version 1 > "$RUNNER_TEMP/metadata.json"
+          cargo test --workspace --locked --jobs 3
+
+  android:
+    name: Jammer Android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: sdk/examples/melopresto-jammer-kotlin
+    env:
+      CARGO_BUILD_JOBS: "3"
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --version 4.1.2 --locked
+      - name: Prepare SDK, NDK and verified AAP dependency
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" "ndk;28.2.13676358"
+          aar="$RUNNER_TEMP/androidaudioplugin-release.aar"
+          curl --fail --location --retry 3 --output "$aar" https://github.com/atsushieno/aap-core/releases/download/v0.12.2/androidaudioplugin-release.aar
+          echo "0044a47e6c443959bf80a2a439f2578ae2b7d6d96741cb4dbd59c58e773616ca  $aar" | sha256sum --check
+          echo "ORG_GRADLE_PROJECT_aapCoreAar=$aar" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          cargo fetch --locked --manifest-path ../../../Libraries/melo/Cargo.toml
+      - name: Test and assemble debug APK
+        run: ./gradlew --no-daemon --max-workers=2 :app:testDebugUnitTest :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jammer-debug-${{ github.sha }}
+          path: sdk/examples/melopresto-jammer-kotlin/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jammer-unit-tests
+          path: sdk/examples/melopresto-jammer-kotlin/app/build/test-results/testDebugUnitTest/*.xml
+          if-no-files-found: error

@@ -1,0 +1,1442 @@
+{
+  "schema": "melo-jammer-lessons-contracts/v1",
+  "phone": {
+    "portrait": {
+      "note_classes": [
+        -3,
+        3
+      ],
+      "lowest": [
+        "Do",
+        -3
+      ],
+      "highest": [
+        "Mi",
+        3
+      ]
+    },
+    "landscape": {
+      "note_classes": [
+        -8,
+        8
+      ],
+      "fixture": "fixtures/app-landscape-labels.json"
+    },
+    "wide": {
+      "note_classes": [
+        -7,
+        7
+      ]
+    }
+  },
+  "animatics": {
+    "meet_the_jammer": {
+      "orientations": [
+        "landscape",
+        "portrait",
+        "landscape",
+        "portrait"
+      ],
+      "key_changes": [
+        {
+          "anchor": [
+            "Do",
+            0
+          ],
+          "target": [
+            "So",
+            0
+          ],
+          "interval": "M5",
+          "direction": 1,
+          "do0_sounds": "G4"
+        },
+        {
+          "anchor": [
+            "Do",
+            0
+          ],
+          "target": [
+            "Fa",
+            -1
+          ],
+          "interval": "M5",
+          "direction": -1,
+          "do0_sounds": "C4"
+        }
+      ],
+      "key_changes_in": "landscape",
+      "sung": [
+        [
+          "Do",
+          0,
+          "C4"
+        ],
+        [
+          "Do",
+          0,
+          "G4"
+        ],
+        [
+          "Do",
+          0,
+          "C4"
+        ]
+      ],
+      "constructions": [],
+      "collections": []
+    },
+    "diatonic_do_mode": {
+      "orientations": [
+        "portrait"
+      ],
+      "key_changes": [],
+      "constructions": [
+        {
+          "id": "first",
+          "from": [
+            "Do",
+            -1
+          ],
+          "to": [
+            "Do",
+            0
+          ],
+          "steps": [
+            [
+              "M2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "m2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "m2",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "second",
+          "from": [
+            "Do",
+            0
+          ],
+          "to": [
+            "Do",
+            1
+          ],
+          "steps": [
+            [
+              "M2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "m2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "m2",
+              1
+            ]
+          ]
+        }
+      ],
+      "collections": [
+        {
+          "id": "M2-shape",
+          "interval": "M2",
+          "direction": 1,
+          "route": [
+            [
+              "Do",
+              -1
+            ],
+            [
+              "Re",
+              -1
+            ],
+            [
+              "Fa",
+              -1
+            ],
+            [
+              "So",
+              -1
+            ],
+            [
+              "La",
+              -1
+            ],
+            [
+              "Do",
+              0
+            ]
+          ]
+        },
+        {
+          "id": "m2-shape",
+          "interval": "m2",
+          "direction": 1,
+          "route": [
+            [
+              "Mi",
+              -1
+            ],
+            [
+              "Ti",
+              -1
+            ],
+            [
+              "Mi",
+              0
+            ]
+          ]
+        }
+      ],
+      "sung": [
+        [
+          "Do",
+          -1,
+          "C3"
+        ],
+        [
+          "Re",
+          -1,
+          "D3"
+        ],
+        [
+          "Mi",
+          -1,
+          "E3"
+        ],
+        [
+          "Fa",
+          -1,
+          "F3"
+        ],
+        [
+          "So",
+          -1,
+          "G3"
+        ],
+        [
+          "La",
+          -1,
+          "A3"
+        ],
+        [
+          "Ti",
+          -1,
+          "B3"
+        ],
+        [
+          "Do",
+          0,
+          "C4"
+        ],
+        [
+          "Do",
+          0,
+          "C4"
+        ],
+        [
+          "Re",
+          0,
+          "D4"
+        ],
+        [
+          "Mi",
+          0,
+          "E4"
+        ],
+        [
+          "Fa",
+          0,
+          "F4"
+        ],
+        [
+          "So",
+          0,
+          "G4"
+        ],
+        [
+          "La",
+          0,
+          "A4"
+        ],
+        [
+          "Ti",
+          0,
+          "B4"
+        ],
+        [
+          "Do",
+          1,
+          "C5"
+        ]
+      ],
+      "names": "Diatonic Do-mode"
+    },
+    "the_seven_modes": {
+      "orientations": [
+        "portrait"
+      ],
+      "key_changes": [],
+      "constructions": [
+        {
+          "id": "first",
+          "from": [
+            "Do",
+            -1
+          ],
+          "to": [
+            "Do",
+            0
+          ],
+          "steps": [
+            [
+              "M2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "m2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "m2",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "second",
+          "from": [
+            "Do",
+            0
+          ],
+          "to": [
+            "Do",
+            1
+          ],
+          "steps": [
+            [
+              "M2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "m2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "m2",
+              1
+            ]
+          ]
+        }
+      ],
+      "collections": [],
+      "modes": [
+        {
+          "mode": "Re-mode",
+          "tonic": [
+            "Re",
+            -1
+          ],
+          "steps": [
+            "M2",
+            "m2",
+            "M2",
+            "M2",
+            "M2",
+            "m2",
+            "M2"
+          ]
+        },
+        {
+          "mode": "Mi-mode",
+          "tonic": [
+            "Mi",
+            -1
+          ],
+          "steps": [
+            "m2",
+            "M2",
+            "M2",
+            "M2",
+            "m2",
+            "M2",
+            "M2"
+          ]
+        },
+        {
+          "mode": "Fa-mode",
+          "tonic": [
+            "Fa",
+            -1
+          ],
+          "steps": [
+            "M2",
+            "M2",
+            "M2",
+            "m2",
+            "M2",
+            "M2",
+            "m2"
+          ]
+        }
+      ],
+      "traversal": {
+        "from": [
+          "Fa",
+          -2
+        ],
+        "interval": "M5",
+        "count": 7
+      },
+      "fans": [
+        {
+          "tonic": [
+            "Fa",
+            -2
+          ],
+          "intervals": [
+            "M2",
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M7"
+          ]
+        },
+        {
+          "tonic": [
+            "Do",
+            -1
+          ],
+          "intervals": [
+            "M2",
+            "M3",
+            "m4",
+            "M5",
+            "M6",
+            "M7"
+          ]
+        },
+        {
+          "tonic": [
+            "So",
+            -1
+          ],
+          "intervals": [
+            "M2",
+            "M3",
+            "m4",
+            "M5",
+            "M6",
+            "m7"
+          ]
+        },
+        {
+          "tonic": [
+            "Re",
+            0
+          ],
+          "intervals": [
+            "M2",
+            "m3",
+            "m4",
+            "M5",
+            "M6",
+            "m7"
+          ]
+        },
+        {
+          "tonic": [
+            "La",
+            0
+          ],
+          "intervals": [
+            "M2",
+            "m3",
+            "m4",
+            "M5",
+            "m6",
+            "m7"
+          ]
+        },
+        {
+          "tonic": [
+            "Mi",
+            1
+          ],
+          "intervals": [
+            "m2",
+            "m3",
+            "m4",
+            "M5",
+            "m6",
+            "m7"
+          ]
+        },
+        {
+          "tonic": [
+            "Ti",
+            1
+          ],
+          "intervals": [
+            "m2",
+            "m3",
+            "m4",
+            "m5",
+            "m6",
+            "m7"
+          ]
+        }
+      ],
+      "arrows": [
+        {
+          "id": "octave",
+          "from": [
+            "Do",
+            0
+          ],
+          "interval": "P8",
+          "direction": 1
+        }
+      ],
+      "marks": [
+        {
+          "id": "unison",
+          "kind": "unison",
+          "at": [
+            "Do",
+            0
+          ]
+        }
+      ],
+      "names": [
+        "Re-mode",
+        "Mi-mode",
+        "Fa-mode",
+        "So-mode",
+        "La-mode",
+        "Ti-mode",
+        "Perfect Unison",
+        "Perfect Octave"
+      ]
+    },
+    "two_circles": {
+      "orientations": [
+        "portrait"
+      ],
+      "key_changes": [],
+      "constructions": [
+        {
+          "id": "second",
+          "from": [
+            "Do",
+            0
+          ],
+          "to": [
+            "Do",
+            1
+          ],
+          "steps": [
+            [
+              "M2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "m2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "M2",
+              1
+            ],
+            [
+              "m2",
+              1
+            ]
+          ]
+        }
+      ],
+      "collections": [],
+      "circles": [
+        {
+          "id": "seconds",
+          "steps": [
+            "M2",
+            "m2",
+            "M2",
+            "M2",
+            "M2",
+            "m2",
+            "M2"
+          ],
+          "octaves": 1
+        },
+        {
+          "id": "thirds",
+          "steps": [
+            "m3",
+            "M3",
+            "m3",
+            "M3",
+            "m3",
+            "M3",
+            "m3"
+          ],
+          "octaves": 2
+        }
+      ],
+      "ring": {
+        "home": [
+          [
+            "Do",
+            0
+          ],
+          [
+            "Re",
+            0
+          ],
+          [
+            "Mi",
+            0
+          ],
+          [
+            "Fa",
+            0
+          ],
+          [
+            "So",
+            0
+          ],
+          [
+            "La",
+            0
+          ],
+          [
+            "Ti",
+            0
+          ]
+        ]
+      },
+      "ring_walks": [
+        {
+          "ring": "seconds",
+          "mode": "Do-mode",
+          "tonic": [
+            "Do",
+            -1
+          ],
+          "steps": [
+            "M2",
+            "M2",
+            "m2",
+            "M2",
+            "M2",
+            "M2",
+            "m2"
+          ]
+        },
+        {
+          "ring": "seconds",
+          "mode": "Re-mode",
+          "tonic": [
+            "Re",
+            -1
+          ],
+          "steps": [
+            "M2",
+            "m2",
+            "M2",
+            "M2",
+            "M2",
+            "m2",
+            "M2"
+          ]
+        },
+        {
+          "ring": "seconds",
+          "mode": "Mi-mode",
+          "tonic": [
+            "Mi",
+            -1
+          ],
+          "steps": [
+            "m2",
+            "M2",
+            "M2",
+            "M2",
+            "m2",
+            "M2",
+            "M2"
+          ]
+        }
+      ],
+      "names": [
+        "Diatonic Circle of Seconds",
+        "Diatonic Circle of Thirds",
+        "Do-mode",
+        "Re-mode",
+        "Mi-mode"
+      ]
+    },
+    "the_triads": {
+      "orientations": [
+        "portrait"
+      ],
+      "key_changes": [],
+      "constructions": [],
+      "collections": [],
+      "circles": [
+        {
+          "id": "thirds",
+          "steps": [
+            "m3",
+            "M3",
+            "m3",
+            "M3",
+            "m3",
+            "M3",
+            "m3"
+          ],
+          "octaves": 2
+        }
+      ],
+      "ring": {
+        "home": [
+          [
+            "Do",
+            -1
+          ],
+          [
+            "Mi",
+            -1
+          ],
+          [
+            "So",
+            -1
+          ],
+          [
+            "Ti",
+            -1
+          ],
+          [
+            "Re",
+            0
+          ],
+          [
+            "Fa",
+            0
+          ],
+          [
+            "La",
+            0
+          ]
+        ]
+      },
+      "ring_triads": [
+        {
+          "root": [
+            "Do",
+            -2
+          ],
+          "thirds": [
+            "M3",
+            "m3"
+          ]
+        },
+        {
+          "root": [
+            "Mi",
+            -2
+          ],
+          "thirds": [
+            "m3",
+            "M3"
+          ]
+        },
+        {
+          "root": [
+            "So",
+            -2
+          ],
+          "thirds": [
+            "M3",
+            "m3"
+          ]
+        },
+        {
+          "root": [
+            "Ti",
+            -2
+          ],
+          "thirds": [
+            "m3",
+            "m3"
+          ]
+        },
+        {
+          "root": [
+            "Re",
+            -1
+          ],
+          "thirds": [
+            "m3",
+            "M3"
+          ]
+        },
+        {
+          "root": [
+            "Fa",
+            -1
+          ],
+          "thirds": [
+            "M3",
+            "m3"
+          ]
+        },
+        {
+          "root": [
+            "La",
+            -1
+          ],
+          "thirds": [
+            "m3",
+            "M3"
+          ]
+        }
+      ],
+      "triads": [
+        {
+          "root": [
+            "Do",
+            -1
+          ],
+          "thirds": [
+            "M3",
+            "m3"
+          ]
+        },
+        {
+          "root": [
+            "Re",
+            -1
+          ],
+          "thirds": [
+            "m3",
+            "M3"
+          ]
+        },
+        {
+          "root": [
+            "Mi",
+            -1
+          ],
+          "thirds": [
+            "m3",
+            "M3"
+          ]
+        },
+        {
+          "root": [
+            "Fa",
+            -1
+          ],
+          "thirds": [
+            "M3",
+            "m3"
+          ]
+        },
+        {
+          "root": [
+            "So",
+            -1
+          ],
+          "thirds": [
+            "M3",
+            "m3"
+          ]
+        },
+        {
+          "root": [
+            "La",
+            -1
+          ],
+          "thirds": [
+            "m3",
+            "M3"
+          ]
+        },
+        {
+          "root": [
+            "Ti",
+            -1
+          ],
+          "thirds": [
+            "m3",
+            "m3"
+          ]
+        },
+        {
+          "root": [
+            "Do",
+            0
+          ],
+          "thirds": [
+            "M3",
+            "m3"
+          ]
+        }
+      ],
+      "stacks": [
+        {
+          "id": "major-triad",
+          "thirds": [
+            "M3",
+            "m3"
+          ],
+          "route": [
+            [
+              "Do",
+              0
+            ],
+            [
+              "Fa",
+              0
+            ],
+            [
+              "So",
+              0
+            ],
+            [
+              "Fa",
+              0
+            ],
+            [
+              "Do",
+              0
+            ]
+          ]
+        },
+        {
+          "id": "minor-triad",
+          "thirds": [
+            "m3",
+            "M3"
+          ],
+          "route": [
+            [
+              "Re",
+              0
+            ],
+            [
+              "Mi",
+              0
+            ],
+            [
+              "La",
+              0
+            ],
+            [
+              "Mi",
+              0
+            ],
+            [
+              "Re",
+              0
+            ]
+          ]
+        }
+      ],
+      "sung_plan": [
+        {
+          "kind": "ring_triads"
+        },
+        {
+          "kind": "triads"
+        },
+        {
+          "kind": "stack",
+          "id": "major-triad",
+          "stops": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "minor-triad",
+          "stops": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "kind": "triad",
+          "root": [
+            "Ti",
+            -1
+          ]
+        }
+      ],
+      "names": [
+        "major triad",
+        "minor triad",
+        "major modes",
+        "minor modes",
+        "arrow-stack"
+      ]
+    },
+    "chord_names": {
+      "orientations": [
+        "portrait",
+        "landscape"
+      ],
+      "key_changes": [],
+      "constructions": [],
+      "collections": [],
+      "circles": [
+        {
+          "id": "thirds",
+          "steps": [
+            "m3",
+            "M3",
+            "m3",
+            "M3",
+            "m3",
+            "M3",
+            "m3"
+          ],
+          "octaves": 2
+        }
+      ],
+      "ring": {
+        "home": [
+          [
+            "Do",
+            -1
+          ],
+          [
+            "Mi",
+            -1
+          ],
+          [
+            "So",
+            -1
+          ],
+          [
+            "Ti",
+            -1
+          ],
+          [
+            "Re",
+            0
+          ],
+          [
+            "Fa",
+            0
+          ],
+          [
+            "La",
+            0
+          ]
+        ]
+      },
+      "unique": [
+        {
+          "root": "Ti",
+          "thirds": 2,
+          "name": "Ti5"
+        },
+        {
+          "root": "So",
+          "thirds": 3,
+          "name": "So7"
+        },
+        {
+          "root": "Mi",
+          "thirds": 4,
+          "name": "Mi9"
+        },
+        {
+          "root": "Do",
+          "thirds": 5,
+          "name": "Do11"
+        },
+        {
+          "root": "Fa",
+          "thirds": 5,
+          "name": "Fa11"
+        },
+        {
+          "root": "La",
+          "thirds": 6,
+          "name": "La13"
+        },
+        {
+          "root": "Re",
+          "thirds": 6,
+          "name": "Re13"
+        }
+      ],
+      "chords": [
+        {
+          "name": "Do5",
+          "root": [
+            "Do",
+            0
+          ],
+          "thirds": [
+            "M3",
+            "m3"
+          ],
+          "span": "M5"
+        },
+        {
+          "name": "Re5",
+          "root": [
+            "Re",
+            0
+          ],
+          "thirds": [
+            "m3",
+            "M3"
+          ],
+          "span": "M5"
+        },
+        {
+          "name": "So5",
+          "root": [
+            "So",
+            0
+          ],
+          "thirds": [
+            "M3",
+            "m3"
+          ],
+          "span": "M5"
+        },
+        {
+          "name": "Ti5",
+          "root": [
+            "Ti",
+            -1
+          ],
+          "thirds": [
+            "m3",
+            "m3"
+          ],
+          "span": "m5"
+        },
+        {
+          "name": "Do7",
+          "root": [
+            "Do",
+            0
+          ],
+          "thirds": [
+            "M3",
+            "m3",
+            "M3"
+          ]
+        },
+        {
+          "name": "Re7",
+          "root": [
+            "Re",
+            0
+          ],
+          "thirds": [
+            "m3",
+            "M3",
+            "m3"
+          ]
+        },
+        {
+          "name": "So7",
+          "root": [
+            "So",
+            0
+          ],
+          "thirds": [
+            "M3",
+            "m3",
+            "m3"
+          ]
+        },
+        {
+          "name": "Ti7",
+          "root": [
+            "Ti",
+            -1
+          ],
+          "thirds": [
+            "m3",
+            "m3",
+            "M3"
+          ]
+        }
+      ],
+      "stacks": [
+        {
+          "id": "So7",
+          "thirds": [
+            "M3",
+            "m3",
+            "m3"
+          ],
+          "route": [
+            [
+              "So",
+              -1
+            ],
+            [
+              "Re",
+              0
+            ]
+          ],
+          "applied": {
+            "stops": [
+              1
+            ],
+            "name": "Re:So7",
+            "borrows": [
+              "Fi"
+            ]
+          }
+        }
+      ],
+      "sung_plan": [
+        {
+          "kind": "ring_chord",
+          "root": [
+            "Ti",
+            -1
+          ],
+          "count": 2
+        },
+        {
+          "kind": "ring_chord",
+          "root": [
+            "So",
+            -1
+          ],
+          "count": 3
+        },
+        {
+          "kind": "chords"
+        },
+        {
+          "kind": "stack",
+          "id": "So7",
+          "stops": [
+            0,
+            1
+          ]
+        }
+      ],
+      "names": [
+        "tertian",
+        "Do5",
+        "Re5",
+        "So5",
+        "Ti5",
+        "Do7",
+        "Re7",
+        "So7",
+        "Ti7",
+        "XxN",
+        "shape root",
+        "numeral",
+        "Mi9",
+        "Do11",
+        "Fa11",
+        "La13",
+        "Re13",
+        "Re:So7",
+        "secondary dominant",
+        "Parallel Major Notes"
+      ]
+    },
+    "the_tonnetz": {
+      "orientations": [
+        "landscape",
+        "wide"
+      ],
+      "key_changes": [],
+      "constructions": [],
+      "collections": [],
+      "tonnetz": {
+        "note_classes": [
+          -7,
+          7
+        ],
+        "rows": [
+          -4,
+          4
+        ],
+        "edges": [
+          "M5",
+          "M3",
+          "m3"
+        ],
+        "collections": [
+          {
+            "name": "White Notes",
+            "note_classes": [
+              -3,
+              3
+            ],
+            "order": [
+              "Do5",
+              "Fa5",
+              "So5",
+              "Re5",
+              "Mi5",
+              "La5"
+            ]
+          },
+          {
+            "name": "Parallel Minor Notes",
+            "note_classes": [
+              -6,
+              0
+            ],
+            "order": [
+              "Do:La5",
+              "Fa:Re5",
+              "So:Mi5",
+              "Me:Do5",
+              "Le:Fa5",
+              "Te:So5"
+            ]
+          },
+          {
+            "name": "Parallel Major Notes",
+            "note_classes": [
+              0,
+              6
+            ],
+            "order": [
+              "La:Do5",
+              "Re:Fa5",
+              "Mi:So5",
+              "Fi:La5",
+              "Ti:Re5",
+              "Di:Mi5"
+            ]
+          }
+        ]
+      },
+      "names": [
+        "tonnetz",
+        "Re[Even]",
+        "Re[Odd]",
+        "White Notes",
+        "Parallel Minor Notes",
+        "Parallel Major Notes",
+        "Do5",
+        "Fa5",
+        "So5",
+        "Re5",
+        "Mi5",
+        "La5",
+        "Do:La5",
+        "Fa:Re5",
+        "So:Mi5",
+        "Me:Do5",
+        "Le:Fa5",
+        "Te:So5",
+        "La:Do5",
+        "Re:Fa5",
+        "Mi:So5",
+        "Fi:La5",
+        "Ti:Re5",
+        "Di:Mi5"
+      ]
+    }
+  }
+}

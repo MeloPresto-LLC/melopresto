@@ -1,0 +1,161 @@
+{
+  "note": "The opening of Johann Pachelbel's Canon in D (Kanon und Gigue in D), engraved for this page from the notes: the ground bass and the first violin, bars 1 to 10, then an editorial closing bar on Do, the tonic that bar 10's cadence leads to. The composition is in the public domain. Editorial: the trill on the dotted eighth of bar 10 is left out. Notes are MeloPresto note names with Do = D (Re0 sounds E4); durations: w whole, q quarter, e eighth, e. dotted eighth, s sixteenth; r a rest.",
+  "title": "Canon in D",
+  "composer": "Johann Pachelbel",
+  "reference_pitch": {
+    "step": "E",
+    "alter": 0,
+    "octave": 4
+  },
+  "time": [
+    4,
+    4
+  ],
+  "tempo_quarters_per_minute": 64,
+  "tuning": {
+    "name": "31-edo",
+    "generator_cents": 696.7741935483871
+  },
+  "parts": {
+    "Violin I": [
+      [
+        "r:w"
+      ],
+      [
+        "r:w"
+      ],
+      [
+        "Mi₁:q",
+        "Re₁:q",
+        "Do₁:q",
+        "Ti₀:q"
+      ],
+      [
+        "La₀:q",
+        "So₀:q",
+        "La₀:q",
+        "Ti₀:q"
+      ],
+      [
+        "Do₁:q",
+        "Ti₀:q",
+        "La₀:q",
+        "So₀:q"
+      ],
+      [
+        "Fa₀:q",
+        "Mi₀:q",
+        "Fa₀:q",
+        "Re₀:q"
+      ],
+      [
+        "Do₀:e",
+        "Mi₀:e",
+        "So₀:e",
+        "Fa₀:e",
+        "Mi₀:e",
+        "Do₀:e",
+        "Mi₀:e",
+        "Re₀:e"
+      ],
+      [
+        "Do₀:e",
+        "La₋₁:e",
+        "Do₀:e",
+        "So₀:e",
+        "Fa₀:e",
+        "La₀:e",
+        "So₀:e",
+        "Fa₀:e"
+      ],
+      [
+        "Mi₀:e",
+        "Do₀:e",
+        "Re₀:e",
+        "Ti₀:e",
+        "Do₁:e",
+        "Mi₁:e",
+        "So₁:e",
+        "So₀:e"
+      ],
+      [
+        "La₀:e",
+        "Fa₀:e",
+        "So₀:e",
+        "Mi₀:e",
+        "Do₀:e",
+        "Do₁:e",
+        "Do₁:e.",
+        "Ti₀:s"
+      ],
+      [
+        "Do₁:w"
+      ]
+    ],
+    "Basso": [
+      [
+        "Do₋₁:q",
+        "So₋₂:q",
+        "La₋₂:q",
+        "Mi₋₂:q"
+      ],
+      [
+        "Fa₋₂:q",
+        "Do₋₂:q",
+        "Fa₋₂:q",
+        "So₋₂:q"
+      ],
+      [
+        "Do₋₁:q",
+        "So₋₂:q",
+        "La₋₂:q",
+        "Mi₋₂:q"
+      ],
+      [
+        "Fa₋₂:q",
+        "Do₋₂:q",
+        "Fa₋₂:q",
+        "So₋₂:q"
+      ],
+      [
+        "Do₋₁:q",
+        "So₋₂:q",
+        "La₋₂:q",
+        "Mi₋₂:q"
+      ],
+      [
+        "Fa₋₂:q",
+        "Do₋₂:q",
+        "Fa₋₂:q",
+        "So₋₂:q"
+      ],
+      [
+        "Do₋₁:q",
+        "So₋₂:q",
+        "La₋₂:q",
+        "Mi₋₂:q"
+      ],
+      [
+        "Fa₋₂:q",
+        "Do₋₂:q",
+        "Fa₋₂:q",
+        "So₋₂:q"
+      ],
+      [
+        "Do₋₁:q",
+        "So₋₂:q",
+        "La₋₂:q",
+        "Mi₋₂:q"
+      ],
+      [
+        "Fa₋₂:q",
+        "Do₋₂:q",
+        "Fa₋₂:q",
+        "So₋₂:q"
+      ],
+      [
+        "Do₋₁:w"
+      ]
+    ]
+  }
+}

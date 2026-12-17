@@ -1,0 +1,69 @@
+# MeloPresto: the words of every step of Brain_Geometry.html ([lesson.brain] and [why.…]).
+#
+# SPDX-FileCopyrightText: 2026 Jim Plamondon
+# SPDX-License-Identifier: Apache-2.0
+#
+# build_brain_geometry.py reads this file: change a sentence here and build again. No sentence of the page is written
+# anywhere else. The entries [lesson.brain] to [why.so] are section 5 of Plans/MeloPresto_Introduction_Scripts_DRAFT.txt,
+# copied unchanged. The page shows each "caption:" line; "spoken:" and "instruct:" are for the narration. A line that
+# begins "label:" is a word or phrase drawn in a picture; it is read, not spoken.
+# A caption may not hold the word that sounds like "two" in the sense of "also".
+
+[lesson.brain]
+title: The geometry the brain uses
+
+# Shows: the paper's title and authors, typeset; then a head with one area at the front of the brain marked.
+[why.experiment]
+caption: In 2002, Petr Janata and five colleagues scanned the brains of listeners while they heard a melody that moved through all 24 major and minor keys. One area at the front of the brain followed the key of the music.
+
+# Shows and sounds: the paper's tonal map following "The Girl from Ipanema", with the recording's own sound, about a
+# minute of it. The narration speaks over it.
+[why.ipanema]
+caption: This video shows the movement of the listener's attention on the brain's built-in map of tonal space. Although the video's tonal map labels pitches, the paper's data is as easily explained by Moveable Do with a single reference pitch.
+
+# Shows: the video and its sound fade out while MeloPresto's tonnetz fades in, every triad named: the White Notes,
+# the Parallel Minor Notes and the Parallel Major Notes. The tonnetz is fully in view by the next sentence.
+[why.tonnetz]
+caption: MeloPresto's tonnetz holds the same relations, and names every triad in them.
+
+# Shows: the named tonnetz, fully faded in.
+# Delivery: the sentence is recorded in a normal voice; its last four words, written in capitals in the spoken line,
+# are each lifted and preceded by a pause (the owner's emphasis method of 2026-11-27).
+# In a caption, words between ** and ** are shown in bold (the stars are not shown).
+# emphasis: strong gives the words in capitals a larger gain and longer pauses before them than other sentences' (owner,
+# 2026-11-28: "Increase the volume gain and the gaps between words, to increase the emphasis").
+[why.so]
+caption: MeloPresto's tonal geometry is easy to learn because it is **ALREADY IN YOUR BRAIN!**
+spoken: MeloPresto's tonal geometry is easy to learn because it is ALREADY IN YOUR BRAIN!
+emphasis: strong
+
+
+# ============================================================================
+# Words drawn in the pictures (read, not spoken)
+# ============================================================================
+
+# The paper, typeset on the page during [why.experiment].
+[label.paper-title]
+label: The Cortical Topography of Tonal Structures Underlying Western Music
+
+[label.paper-authors]
+label: Petr Janata, Jeffrey L. Birk, John D. Van Horn, Marc Leman, Barbara Tillmann, Jamshed J. Bharucha
+
+[label.paper-journal]
+label: Science, volume 298, pages 2167–2170, 13 December 2002
+
+# The marked area of the head, during [why.experiment].
+[label.brain-area]
+label: rostromedial prefrontal cortex
+
+# Under the video, during [why.ipanema] and the cross-fade. The words of [label.video-credit-link] are a link to the
+# video on YouTube, and must stand in [label.video-credit] word for word.
+[label.video-credit]
+label: Tonal map: the Janata Lab, on YouTube; recording: Astrud Gilberto, João Gilberto and Stan Getz, 'The Girl from Ipanema'.
+
+[label.video-credit-link]
+label: the Janata Lab, on YouTube
+
+# Under the controls, all through the page.
+[label.narration-note]
+label: Narration: Jim Plamondon's voice, cloned.

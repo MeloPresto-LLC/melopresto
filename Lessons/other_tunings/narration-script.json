@@ -1,0 +1,94 @@
+{
+ "generated_by": "Lessons/introduction_narration/make_narration_scripts.py",
+ "use": "Edit captions.txt, not this file. 'text' is the caption; 'speak' is the sentence the voice says; 'recording' names its file in narration/.",
+ "pronunciations": {
+  "MeloPresto": "Mellow Presto",
+  "MeloSinger": "Mellow Singer",
+  "solfa": "sol-fah",
+  "diatonic": "dye-atonic",
+  "tonnetz": "tawn-etz",
+  "Petr": "Peter",
+  "SATB": "S A T B",
+  "Euler": "Oiler",
+  "Clough": "Cluff",
+  "Guido": "Gwee-doh",
+  "d'Arezzo": "dee-aRET-zoh",
+  "Majapahit": "Mah-jah-pah-hit",
+  "gyil": "Jill",
+  "roneat": "ROH-nee-aht",
+  "timbila": "tim-BEE-lah",
+  "Birifor": "Beery-for",
+  "meantone": "mean-tone"
+ },
+ "beats": [
+  {
+   "id": "other_tunings-narration-script-01",
+   "key": "tunings.slider",
+   "text": "MeloPresto embraces the music of other cultures and eras.",
+   "speak": "Mellow Presto embraces the music of other cultures and eras.",
+   "recording": "7d2beded2347"
+  },
+  {
+   "id": "other_tunings-narration-script-02",
+   "key": "tunings.meantone",
+   "text": "Consider 31-edo (M5=696.77¢), which is materially the same as 1/4-comma meantone (M5=696.56¢).",
+   "speak": "Consider thirty-one E D O, which is materially the same as quarter-comma mean-tone.",
+   "recording": "c0c8f8bbc324"
+  },
+  {
+   "id": "other_tunings-narration-script-03",
+   "key": "tunings.standard",
+   "text": "It was the standard tuning in the West for two centuries, from 1500 to 1700.",
+   "speak": "It was the standard tuning in the West for two centuries, from 1500 to 1700.",
+   "recording": "253dcadfef13"
+  },
+  {
+   "id": "other_tunings-narration-script-04",
+   "key": "tunings.after",
+   "text": "After about 1700, the West shifted first to circular well-temperaments and then to the 12-edo that's the basis of the popular music we hear in the West today, of which I need play no sample.",
+   "speak": "After about 1700, the West shifted first to circular well-temperaments and then to the twelve E D O that's the basis of the popular music we hear in the West today, of which I need play no sample.",
+   "recording": "4bc71bfc4fe3"
+  },
+  {
+   "id": "other_tunings-narration-script-05",
+   "key": "tunings.other",
+   "text": "However, other cultures use other tunings.",
+   "speak": "However, other cultures use other tunings.",
+   "recording": "15b16df3c45f"
+  },
+  {
+   "id": "other_tunings-narration-script-06",
+   "key": "tunings.slendro",
+   "text": "For example, 5-edo slendro tuning spread — with variations over time and geography — with the gamelan orchestras of Southeast Asia's maritime Majapahit Empire.",
+   "speak": "For example, five E D O slendro tuning spread — with variations over time and geography — with the gamelan orchestras of Southeast Asia's maritime Mah-jah-pah-hit Empire.",
+   "recording": "4f91d20ff288"
+  },
+  {
+   "id": "other_tunings-narration-script-07",
+   "key": "tunings.buganda",
+   "text": "Likewise, 5-edo amadinda ensembles spread across Africa's Great Lakes region with the Kingdom of Buganda, as did the 5-edo gyil ensembles with the Birifor of the Volta.",
+   "speak": "Likewise, five E D O amadinda ensembles spread across Africa's Great Lakes region with the Kingdom of Buganda, as did the five E D O Jill ensembles with the Beery-for of the Volta.",
+   "recording": "c69e119cacc4"
+  },
+  {
+   "id": "other_tunings-narration-script-08",
+   "key": "tunings.seven",
+   "text": "Likewise, 7-edo tuning spread — with similar variations over time and geography — across much of mainland Southeast Asia with the Khmer Empire's roneat, across West Africa with the Mandinka's balafon, and across Southern/East Africa with the Chopi's timbila.",
+   "speak": "Likewise, seven E D O tuning spread — with similar variations over time and geography — across much of mainland Southeast Asia with the Khmer Empire's ROH-nee-aht, across West Africa with the Mandinka's balafon, and across Southern and East Africa with the Chopi's tim-BEE-lah.",
+   "recording": "12f3d9ee46ee"
+  },
+  {
+   "id": "other_tunings-narration-script-09",
+   "key": "tunings.all",
+   "text": "These early innovations do not, by themselves, enable MeloPresto to embrace ALL of the world's musical tunings — for example, Middle Eastern schismatic tunings are notably absent — but MeloPresto does significantly expand the set of human cultures whose musical tunings can be learned, notated, and performed with a single suite of free software tools.",
+   "speak": "These early innovations do not, by themselves, enable Mellow Presto to embrace all of the world's musical tunings — for example, Middle Eastern schismatic tunings are notably absent — but Mellow Presto does significantly expand the set of human cultures whose musical tunings can be learned, notated, and performed with a single suite of free software tools.",
+   "recording": "f89190141484",
+   "emphasis": [
+    "ALL"
+   ],
+   "emphasis_at": [
+    12
+   ]
+  }
+ ]
+}

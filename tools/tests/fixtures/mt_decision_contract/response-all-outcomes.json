@@ -1,0 +1,51 @@
+{
+  "schema": "melo.mt-decision-response.v1",
+  "packet_sha256": "BOUND_BY_TEST",
+  "input_digest": "BOUND_BY_TEST",
+  "decisions": [
+    {
+      "candidate_id": "fixture:transition:001",
+      "timing": {"measure_number": 2, "beat": "1", "offset_quarter_notes": "4", "mid_measure": false},
+      "outcome": "modulation",
+      "reason": "A confirmed cadence establishes the candidate tonic as governing.",
+      "confidence": 0.9,
+      "reason_codes": ["confirmed-cadence"],
+      "modulation_reading": ["The candidate tonic receives cadential confirmation."],
+      "tonicization_reading": [],
+      "operational_state_change": true
+    },
+    {
+      "candidate_id": "fixture:transition:002",
+      "timing": {"measure_number": 3, "beat": "2", "offset_quarter_notes": "9/2", "mid_measure": true},
+      "outcome": "tonicization",
+      "reason": "The passage immediately returns to the continuously governing prior tonic.",
+      "confidence": 0.85,
+      "reason_codes": ["returns-to-prior"],
+      "modulation_reading": [],
+      "tonicization_reading": ["The prior tonic remains structurally governing."],
+      "operational_state_change": false
+    },
+    {
+      "candidate_id": "fixture:transition:003",
+      "timing": {"measure_number": 4, "beat": "1", "offset_quarter_notes": "8", "mid_measure": false},
+      "outcome": "ambiguous",
+      "reason": "Cadential arrival and immediate formal return support conflicting readings.",
+      "confidence": 0.5,
+      "reason_codes": ["evidence-conflict"],
+      "modulation_reading": ["The destination receives a local cadence."],
+      "tonicization_reading": ["The prior tonic resumes immediately."],
+      "operational_state_change": false
+    },
+    {
+      "candidate_id": "fixture:transition:004",
+      "timing": {"measure_number": 5, "beat": "1", "offset_quarter_notes": "12", "mid_measure": false},
+      "outcome": "insufficient-evidence",
+      "reason": "The surviving context is too short to establish tonal governance reliably.",
+      "confidence": 0.2,
+      "reason_codes": ["context-too-short"],
+      "modulation_reading": ["A new tonic is named at the boundary."],
+      "tonicization_reading": ["No independent governing span survives."],
+      "operational_state_change": false
+    }
+  ]
+}

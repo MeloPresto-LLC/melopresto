@@ -1,0 +1,69 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Jim Plamondon
+SPDX-License-Identifier: Apache-2.0
+Built by Lessons/build_series.py from the series metadata and attribution sources. Do not edit the built page.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The narrated introduction to the MeloPresto Music System, page by page.">
+<title>The MeloPresto Music System</title>
+<style>
+  /* The MeloPresto website's design tokens (its design-system tokens.json). */
+  :root { --rosewood: #4A2220; --brass: #A8813A; --ground: #FAF5E9; --surface: #FFFDF8; --ink: #2B1A12; --ink-muted: #56514A;
+    --ink-label: #6F6353; --link: #8A6A2E; --accent: #A8813A; --line: #E4D8C0; --focus: #4A2220;
+    --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif; --font-body: "Work Sans", system-ui, sans-serif;
+    --font-mono: "DM Mono", ui-monospace, Menlo, monospace; color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ground: #4A2220; --surface: #5C2B2E; --ink: #F6EFE2; --ink-muted: #E4D8C0; --ink-label: #C7AB86; --link: #C9A44C;
+      --accent: #C9A44C; --line: #6A3B38; --focus: #F6EFE2; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+  main { max-width: 1080px; margin: 0 auto; padding: 48px max(16px, env(safe-area-inset-left, 0px)) 96px; }
+  @media (min-width: 720px) { main { padding-left: 56px; padding-right: 56px; } }
+  h1 { font-family: var(--font-display); font-size: clamp(28px, 6vw, 40px); font-weight: 600; line-height: 1.15; margin: 0 0 8px; }
+  .lede { color: var(--ink-muted); margin: 0 0 32px; max-width: 64ch; }
+  ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  li { border-bottom: 1px solid var(--line); }
+  li a { display: grid; grid-template-columns: 2.2em 1fr auto; gap: 12px; align-items: baseline; padding: 14px 4px; color: var(--ink); text-decoration: none; }
+  li a:hover .name { color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .number { font-family: var(--font-mono); font-size: 12px; color: var(--ink-label); }
+  .name { font-family: var(--font-display); font-size: clamp(16px, 3.6vw, 19px); font-weight: 600; }
+  .time { font-family: var(--font-mono); font-size: 12px; color: var(--ink-label); white-space: nowrap; }
+  .total { display: flex; justify-content: space-between; padding: 14px 4px; font-family: var(--font-mono); font-size: 12px; color: var(--ink-label); }
+  a { color: var(--link); }
+  .credits-link { display: inline-block; padding: 12px 4px; }
+  .credit-text { max-width: 76ch; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The MeloPresto Music System</h1>
+  <p class="lede">A narrated introduction to the MeloPresto™ Music System, in 15 animatics. Each plays its own sound; when one ends, its Proceed button opens the next.</p>
+  <ol>
+    <li><a href="introducing/Introducing_MeloPresto.html"><span class="number">01</span><span class="name">Introducing MeloPresto</span><span class="time" aria-label="running time">0:58</span></a></li>
+    <li><a href="jammer_first_lessons/Meet_the_Jammer.html"><span class="number">02</span><span class="name">Meet the Jammer</span><span class="time" aria-label="running time">2:04</span></a></li>
+    <li><a href="jammer_first_lessons/Diatonic_Do_Mode_and_the_Seven_Modes.html"><span class="number">03</span><span class="name">Diatonic Do-mode and the seven modes</span><span class="time" aria-label="running time">4:11</span></a></li>
+    <li><a href="jammer_first_lessons/Two_Circles_and_the_Triads.html"><span class="number">04</span><span class="name">Two circles and the triads</span><span class="time" aria-label="running time">4:19</span></a></li>
+    <li><a href="jammer_first_lessons/Chord_Names.html"><span class="number">05</span><span class="name">Chord names</span><span class="time" aria-label="running time">3:46</span></a></li>
+    <li><a href="jammer_first_lessons/The_Tonnetz.html"><span class="number">06</span><span class="name">The tonnetz</span><span class="time" aria-label="running time">1:34</span></a></li>
+    <li><a href="neo_riemannian/Neo_Riemannian_Flips.html"><span class="number">07</span><span class="name">Neo-Riemannian flips</span><span class="time" aria-label="running time">0:45</span></a></li>
+    <li><a href="diatonic_set_theory/Diatonic_Set_Theory.html"><span class="number">08</span><span class="name">Diatonic Set Theory</span><span class="time" aria-label="running time">0:51</span></a></li>
+    <li><a href="staff_introduction/Staff_Introduction.html"><span class="number">09</span><span class="name">Introducing the MeloPresto Staff</span><span class="time" aria-label="running time">4:11</span></a></li>
+    <li><a href="crescent_clef_satb/Crescent_Clef_SATB.html"><span class="number">10</span><span class="name">The crescent clef</span><span class="time" aria-label="running time">1:52</span></a></li>
+    <li><a href="crescent_clef_satb/One_Fingering.html"><span class="number">11</span><span class="name">One fingering</span><span class="time" aria-label="running time">1:58</span></a></li>
+    <li><a href="other_tunings/Other_Tunings.html"><span class="number">12</span><span class="name">Other tunings</span><span class="time" aria-label="running time">4:06</span></a></li>
+    <li><a href="staff_cross_field/Staff_Across_Field_and_Brain_Geometry.html"><span class="number">13</span><span class="name">The staff laid across the button-field, and the geometry the brain uses</span><span class="time" aria-label="running time">2:59</span></a></li>
+    <li><a href="instruments/Instruments.html"><span class="number">14</span><span class="name">Instruments</span><span class="time" aria-label="running time">3:54</span></a></li>
+    <li><a href="guido/After_Guido.html"><span class="number">15</span><span class="name">A thousand years after Guido</span><span class="time" aria-label="running time">1:11</span></a></li>
+  </ol>
+  <p class="total"><span>All 15 animatics</span><span>38:39</span></p>
+  <a class="credits-link" href="Credits.html">Credits</a>
+</main>
+</body>
+</html>

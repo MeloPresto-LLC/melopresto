@@ -1,0 +1,67 @@
+{
+ "generated_by": "Lessons/introduction_narration/make_narration_scripts.py",
+ "use": "Edit captions.txt, not this file. 'text' is the caption; 'speak' is the sentence the voice says; 'recording' names its file in narration/.",
+ "pronunciations": {
+  "MeloPresto": "Mellow Presto",
+  "MeloSinger": "Mellow Singer",
+  "solfa": "sol-fah",
+  "diatonic": "dye-atonic",
+  "tonnetz": "tawn-etz",
+  "Petr": "Peter",
+  "SATB": "S A T B",
+  "Euler": "Oiler",
+  "Clough": "Cluff",
+  "Guido": "Gwee-doh",
+  "d'Arezzo": "dee-aRET-zoh",
+  "Majapahit": "Mah-jah-pah-hit",
+  "gyil": "Jill",
+  "roneat": "ROH-nee-aht",
+  "timbila": "tim-BEE-lah",
+  "Birifor": "Beery-for",
+  "meantone": "mean-tone"
+ },
+ "beats": [
+  {
+   "id": "staff_cross_field-narration-script-01",
+   "key": "cross.top",
+   "text": "The top of the slider: 5-edo. Each red line is an isotone. It passes through the center of every note-button that sounds one pitch in this tuning.",
+   "speak": "The top of the slider: five E D O. Each red line is an isotone. It passes through the center of every note-button that sounds one pitch in this tuning.",
+   "recording": "b0db120cf8e7"
+  },
+  {
+   "id": "staff_cross_field-narration-script-02",
+   "key": "cross.moving",
+   "text": "The M5 narrows. The button-field does not change. The staff turns, and every isotone turns with it.",
+   "speak": "The major fifth narrows. The button-field does not change. The staff turns, and every isotone turns with it.",
+   "recording": "02d33e81c452"
+  },
+  {
+   "id": "staff_cross_field-narration-script-03",
+   "key": "cross.twelve",
+   "text": "12-edo. Every isotone has turned about the center of its own note-button, and now passes through other centers.",
+   "speak": "Twelve E D O. Every isotone has turned about the center of its own note-button, and now passes through other centers.",
+   "recording": "2645d118569a"
+  },
+  {
+   "id": "staff_cross_field-narration-script-04",
+   "key": "cross.bottom",
+   "text": "The bottom of the slider: 7-edo. The isotones have turned again. No note-button moved.",
+   "speak": "The bottom of the slider: seven E D O. The isotones have turned again. No note-button moved.",
+   "recording": "c758198cf703"
+  },
+  {
+   "id": "staff_cross_field-narration-script-05",
+   "key": "cross.back",
+   "text": "The staff turns back to 12-edo. In each row, every second note-button fades: those are Re[Odd]. The note-buttons that remain, Re[Even], are joined to their neighbors one M5, one M3 or one m3 away. That network is the tonnetz.",
+   "speak": "The staff turns back to twelve E D O. In each row, every second note-button fades: those are Ray odd. The note-buttons that remain, Ray even, are joined to their neighbors one major fifth, one major third or one minor third away. That network is the tawn-etz.",
+   "recording": "2fc4a5df6248"
+  },
+  {
+   "id": "staff_cross_field-narration-script-06",
+   "key": "cross.three",
+   "text": "MeloPresto's three primary user interfaces, its button-field, its tonnetz and its staff, all share the same geometry of tonal space. MeloPresto is 'coherent' — that is, its many parts fit together as a single, unified whole — because each of its parts has the same shape as this single, invariant, underlying geometry of tonal space.",
+   "speak": "Mellow Presto's three primary user interfaces, its button-field, its tawn-etz and its staff, all share the same geometry of tonal space. Mellow Presto is 'coherent' — that is, its many parts fit together as a single, unified whole — because each of its parts has the same shape as this single, invariant, underlying geometry of tonal space.",
+   "recording": "6d75afb3bff3"
+  }
+ ]
+}

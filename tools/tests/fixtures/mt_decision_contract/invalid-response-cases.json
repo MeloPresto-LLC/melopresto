@@ -1,0 +1,10 @@
+{
+  "cases": [
+    {"name": "stale-hash", "mutation": "stale-hash", "error": "stale decision response packet hash"},
+    {"name": "stale-input-hash", "mutation": "stale-input-hash", "error": "stale decision response input hash"},
+    {"name": "missing-candidate", "mutation": "missing-candidate", "error": "coverage mismatch"},
+    {"name": "duplicate-candidate", "mutation": "duplicate-candidate", "error": "duplicate candidates"},
+    {"name": "invalid-timing", "mutation": "invalid-timing", "error": "invalid or stale timing"},
+    {"name": "unsupported-state-change", "mutation": "unsupported-state-change", "error": "unsupported operational state change"}
+  ]
+}

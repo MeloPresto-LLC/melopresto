@@ -1,0 +1,51 @@
+# MeloPresto: the words of every step of Introducing_MeloPresto.html ([intro.…]).
+#
+# SPDX-FileCopyrightText: 2026 Jim Plamondon
+# SPDX-License-Identifier: Apache-2.0
+#
+# build_introducing.py reads this file: change a sentence here and build again. No sentence of the page is written
+# anywhere else. Each step's sentence is said in the owner's recorded voice: Lessons/introduction_narration/
+# make_narration_scripts.py writes narration-script.json from this file, and the builder refuses a step whose recording
+# is missing or stale. A caption may not hold the word that sounds like "two" in the sense of "also"; the build refuses it.
+# A word between single asterisks (*word*) is shown in italics; the asterisks are not shown. In a spoken: line, a word in
+# capitals is said with emphasis.
+# The sentences are the owner's, verbatim, from Plans/Handover_Introduction_Animatics_20261127.md, "Jim's new opening
+# page of 2026-11-28". His words in brackets are what the page shows, and are never spoken.
+
+[page.intro]
+title: Introducing MeloPresto™
+
+[lesson.intro]
+title: Introducing MeloPresto
+
+# Shows: the logo, front and centre, as the sentence begins. Then each image comes in, front and centre and in front of
+# every other, as its phrase is said, while the image before it shrinks and slides to a corner: the MeloPresto Jammer app
+# on a phone held sideways (new instruments: top right), a MeloPresto Staff (new staff notation: bottom left), the
+# Re[Even] tonnetz with its three collections coloured and no chord names (new tonnetz); the chord names appear on it,
+# still front and centre (new nomenclature); then the tuning slider (even a new theory of music), and the tonnetz goes to
+# the bottom right. The logo is at the top left.
+# cues: the phrases at which each image comes in, in order (narrate_beats.py --cues measures when each is said).
+[intro.suite]
+caption: The MeloPresto Music System is a suite of new music-making technologies — new instruments, new staff notation, new tonnetz, new nomenclature, even a new theory of music (called Dynamic Tonality).
+cues: new instruments | new staff notation | new tonnetz | new nomenclature | even a new theory
+
+# Shows: the slider shrinks into the unoccupied centre; the four images stay in their corners.
+[intro.designed]
+caption: The MeloPresto Music System — 'MeloPresto' — is designed to do what Guido d'Arezzo's invention of sight-singing did a thousand years ago: radically reduce the time needed to attain musical competence.
+
+# Shows: the same.
+[intro.competence]
+caption: MeloPresto defines 'musical competence' as being able to *knowledgeably* compose, improvise, and perform one's own music, while directly playing every note (without AI).
+spoken: MeloPresto defines 'musical competence' as being able to KNOWLEDGEABLY compose, improvise, and perform one's own music, while directly playing every note (without A I).
+
+# Shows: the same. The owner's "Let's dive in!" closes this step.
+[intro.alternative]
+caption: The MeloPresto Music System is not a reform of the West's current music system; it is an alternative to it, which a MeloPresto-trained musician can use for a lifetime, as they grow in musical mastery, alone and in mixed ensembles. Let's dive in!
+
+# ---- The words drawn in the pictures (not sentences of the script) ----
+[intro.picture]
+slider_title: Tuning
+
+# Shows: the note under the picture.
+[intro.narration]
+note: Narration: Jim Plamondon's voice, cloned.

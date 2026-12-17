@@ -1,0 +1,11 @@
+{
+ "use": "What Neo_Riemannian_Flips.html must show, from the owner's text of 2026-11-28. build_neo_riemannian.py checks it against the Kernel's tonnetz and the colours the tonnetz draws, and stops on a difference; verify_neo_riemannian.js checks the page against it. The page's scene cannot change it.",
+ "home": {"name": "Do5", "nodes": ["Do₋₁", "Mi₋₁", "So₋₁"]},
+ "flips": [
+  {"id": "L", "name": "Leading Tone flip", "edge": "m3", "target": "Mi5"},
+  {"id": "R", "name": "Relative flip", "edge": "M3", "target": "La5"},
+  {"id": "P", "name": "Parallel flip", "edge": "M5", "target": "Do:La5"}
+ ],
+ "edge_colours": {"m3": {"name": "green", "hex": "#21823f"}, "M3": {"name": "blue", "hex": "#2456c0"}, "M5": {"name": "red", "hex": "#c62a26"}},
+ "growth": [1.8, 2.0]
+}

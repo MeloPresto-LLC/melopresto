@@ -1,0 +1,2243 @@
+{
+  "schema_version": "melo-realtime-export/v1",
+  "rows": [
+    {
+      "id": "VEC-01",
+      "kind": "positive",
+      "projection": "cross_projection",
+      "description": "Re0 itself: (0, 0) projects to N1 = 62, L = 0, N2 = 62, channel 1 on every projection.",
+      "behavior_ids": [
+        "BHV-01",
+        "BHV-02",
+        "BHV-03",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-A01-01",
+        "REC-A02-01"
+      ],
+      "source": [
+        "SRC-DEC-D1-D10",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": 0
+      },
+      "expected": {
+        "N1": 62,
+        "L": 0,
+        "N2": 62,
+        "channel": 1
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": "The one identity exercised across all three projections, as the plan's vector minimum requires."
+    },
+    {
+      "id": "VEC-02",
+      "kind": "positive",
+      "projection": "midi1",
+      "description": "Positive nGen: (0, +1) is La / A4 at 440 Hz in 12-TET, N1 = 69.",
+      "behavior_ids": [
+        "BHV-02"
+      ],
+      "record_ids": [
+        "REC-A02-01"
+      ],
+      "source": [
+        "SRC-DRAFT-MIDI",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": 1
+      },
+      "expected": {
+        "N1": 69
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-03",
+      "kind": "positive",
+      "projection": "midi1",
+      "description": "Negative nGen with a negative nPer: (-1, -2) gives N1 = 62 - 12 - 14 = 36.",
+      "behavior_ids": [
+        "BHV-02"
+      ],
+      "record_ids": [
+        "REC-A02-01"
+      ],
+      "source": [
+        "SRC-DRAFT-MIDI",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": -1,
+        "nGen": -2
+      },
+      "expected": {
+        "N1": 36
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": "Exercises both coordinates negative, as the plan's vector minimum requires."
+    },
+    {
+      "id": "VEC-04",
+      "kind": "boundary",
+      "projection": "midi2_ump",
+      "description": "The two edges of the natural band: nGen = -3 and nGen = +3 both have L = 0 and therefore channel 1.",
+      "behavior_ids": [
+        "BHV-03"
+      ],
+      "record_ids": [
+        "REC-A01-02",
+        "REC-A03-01"
+      ],
+      "source": [
+        "SRC-DRAFT-MIDI",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": 3
+      },
+      "expected": {
+        "L": 0,
+        "channel": 1,
+        "N2": 83
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": "nGen = -3 is covered by VEC-11's companion assertion in the unit tests, which sweep the whole band."
+    },
+    {
+      "id": "VEC-05",
+      "kind": "boundary",
+      "projection": "midi1",
+      "description": "Legal low note limit: the lattice point whose N1 is exactly 0 is emitted.",
+      "behavior_ids": [
+        "BHV-02",
+        "BHV-11"
+      ],
+      "record_ids": [
+        "REC-A02-02",
+        "REC-B01-02",
+        "REC-B04-01"
+      ],
+      "source": [
+        "SRC-MIDI1-DETAILED",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": -4,
+        "nGen": -2
+      },
+      "expected": {
+        "N1": 0
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": "Legal low limit."
+    },
+    {
+      "id": "VEC-06",
+      "kind": "boundary",
+      "projection": "midi1",
+      "description": "One step below the legal low limit: (0, -9) gives N1 = -1, so the note is omitted in full with a diagnostic and no substitute pitch is emitted.",
+      "behavior_ids": [
+        "BHV-02",
+        "BHV-11"
+      ],
+      "record_ids": [
+        "REC-A02-02",
+        "REC-B04-01"
+      ],
+      "source": [
+        "SRC-MIDI1-DETAILED",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": -9
+      },
+      "expected": {
+        "N1": -1,
+        "diagnostic": "note_out_of_range"
+      },
+      "expected_disposition": "omit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": "B9 omission case. No Note On and no Note Off is emitted, so the one-Note-Off-per-Note-On rule cannot be violated."
+    },
+    {
+      "id": "VEC-07",
+      "kind": "boundary",
+      "projection": "midi1",
+      "description": "Legal high note limit: (6, -1) gives N1 = 127 exactly, the highest legal note number, and is emitted.",
+      "behavior_ids": [
+        "BHV-02",
+        "BHV-11"
+      ],
+      "record_ids": [
+        "REC-A02-02",
+        "REC-B04-01"
+      ],
+      "source": [
+        "SRC-MIDI1-DETAILED",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 6,
+        "nGen": -1
+      },
+      "expected": {
+        "N1": 127
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": "Legal high limit."
+    },
+    {
+      "id": "VEC-08",
+      "kind": "boundary",
+      "projection": "midi1",
+      "description": "One step above the legal high limit: (2, +6) gives N1 = 128, so the note is omitted in full with a diagnostic and is never reduced into range.",
+      "behavior_ids": [
+        "BHV-02",
+        "BHV-11",
+        "BHV-03"
+      ],
+      "record_ids": [
+        "REC-A02-02",
+        "REC-B04-01",
+        "REC-A03-02"
+      ],
+      "source": [
+        "SRC-MIDI1-DETAILED",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 2,
+        "nGen": 6
+      },
+      "expected": {
+        "N1": 128,
+        "L": 1,
+        "N2": 127,
+        "diagnostic": "note_out_of_range"
+      },
+      "expected_disposition": "omit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": "N1 = 128 is illegal while N2 = 127 is legal, so the two projections disagree at this point and the cross-projection non-equivalence must be stated rather than smoothed over."
+    },
+    {
+      "id": "VEC-09",
+      "kind": "positive",
+      "projection": "shared",
+      "description": "Transposition is transposition-invariance: SHIFT-Do-Xx moves reference_tone and the jimmy-internal reference note number, while (nPer, nGen) never changes. On MIDI 2.0 a held note re-anchors with no re-emission; on MIDI 1.0, which has no anchor, only notes struck after the transpose are affected.",
+      "behavior_ids": [
+        "BHV-05",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-A02-03",
+        "REC-A01-01"
+      ],
+      "source": [
+        "SRC-DEC-D1-D10",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": 0,
+        "transpose_nPer": 0,
+        "transpose_nGen": 1
+      },
+      "expected": {
+        "N1": 69,
+        "N2": 62,
+        "L": 0,
+        "channel": 1,
+        "lattice_identity_changed": false
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": "The transpose-invariance case the plan's vector minimum requires, and a cross-projection non-equivalence in its own right: transposition moves N1 from 62 to 69 while N2 stays at 62, because on the MIDI 2.0 path transposition rides in reference_tone and never touches the note stream (D4, D5)."
+    },
+    {
+      "id": "VEC-10",
+      "kind": "positive",
+      "projection": "midi2_ump",
+      "description": "A sharp: (0, +4) is Fi / F sharp, L = +1, so N2 = 89 on channel 3.",
+      "behavior_ids": [
+        "BHV-03"
+      ],
+      "record_ids": [
+        "REC-A03-01",
+        "REC-A03-02",
+        "REC-A03-03"
+      ],
+      "source": [
+        "SRC-DRAFT-MIDI",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": 4
+      },
+      "expected": {
+        "N1": 90,
+        "L": 1,
+        "N2": 89,
+        "channel": 3
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-11",
+      "kind": "positive",
+      "projection": "midi2_ump",
+      "description": "A flat: (0, -7) is Ra / D flat, L = -1, so N2 = 14 on channel 2.",
+      "behavior_ids": [
+        "BHV-03"
+      ],
+      "record_ids": [
+        "REC-A03-01",
+        "REC-A03-02",
+        "REC-A03-03"
+      ],
+      "source": [
+        "SRC-DRAFT-MIDI",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": -7
+      },
+      "expected": {
+        "N1": 13,
+        "L": -1,
+        "N2": 14,
+        "channel": 2
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-12",
+      "kind": "boundary",
+      "projection": "midi2_ump",
+      "description": "N2 is subject to the same 7-bit range gate as N1: MIDI 2.0 did not widen the note-number field.",
+      "behavior_ids": [
+        "BHV-03",
+        "BHV-11"
+      ],
+      "record_ids": [
+        "REC-A03-02",
+        "REC-C01-02"
+      ],
+      "source": [
+        "SRC-UMP-1-1-2",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 5,
+        "nGen": 4
+      },
+      "expected": {
+        "N1": 150,
+        "N2": 149,
+        "note_number_bits": 7
+      },
+      "expected_disposition": "omit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": "N1 = 150 exceeds 127, so the note is omitted on the MIDI 2.0 projection as well."
+    },
+    {
+      "id": "VEC-13",
+      "kind": "boundary",
+      "projection": "midi2_ump",
+      "description": "Accidental-bank boundary at the ratified bound: L = -2 is the double-flat band and maps to channel 4, the widest negative accidental the bank carries. Channels 6 through 16 are unclaimed.",
+      "behavior_ids": [
+        "BHV-03",
+        "BHV-08"
+      ],
+      "record_ids": [
+        "REC-A03-03",
+        "REC-C02-01"
+      ],
+      "source": [
+        "SRC-CI-PROFILES-1-1",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 5,
+        "nGen": -17
+      },
+      "expected": {
+        "L": -2,
+        "channel": 4,
+        "N2": 5,
+        "bank_bound": 2
+      },
+      "expected_disposition": "state_only",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": "A LAYOUT assertion about channel numbering at the ratified bound, not a v1 emission claim: nGen = -17 gives L = floor(-14/7) = -2, the edge of the double-flat band, and nPer = 5 brings the nominal into the legal note range. The Kernel scope widening needed to reach this band is explicitly deferred, so VEC-67 records what v1 actually does with this same point."
+    },
+    {
+      "id": "VEC-14",
+      "kind": "negative",
+      "projection": "midi2_ump",
+      "description": "Accidental-bank overflow at the ratified bound: a triple flat, L = -3, exceeds the abs(L) <= 2 bank and is omitted with a diagnostic. It is never re-spelled to a nearer accidental level, because a nearer accidental is a different note class.",
+      "behavior_ids": [
+        "BHV-03",
+        "BHV-11"
+      ],
+      "record_ids": [
+        "REC-A03-03",
+        "REC-A03-04"
+      ],
+      "source": [
+        "SRC-CI-PROFILES-1-1",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": -24,
+        "negotiated_bank_bound": 2
+      },
+      "expected": {
+        "L": -3,
+        "diagnostic": "accidental_bank_overflow"
+      },
+      "expected_disposition": "omit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": "L = floor(-21/7) = -3 exceeds the bound of 2. Owner decision 2026-07-25 set the bound at 2, so overflow begins one band earlier than the originally proposed 7."
+    },
+    {
+      "id": "VEC-15",
+      "kind": "positive",
+      "projection": "shared",
+      "description": "The DT snapshot carries exactly seven global fields plus per-note lattice identity, matching the engine setter's one string plus six scalars.",
+      "behavior_ids": [
+        "BHV-04"
+      ],
+      "record_ids": [
+        "REC-A04-01",
+        "REC-A04-05"
+      ],
+      "source": [
+        "SRC-KERNEL-MELOSOUND",
+        "SRC-KERNEL-API"
+      ],
+      "inputs": {
+        "snapshot_fields": [
+          "temperament",
+          "generator_cents",
+          "period_cents",
+          "reference_tone",
+          "prime_limit",
+          "tone_diamond_x",
+          "tone_diamond_y"
+        ]
+      },
+      "expected": {
+        "global_field_count": 7,
+        "setter_string_params": 1,
+        "setter_scalar_params": 6
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Reviewed against the cited canonical records; no numeric oracle applies.",
+      "notes": "Guards against the seven-f32 error: one string plus six scalars, never seven scalars."
+    },
+    {
+      "id": "VEC-16",
+      "kind": "negative",
+      "projection": "shared",
+      "description": "prime_limit on the wire carries the literal limit, not the engine's 0/1/2 index; a wire value of 2 is rejected as out of domain.",
+      "behavior_ids": [
+        "BHV-04"
+      ],
+      "record_ids": [
+        "REC-A04-03"
+      ],
+      "source": [
+        "SRC-KERNEL-MELOSOUND",
+        "SRC-MELOSOUND-SPEC"
+      ],
+      "inputs": {
+        "wire_prime_limit": 2
+      },
+      "expected": {
+        "accepted": false,
+        "diagnostic": "prime_limit_out_of_domain",
+        "legal_values": [
+          5,
+          7,
+          11
+        ]
+      },
+      "expected_disposition": "error",
+      "oracle": "Reviewed against the cited canonical records; no numeric oracle applies.",
+      "notes": "The two live encodings are distinguished explicitly so a receiver cannot silently read an index as a limit."
+    },
+    {
+      "id": "VEC-17",
+      "kind": "positive",
+      "projection": "shared",
+      "description": "Snapshot defaults for Syntonic: period 1200.0 cents, generator 700.0 cents, reference_tone 293.66 Hz, prime_limit 11, Tone Diamond at the origin.",
+      "behavior_ids": [
+        "BHV-04",
+        "BHV-10"
+      ],
+      "record_ids": [
+        "REC-A04-04",
+        "REC-A04-05"
+      ],
+      "source": [
+        "SRC-MELOSOUND-SPEC",
+        "SRC-DRAFT-MIDI"
+      ],
+      "inputs": {
+        "temperament": "syntonic",
+        "tone_diamond_x": 0.0,
+        "tone_diamond_y": 0.0
+      },
+      "expected": {
+        "period_cents": 1200.0,
+        "generator_cents": 700.0,
+        "reference_tone": 293.66,
+        "prime_limit": 11,
+        "lambda": 0.0,
+        "gamma": 0.0
+      },
+      "expected_disposition": "state_only",
+      "oracle": "check_realtime_export.py recomputes the Tone-Diamond clip and controls independently.",
+      "notes": "The defaults a consumer applies until a snapshot arrives."
+    },
+    {
+      "id": "VEC-18",
+      "kind": "boundary",
+      "projection": "shared",
+      "description": "Tone-Diamond clipping happens before the controls are derived: a stored x of 0 with y at +100 clips x up to 50, so lambda is 0 rather than negative.",
+      "behavior_ids": [
+        "BHV-04"
+      ],
+      "record_ids": [
+        "REC-A05-01",
+        "REC-A09-02"
+      ],
+      "source": [
+        "SRC-KERNEL-MELOSOUND",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "tone_diamond_x": 0.0,
+        "tone_diamond_y": 100.0
+      },
+      "expected": {
+        "lambda": 0.0,
+        "gamma": 1.0
+      },
+      "expected_disposition": "state_only",
+      "oracle": "check_realtime_export.py recomputes the Tone-Diamond clip and controls independently.",
+      "notes": "Falsifies the DRAFT's unclipped lambda formula, which would give (0 - 50)/100 = -0.5."
+    },
+    {
+      "id": "VEC-19",
+      "kind": "positive",
+      "projection": "shared",
+      "description": "The right vertex of the diamond: x = 100, y = 0 gives lambda = 1 and gamma = 0, full spectral match at regular temperament.",
+      "behavior_ids": [
+        "BHV-04"
+      ],
+      "record_ids": [
+        "REC-A05-01"
+      ],
+      "source": [
+        "SRC-KERNEL-MELOSOUND",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "tone_diamond_x": 100.0,
+        "tone_diamond_y": 0.0
+      },
+      "expected": {
+        "lambda": 1.0,
+        "gamma": 0.0
+      },
+      "expected_disposition": "state_only",
+      "oracle": "check_realtime_export.py recomputes the Tone-Diamond clip and controls independently.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-20",
+      "kind": "boundary",
+      "projection": "shared",
+      "description": "An out-of-range stored y is clipped to the diamond bound: y = -250 becomes -100, so gamma is -1.",
+      "behavior_ids": [
+        "BHV-04"
+      ],
+      "record_ids": [
+        "REC-A05-01"
+      ],
+      "source": [
+        "SRC-KERNEL-MELOSOUND",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "tone_diamond_x": 50.0,
+        "tone_diamond_y": -250.0
+      },
+      "expected": {
+        "lambda": 0.0,
+        "gamma": -1.0
+      },
+      "expected_disposition": "state_only",
+      "oracle": "check_realtime_export.py recomputes the Tone-Diamond clip and controls independently.",
+      "notes": "Clipping into the declared diamond bound is the engine's documented geometry, and is not a note-range transform."
+    },
+    {
+      "id": "VEC-21",
+      "kind": "positive",
+      "projection": "shared",
+      "description": "At the lattice origin with gamma = 0, DTf0 returns the reference tone itself.",
+      "behavior_ids": [
+        "BHV-04"
+      ],
+      "record_ids": [
+        "REC-A05-02"
+      ],
+      "source": [
+        "SRC-KERNEL-DTTUNING",
+        "SRC-MELOSOUND-SPEC"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": 0,
+        "tone_diamond_x": 0.0,
+        "tone_diamond_y": 0.0,
+        "reference_tone": 293.66
+      },
+      "expected": {
+        "f0_equals_reference_tone": true,
+        "lambda": 0.0,
+        "gamma": 0.0
+      },
+      "expected_disposition": "state_only",
+      "oracle": "check_realtime_export.py recomputes the Tone-Diamond clip and controls independently.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-22",
+      "kind": "falsification",
+      "projection": "shared",
+      "description": "The 2032 voice index and the MIDI note number are separate namespaces. At (-1, 0) the index is 50 and N1 is also 50; at (0, -7) the index is 141 while N1 is 13. The index is congruent to N1 modulo 128 across all 1152 rows, so the agreement is systematic, not accidental - and the index is still not a note number.",
+      "behavior_ids": [
+        "BHV-01",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-A05-03",
+        "REC-A05-04"
+      ],
+      "source": [
+        "SRC-COMPUTED-JKARRAY",
+        "SRC-KERNEL-DTTUNING"
+      ],
+      "inputs": {
+        "cases": [
+          {
+            "nPer": -1,
+            "nGen": 0,
+            "dtf0_index": 50
+          },
+          {
+            "nPer": 0,
+            "nGen": -7,
+            "dtf0_index": 141
+          }
+        ]
+      },
+      "expected": {
+        "dtf0_index": 141,
+        "N1": 13,
+        "namespaces_disjoint": true,
+        "congruent_modulo": 128
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Exhaustive recomputation over all 1152 jkArray rows, plus the validator's separation gate.",
+      "notes": "Required B12 separation vector. It also records the correction to the research plan's resolution R8."
+    },
+    {
+      "id": "VEC-23",
+      "kind": "falsification",
+      "projection": "midi1",
+      "description": "Using the 2032 voice index as a note number would emit an illegal value for a lattice point whose N1 is legal: 544 of the 672 in-scope rows carry an index above 127.",
+      "behavior_ids": [
+        "BHV-01",
+        "BHV-11",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-A05-03",
+        "REC-A05-04"
+      ],
+      "source": [
+        "SRC-COMPUTED-JKARRAY",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": -7,
+        "dtf0_index": 141
+      },
+      "expected": {
+        "N1": 13,
+        "dtf0_index": 141,
+        "index_is_legal_note_number": false,
+        "namespaces_disjoint": true
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Exhaustive recomputation; 141 exceeds the 0-127 note-number range while N1 = 13 does not.",
+      "notes": "The concrete harm B12 prevents."
+    },
+    {
+      "id": "VEC-24",
+      "kind": "positive",
+      "projection": "shared",
+      "description": "Temperament is per-preset across six active temperaments, and the partial and Just-Intonation maps stay in their own files.",
+      "behavior_ids": [
+        "BHV-01",
+        "BHV-04"
+      ],
+      "record_ids": [
+        "REC-A01-01",
+        "REC-A06-01",
+        "REC-A06-02"
+      ],
+      "source": [
+        "SRC-KERNEL-MAPS",
+        "SRC-MELOSOUND-SPEC"
+      ],
+      "inputs": {
+        "temperament": "mavila"
+      },
+      "expected": {
+        "active_temperaments": [
+          "dbl-meantone",
+          "hanson",
+          "magic",
+          "mavila",
+          "srutal",
+          "syntonic"
+        ],
+        "maps_referenced_not_duplicated": true
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Reviewed against the cited canonical records; no numeric oracle applies.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-25",
+      "kind": "negative",
+      "projection": "shared",
+      "description": "Expression is optional and tier-dependent: a tier-1 consumer receives no velocity and no motion data, and a consumer must not treat absent expression as an error.",
+      "behavior_ids": [
+        "BHV-06"
+      ],
+      "record_ids": [
+        "REC-A07-01",
+        "REC-A07-02"
+      ],
+      "source": [
+        "SRC-DRAFT-MIDI",
+        "SRC-NEXTSTEPS"
+      ],
+      "inputs": {
+        "tier": 1
+      },
+      "expected": {
+        "velocity_present": false,
+        "motion_present": false,
+        "is_error": false
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Reviewed against the cited canonical records; no numeric oracle applies.",
+      "notes": "No canonical control-ID vocabulary exists to import, so none is invented here."
+    },
+    {
+      "id": "VEC-26",
+      "kind": "falsification",
+      "projection": "midi2_ump",
+      "description": "Jitter Reduction timestamps do not supply a shared apply instant across devices: they are 16-bit, 32-microsecond, sender-local values that wrap every 2.09712 seconds, and the UMP specification states that cross-device time alignment is not addressed by the mechanism.",
+      "behavior_ids": [
+        "BHV-09"
+      ],
+      "record_ids": [
+        "REC-A08-01",
+        "REC-A08-03",
+        "REC-A08-04"
+      ],
+      "source": [
+        "SRC-UMP-1-1-2",
+        "SRC-DEC-D1-D10"
+      ],
+      "inputs": {
+        "jr_tick_seconds": 3.2e-05,
+        "jr_field_bits": 16
+      },
+      "expected": {
+        "wrap_seconds": 2.09712,
+        "provides_cross_device_apply_instant": false,
+        "sender_local_time_domain": true
+      },
+      "expected_disposition": "state_only",
+      "oracle": "The UMP specification's own note in section 4.1, independently relocated by verifier-C.",
+      "notes": "The plan's most consequential external finding. D7's requirement stands; its assumed mechanism does not."
+    },
+    {
+      "id": "VEC-27",
+      "kind": "positive",
+      "projection": "shared",
+      "description": "A consumer joining mid-session applies the declared defaults, requests the current snapshot, and holds the last known tuning if the snapshot does not arrive.",
+      "behavior_ids": [
+        "BHV-09",
+        "BHV-10"
+      ],
+      "record_ids": [
+        "REC-A08-01",
+        "REC-A08-02",
+        "REC-A04-04"
+      ],
+      "source": [
+        "SRC-DEC-D1-D10",
+        "SRC-MELOSOUND-SPEC"
+      ],
+      "inputs": {
+        "event": "join",
+        "snapshot_available": false
+      },
+      "expected": {
+        "applies_defaults": true,
+        "requests_snapshot": true,
+        "fallback": "hold_last_tuning"
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Reviewed against the cited canonical records; no numeric oracle applies.",
+      "notes": "Mid-session join and recovery case."
+    },
+    {
+      "id": "VEC-28",
+      "kind": "negative",
+      "projection": "midi2_ump",
+      "description": "MIDI-CI Process Inquiry cannot be relied on for DT-frame recovery: a device may decline to report note and per-note controller state even where it implements those messages.",
+      "behavior_ids": [
+        "BHV-08",
+        "BHV-10"
+      ],
+      "record_ids": [
+        "REC-C04-01",
+        "REC-A08-04"
+      ],
+      "source": [
+        "SRC-MIDICI-1-2",
+        "SRC-UMP-1-1-2"
+      ],
+      "inputs": {
+        "mechanism": "process_inquiry_midi_message_report"
+      },
+      "expected": {
+        "guarantees_dt_frame_recovery": false,
+        "profile_must_define_own_snapshot_request": true
+      },
+      "expected_disposition": "state_only",
+      "oracle": "The MIDI-CI specification's own permitted-omission allowance in section 9.7, relocated by verifier-C.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-29",
+      "kind": "positive",
+      "projection": "shared",
+      "description": "The current workspace has exactly 29 members after the later dt-spectral, melo-vst3 and melo-defaults registrations, the 2026-09-12 archiving of melo-singer and the 2026-11-19 move of dt-spectral out of the Kernel into the SDK as melo-audio-spectral, and includes all three registered real-time export crate boundaries.",
+      "behavior_ids": [
+        "BHV-01"
+      ],
+      "record_ids": [
+        "REC-A09-01",
+        "REC-A09-04"
+      ],
+      "source": [
+        "SRC-KERNEL-CARGO",
+        "SRC-DRAFT-MIDI"
+      ],
+      "inputs": {
+        "workspace_members": 29
+      },
+      "expected": {
+        "new_crates_present": [
+          "melo-realtime-export",
+          "melo-midi",
+          "melo-osc"
+        ],
+        "binding_crates_present": [
+          "melo-uniffi",
+          "melo-wasm"
+        ]
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Reviewed against the cited canonical records; no numeric oracle applies.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-30",
+      "kind": "positive",
+      "projection": "shared",
+      "description": "The authority order resolves a conflict deterministically: where the superseded DRAFT and an official standard disagree about a wire type, the standard governs wire legality and the DRAFT is historical input only.",
+      "behavior_ids": [
+        "BHV-01",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-A01-03",
+        "REC-A01-04"
+      ],
+      "source": [
+        "SRC-DEC-D1-D10",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "conflict": "draft_says_f64_wire_field; osc_1_0_requires_float32"
+      },
+      "expected": {
+        "resolution": "official standard governs wire legality",
+        "draft_status": "historical"
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Reviewed against the cited canonical records; no numeric oracle applies.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-31",
+      "kind": "positive",
+      "projection": "osc",
+      "description": "A valid native melo Dynamic Tonality state data structure on OSC uses /melo/v1/tuning/state and carries the complete readable definition and current tuning in one message.",
+      "behavior_ids": [
+        "BHV-07",
+        "BHV-04"
+      ],
+      "record_ids": [
+        "REC-A09-03",
+        "REC-D02-01",
+        "REC-D02-02"
+      ],
+      "source": [
+        "SRC-OSC-1-0",
+        "SRC-MELOSCHEMA"
+      ],
+      "inputs": {
+        "address": "/melo/v1/tuning/state",
+        "type_tags": "issssssssifffffss",
+        "args": [
+          1,
+          "7",
+          "syntonic",
+          "2,3,5,7,11",
+          "1,0,0,0,0",
+          "-1,1,0,0,0",
+          "-4,4,-1,0,0",
+          "",
+          "[[1,1,0,-3,11];[0,1,4,10,-13]]",
+          11,
+          1200.0,
+          700.0,
+          293.66,
+          0.0,
+          0.0,
+          "7",
+          "fingerprint"
+        ]
+      },
+      "expected": {
+        "valid": true,
+        "uses_only_required_osc_1_0_types_plus_timetag": true,
+        "extends_existing_melo_root": true
+      },
+      "expected_disposition": "emit",
+      "oracle": "Checked against the OSC 1.0 address and type-tag rules and against the existing /melo/ namespace.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-32",
+      "kind": "negative",
+      "projection": "osc",
+      "description": "An invalid JiMS Dynamic Tonality state message carrying tuning scalars as float64 uses a tag OSC 1.0 calls nonstandard, so a conforming receiver may discard the whole message.",
+      "behavior_ids": [
+        "BHV-07",
+        "BHV-11"
+      ],
+      "record_ids": [
+        "REC-A09-03",
+        "REC-D02-02",
+        "REC-D01-01"
+      ],
+      "source": [
+        "SRC-OSC-1-0",
+        "SRC-OSC-1-1-PAPER"
+      ],
+      "inputs": {
+        "address": "/melo/v1/tuning/state",
+        "type_tags": "isssssssihhhhhss"
+      },
+      "expected": {
+        "valid": false,
+        "diagnostic": "nonstandard_type_tag",
+        "receiver_may_discard_message": true
+      },
+      "expected_disposition": "error",
+      "oracle": "The OSC 1.0 type-tag rule, independently relocated by verifier-D.",
+      "notes": "The valid and invalid OSC layout pair the plan's vector minimum requires."
+    },
+    {
+      "id": "VEC-33",
+      "kind": "positive",
+      "projection": "midi1",
+      "description": "A JiMS MIDI 1.0 note is an ordinary three-byte Channel Voice Note On: status nibble, 7-bit note number, 7-bit velocity.",
+      "behavior_ids": [
+        "BHV-02"
+      ],
+      "record_ids": [
+        "REC-B01-01"
+      ],
+      "source": [
+        "SRC-MIDI1-DETAILED",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": 0,
+        "velocity": 64
+      },
+      "expected": {
+        "N1": 62,
+        "data_bytes": 2,
+        "velocity_bits": 7
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-34",
+      "kind": "negative",
+      "projection": "midi1",
+      "description": "An omitted note emits neither a Note On nor a Note Off, so the one-Note-Off-per-Note-On rule holds without any tracking state.",
+      "behavior_ids": [
+        "BHV-02",
+        "BHV-11"
+      ],
+      "record_ids": [
+        "REC-B01-02",
+        "REC-B04-01"
+      ],
+      "source": [
+        "SRC-MIDI1-DETAILED",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": -5,
+        "nGen": -3
+      },
+      "expected": {
+        "N1": -19,
+        "note_on_emitted": false,
+        "note_off_emitted": false
+      },
+      "expected_disposition": "omit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": "Why omission beats any stateful range transform: nothing has to be remembered."
+    },
+    {
+      "id": "VEC-35",
+      "kind": "boundary",
+      "projection": "midi1",
+      "description": "Update coalescing on a MIDI 1.0 DIN link: at 320 microseconds per byte a three-byte message costs 960 microseconds, so a ten-note chord occupies about 9.6 milliseconds and the projection must coalesce rather than burst.",
+      "behavior_ids": [
+        "BHV-09"
+      ],
+      "record_ids": [
+        "REC-B01-03"
+      ],
+      "source": [
+        "SRC-MIDI1-DETAILED",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "bytes_per_message": 3,
+        "microseconds_per_byte": 320,
+        "notes": 10
+      },
+      "expected": {
+        "microseconds_per_message": 960,
+        "chord_microseconds": 9600
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Arithmetic over the specification's own stated 31.25 kbaud, 10-bits-per-byte hardware rule.",
+      "notes": "The update and coalescing case the plan's vector minimum requires."
+    },
+    {
+      "id": "VEC-36",
+      "kind": "falsification",
+      "projection": "midi1",
+      "description": "MPE cannot substitute for the DT layer: it defines no tuning message, severs per-note control at Note Off even under a damper pedal, and its only zone-wide mechanism is a single uniform scalar bend.",
+      "behavior_ids": [
+        "BHV-02",
+        "BHV-08"
+      ],
+      "record_ids": [
+        "REC-B02-01"
+      ],
+      "source": [
+        "SRC-MPE-10",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "attempt": "carry a continuous tuning-system change to sustained notes over MPE"
+      },
+      "expected": {
+        "possible": false,
+        "grounds": 4,
+        "max_independently_controllable_notes_per_zone": 15
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Four independent grounds located in the MPE specification itself.",
+      "notes": "Verifies the D1 rejection of MPE-only microtuning with evidence rather than assertion."
+    },
+    {
+      "id": "VEC-37",
+      "kind": "falsification",
+      "projection": "midi1",
+      "description": "Neither the MIDI Tuning Standard nor MTS-ESP can carry a shared swept trajectory with a shared apply instant: no message or API call carries a ramp, rate, curve or timestamp, and MTS-ESP reaches only other processes on one machine.",
+      "behavior_ids": [
+        "BHV-09",
+        "BHV-04"
+      ],
+      "record_ids": [
+        "REC-B03-01",
+        "REC-B03-02",
+        "REC-E03-01"
+      ],
+      "source": [
+        "SRC-MTS",
+        "SRC-ODDSOUND"
+      ],
+      "inputs": {
+        "attempt": "distribute a swept generator with a shared apply instant"
+      },
+      "expected": {
+        "trajectory_primitive": false,
+        "apply_instant": false,
+        "cross_device": false
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Complete message-format review of the MTS extensions plus the full MTS-ESP API surface.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-38",
+      "kind": "positive",
+      "projection": "midi2_ump",
+      "description": "A JiMS note on UMP is an ordinary MIDI 2.0 Channel Voice message: 4-bit Message Type selecting a 64-bit packet, 7-bit note number, 16-bit velocity.",
+      "behavior_ids": [
+        "BHV-03"
+      ],
+      "record_ids": [
+        "REC-C01-01",
+        "REC-C01-02"
+      ],
+      "source": [
+        "SRC-UMP-1-1-2",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": 4
+      },
+      "expected": {
+        "N2": 89,
+        "channel": 3,
+        "note_number_bits": 7,
+        "packet_bits": 64
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-39",
+      "kind": "positive",
+      "projection": "midi2_ump",
+      "description": "A complete fast-changing Dynamic Tonality update travels as one checksum-protected System Exclusive 8 data structure, never as independently committed fields.",
+      "behavior_ids": [
+        "BHV-04",
+        "BHV-08"
+      ],
+      "record_ids": [
+        "REC-C03-01",
+        "REC-C03-04"
+      ],
+      "source": [
+        "SRC-UMP-1-1-2",
+        "SRC-MIDICCI-0-4",
+        "SRC-MIDI2-C99-2026"
+      ],
+      "inputs": {
+        "payload_hex": "007d004a01000211223344556677"
+      },
+      "expected": {
+        "ump_words": [
+          "501e0000",
+          "7d004a01",
+          "00021122",
+          "33445566",
+          "50320077",
+          "00000000",
+          "00000000",
+          "00000000"
+        ],
+        "decoded_payload_hex": "007d004a01000211223344556677",
+        "independent_exact_decoders": 2,
+        "maximum_ump_packets_for_tuning_update": 7
+      },
+      "expected_disposition": "emit",
+      "oracle": "The same two-packet envelope was decoded byte-for-byte by midicci and by the separately implemented C99 midi2 library.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-40",
+      "kind": "negative",
+      "projection": "midi2_ump",
+      "description": "The swept tuning scalars must not travel by Property Exchange: the Common Rules require an ordinary MIDI message where one exists, and Flow Control uses a three-second acknowledgement timeout with three retries.",
+      "behavior_ids": [
+        "BHV-08",
+        "BHV-09"
+      ],
+      "record_ids": [
+        "REC-C03-02",
+        "REC-C03-03",
+        "REC-C03-04"
+      ],
+      "source": [
+        "SRC-CI-PE-1-2",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "attempt": "stream generator_cents by Property Exchange"
+      },
+      "expected": {
+        "permitted": false,
+        "ack_timeout_seconds": 3,
+        "retries": 3,
+        "rate_class": "configuration",
+        "chosen_fast_structure_carrier": "System Exclusive 8"
+      },
+      "expected_disposition": "error",
+      "oracle": "The Common Rules for Property Exchange sections 3.1 and 15.5, relocated by verifier-C.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-41",
+      "kind": "falsification",
+      "projection": "midi2_ump",
+      "description": "Independent Assignable Controller fields cannot authoritatively represent a complete tuning update because a delayed old field can contaminate a newer staged revision after loss or reordering.",
+      "behavior_ids": [
+        "BHV-09",
+        "BHV-10"
+      ],
+      "record_ids": [
+        "REC-C03-04"
+      ],
+      "source": [
+        "SRC-UMP-1-1-2",
+        "SRC-ODOT"
+      ],
+      "inputs": {
+        "received": [
+          "revision 8 period",
+          "revision 8 generator",
+          "delayed revision 7 reference_tone"
+        ],
+        "per_field_revision_available": false
+      },
+      "expected": {
+        "authoritative_complete_state": false,
+        "design_rejected": true,
+        "required_recovery": "reject incomplete structure and await a later complete state"
+      },
+      "expected_disposition": "error",
+      "oracle": "Reviewed against the cited canonical records; no numeric oracle applies.",
+      "notes": "The complete data structure, its revision, fingerprint, and checksum are the validation unit."
+    },
+    {
+      "id": "VEC-42",
+      "kind": "negative",
+      "projection": "midi2_ump",
+      "description": "An unknown Profile or an unknown message version falls back to the MIDI 1.0 stream rather than being partially honoured, and JiMS supplies its own conformance vectors because the MMA publishes no test procedure to inherit.",
+      "behavior_ids": [
+        "BHV-08"
+      ],
+      "record_ids": [
+        "REC-C02-01",
+        "REC-C04-01",
+        "REC-C06-01"
+      ],
+      "source": [
+        "SRC-CI-PROFILES-1-1",
+        "SRC-MIDI2-LOGO"
+      ],
+      "inputs": {
+        "profile_enabled": false,
+        "message_version": "v99"
+      },
+      "expected": {
+        "fallback": "midi_1_0_stream",
+        "partial_honouring": false,
+        "conformance_regime": "self_certification"
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Reviewed against the cited canonical records; no numeric oracle applies.",
+      "notes": "The unknown-profile and unknown-version case the plan's vector minimum requires."
+    },
+    {
+      "id": "VEC-43",
+      "kind": "boundary",
+      "projection": "osc",
+      "description": "Only the four required OSC 1.0 types are used: int32, float32, OSC-string and OSC-blob, plus the time tag. float64 is nonstandard under OSC 1.0 and still optional under the OSC 1.1 proposal.",
+      "behavior_ids": [
+        "BHV-07",
+        "BHV-04"
+      ],
+      "record_ids": [
+        "REC-D01-01",
+        "REC-D01-06",
+        "REC-D02-02"
+      ],
+      "source": [
+        "SRC-OSC-1-0",
+        "SRC-OSC-1-1-PAPER"
+      ],
+      "inputs": {
+        "tags_used": [
+          "i",
+          "f",
+          "s",
+          "t"
+        ]
+      },
+      "expected": {
+        "all_required_in_osc_1_0": false,
+        "f_is_required": true,
+        "d_is_required": false,
+        "timetag_required_in_osc_1_0": false
+      },
+      "expected_disposition": "state_only",
+      "oracle": "The OSC 1.0 type-tag tables, independently relocated by verifier-D.",
+      "notes": "The time tag t is itself nonstandard in OSC 1.0 and required only in the 1.1 proposal; this is stated in the specification rather than hidden."
+    },
+    {
+      "id": "VEC-44",
+      "kind": "positive",
+      "projection": "osc",
+      "description": "A JiMS DT address is a valid OSC address pattern: it begins with a forward slash and its name segments contain none of the ten forbidden printable characters.",
+      "behavior_ids": [
+        "BHV-07"
+      ],
+      "record_ids": [
+        "REC-D01-02",
+        "REC-D02-02"
+      ],
+      "source": [
+        "SRC-OSC-1-0",
+        "SRC-MELOSCHEMA"
+      ],
+      "inputs": {
+        "address": "/melo/v1/player_01/note/on"
+      },
+      "expected": {
+        "valid": true,
+        "leading_slash": true,
+        "forbidden_chars_in_names": 0
+      },
+      "expected_disposition": "emit",
+      "oracle": "Checked character by character against the OSC 1.0 name restriction.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-45",
+      "kind": "negative",
+      "projection": "osc",
+      "description": "An address whose name segment contains a forbidden character is invalid; the ten-character restriction governs names, not the wildcards a pattern may contain.",
+      "behavior_ids": [
+        "BHV-07"
+      ],
+      "record_ids": [
+        "REC-D01-02"
+      ],
+      "source": [
+        "SRC-OSC-1-0",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "address": "/melo/v1/tone diamond/set"
+      },
+      "expected": {
+        "valid": false,
+        "reason": "space is forbidden in an OSC method or container name"
+      },
+      "expected_disposition": "error",
+      "oracle": "Reviewed against the cited canonical records; no numeric oracle applies.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-46",
+      "kind": "boundary",
+      "projection": "osc",
+      "description": "An OSC time tag carries an absolute instant at 2^-32-second resolution, and the value 1 means immediately; the 32-bit seconds field rolls over at the end of NTP era 0 on 7 February 2036.",
+      "behavior_ids": [
+        "BHV-09"
+      ],
+      "record_ids": [
+        "REC-D01-03",
+        "REC-A08-04"
+      ],
+      "source": [
+        "SRC-OSC-1-0",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "timetag_bits": 64
+      },
+      "expected": {
+        "seconds_bits": 32,
+        "fraction_bits": 32,
+        "resolution_seconds": 2.3283064365386963e-10,
+        "value_one_means_immediately": true,
+        "era_0_rollover": "2036-02-07"
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Resolution arithmetic recomputed independently: 2^-32 s = 232.83 ps, not the specification's rounded 200 ps.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-47",
+      "kind": "falsification",
+      "projection": "osc",
+      "description": "An OSC bundle does not make a frame atomic: the specification says should rather than must, its scope is non-interleaved invocation only, there is no rollback language, the per-message discard rule permits partial application, and nested bundles are explicitly exempt.",
+      "behavior_ids": [
+        "BHV-07",
+        "BHV-10"
+      ],
+      "record_ids": [
+        "REC-D01-04",
+        "REC-D04-01"
+      ],
+      "source": [
+        "SRC-OSC-1-0",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "attempt": "rely on bundle atomicity for frame commit"
+      },
+      "expected": {
+        "transactional": false,
+        "grounds": 5,
+        "requires_explicit_sequence_number": true
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Five independent defeaters located in the OSC 1.0 text by verifier-D.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-48",
+      "kind": "negative",
+      "projection": "osc",
+      "description": "OSC 1.0 defines no error mechanism, so every diagnostic on the OSC projection is JiMS-defined; the word error does not occur in the specification and an unmatched address requires nothing of a receiver.",
+      "behavior_ids": [
+        "BHV-07",
+        "BHV-11"
+      ],
+      "record_ids": [
+        "REC-D01-05",
+        "REC-B04-01"
+      ],
+      "source": [
+        "SRC-OSC-1-0",
+        "SRC-OSC-1-1-PAPER"
+      ],
+      "inputs": {
+        "attempt": "inherit an OSC error reply for an out-of-range note"
+      },
+      "expected": {
+        "inheritable": false,
+        "melo_defined_diagnostic_address": "/melo/v1/diagnostic"
+      },
+      "expected_disposition": "error",
+      "oracle": "Reviewed against the cited canonical records; no numeric oracle applies.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-49",
+      "kind": "boundary",
+      "projection": "cross_projection",
+      "description": "The note-range gate is per projection, on the note number each one emits. At (6, 0), N1 = 134 is illegal so MIDI 1.0 omits; N2 = 134 is also illegal so MIDI 2.0 omits; but OSC emits, because OSC carries (nPer, nGen) as two int32 arguments and has no 7-bit note-number field to exceed. Co-equality here means the rule is stated for all three, with OSC marked not-applicable and the reason given - not that the outcome is identical.",
+      "behavior_ids": [
+        "BHV-07",
+        "BHV-11",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-B04-01",
+        "REC-D02-02",
+        "REC-A02-02"
+      ],
+      "source": [
+        "SRC-OSC-1-0",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 6,
+        "nGen": 0
+      },
+      "expected": {
+        "N1": 134,
+        "N2": 134,
+        "midi1_disposition": "omit",
+        "midi2_disposition": "omit",
+        "osc_disposition": "emit",
+        "diagnostic": "note_out_of_range"
+      },
+      "expected_disposition": "state_only",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": "Raised by the independent Markdown review, which found the earlier all-three-omit framing both unstated and self-contradictory against section 8.3."
+    },
+    {
+      "id": "VEC-50",
+      "kind": "boundary",
+      "projection": "osc",
+      "description": "Frame updates are idempotent absolute values, so a dropped or reordered OSC datagram self-heals on the next frame; the sequence number is what lets a receiver notice the gap.",
+      "behavior_ids": [
+        "BHV-09",
+        "BHV-10"
+      ],
+      "record_ids": [
+        "REC-D04-01",
+        "REC-C03-04"
+      ],
+      "source": [
+        "SRC-OSC-1-0",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "frames_sent": [
+          5,
+          6,
+          7
+        ],
+        "frames_received": [
+          5,
+          7
+        ]
+      },
+      "expected": {
+        "self_heals": true,
+        "gap_detected": true,
+        "interpolation_by_receiver": false
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Reviewed against the cited canonical records; no numeric oracle applies.",
+      "notes": "Slaves apply each value verbatim; a receiver never invents the missing intermediate value."
+    },
+    {
+      "id": "VEC-51",
+      "kind": "boundary",
+      "projection": "osc",
+      "description": "Carriage must be stated, not assumed: a stream transport uses either the OSC 1.0 int32 length prefix or SLIP with double-END framing, and WebSocket carriage has no standard and no registered subprotocol, only the binary-opcode convention two independent implementations follow.",
+      "behavior_ids": [
+        "BHV-07"
+      ],
+      "record_ids": [
+        "REC-D05-01"
+      ],
+      "source": [
+        "SRC-OSC-1-0",
+        "SRC-RFC1055",
+        "SRC-IANA-WS",
+        "SRC-OSCJS",
+        "SRC-LIBLO"
+      ],
+      "inputs": {
+        "transports": [
+          "udp",
+          "tcp_slip",
+          "tcp_length_prefix",
+          "websocket"
+        ]
+      },
+      "expected": {
+        "websocket_standard_exists": false,
+        "registered_subprotocol": null,
+        "websocket_frame": "binary",
+        "slip_end": 192,
+        "slip_esc": 219
+      },
+      "expected_disposition": "state_only",
+      "oracle": "RFC 1055 constants plus the IANA WebSocket subprotocol registry read in full: 72 entries, no OSC-related name.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-52",
+      "kind": "positive",
+      "projection": "cross_projection",
+      "description": "MIDI 2.0 adoption is real but partial: four categories are documented, and no verified Profiles implementation exists anywhere in the surveyed set.",
+      "behavior_ids": [
+        "BHV-08",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-E09-01"
+      ],
+      "source": [
+        "SRC-WINDOWS-MIDI",
+        "SRC-LINUX-MIDI2",
+        "SRC-LOGIC-PRO",
+        "SRC-YAMAHA-MONTAGE",
+        "SRC-JUCE"
+      ],
+      "inputs": {
+        "categories": [
+          "platform_os_api",
+          "daw_host",
+          "instrument",
+          "library_sdk"
+        ]
+      },
+      "expected": {
+        "categories_met": 4,
+        "verified_profiles_implementations": 0
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Reviewed against the cited canonical records; no numeric oracle applies.",
+      "notes": "R6 quota. The absence of any shipping Profiles implementation is a real risk to the JiMS Profile plan and is reported as such."
+    },
+    {
+      "id": "VEC-53",
+      "kind": "positive",
+      "projection": "shared",
+      "description": "Conformance language follows BCP 14: the key words bind only in all capitals, unmarked text can still be normative, and the frame is the atomic unit of transport rather than a set of separate fields.",
+      "behavior_ids": [
+        "BHV-12",
+        "BHV-01"
+      ],
+      "record_ids": [
+        "REC-E10-01",
+        "REC-E10-02",
+        "REC-E04-01"
+      ],
+      "source": [
+        "SRC-RFC2119",
+        "SRC-RFC8174"
+      ],
+      "inputs": {
+        "convention": "BCP 14"
+      },
+      "expected": {
+        "binds_only_in_all_capitals": true,
+        "unmarked_text_may_be_normative": true,
+        "not_recommended_in_boilerplate": true
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Reviewed against the cited canonical records; no numeric oracle applies.",
+      "notes": ""
+    },
+    {
+      "id": "VEC-54",
+      "kind": "boundary",
+      "projection": "midi1",
+      "description": "Transposition can push a legal note out of range: (5, +1) has N1 = 129 after a plus-one-generator transpose, so that note is omitted while its identity (nPer, nGen) is unchanged and its MIDI 2.0 nominal remains legal.",
+      "behavior_ids": [
+        "BHV-05",
+        "BHV-11",
+        "BHV-02"
+      ],
+      "record_ids": [
+        "REC-A02-03",
+        "REC-B04-01",
+        "REC-A02-01"
+      ],
+      "source": [
+        "SRC-MIDI1-DETAILED",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 5,
+        "nGen": 1,
+        "transpose_nPer": 0,
+        "transpose_nGen": 1
+      },
+      "expected": {
+        "N1": 136,
+        "diagnostic": "note_out_of_range",
+        "lattice_identity_changed": false
+      },
+      "expected_disposition": "omit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": "Movable-Re0 boundary case: transposition never changes the identity, only whether the MIDI 1.0 projection of it is expressible."
+    },
+    {
+      "id": "VEC-55",
+      "kind": "positive",
+      "projection": "shared",
+      "description": "A tier-4 consumer receives the full raw expression set - touch-area velocity, touch-area pressure delta, three tilt axes and gyroscope rotation - as optional per-note and per-device control state, with no musical effect prescribed by the projection.",
+      "behavior_ids": [
+        "BHV-06"
+      ],
+      "record_ids": [
+        "REC-A07-01",
+        "REC-A07-02"
+      ],
+      "source": [
+        "SRC-DRAFT-MIDI",
+        "SRC-DEC-D1-D10"
+      ],
+      "inputs": {
+        "tier": 4
+      },
+      "expected": {
+        "velocity_present": true,
+        "pressure_present": true,
+        "motion_degrees_of_freedom": 6,
+        "effect_prescribed_by_projection": false
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Reviewed against the cited canonical records; no numeric oracle applies.",
+      "notes": "Dynamic Tonality is identical at every tier; only expression scales. The projection carries the control state and stops there, per D2."
+    },
+    {
+      "id": "VEC-56",
+      "kind": "positive",
+      "projection": "cross_projection",
+      "description": "The ordinary case the range-edge policy must not disturb: a lattice point comfortably inside the legal note-number range is emitted normally on every projection, with no diagnostic and no transform of any kind.",
+      "behavior_ids": [
+        "BHV-11",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-B04-01",
+        "REC-A02-02",
+        "REC-A03-02"
+      ],
+      "source": [
+        "SRC-MIDI1-DETAILED",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": 2
+      },
+      "expected": {
+        "N1": 76,
+        "L": 0,
+        "N2": 76,
+        "channel": 1,
+        "diagnostic": null
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": "The range-edge policy is a gate, not a transform: inside the range it does nothing at all."
+    },
+    {
+      "id": "VEC-57",
+      "kind": "positive",
+      "projection": "midi1",
+      "description": "MIDI 1.0 round-trip inside its domain of totality: (0, +2) projects to N1 = 76 and, inverted over the declared 12-wide nGen window [-3, +8], recovers (0, +2) exactly.",
+      "behavior_ids": [
+        "BHV-02",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-A02-04",
+        "REC-A02-05",
+        "REC-A02-06"
+      ],
+      "source": [
+        "SRC-COMPUTED-PROJ",
+        "SRC-MIDI1-DETAILED"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": 2,
+        "round_trip": "midi1",
+        "round_trip_window": [
+          -3,
+          8
+        ]
+      },
+      "expected": {
+        "N1": 76,
+        "round_trip_identity": true,
+        "round_trip_recovered": [
+          0,
+          2
+        ]
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py runs the forward projection and then its independently implemented inverse, and compares the result with the input.",
+      "notes": "The MIDI 1.0 RT vector the revised plan requires. The window is declared because the bare note number is lossy outside it."
+    },
+    {
+      "id": "VEC-58",
+      "kind": "positive",
+      "projection": "midi2_ump",
+      "description": "MIDI 2.0 round-trip: (0, +4) projects to the invertible unit (N2 = 89, channel 3) and inverts back to (0, +4) exactly. Verified total over nPer in [-12, +12] and nGen in [-24, +24].",
+      "behavior_ids": [
+        "BHV-03",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-A02-04",
+        "REC-A02-05",
+        "REC-A02-06",
+        "REC-A03-02"
+      ],
+      "source": [
+        "SRC-COMPUTED-PROJ",
+        "SRC-UMP-1-1-2"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": 4,
+        "round_trip": "midi2_ump"
+      },
+      "expected": {
+        "N1": 90,
+        "L": 1,
+        "N2": 89,
+        "channel": 3,
+        "round_trip_identity": true,
+        "round_trip_recovered": [
+          0,
+          4
+        ]
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py inverts (N2, channel) through the L window plus the modulo-12 residue argument and compares with the input.",
+      "notes": "The MIDI 2.0 RT vector. This is the projection whose round-trip is total, because the channel carries the accidental level."
+    },
+    {
+      "id": "VEC-59",
+      "kind": "positive",
+      "projection": "osc",
+      "description": "OSC round-trip: (0, -7) is carried as two int32 arguments and reads back as (0, -7) exactly, total over the whole i32 domain because OSC transmits the lattice pair itself rather than a projection of it.",
+      "behavior_ids": [
+        "BHV-07",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-A02-04",
+        "REC-A02-05",
+        "REC-A02-06",
+        "REC-D02-02"
+      ],
+      "source": [
+        "SRC-COMPUTED-PROJ",
+        "SRC-OSC-1-0"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": -7,
+        "round_trip": "osc"
+      },
+      "expected": {
+        "round_trip_identity": true,
+        "round_trip_recovered": [
+          0,
+          -7
+        ]
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py reads the two lattice arguments back and compares with the input.",
+      "notes": "The OSC RT vector. OSC needs no inverse arithmetic, which is exactly why it is the lossless carrier of identity."
+    },
+    {
+      "id": "VEC-60",
+      "kind": "boundary",
+      "projection": "cross_projection",
+      "description": "Enharmonic collision, proving (note_number, channel) and not the bare note number is the invertible MIDI unit: (0, +2) and (7, -10) both project to N1 = 76, so the bare note number cannot distinguish them, while their MIDI 2.0 units (76, channel 1) and (77, channel 2) do.",
+      "behavior_ids": [
+        "BHV-02",
+        "BHV-03",
+        "BHV-11",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-A02-04",
+        "REC-B01-04",
+        "REC-A03-03"
+      ],
+      "source": [
+        "SRC-COMPUTED-PROJ",
+        "SRC-DEC-D1-D10"
+      ],
+      "inputs": {
+        "collision_pair": [
+          {
+            "nPer": 0,
+            "nGen": 2
+          },
+          {
+            "nPer": 7,
+            "nGen": -10
+          }
+        ]
+      },
+      "expected": {
+        "shared_N1": 76,
+        "bare_note_round_trip_identity": false,
+        "note_channel_round_trip_identity": true,
+        "unit_a": [
+          76,
+          1
+        ],
+        "unit_b": [
+          77,
+          2
+        ]
+      },
+      "expected_disposition": "state_only",
+      "oracle": "check_realtime_export.py recomputes both projections, confirms the N1 collision, and confirms that (N2, channel) separates the pair.",
+      "notes": "The enharmonic-collision vector the revised plan and the definition of done both require. Both points are inside the JiMS scope and both note numbers are legal, so nothing about the case is contrived."
+    },
+    {
+      "id": "VEC-61",
+      "kind": "negative",
+      "projection": "midi1",
+      "description": "MIDI 1.0 round-trip fails outside its domain of totality: over the full 35-wide JiMS scope [-17, +17] the bare note number N1 = 76 has three preimages, so the inverse is undefined and the round-trip is not the identity. All 128 legal N1 values carry more than one in-scope preimage.",
+      "behavior_ids": [
+        "BHV-02",
+        "BHV-11",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-A02-05",
+        "REC-A02-06",
+        "REC-B01-04"
+      ],
+      "source": [
+        "SRC-COMPUTED-PROJ",
+        "SRC-MIDI1-DETAILED"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": 2,
+        "round_trip": "midi1",
+        "round_trip_window": [
+          -17,
+          17
+        ]
+      },
+      "expected": {
+        "N1": 76,
+        "round_trip_identity": false,
+        "round_trip_failure_reason": "ambiguous_preimage",
+        "round_trip_preimages": [
+          [
+            7,
+            -10
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            -7,
+            14
+          ]
+        ]
+      },
+      "expected_disposition": "state_only",
+      "oracle": "check_realtime_export.py enumerates every preimage inside the declared window and finds three, so the inverse is genuinely ambiguous rather than merely refused by a width guard.",
+      "notes": "ExportDiagnostic reports this partiality as inverse_undefined. The vector exists so the MIDI 1.0 round-trip is never over-claimed as total, and the enumerated preimages are what make the claim honest."
+    },
+    {
+      "id": "VEC-62",
+      "kind": "falsification",
+      "projection": "cross_projection",
+      "description": "No wire-to-2032-index shortcut: reaching the internal 2032 voice-index from a wire quantity by assuming the integers align is forbidden. Any such lookup pivots through the lattice - wire to (nPer, nGen) to 2032-index - and never wire to 2032-index directly.",
+      "behavior_ids": [
+        "BHV-01",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-A05-03",
+        "REC-A05-04"
+      ],
+      "source": [
+        "SRC-COMPUTED-JKARRAY",
+        "SRC-KERNEL-DTTUNING"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": -7,
+        "attempted_shortcut": "note_number to 2032 voice index"
+      },
+      "expected": {
+        "N1": 13,
+        "dtf0_index": 141,
+        "pivots_through_lattice": true,
+        "direct_shortcut_permitted": false,
+        "namespaces_disjoint": true
+      },
+      "expected_disposition": "state_only",
+      "oracle": "check_realtime_export.py rejects any vector carrying a dtf0_index that does not declare the lattice pivot, and rejects any record or vector equating the index with N1.",
+      "notes": "The B12 shortcut-prohibition vector added by the revised plan section 8 and audited in phase 7."
+    },
+    {
+      "id": "VEC-63",
+      "kind": "positive",
+      "projection": "midi1",
+      "description": "The round-trip holds under transposition only when the inverse is given the same transposition the forward map used: (0, 0) transposed by one generator projects to N1 = 69, and inverting with that transposition recovers (0, 0), not (0, +1).",
+      "behavior_ids": [
+        "BHV-02",
+        "BHV-05",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-A02-05",
+        "REC-A02-06",
+        "REC-A02-03"
+      ],
+      "source": [
+        "SRC-COMPUTED-PROJ",
+        "SRC-MIDI1-DETAILED"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": 0,
+        "transpose_nPer": 0,
+        "transpose_nGen": 1,
+        "round_trip": "midi1",
+        "round_trip_window": [
+          -3,
+          8
+        ]
+      },
+      "expected": {
+        "N1": 69,
+        "round_trip_identity": true,
+        "round_trip_recovered": [
+          0,
+          0
+        ]
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py subtracts the declared transposition inside the inverse before solving, and compares with the input.",
+      "notes": "Raised by the second independent Markdown review, which found the round-trip claim silently false under a non-zero transposition because the inverse took no transpose argument."
+    },
+    {
+      "id": "VEC-64",
+      "kind": "boundary",
+      "projection": "midi2_ump",
+      "description": "Arithmetic injectivity is not the same as a wire round-trip. (5, +4) inverts correctly as arithmetic, but its nominal N2 = 149 exceeds the 7-bit note-number field, so there is no wire round-trip to verify: the point is omitted, and the round-trip claim is false for the reason unemittable rather than ambiguous.",
+      "behavior_ids": [
+        "BHV-03",
+        "BHV-11",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-A02-05",
+        "REC-C01-02",
+        "REC-B04-01"
+      ],
+      "source": [
+        "SRC-COMPUTED-PROJ",
+        "SRC-UMP-1-1-2"
+      ],
+      "inputs": {
+        "nPer": 5,
+        "nGen": 4,
+        "round_trip": "midi2_ump"
+      },
+      "expected": {
+        "N1": 150,
+        "N2": 149,
+        "round_trip_identity": false,
+        "round_trip_failure_reason": "unemittable",
+        "diagnostic": "note_out_of_range"
+      },
+      "expected_disposition": "omit",
+      "oracle": "check_realtime_export.py gates the round-trip on wire legality before inverting, so an unemittable point cannot silently count as round-trip-proven.",
+      "notes": "Raised by the second independent Markdown review: the MIDI 2.0 domain-of-totality claim had been stated over 1225 arithmetic points, of which only 225 are actually emittable."
+    },
+    {
+      "id": "VEC-65",
+      "kind": "negative",
+      "projection": "osc",
+      "description": "The OSC round-trip is total over int32 and no wider. A lattice coordinate outside int32 is not representable in an OSC int32 argument, so the round-trip claim does not hold for it.",
+      "behavior_ids": [
+        "BHV-07",
+        "BHV-11"
+      ],
+      "record_ids": [
+        "REC-A02-05",
+        "REC-D01-01"
+      ],
+      "source": [
+        "SRC-COMPUTED-PROJ",
+        "SRC-OSC-1-0"
+      ],
+      "inputs": {
+        "nPer": 2147483648,
+        "nGen": 0,
+        "round_trip": "osc"
+      },
+      "expected": {
+        "round_trip_identity": false,
+        "round_trip_failure_reason": "outside_int32"
+      },
+      "expected_disposition": "error",
+      "oracle": "check_realtime_export.py bound-checks both lattice coordinates against int32 before claiming the identity read-back.",
+      "notes": "Raised by the second independent Markdown review, which pointed out that an identity-function inverse makes every OSC round-trip claim unfalsifiable unless the int32 bound is actually enforced."
+    },
+    {
+      "id": "VEC-66",
+      "kind": "negative",
+      "projection": "osc",
+      "description": "A lattice point outside the JiMS note-class scope is omitted on the OSC projection with the diagnostic lattice_out_of_scope. OSC has no note-number field and so no note-range gate, but it does enforce the scope, and that gate needed a named owner and a named diagnostic.",
+      "behavior_ids": [
+        "BHV-07",
+        "BHV-11"
+      ],
+      "record_ids": [
+        "REC-A01-01",
+        "REC-B04-01",
+        "REC-D02-02"
+      ],
+      "source": [
+        "SRC-KERNEL-API",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 0,
+        "nGen": 30
+      },
+      "expected": {
+        "in_melo_scope": false,
+        "diagnostic": "lattice_out_of_scope"
+      },
+      "expected_disposition": "omit",
+      "oracle": "canonical_note_class_name rejects any nGen outside [-17, +17]; the validator checks the diagnostic against the closed code set.",
+      "notes": "Raised by the second independent Markdown review: the OSC scope check had no owning operation and no diagnostic code."
+    },
+    {
+      "id": "VEC-67",
+      "kind": "positive",
+      "projection": "midi2_ump",
+      "description": "The lower edge of the 35-class JiMS vocabulary is reachable: (5, -17) is Fu in the double-flat band, projects to legal note numbers N1 = 3 and N2 = 5, and emits on channel 4.",
+      "behavior_ids": [
+        "BHV-03",
+        "BHV-11",
+        "BHV-12"
+      ],
+      "record_ids": [
+        "REC-A03-03",
+        "REC-A01-01",
+        "REC-B04-01"
+      ],
+      "source": [
+        "SRC-KERNEL-API",
+        "SRC-COMPUTED-PROJ"
+      ],
+      "inputs": {
+        "nPer": 5,
+        "nGen": -17,
+        "melo_scope": [
+          -17,
+          17
+        ]
+      },
+      "expected": {
+        "N1": 3,
+        "N2": 5,
+        "L": -2,
+        "channel": 4,
+        "in_melo_scope": true
+      },
+      "expected_disposition": "emit",
+      "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
+      "notes": "canonical_note_class_name accepts nGen -17 as Fu, making double-flat channel 4 reachable."
+    },
+    {
+      "id": "VEC-68",
+      "kind": "positive",
+      "projection": "shared",
+      "description": "A temperament is period plus generator plus comma sequence, and is named after the first comma in that sequence. Verified end to end on the repo's own data: syntonic has period 1200 cents, generator range 685.7143 to 720.0 cents, and comma monzo [-4, 4, -1] which decodes to 81/80, the syntonic comma it is named after. The comma alone is not sufficient - dbl-meantone carries the identical monzo and identical generator ratios and is a different temperament, separated only by its 600-cent period. And the 64-slot partial map is not independent data: it is derivable from the dual prime-mapping matrix.",
+      "behavior_ids": [
+        "BHV-04",
+        "BHV-01"
+      ],
+      "record_ids": [
+        "REC-A06-03",
+        "REC-A06-04",
+        "REC-A06-05",
+        "REC-A06-06",
+        "REC-A06-01"
+      ],
+      "source": [
+        "SRC-DT-CMS2009",
+        "SRC-COMPUTED-PROJ",
+        "SRC-KERNEL-MAPS"
+      ],
+      "inputs": {
+        "temperament": "syntonic",
+        "comma_monzo": [
+          -4,
+          4,
+          -1
+        ],
+        "primes": [
+          2,
+          3,
+          5
+        ]
+      },
+      "expected": {
+        "comma_ratio": "81/80",
+        "named_after_first_comma": true,
+        "period_cents": 1200.0,
+        "vtr_cents": [
+          685.7143,
+          720.0
+        ],
+        "comma_alone_identifies_temperament": false,
+        "collides_with": "dbl-meantone",
+        "separated_only_by": "period",
+        "partial_map_derivable_from_mapping_matrix": true,
+        "partial_map_check": {
+          "derived_exactly": 41,
+          "null_above_prime_limit": 23,
+          "mismatches": 0
+        }
+      },
+      "expected_disposition": "state_only",
+      "oracle": "Each monzo was decoded to its ratio and matched against the standard comma name; the 64-slot partial map was reconstructed from prime_map_11limit for syntonic and mavila and compared entry by entry.",
+      "notes": "Grounds the definition in the CMS 2009 primary rather than in the repo's own summary, after Theory.md was found to have drifted from the papers twice."
+    }
+  ]
+}

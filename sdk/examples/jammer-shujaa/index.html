@@ -1,0 +1,1338 @@
+<!-- SPDX-FileCopyrightText: 2026 Jim Plamondon -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jammer Shujaa</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #171916;
+      --panel: #252821;
+      --panel-2: #303429;
+      --ink: #f3f0df;
+      --muted: #b9b29d;
+      --line: rgba(243, 240, 223, 0.18);
+      --accent: #80d4b0;
+      --accent-2: #f0b85d;
+      --bad: #eb726c;
+      --good: #f5da71;
+    }
+
+    * {
+      box-sizing: border-box;
+      letter-spacing: 0;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 10px;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    button,
+    select,
+    label {
+      font: inherit;
+    }
+
+    button,
+    select {
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel-2);
+      color: var(--ink);
+    }
+
+    button {
+      padding: 0 13px;
+      cursor: pointer;
+      font-weight: 720;
+    }
+
+    button:disabled,
+    select:disabled {
+      opacity: 0.48;
+      cursor: default;
+    }
+
+    button.primary {
+      background: #d8f2df;
+      color: #172018;
+      border-color: #d8f2df;
+    }
+
+    header,
+    footer {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .controls,
+    .toggles,
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .toggles label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    #status {
+      min-width: 220px;
+      color: var(--muted);
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #stage {
+      position: relative;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 10px;
+    }
+
+    #staff-shell,
+    #field-shell {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #1d211c;
+    }
+
+    #staff-shell {
+      border-radius: 6px;
+    }
+
+    #field-shell {
+      border-radius: 6px;
+      background: linear-gradient(150deg, #4f563f, #c1b76d 48%, #6f6538);
+    }
+
+    #staff {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #field {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .wasm-error {
+      position: absolute;
+      inset: 14px;
+      color: var(--ink);
+      font-weight: 720;
+      line-height: 1.35;
+      user-select: text;
+    }
+
+    .button {
+      stroke: rgba(10, 12, 9, 0.85);
+      stroke-width: 1.1;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .button.diatonic {
+      fill: #efe4ad;
+    }
+
+    .button.chromatic {
+      fill: #2c3029;
+    }
+
+    .button.tonic {
+      fill: #f0b85d;
+    }
+
+    .button.active {
+      fill: #80d4b0;
+      filter: drop-shadow(0 0 5px rgba(128, 212, 176, 0.82));
+    }
+
+    .label {
+      text-anchor: middle;
+      dominant-baseline: middle;
+      font-size: 9px;
+      font-weight: 780;
+      pointer-events: none;
+    }
+
+    .label.diatonic,
+    .label.tonic,
+    .label.active {
+      fill: #151711;
+    }
+
+    .label.chromatic {
+      fill: #f1ecd9;
+    }
+
+    #keyboard {
+      display: grid;
+      gap: 4px;
+      align-content: end;
+      min-width: 0;
+    }
+
+    .key-row {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(32px, 1fr));
+      gap: 4px;
+    }
+
+    .key-row:nth-child(1) {
+      padding-left: 24px;
+    }
+
+    .key-row:nth-child(2) {
+      padding-left: 16px;
+    }
+
+    .key-row:nth-child(3) {
+      padding-left: 8px;
+    }
+
+    .key {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      display: grid;
+      place-items: center;
+      grid-template-rows: 17px 1fr;
+      padding: 3px;
+      overflow: hidden;
+    }
+
+    .key .code {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .key .name {
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 780;
+      line-height: 1;
+    }
+
+    .key.diatonic {
+      border-color: rgba(239, 228, 173, 0.42);
+    }
+
+    .key.tonic {
+      border-color: rgba(240, 184, 93, 0.88);
+      background: #3a3021;
+    }
+
+    .key.unmapped {
+      opacity: 0.38;
+    }
+
+    .key.active {
+      background: var(--accent);
+      color: #111710;
+    }
+
+    .key.active .code,
+    .key.active .name {
+      color: #111710;
+    }
+
+    .stat {
+      min-width: 86px;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      display: grid;
+      align-content: center;
+      padding: 4px 8px;
+      background: var(--panel);
+    }
+
+    .stat span:first-child {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .stat span:last-child {
+      color: var(--ink);
+      font-weight: 780;
+      line-height: 1.25;
+    }
+
+    #flash {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(42px, 9vw, 96px);
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms ease;
+      text-shadow: 0 3px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    #countin {
+      position: absolute;
+      right: 18px;
+      top: 14px;
+      font-size: clamp(36px, 7vw, 80px);
+      font-weight: 900;
+      color: var(--accent-2);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #countin.show,
+    #flash.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 820px) {
+      body {
+        overflow: auto;
+      }
+
+      header,
+      footer {
+        grid-template-columns: 1fr;
+      }
+
+      #stage {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(360px, 56dvh) 260px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Jammer Shujaa</h1>
+    <div class="controls">
+      <select id="songSelect" aria-label="Song"></select>
+      <select id="difficulty" aria-label="Difficulty">
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+        <option value="expert">Expert</option>
+      </select>
+      <button id="startBtn" class="primary" type="button" disabled>Start</button>
+      <button id="restartBtn" type="button" disabled>Restart</button>
+    </div>
+    <div id="status">Loading kernel...</div>
+  </header>
+  <main id="stage">
+    <section id="staff-shell" aria-label="Scrolling JiMS staff">
+      <canvas id="staff"></canvas>
+      <div id="flash"></div>
+      <div id="countin"></div>
+    </section>
+    <section id="field-shell" aria-label="Kernel button field">
+      <svg id="field"></svg>
+    </section>
+  </main>
+  <footer>
+    <div id="keyboard" aria-label="QWERTY keyboard"></div>
+    <div class="toggles">
+      <label><input id="backingToggle" type="checkbox" checked> Backing</label>
+      <label><input id="metronomeToggle" type="checkbox" checked> Count-in</label>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>Score</span><span id="score">0</span></div>
+      <div class="stat"><span>Streak</span><span id="streak">0</span></div>
+      <div class="stat"><span>Best</span><span id="best">0</span></div>
+      <div class="stat"><span>Hits</span><span id="hits">0 / 0</span></div>
+    </div>
+  </footer>
+  <script src="../../web/melo-sound/wasm/melo_wasm.js"></script>
+  <script src="../../web/melo-sound/melo_sound_library_text.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const WASM_URL = "../../web/melo-sound/wasm/melo_wasm_bg.wasm";
+      const WORKLET_URL = "../../web/melo-sound/wasm/melo_sim_worklet.js";
+      const NOTE_PACK = "melo-canonical-solfa";
+      const REFERENCE_TONE = 146.832001;
+      const SCRIPT_BUFFER_SIZE = 1024;
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const SONG_FILES = [
+        "../../../Songs/CMajor_Scale_Drill.melosong",
+        "../../../Songs/Mary_Had_a_Little_Lamb.melosong",
+        "../../../Songs/Twinkle_Twinkle.melosong"
+      ];
+      const ROWS = [
+        ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0"],
+        ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP"],
+        ["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL", "Semicolon"],
+        ["KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM", "Comma", "Period", "Slash"]
+      ];
+      const KEY_LABELS = {
+        Digit1: "1", Digit2: "2", Digit3: "3", Digit4: "4", Digit5: "5", Digit6: "6", Digit7: "7", Digit8: "8", Digit9: "9", Digit0: "0",
+        KeyQ: "Q", KeyW: "W", KeyE: "E", KeyR: "R", KeyT: "T", KeyY: "Y", KeyU: "U", KeyI: "I", KeyO: "O", KeyP: "P",
+        KeyA: "A", KeyS: "S", KeyD: "D", KeyF: "F", KeyG: "G", KeyH: "H", KeyJ: "J", KeyK: "K", KeyL: "L", Semicolon: ";",
+        KeyZ: "Z", KeyX: "X", KeyC: "C", KeyV: "V", KeyB: "B", KeyN: "N", KeyM: "M", Comma: ",", Period: ".", Slash: "/"
+      };
+      const SHUJAA_KEYS = ROWS.flat();
+      const DIFFICULTY_BPM_SCALE = { easy: 0.70, medium: 0.85, hard: 1.0, expert: 1.0 };
+      const DIFFICULTY_HIT_WINDOW_SCALE = { easy: 2.0, medium: 1.5, hard: 1.0, expert: 1.0 };
+      const HIT_WINDOWS = { perfect: 30, great: 60, good: 100 };
+      const HIT_POINTS = { perfect: 100, great: 75, good: 50 };
+      const PIXELS_PER_MS = 0.17;
+      const NOW_X = 88;
+      // The field panel is a diagram, not a touch surface: the Kernel lays out and outlines the buttons, drawn here at 100 pixels per fingertip width.
+      const FIELD_PANE = { width: 260, height: 420, fingerWidthPx: 100 };
+
+      const songSelect = document.getElementById("songSelect");
+      const difficultySelect = document.getElementById("difficulty");
+      const startBtn = document.getElementById("startBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const backingToggle = document.getElementById("backingToggle");
+      const metronomeToggle = document.getElementById("metronomeToggle");
+      const statusEl = document.getElementById("status");
+      const keyboardEl = document.getElementById("keyboard");
+      const fieldSvg = document.getElementById("field");
+      const fieldShell = document.getElementById("field-shell");
+      const canvas = document.getElementById("staff");
+      const ctx = canvas.getContext("2d");
+      const flashEl = document.getElementById("flash");
+      const countinEl = document.getElementById("countin");
+
+      let W = null;
+      let engine = null;
+      let audioContext = null;
+      let synthNode = null;
+      let masterNode = null;
+      let audioReady = null;
+      let lastRenderedNonZero = false;
+      let rawKeyboardMapping = {};
+      let keyToLattice = {};
+      let keyboardGapKeys = [];
+      let keyElements = new Map();
+      let songs = [];
+      let selectedSong = null;
+      let preparedNotes = [];
+      let rafId = 0;
+      let flashTimer = 0;
+      let activeByCode = new Map();
+      let scheduledBacking = [];
+
+      const state = {
+        phase: "idle",
+        difficulty: "easy",
+        tempoScale: 1,
+        effectiveTempoBpm: 100,
+        countinAudioTime: 0,
+        songStartAudioTime: 0,
+        songTimeMs: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        hits: { perfect: 0, great: 0, good: 0, miss: 0 },
+        lastCountinBeat: -1,
+        backing: true,
+        metronome: true
+      };
+
+      const harness = {
+        wasmReady: false,
+        engineReady: false,
+        instrument: "Harpsichord",
+        activeVoiceCount: () => engine ? engine.active_voice_count() : 0,
+        renderProbe,
+        lastRenderedNonZero: false,
+        renderProbeResult: null,
+        labelsFromKernel: false,
+        geometryFromKernel: false,
+        keyboardMappingFromKernel: false,
+        lastHitCount: 0,
+        keyboardGapKeys: [],
+        backingSoundRoute: "kernel-engine",
+        noteLabelPackIds: [],
+        octaveDerivation: {},
+        keyDelta: null
+      };
+      window.__shujaaHarness = harness;
+
+      function isLocalFilePage() {
+        return window.location.protocol === "file:";
+      }
+
+      function showStatus(message) {
+        statusEl.textContent = message;
+      }
+
+      function setHarness() {
+        harness.wasmReady = !!W;
+        harness.engineReady = !!engine;
+        harness.instrument = engine ? engine.current_instrument() : "Harpsichord";
+        harness.lastRenderedNonZero = lastRenderedNonZero;
+        harness.keyboardGapKeys = keyboardGapKeys.slice();
+        document.documentElement.dataset.shujaaWasmReady = harness.wasmReady ? "1" : "0";
+        document.documentElement.dataset.shujaaEngineReady = harness.engineReady ? "1" : "0";
+        document.documentElement.dataset.shujaaLabelsFromKernel = harness.labelsFromKernel ? "1" : "0";
+        document.documentElement.dataset.shujaaGeometryFromKernel = harness.geometryFromKernel ? "1" : "0";
+        document.documentElement.dataset.shujaaKeyboardMappingFromKernel = harness.keyboardMappingFromKernel ? "1" : "0";
+        document.documentElement.dataset.shujaaLastRenderedNonZero = lastRenderedNonZero ? "1" : "0";
+        document.documentElement.dataset.shujaaActiveVoiceCount = String(harness.activeVoiceCount());
+        publishHarnessState();
+      }
+
+      function publishHarnessState() {
+        let node = document.getElementById("shujaaHarnessState");
+        if (!node) {
+          node = document.createElement("script");
+          node.id = "shujaaHarnessState";
+          node.type = "application/json";
+          document.body.appendChild(node);
+        }
+        node.textContent = JSON.stringify({
+          wasmReady: harness.wasmReady,
+          engineReady: harness.engineReady,
+          instrument: harness.instrument,
+          activeVoiceCount: harness.activeVoiceCount(),
+          lastRenderedNonZero: harness.lastRenderedNonZero,
+          renderProbeResult: harness.renderProbeResult,
+          labelsFromKernel: harness.labelsFromKernel,
+          geometryFromKernel: harness.geometryFromKernel,
+          keyboardMappingFromKernel: harness.keyboardMappingFromKernel,
+          lastHitCount: harness.lastHitCount,
+          keyboardGapKeys: harness.keyboardGapKeys,
+          backingSoundRoute: harness.backingSoundRoute,
+          noteLabelPackIds: harness.noteLabelPackIds,
+          octaveDerivation: harness.octaveDerivation,
+          keyDelta: harness.keyDelta
+        });
+      }
+
+      function updateStats() {
+        document.getElementById("score").textContent = String(state.score);
+        document.getElementById("streak").textContent = String(state.streak);
+        document.getElementById("best").textContent = String(state.bestStreak);
+        const totalHits = state.hits.perfect + state.hits.great + state.hits.good;
+        document.getElementById("hits").textContent = totalHits + " / " + preparedNotes.length;
+      }
+
+      function latticeKey(point) {
+        return point.nPer + "," + point.nGen;
+      }
+
+      function sameLattice(a, b) {
+        return !!a && !!b && a.nPer === b.nPer && a.nGen === b.nGen;
+      }
+
+      function labelFor(point) {
+        return W.note_name_display_label(point.nPer, point.nGen, NOTE_PACK);
+      }
+
+      function findNPerForOctave(nGen, octave) {
+        for (let nPer = -16; nPer <= 16; nPer += 1) {
+          if (W.octave_number(nPer, nGen) === octave) return nPer;
+        }
+        throw new Error("No period coordinate for nGen " + nGen + " octave " + octave);
+      }
+
+      function songNoteToLattice(note) {
+        return { nPer: note.note.n_per, nGen: note.note.n_gen };
+      }
+
+      function noteIdFor(point) {
+        return W.dtf0_note_for_period_generator(point.nPer, point.nGen);
+      }
+
+      function scoreMultiplier() {
+        if (state.streak >= 50) return 4;
+        if (state.streak >= 30) return 3;
+        if (state.streak >= 10) return 2;
+        return 1;
+      }
+
+      function hitWindows() {
+        const scale = DIFFICULTY_HIT_WINDOW_SCALE[state.difficulty] || 1;
+        return {
+          perfect: HIT_WINDOWS.perfect * scale,
+          great: HIT_WINDOWS.great * scale,
+          good: HIT_WINDOWS.good * scale
+        };
+      }
+
+      function makeEngineProxy(shadow) {
+        const pending = [];
+        let port = null;
+        let ready = false;
+        function post(message) {
+          if (port && ready) {
+            port.postMessage(message);
+          } else {
+            pending.push(message);
+          }
+        }
+        function call(method, args) {
+          const result = shadow[method](...args);
+          post({ type: "call", method, args });
+          return result;
+        }
+        return {
+          active_voice_count: () => shadow.active_voice_count(),
+          current_instrument: () => shadow.current_instrument(),
+          set_instrument: (name) => call("set_instrument", [name]),
+          set_tuning_snapshot: (temperament, generatorCents, periodCents, referenceTone, primeLimit, toneDiamondX, toneDiamondY) =>
+            call("set_tuning_snapshot", [temperament, generatorCents, periodCents, referenceTone, primeLimit, toneDiamondX, toneDiamondY]),
+          prepare_realtime_snapshot_json: (snapshot) => call("prepare_realtime_snapshot_json", [snapshot]),
+          set_sample_rate: (rate) => call("set_sample_rate", [rate]),
+          set_master: (gain) => call("set_master", [gain]),
+          note_on_2032: (note, velocity) => {
+            const result = shadow.note_on_2032(note, velocity);
+            post({ type: "note_on", note, velocity });
+            return result;
+          },
+          note_off_2032: (note) => {
+            const result = shadow.note_off_2032(note);
+            post({ type: "note_off", note });
+            return result;
+          },
+          all_off: () => {
+            shadow.all_off();
+            post({ type: "all_off" });
+          },
+          render_interleaved: (frames) => shadow.render_interleaved(frames),
+          attachWorkletNode: (node) => {
+            port = node.port;
+            port.onmessage = (event) => {
+              const message = event.data || {};
+              if (message.type === "ready") {
+                ready = true;
+                while (pending.length) port.postMessage(pending.shift());
+              } else if (message.type === "rendered_nonzero") {
+                lastRenderedNonZero = true;
+                setHarness();
+              } else if (message.type === "error") {
+                console.error("JiMS AudioWorklet error:", message.message);
+              }
+            };
+          }
+        };
+      }
+
+      async function initWasm() {
+        if (W) return W;
+        if (isLocalFilePage()) {
+          throw new Error("Serve the repo root over localhost, then open /sdk/examples/jammer-shujaa/index.html.");
+        }
+        if (typeof wasm_bindgen !== "function") throw new Error("melo_wasm.js did not load");
+        await wasm_bindgen({ module_or_path: WASM_URL });
+        W = wasm_bindgen;
+        harness.noteLabelPackIds = W.note_label_pack_ids();
+        if (!harness.noteLabelPackIds.includes(NOTE_PACK)) throw new Error("Required note-label pack is missing: " + NOTE_PACK);
+        buildKeyboardMapping();
+        harness.wasmReady = true;
+        setHarness();
+        return W;
+      }
+
+      // The engine's own gain is 1.0. This app plays at a tenth of that, which
+      // keeps sustained sounds below the engine's hard clip.
+      const ENGINE_GAIN = 0.10;
+
+      async function ensureEngine() {
+        await initWasm();
+        if (engine) return engine;
+        engine = makeEngineProxy(new W.WasmModalEngine(globalThis.MELO_SOUND_LIBRARY_JSON));
+        engine.set_master(ENGINE_GAIN);
+        engine.set_instrument("Harpsichord");
+        if (selectedSong) engine.prepare_realtime_snapshot_json(JSON.stringify(selectedSong.state_map[0].snapshot));
+        harness.engineReady = true;
+        setHarness();
+        return engine;
+      }
+
+      async function ensureAudio() {
+        await ensureEngine();
+        if (audioReady) {
+          await audioReady;
+          if (audioContext && audioContext.state === "suspended") await audioContext.resume();
+          return;
+        }
+        if (audioContext) {
+          if (audioContext.state === "suspended") await audioContext.resume();
+          return;
+        }
+        audioReady = (async () => {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) throw new Error("Web Audio is unavailable");
+          audioContext = new AudioCtor();
+          engine.set_sample_rate(audioContext.sampleRate);
+          masterNode = audioContext.createGain();
+          masterNode.gain.value = 0.88;
+          if (audioContext.audioWorklet) {
+            try {
+              const wasmBytes = await (await fetch(WASM_URL)).arrayBuffer();
+              await audioContext.audioWorklet.addModule(WORKLET_URL);
+              synthNode = new AudioWorkletNode(audioContext, "melo-processor", {
+                numberOfInputs: 0,
+                numberOfOutputs: 1,
+                outputChannelCount: [2],
+                processorOptions: { wasmBytes, libraryJson: globalThis.MELO_SOUND_LIBRARY_JSON, sampleRate: audioContext.sampleRate }
+              });
+              engine.attachWorkletNode(synthNode);
+            } catch (error) {
+              console.warn("JiMS AudioWorklet failed; using Rust-backed callback:", error);
+            }
+          }
+          if (!synthNode) {
+            synthNode = audioContext.createScriptProcessor(SCRIPT_BUFFER_SIZE, 0, 2);
+            synthNode.onaudioprocess = (event) => {
+              const left = event.outputBuffer.getChannelData(0);
+              const right = event.outputBuffer.getChannelData(1);
+              const samples = engine.render_interleaved(left.length);
+              for (let i = 0; i < left.length; i += 1) {
+                const l = samples[i * 2] || 0;
+                const r = samples[i * 2 + 1] || 0;
+                left[i] = l;
+                right[i] = r;
+                if (!lastRenderedNonZero && (Math.abs(l) > 0.000001 || Math.abs(r) > 0.000001)) {
+                  lastRenderedNonZero = true;
+                  setHarness();
+                }
+              }
+            };
+          }
+          synthNode.connect(masterNode);
+          masterNode.connect(audioContext.destination);
+          await audioContext.resume();
+        })();
+        return audioReady;
+      }
+
+      function renderProbe() {
+        if (!W) return { ready: false, note: -1, nonzero: false, activeVoices: 0 };
+        const note = W.dtf0_note_for_period_generator(0, 0);
+        if (note === undefined) return { ready: true, note, nonzero: false, activeVoices: harness.activeVoiceCount() };
+        const probe = new W.WasmModalEngine(globalThis.MELO_SOUND_LIBRARY_JSON);
+        probe.set_master(ENGINE_GAIN);
+        try {
+          probe.set_instrument("Harpsichord");
+          probe.set_tuning_snapshot("syntonic", 700.0, 1200.0, REFERENCE_TONE, 2.0, 0.0, 0.0);
+          probe.set_sample_rate(48000);
+          probe.note_on_2032(note, 0.8);
+          const samples = probe.render_interleaved(48000);
+          const nonzero = Array.from(samples).some((sample) => Math.abs(sample) > 0.000001);
+          probe.note_off_2032(note);
+          lastRenderedNonZero = lastRenderedNonZero || nonzero;
+          harness.renderProbeResult = { ready: true, note, nonzero, activeVoices: harness.activeVoiceCount() };
+          setHarness();
+          return harness.renderProbeResult;
+        } finally {
+          probe.free();
+        }
+      }
+
+      // Which computer key sits on which row and column of the note layout is this
+      // app's choice. The Kernel says which note is at each layout position.
+      const KEY_ROWS = [
+        { row: 4, startColumn: 0, codes: ["Digit2","Digit3","Digit4","Digit5","Digit6","Digit7","Digit8","Digit9","Digit0","Minus","Equal"] },
+        { row: 3, startColumn: -1, codes: ["KeyQ","KeyW","KeyE","KeyR","KeyT","KeyY","KeyU","KeyI","KeyO","KeyP","BracketLeft"] },
+        { row: 2, startColumn: 0, codes: ["KeyA","KeyS","KeyD","KeyF","KeyG","KeyH","KeyJ","KeyK","KeyL","Semicolon","Quote"] },
+        { row: 1, startColumn: 0, codes: ["KeyZ","KeyX","KeyC","KeyV","KeyB","KeyN","KeyM","Comma","Period","Slash"] },
+      ];
+      const KEY_MAX_CHAIN_STEPS = 10; // this app plays note classes Fe (-10) through Ty (+10)
+      function keyboardNotesFromKernel(W) {
+        if (!W.wicki_layout_lattice_point_json) throw new Error("Rust note-layout API is unavailable.");
+        const notes = {};
+        for (const { row, startColumn, codes } of KEY_ROWS) {
+          codes.forEach((code, index) => {
+            const note = JSON.parse(W.wicki_layout_lattice_point_json(row, startColumn + index));
+            if (Math.abs(note.nGen) <= KEY_MAX_CHAIN_STEPS) notes[code] = { nPer: note.nPer, nGen: note.nGen };
+          });
+        }
+        return notes;
+      }
+
+      function buildKeyboardMapping() {
+        rawKeyboardMapping = keyboardNotesFromKernel(W);
+        const do0 = { nPer: findNPerForOctave(-2, 0), nGen: -2 };
+        const rawT = rawKeyboardMapping.KeyT;
+        const rawY = rawKeyboardMapping.KeyY;
+        const delta = { nPer: do0.nPer - rawT.nPer, nGen: do0.nGen - rawT.nGen };
+        const vectorCheck = {
+          nPer: rawY.nPer - rawT.nPer,
+          nGen: rawY.nGen - rawT.nGen
+        };
+        const expected = { nPer: 0 - do0.nPer, nGen: 0 - do0.nGen };
+        if (!sameLattice(vectorCheck, expected)) throw new Error("Kernel keyboard vector check failed");
+        keyToLattice = {};
+        keyboardGapKeys = [];
+        for (const code of SHUJAA_KEYS) {
+          const raw = rawKeyboardMapping[code];
+          if (!raw) {
+            keyboardGapKeys.push(code);
+          } else {
+            keyToLattice[code] = { nPer: raw.nPer + delta.nPer, nGen: raw.nGen + delta.nGen };
+          }
+        }
+        harness.keyDelta = delta;
+        harness.keyboardMappingFromKernel = true;
+      }
+
+      function svgEl(name, attrs = {}) {
+        const node = document.createElementNS(SVG_NS, name);
+        for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+        return node;
+      }
+
+      function drawKernelField() {
+        const fingerWidthMm = JSON.parse(W.universal_defaults_json()).fingertip_width_mm;
+        const layoutJson = W.whobawi_pane_layout_json(
+          FIELD_PANE.width, FIELD_PANE.height, FIELD_PANE.fingerWidthPx / fingerWidthMm, fingerWidthMm, false, 0, 0
+        );
+        const layout = JSON.parse(layoutJson);
+        fieldSvg.replaceChildren();
+        fieldSvg.setAttribute("viewBox", "0 0 " + FIELD_PANE.width + " " + FIELD_PANE.height);
+        const buttons = svgEl("g");
+        const labels = svgEl("g");
+        for (const cell of layout.cells) {
+          const point = cell.lattice_point;
+          const key = latticeKey(point);
+          const isTonic = point.nGen === -2;
+          const diatonic = W.is_diatonic(point.nGen);
+          const button = svgEl("path", {
+            class: "button " + (isTonic ? "tonic" : diatonic ? "diatonic" : "chromatic"),
+            d: "M " + cell.button_vertices.map((v) => v.x.toFixed(2) + " " + v.y.toFixed(2)).join(" L ") + " Z",
+            "data-lattice": key
+          });
+          const label = svgEl("text", {
+            class: "label " + (isTonic ? "tonic" : diatonic ? "diatonic" : "chromatic"),
+            x: cell.center.x,
+            y: cell.center.y + 0.5,
+            "data-lattice": key
+          });
+          label.textContent = labelFor(point);
+          buttons.appendChild(button);
+          labels.appendChild(label);
+        }
+        fieldSvg.appendChild(buttons);
+        fieldSvg.appendChild(labels);
+        harness.geometryFromKernel = true;
+        harness.labelsFromKernel = true;
+        setHarness();
+      }
+
+      function setFieldActive(point, on) {
+        if (!point) return;
+        const selector = '[data-lattice="' + latticeKey(point) + '"]';
+        for (const node of fieldSvg.querySelectorAll(selector)) node.classList.toggle("active", on);
+      }
+
+      function buildKeyboard() {
+        keyboardEl.replaceChildren();
+        keyElements = new Map();
+        for (const row of ROWS) {
+          const rowEl = document.createElement("div");
+          rowEl.className = "key-row";
+          for (const code of row) {
+            const point = keyToLattice[code];
+            const key = document.createElement("div");
+            key.className = "key";
+            if (!point) {
+              key.classList.add("unmapped");
+              key.innerHTML = '<span class="code">' + KEY_LABELS[code] + '</span><span class="name">--</span>';
+            } else {
+              const isTonic = point.nGen === -2 && W.octave_number(point.nPer, point.nGen) === 0;
+              key.classList.add(isTonic ? "tonic" : W.is_diatonic(point.nGen) ? "diatonic" : "chromatic");
+              key.innerHTML = '<span class="code">' + KEY_LABELS[code] + '</span><span class="name">' + labelFor(point) + '</span>';
+            }
+            rowEl.appendChild(key);
+            keyElements.set(code, key);
+          }
+          keyboardEl.appendChild(rowEl);
+        }
+      }
+
+      async function loadSongs() {
+        const loaded = [];
+        for (const path of SONG_FILES) {
+          const response = await fetch(path);
+          if (!response.ok) throw new Error("Could not load " + path);
+          const song = JSON.parse(W.song_validate_json(await response.text()));
+          if (song.state_map.length !== 1 || song.state_map[0].require_gesture || song.tempo_map.length !== 1 || song.tempo_map[0].denominator !== 4 || song.backing.length) {
+            throw new Error("This browser reference supports one musical state and tempo without recorded backing; use the native game for production play.");
+          }
+          const tuning = song.state_map[0].snapshot.tuning;
+          if (tuning.generator_cents !== 700 || tuning.period_cents !== 1200) {
+            throw new Error("This browser reference staff supports its fixed diatonic tuning only.");
+          }
+          song.__path = path;
+          loaded.push(song);
+        }
+        songs = loaded.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+        songSelect.replaceChildren();
+        for (const song of songs) {
+          const option = document.createElement("option");
+          option.value = song.song_id || song.__path;
+          option.textContent = song.title || song.__path.split("/").pop();
+          songSelect.appendChild(option);
+        }
+        selectedSong = songs[0] || null;
+        startBtn.disabled = !selectedSong;
+        prepareSong();
+      }
+
+      function prepareSong() {
+        const id = songSelect.value;
+        selectedSong = songs.find((song) => (song.song_id || song.__path) === id) || songs[0] || null;
+        if (!selectedSong) return;
+        const previous = difficultySelect.value;
+        const arrangements = selectedSong.arrangements.filter(item => item.level !== "expert");
+        difficultySelect.replaceChildren(...arrangements.map(item => {
+          const option = document.createElement("option");
+          option.value = item.id; option.textContent = item.name;
+          return option;
+        }));
+        difficultySelect.value = arrangements.some(item => item.id === previous) ? previous : arrangements[0].id;
+        const arrangement = arrangements.find(item => item.id === difficultySelect.value);
+        state.difficulty = arrangement.level;
+        state.tempoScale = DIFFICULTY_BPM_SCALE[state.difficulty] || 1;
+        state.effectiveTempoBpm = selectedSong.tempo_map[0].bpm * state.tempoScale;
+        const selectedEvents = new Set(arrangement.event_ids);
+        const rawNotes = selectedSong.notes.filter(note => selectedEvents.has(note.id));
+        stopBacking();
+        if (engine) {
+          engine.all_off();
+          activeByCode.clear();
+          engine.prepare_realtime_snapshot_json(JSON.stringify(selectedSong.state_map[0].snapshot));
+        }
+        const invTempo = 1 / state.tempoScale;
+        preparedNotes = rawNotes.map((note, index) => {
+          const point = songNoteToLattice(note);
+          const noteId = noteIdFor(point);
+          if (noteId === undefined) throw new Error("No DTf0 note for " + labelFor(point));
+          return {
+            index,
+            onset_ms: note.onset_us / 1000 * invTempo,
+            duration_ms: note.duration_us / 1000 * invTempo,
+            solfa: W.note_class_display_label(point.nGen, NOTE_PACK),
+            octave: W.octave_number(point.nPer, point.nGen),
+            velocity: Math.round(note.strength * 127),
+            point,
+            noteId,
+            hit: false,
+            missed: false,
+            category: null,
+            keyDownTime: null,
+            bonusAwarded: 0
+          };
+        });
+        harness.octaveDerivation = {};
+        for (const note of rawNotes) {
+          const point = songNoteToLattice(note);
+          harness.octaveDerivation[labelFor(point)] = { nGen: point.nGen, nPer: point.nPer };
+        }
+        resetScore();
+        draw(0);
+      }
+
+      function resetScore() {
+        state.phase = "idle";
+        state.songTimeMs = 0;
+        state.score = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.hits = { perfect: 0, great: 0, good: 0, miss: 0 };
+        state.lastCountinBeat = -1;
+        for (const note of preparedNotes) {
+          note.hit = false;
+          note.missed = false;
+          note.category = null;
+          note.keyDownTime = null;
+          note.bonusAwarded = 0;
+        }
+        updateStats();
+      }
+
+      function flash(text, kind) {
+        flashEl.textContent = text;
+        flashEl.style.color = kind === "miss" ? "var(--bad)" : kind === "perfect" ? "var(--good)" : "var(--accent)";
+        flashEl.classList.add("show");
+        clearTimeout(flashTimer);
+        flashTimer = setTimeout(() => flashEl.classList.remove("show"), 260);
+      }
+
+      function playGameClick(accent) {
+        if (!audioContext) return;
+        const frames = Math.max(1, Math.floor(audioContext.sampleRate * 0.045));
+        const buffer = audioContext.createBuffer(1, frames, audioContext.sampleRate);
+        const data = buffer.getChannelData(0);
+        let seed = accent ? 22222 : 12345;
+        for (let i = 0; i < frames; i += 1) {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          const noise = ((seed / 4294967295) * 2 - 1);
+          const env = Math.pow(1 - i / frames, 4);
+          data[i] = noise * env * (accent ? 0.34 : 0.22);
+        }
+        const source = audioContext.createBufferSource();
+        const gain = audioContext.createGain();
+        gain.gain.value = 0.35;
+        source.buffer = buffer;
+        source.connect(gain).connect(audioContext.destination);
+        source.start();
+      }
+
+      function stopBacking() {
+        for (const item of scheduledBacking) clearTimeout(item);
+        scheduledBacking = [];
+      }
+
+      function scheduleBacking() {
+        stopBacking();
+        if (!state.backing || !engine) return;
+        const now = audioContext ? audioContext.currentTime : 0;
+        for (const note of preparedNotes) {
+          const onDelay = Math.max(0, state.songStartAudioTime - now + note.onset_ms / 1000);
+          const offDelay = onDelay + Math.max(0.05, note.duration_ms / 1000);
+          scheduledBacking.push(setTimeout(() => engine.note_on_2032(note.noteId, Math.min(0.55, note.velocity / 180)), onDelay * 1000));
+          scheduledBacking.push(setTimeout(() => engine.note_off_2032(note.noteId), offDelay * 1000));
+        }
+      }
+
+      async function onKey(code, isDown) {
+        const point = keyToLattice[code];
+        if (!point) return false;
+        await ensureAudio();
+        const noteId = noteIdFor(point);
+        if (noteId === undefined) return false;
+        const keyEl = keyElements.get(code);
+        if (isDown) {
+          if (activeByCode.has(code)) return true;
+          activeByCode.set(code, { point, noteId });
+          engine.note_on_2032(noteId, 0.8);
+          if (keyEl) keyEl.classList.add("active");
+          setFieldActive(point, true);
+          if (state.phase === "playing") scoreKeyDown(point);
+        } else {
+          const active = activeByCode.get(code);
+          if (!active) return true;
+          activeByCode.delete(code);
+          engine.note_off_2032(active.noteId);
+          if (keyEl) keyEl.classList.remove("active");
+          setFieldActive(active.point, false);
+          if (state.phase === "playing") scoreKeyUp(active.point);
+        }
+        setHarness();
+        return true;
+      }
+
+      function scoreKeyDown(point) {
+        const windows = hitWindows();
+        const now = state.songTimeMs;
+        let best = null;
+        let bestError = Infinity;
+        for (const note of preparedNotes) {
+          if (note.hit || note.missed) continue;
+          if (!sameLattice(note.point, point)) continue;
+          const error = Math.abs(now - note.onset_ms);
+          if (error > windows.good) continue;
+          if (error < bestError) {
+            bestError = error;
+            best = note;
+          }
+        }
+        if (!best) return;
+        best.hit = true;
+        best.keyDownTime = now;
+        const category = bestError <= windows.perfect ? "perfect" : bestError <= windows.great ? "great" : "good";
+        best.category = category;
+        state.hits[category] += 1;
+        state.streak += 1;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        state.score += Math.round(HIT_POINTS[category] * scoreMultiplier());
+        flash(category.toUpperCase(), category);
+        updateStats();
+      }
+
+      function scoreKeyUp(point) {
+        const now = state.songTimeMs;
+        for (const note of preparedNotes) {
+          if (!note.hit || note.bonusAwarded || !sameLattice(note.point, point) || note.keyDownTime == null) continue;
+          const heldMs = now - note.keyDownTime;
+          const requiredMs = note.duration_ms * 0.85;
+          const ratio = Math.min(1, Math.max(0, heldMs / requiredMs));
+          const base = HIT_POINTS[note.category] || 0;
+          const bonus = Math.round(base * 0.5 * ratio * scoreMultiplier());
+          state.score += bonus;
+          note.bonusAwarded = bonus;
+          updateStats();
+        }
+      }
+
+      function endSong() {
+        state.phase = "ended";
+        stopBacking();
+        if (engine) engine.all_off();
+        const maxScore = preparedNotes.length * 100 * 4;
+        const pct = maxScore > 0 ? state.score / maxScore : 0;
+        const stars = pct >= 0.95 ? 5 : pct >= 0.8 ? 4 : pct >= 0.6 ? 3 : pct >= 0.4 ? 2 : pct >= 0.2 ? 1 : 0;
+        flash("FINAL " + state.score + "  " + "*".repeat(stars), stars > 0 ? "perfect" : "miss");
+        showStatus("Finished: " + (selectedSong ? selectedSong.title : "song"));
+      }
+
+      async function startSong() {
+        await ensureAudio();
+        stopBacking();
+        prepareSong();
+        state.backing = backingToggle.checked;
+        state.metronome = metronomeToggle.checked;
+        state.phase = "countin";
+        state.countinAudioTime = audioContext.currentTime + 0.12;
+        state.lastCountinBeat = -1;
+        restartBtn.disabled = false;
+        showStatus("Count-in");
+      }
+
+      function tick() {
+        if (state.phase === "countin" && audioContext) {
+          const beatMs = 60000 / state.effectiveTempoBpm;
+          const beats = selectedSong.tempo_map[0].numerator;
+          const countinMs = beats * beatMs;
+          const elapsed = (audioContext.currentTime - state.countinAudioTime) * 1000;
+          const beatIndex = Math.floor(elapsed / beatMs);
+          if (beatIndex !== state.lastCountinBeat && beatIndex >= 0 && beatIndex < beats) {
+            state.lastCountinBeat = beatIndex;
+            countinEl.textContent = String(beatIndex + 1);
+            countinEl.classList.add("show");
+            if (state.metronome) playGameClick(beatIndex === 0);
+            setTimeout(() => countinEl.classList.remove("show"), 250);
+          }
+          if (elapsed >= countinMs) {
+            state.phase = "playing";
+            state.songStartAudioTime = state.countinAudioTime + countinMs / 1000;
+            countinEl.classList.remove("show");
+            scheduleBacking();
+            showStatus("Playing");
+          }
+          draw(-(countinMs - Math.max(0, elapsed)));
+        } else if (state.phase === "playing" && audioContext) {
+          state.songTimeMs = (audioContext.currentTime - state.songStartAudioTime) * 1000;
+          const windows = hitWindows();
+          for (const note of preparedNotes) {
+            if (note.hit || note.missed) continue;
+            if (state.songTimeMs - note.onset_ms > windows.good) {
+              note.missed = true;
+              note.category = "miss";
+              state.hits.miss += 1;
+              state.streak = 0;
+              flash("MISS", "miss");
+              updateStats();
+            }
+          }
+          const last = preparedNotes[preparedNotes.length - 1];
+          if (last && state.songTimeMs > last.onset_ms + last.duration_ms + 1500) endSong();
+          draw(state.songTimeMs);
+        } else {
+          draw(state.songTimeMs);
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function fitCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        canvas.width = Math.max(1, Math.floor(width * dpr));
+        canvas.height = Math.max(1, Math.floor(height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function laneOrder() {
+        const byKey = new Map();
+        for (const note of preparedNotes) byKey.set(latticeKey(note.point), note.point);
+        for (const point of Object.values(keyToLattice)) byKey.set(latticeKey(point), point);
+        return Array.from(byKey.values()).sort((a, b) => {
+          const noteA = noteIdFor(a);
+          const noteB = noteIdFor(b);
+          if (noteA !== noteB) return noteB - noteA;
+          return a.nGen - b.nGen;
+        });
+      }
+
+      function draw(songMs) {
+        fitCanvas();
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#1d211c";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "rgba(243,240,223,0.06)";
+        ctx.fillRect(0, 0, w, 38);
+        ctx.fillStyle = "rgba(243,240,223,0.84)";
+        ctx.font = "12px system-ui, sans-serif";
+        ctx.textBaseline = "middle";
+        if (selectedSong) {
+          const title = selectedSong.title || "";
+          const timeSignature = [selectedSong.tempo_map[0].numerator, selectedSong.tempo_map[0].denominator];
+          ctx.fillText(title + "   " + selectedSong.state_map[0].mode + " mode" + "   " + timeSignature[0] + "/" + timeSignature[1] + "   " + Math.round(state.effectiveTempoBpm) + " BPM", 12, 19);
+        }
+        const lanes = laneOrder();
+        const staffTop = 48;
+        const staffBottom = h - 10;
+        const laneGap = lanes.length > 1 ? (staffBottom - staffTop) / (lanes.length - 1) : 24;
+        const laneY = new Map();
+        lanes.forEach((point, index) => {
+          const y = staffTop + index * laneGap;
+          laneY.set(latticeKey(point), y);
+          const tonic = point.nGen === -2;
+          const diatonic = W && W.is_diatonic(point.nGen);
+          ctx.strokeStyle = tonic ? "rgba(240,184,93,0.56)" : diatonic ? "rgba(243,240,223,0.22)" : "rgba(243,240,223,0.08)";
+          ctx.lineWidth = tonic ? 1.4 : 1;
+          ctx.beginPath();
+          ctx.moveTo(NOW_X, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+          if (W) {
+            ctx.fillStyle = tonic ? "rgba(240,184,93,0.95)" : "rgba(185,178,157,0.86)";
+            ctx.fillText(labelFor(point), 14, y);
+          }
+        });
+        const beatMs = 60000 / state.effectiveTempoBpm;
+        const endMs = songMs + (w - NOW_X) / PIXELS_PER_MS;
+        for (let beat = Math.floor(songMs / beatMs); beat * beatMs < endMs; beat += 1) {
+          if (beat < 0) continue;
+          const x = NOW_X + (beat * beatMs - songMs) * PIXELS_PER_MS;
+          ctx.strokeStyle = beat % 4 === 0 ? "rgba(243,240,223,0.22)" : "rgba(243,240,223,0.07)";
+          ctx.beginPath();
+          ctx.moveTo(x, staffTop - 12);
+          ctx.lineTo(x, staffBottom + 4);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "rgba(128,212,176,0.10)";
+        ctx.fillRect(NOW_X - 3, staffTop - 14, 6, staffBottom - staffTop + 18);
+        ctx.strokeStyle = "rgba(128,212,176,0.9)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(NOW_X, staffTop - 14);
+        ctx.lineTo(NOW_X, staffBottom + 4);
+        ctx.stroke();
+        for (const note of preparedNotes) {
+          const y = laneY.get(latticeKey(note.point));
+          if (y == null) continue;
+          const x = NOW_X + (note.onset_ms - songMs) * PIXELS_PER_MS;
+          const width = Math.max(8, note.duration_ms * PIXELS_PER_MS);
+          if (x + width < NOW_X - 8 || x > w + 8) continue;
+          const drawX = Math.max(NOW_X, x);
+          const drawWidth = Math.max(1, x + width - drawX);
+          ctx.fillStyle = note.missed ? "rgba(235,114,108,0.9)" : note.hit ? "rgba(245,218,113,0.96)" : W.is_diatonic(note.point.nGen) ? "rgba(243,240,223,0.92)" : "rgba(166,190,214,0.9)";
+          ctx.strokeStyle = "rgba(13,15,12,0.74)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(drawX, y - 7, drawWidth, 14, 4);
+          ctx.fill();
+          ctx.stroke();
+          if (drawWidth > 26) {
+            ctx.fillStyle = "rgba(16,18,14,0.86)";
+            ctx.font = "700 10px system-ui, sans-serif";
+            ctx.fillText(note.solfa, drawX + 6, y + 0.5);
+          }
+        }
+      }
+
+      function showError(error) {
+        const message = String(error && error.message ? error.message : error);
+        showStatus("Error");
+        const node = document.createElement("div");
+        node.className = "wasm-error";
+        node.textContent = isLocalFilePage() ? "Open this example from localhost." : message;
+        fieldShell.appendChild(node);
+      }
+
+      songSelect.addEventListener("change", () => { try { prepareSong(); } catch (error) { showError(error); } });
+      difficultySelect.addEventListener("change", () => { try { prepareSong(); } catch (error) { showError(error); } });
+      backingToggle.addEventListener("change", (event) => { state.backing = event.target.checked; });
+      metronomeToggle.addEventListener("change", (event) => { state.metronome = event.target.checked; });
+      startBtn.addEventListener("click", () => { startSong().catch(showError); });
+      restartBtn.addEventListener("click", () => { startSong().catch(showError); });
+      window.addEventListener("resize", () => draw(state.songTimeMs));
+      window.addEventListener("keydown", (event) => {
+        if (!SHUJAA_KEYS.includes(event.code)) return;
+        event.preventDefault();
+        if (!event.repeat) onKey(event.code, true).catch(showError);
+      });
+      window.addEventListener("keyup", (event) => {
+        if (!SHUJAA_KEYS.includes(event.code)) return;
+        event.preventDefault();
+        onKey(event.code, false).catch(showError);
+      });
+      window.addEventListener("blur", () => {
+        for (const code of Array.from(activeByCode.keys())) onKey(code, false).catch(showError);
+        if (engine) engine.all_off();
+      });
+
+      initWasm()
+        .then(() => {
+          drawKernelField();
+          buildKeyboard();
+          return loadSongs();
+        })
+        .then(() => ensureEngine())
+        .then(() => {
+          renderProbe();
+        })
+        .then(() => {
+          showStatus("Ready");
+          updateStats();
+          rafId = requestAnimationFrame(tick);
+        })
+        .catch(showError);
+    })();
+  </script>
+</body>
+</html>

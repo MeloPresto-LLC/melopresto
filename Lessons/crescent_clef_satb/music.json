@@ -1,0 +1,365 @@
+{
+  "note": "Four-part setting and jazz lead sheet written for this page. The melody, 'Happy Birthday to You', is in the public domain; the lower parts and the lead sheet's chords are new. Notes are MeloPresto note names; durations: q quarter, h half, h. dotted half, e. dotted eighth, s sixteenth, r* rests.",
+  "reference_pitch": {
+    "step": "A",
+    "alter": 0,
+    "octave": 4
+  },
+  "time": [
+    3,
+    4
+  ],
+  "tempo_quarters_per_minute": 96,
+  "satb": {
+    "Soprano": [
+      [
+        "So₋₁:e.",
+        "So₋₁:s"
+      ],
+      [
+        "La₋₁:q",
+        "So₋₁:q",
+        "Do₀:q"
+      ],
+      [
+        "Ti₋₁:h",
+        "So₋₁:e.",
+        "So₋₁:s"
+      ],
+      [
+        "La₋₁:q",
+        "So₋₁:q",
+        "Re₀:q"
+      ],
+      [
+        "Do₀:h",
+        "So₋₁:e.",
+        "So₋₁:s"
+      ],
+      [
+        "So₀:q",
+        "Mi₀:q",
+        "Do₀:q"
+      ],
+      [
+        "Ti₋₁:q",
+        "La₋₁:q",
+        "Fa₀:e.",
+        "Fa₀:s"
+      ],
+      [
+        "Mi₀:q",
+        "Do₀:q",
+        "Re₀:q"
+      ],
+      [
+        "Do₀:h"
+      ]
+    ],
+    "Alto": [
+      [
+        "Mi₋₁:e.",
+        "Mi₋₁:s"
+      ],
+      [
+        "Mi₋₁:q",
+        "Mi₋₁:q",
+        "So₋₁:q"
+      ],
+      [
+        "So₋₁:h",
+        "Fa₋₁:e.",
+        "Fa₋₁:s"
+      ],
+      [
+        "Fa₋₁:q",
+        "Fa₋₁:q",
+        "Fa₋₁:q"
+      ],
+      [
+        "Mi₋₁:h",
+        "Mi₋₁:e.",
+        "Mi₋₁:s"
+      ],
+      [
+        "Do₀:q",
+        "Do₀:q",
+        "So₋₁:q"
+      ],
+      [
+        "Fa₋₁:q",
+        "Fa₋₁:q",
+        "La₋₁:e.",
+        "La₋₁:s"
+      ],
+      [
+        "So₋₁:q",
+        "So₋₁:q",
+        "Fa₋₁:q"
+      ],
+      [
+        "Mi₋₁:h"
+      ]
+    ],
+    "Tenor": [
+      [
+        "Do₋₁:e.",
+        "Do₋₁:s"
+      ],
+      [
+        "Do₋₁:q",
+        "Do₋₁:q",
+        "Do₋₁:q"
+      ],
+      [
+        "Re₋₁:h",
+        "Ti₋₂:e.",
+        "Ti₋₂:s"
+      ],
+      [
+        "Ti₋₂:q",
+        "Ti₋₂:q",
+        "Ti₋₂:q"
+      ],
+      [
+        "Do₋₁:h",
+        "Do₋₁:e.",
+        "Do₋₁:s"
+      ],
+      [
+        "Mi₋₁:q",
+        "So₋₁:q",
+        "Mi₋₁:q"
+      ],
+      [
+        "Do₋₁:q",
+        "Do₋₁:q",
+        "Do₋₁:e.",
+        "Do₋₁:s"
+      ],
+      [
+        "Do₋₁:q",
+        "Mi₋₁:q",
+        "Ti₋₂:q"
+      ],
+      [
+        "Do₋₁:h"
+      ]
+    ],
+    "Bass": [
+      [
+        "Do₋₂:e.",
+        "Do₋₂:s"
+      ],
+      [
+        "Do₋₂:q",
+        "Do₋₂:q",
+        "Mi₋₂:q"
+      ],
+      [
+        "So₋₂:h",
+        "So₋₂:e.",
+        "So₋₂:s"
+      ],
+      [
+        "So₋₂:q",
+        "So₋₂:q",
+        "So₋₂:q"
+      ],
+      [
+        "Do₋₂:h",
+        "Do₋₂:e.",
+        "Do₋₂:s"
+      ],
+      [
+        "Do₋₁:q",
+        "Do₋₁:q",
+        "Do₋₁:q"
+      ],
+      [
+        "Fa₋₂:q",
+        "Fa₋₂:q",
+        "Fa₋₂:e.",
+        "Fa₋₂:s"
+      ],
+      [
+        "So₋₂:q",
+        "So₋₂:q",
+        "So₋₂:q"
+      ],
+      [
+        "Do₋₂:h"
+      ]
+    ]
+  },
+  "lead": {
+    "generator_cents": 696.7741935483871,
+    "melody": [
+      [
+        "So₋₁:e.",
+        "So₋₁:s"
+      ],
+      [
+        "La₋₁:q",
+        "So₋₁:q",
+        "Do₀:q"
+      ],
+      [
+        "Ti₋₁:h",
+        "So₋₁:e.",
+        "So₋₁:s"
+      ],
+      [
+        "La₋₁:q",
+        "So₋₁:q",
+        "Re₀:q"
+      ],
+      [
+        "Do₀:h",
+        "So₋₁:e.",
+        "So₋₁:s"
+      ],
+      [
+        "So₀:q",
+        "Mi₀:q",
+        "Do₀:q"
+      ],
+      [
+        "Ti₋₁:q",
+        "La₋₁:q",
+        "Fa₀:e.",
+        "Fa₀:s"
+      ],
+      [
+        "Mi₀:q",
+        "Do₀:q",
+        "Re₀:q"
+      ],
+      [
+        "Do₀:h"
+      ]
+    ],
+    "chords": [
+      [],
+      [
+        [
+          "Do5+A6",
+          0
+        ]
+      ],
+      [
+        [
+          "So5+A6",
+          0
+        ]
+      ],
+      [
+        [
+          "Re7",
+          0
+        ],
+        [
+          "So5+A6",
+          2
+        ]
+      ],
+      [
+        [
+          "Do5+A6",
+          0
+        ]
+      ],
+      [
+        [
+          "Do5+A6",
+          0
+        ]
+      ],
+      [
+        [
+          "Fa5+A6",
+          0
+        ]
+      ],
+      [
+        [
+          "Do5/5",
+          0
+        ],
+        [
+          "So5+A6",
+          2
+        ]
+      ],
+      [
+        [
+          "Do5+A6",
+          0
+        ]
+      ]
+    ],
+    "comping": [
+      [
+        "r:q"
+      ],
+      [
+        "Do₋₁+Mi₋₁+So₋₁+Li₋₁:h."
+      ],
+      [
+        "So₋₂+Re₋₁+My₋₁+Ti₋₁:h."
+      ],
+      [
+        "Re₋₁+Fa₋₁+La₋₁+Do₀:h",
+        "So₋₂+Re₋₁+My₋₁+Ti₋₁:q"
+      ],
+      [
+        "Do₋₁+Mi₋₁+So₋₁+Li₋₁:h."
+      ],
+      [
+        "Do₋₁+Mi₋₁+So₋₁+Li₋₁:h."
+      ],
+      [
+        "Fa₋₂+Do₋₁+Ri₋₁+La₋₁:h."
+      ],
+      [
+        "So₋₂+Do₋₁+Mi₋₁+So₋₁:h",
+        "So₋₂+Re₋₁+My₋₁+Ti₋₁:q"
+      ],
+      [
+        "Do₋₁+Mi₋₁+So₋₁+Li₋₁:h"
+      ]
+    ],
+    "note": "The comping part sounds the chords the chord names state, each with its named lowest note lowest; it is played and not shown, as on a lead sheet. Its voicing is the one nearest the first draft's at which every note of the melody and the chords has a note-button on a phone held sideways (build_page.py asks the Kernel which view anchors do that)."
+  },
+  "tuning_bars": {
+    "note": "One chord, Do Mi So, in four bars; each bar in another tuning of the M5. The last bar carries a fermata.",
+    "reference_pitch": {
+      "step": "D",
+      "alter": 0,
+      "octave": 4
+    },
+    "chord": [
+      "Do₀",
+      "Mi₀",
+      "So₀"
+    ],
+    "bars": [
+      {
+        "name": "12-edo",
+        "generator_cents": 700.0
+      },
+      {
+        "name": "7-edo",
+        "generator_cents": 685.7142857142857
+      },
+      {
+        "name": "5-edo",
+        "generator_cents": 720.0
+      },
+      {
+        "name": "31-edo",
+        "generator_cents": 696.7741935483871
+      }
+    ]
+  }
+}

@@ -1,0 +1,88 @@
+{
+ "generated_by": "Lessons/introduction_narration/make_narration_scripts.py",
+ "use": "Edit captions.txt, not this file. 'text' is the caption; 'speak' is the sentence the voice says; 'recording' names its file in narration/.",
+ "pronunciations": {
+  "MeloPresto": "Mellow Presto",
+  "MeloSinger": "Mellow Singer",
+  "solfa": "sol-fah",
+  "diatonic": "dye-atonic",
+  "tonnetz": "tawn-etz",
+  "Petr": "Peter",
+  "SATB": "S A T B",
+  "Euler": "Oiler",
+  "Clough": "Cluff",
+  "Guido": "Gwee-doh",
+  "d'Arezzo": "dee-aRET-zoh",
+  "Majapahit": "Mah-jah-pah-hit",
+  "gyil": "Jill",
+  "roneat": "ROH-nee-aht",
+  "timbila": "tim-BEE-lah",
+  "Birifor": "Beery-for",
+  "meantone": "mean-tone"
+ },
+ "beats": [
+  {
+   "id": "crescent_clef_satb-narration-script-one-fingering-01",
+   "key": "sus.tuning",
+   "text": "A tuning is one number: the width of the M5. The tuning slider, on the left, changes it.",
+   "speak": "A tuning is one number: the width of the major fifth. The tuning slider, on the left, changes it.",
+   "recording": "b2d1e478808e"
+  },
+  {
+   "id": "crescent_clef_satb-narration-script-one-fingering-02",
+   "key": "sus.bar-one",
+   "text": "The same three notes in every bar: Do, Mi, So. First bar: 12-edo.",
+   "speak": "The same three notes in every bar: Doh, Mee, Soh. First bar: twelve E D O.",
+   "recording": "4035069d0f32"
+  },
+  {
+   "id": "crescent_clef_satb-narration-script-one-fingering-03",
+   "key": "sus.bar-two",
+   "text": "Second bar: the slider at the bottom, 7-edo. Mi sinks, and so do the other scale dots.",
+   "speak": "Second bar: the slider at the bottom, seven E D O. Here, Mee sinks, and so do the other scale dots.",
+   "recording": "fb474e55f5f3"
+  },
+  {
+   "id": "crescent_clef_satb-narration-script-one-fingering-04",
+   "key": "sus.bar-three",
+   "text": "Third bar: the slider at the top, 5-edo. Mi rises to meet Fa.",
+   "speak": "Third bar: the slider at the top, five E D O. Mee rises to meet Fah.",
+   "recording": "eb1c429e5956"
+  },
+  {
+   "id": "crescent_clef_satb-narration-script-one-fingering-05",
+   "key": "sus.bar-four",
+   "text": "Fourth bar: 31-edo. Mi settles close to the 5/4 ratio-line, a just major third.",
+   "speak": "Fourth bar: thirty-one E D O. Mee settles close to the five to four ratio-line, a just major third.",
+   "recording": "5e3d1e2d540a"
+  },
+  {
+   "id": "crescent_clef_satb-narration-script-one-fingering-06",
+   "key": "sus.limits",
+   "text": "31-edo lies within the tuning range of the 7-limit and 11-limit intervals, so the staff adds their ratio-lines in blue, because these are, arguably, some of the 'Blue Notes'.",
+   "speak": "Thirty-one E D O lies within the tuning range of the 7-limit and 11-limit intervals, so the staff adds their ratio-lines in blue, because these are, arguably, some of the 'Blue Notes'.",
+   "recording": "6f51fa1c3e1e"
+  },
+  {
+   "id": "crescent_clef_satb-narration-script-one-fingering-07",
+   "key": "sus.listen-again",
+   "text": "Every bar is the same three notes: Do-Mi-So, the major triad on Do. But listen again to how its sound changes as the tuning slider moves.",
+   "speak": "Every bar is the same three notes: Doh-Mee-Soh, the major triad on Doh. But listen again to how its sound changes as the tuning slider moves.",
+   "recording": "8ce373e3c246"
+  },
+  {
+   "id": "crescent_clef_satb-narration-script-one-fingering-08",
+   "key": "sus.tension",
+   "text": "In the last two bars, Mi is tuned almost as high as Fa, making the triad sound like a sus4 chord — a chord of tension. In the final bar, Mi comes back to rest as a pure major third, resolving the tension.",
+   "speak": "In the last two bars, Mee is tuned almost as high as Fah, making the triad sound like a suss four chord — a chord of tension. In the final bar, Mee comes back to rest as a pure major third, resolving the tension.",
+   "recording": "690a61bd6ff1"
+  },
+  {
+   "id": "crescent_clef_satb-narration-script-one-fingering-09",
+   "key": "sus.polyphonic-bend",
+   "text": "The polyphonic tuning bend — a unique feature of Dynamic Tonality, which is easy to control in MeloPresto — thus provides an entirely new method of controlling the fundamental element of tonality: harmonic tension and release.",
+   "speak": "The polyphonic tuning bend — a unique feature of Dynamic Tonality, which is easy to control in Mellow Presto — thus provides an entirely new method of controlling the fundamental element of tonality: harmonic tension and release.",
+   "recording": "c9788c7c9c23"
+  }
+ ]
+}

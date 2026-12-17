@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "sha256": "12c6a7decf5da8d5395458fee62c3ab8227d021fe41c9b993267ac4ea4bfa103",
+  "duration_seconds": 20,
+  "width": 1280,
+  "height": 960,
+  "frames_per_second": 30,
+  "audio": false
+}

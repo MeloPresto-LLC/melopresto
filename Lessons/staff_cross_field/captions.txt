@@ -1,0 +1,29 @@
+# MeloPresto: the staff laid across the button-field. The words of every step of Staff_Across_Field.html.
+#
+# SPDX-FileCopyrightText: 2026 Jim Plamondon
+# SPDX-License-Identifier: Apache-2.0
+#
+# Copied word for word from Plans/MeloPresto_Introduction_Scripts_DRAFT.txt. The narration is made from this file, and
+# build_staff_across_field.py reads it: change a sentence here and build again. No sentence of the page is written anywhere else.
+
+[cross.top]
+caption: The top of the slider: 5-edo. Each red line is an isotone. It passes through the center of every note-button that sounds one pitch in this tuning.
+
+[cross.moving]
+caption: The M5 narrows. The button-field does not change. The staff turns, and every isotone turns with it.
+
+[cross.twelve]
+caption: 12-edo. Every isotone has turned about the center of its own note-button, and now passes through other centers.
+
+[cross.bottom]
+caption: The bottom of the slider: 7-edo. The isotones have turned again. No note-button moved.
+
+[cross.back]
+caption: The staff turns back to 12-edo. In each row, every second note-button fades: those are Re[Odd]. The note-buttons that remain, Re[Even], are joined to their neighbors one M5, one M3 or one m3 away. That network is the tonnetz.
+
+[cross.three]
+caption: MeloPresto's three primary user interfaces, its button-field, its tonnetz and its staff, all share the same geometry of tonal space. MeloPresto is 'coherent' — that is, its many parts fit together as a single, unified whole — because each of its parts has the same shape as this single, invariant, underlying geometry of tonal space.
+
+# The note under the picture while the narration plays.
+[narration.credit]
+note: Narration: Jim Plamondon's voice, cloned.

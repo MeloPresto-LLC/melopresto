@@ -1,0 +1,385 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Jim Plamondon
+SPDX-License-Identifier: Apache-2.0
+Built by Lessons/introducing/build_introducing.py: the logo from MeloPresto's own mark; the phone, the tonnetz and its
+chord names from the Kernel; the staff from MeloPresto Score's own export; the slider from the One fingering page's
+music.json and Other tunings' captions; every sentence from captions.txt. Do not edit the built page.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__PLAIN_TITLE__ (draft)</title>
+<style>
+  :root { --page: #fbf8f1; --ink: #2b1a14; --muted: #6b5a4c; --rule: #d9cdb8; --control: #efe6d3; --bone: #F6EFE2; --bone-edge: #8f6f3e; --rosewood: #4A2220; --rosewood-edge: #2c1211; --brass: #C9A44C; --case: #23201c; --track: #647375; --here: #7A1720; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--page); color: var(--ink); overflow: hidden; }
+  body { font-family: Helvetica, Arial, sans-serif; line-height: 1.4; }
+  /* The whole page stands on one screen, a phone's included: the picture takes the room the words leave it. */
+  main { height: 100dvh; display: flex; flex-direction: column; max-width: 1280px; margin: 0 auto; padding: clamp(6px, 1.6vmin, 14px); gap: clamp(2px, 1vmin, 8px); }
+  #picture { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; }
+  #words { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; }
+  /* A phone held sideways, or any short screen: the picture at the left, the words at the right. */
+  @media (orientation: landscape) and (max-height: 560px) {
+    main { flex-direction: row; align-items: stretch; }
+    #picture { flex: 1.35 1 0; }
+    #words { flex: 1 1 0; min-width: 0; overflow: hidden; justify-content: center; }
+  }
+  h1 { font-size: clamp(0.92rem, 3.2vmin, 1.25rem); margin: 0; }
+  #stage { flex: 1 1 auto; width: 100%; height: 100%; min-width: 0; min-height: 0; background: #ffffff; border-radius: 12px; border: 1px solid var(--rule); display: block; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0; }
+  button { font: inherit; font-size: clamp(0.8rem, 2.6vmin, 0.95rem); color: var(--ink); background: var(--control); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 11px; min-height: 40px; cursor: pointer; }
+  button.main { font-weight: 700; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  #where { min-width: 6.5em; text-align: center; font-size: clamp(0.72rem, 2.3vmin, 0.88rem); color: var(--muted); }
+  #caption { font-size: clamp(0.84rem, 2.8vmin, 1.05rem); line-height: 1.3; margin: 0; }
+  #note { font-size: clamp(0.68rem, 2.2vmin, 0.86rem); line-height: 1.25; color: var(--muted); margin: 0; }
+  #measure { position: absolute; visibility: hidden; left: -9999px; top: 0; }
+  /* The images: each on a card, drawn in its own units and placed by one translation and one scale. */
+  .card { fill: #ffffff; stroke: var(--rule); stroke-width: 1.5; }
+  .shade { fill: #2b1a14; opacity: 0.08; }
+  .phone-case { fill: var(--case); }
+  .phone-screen { fill: var(--brass); }
+  .cell.white .button { fill: var(--bone); stroke: var(--bone-edge); stroke-width: 1; }
+  .cell.other .button { fill: var(--rosewood); stroke: var(--rosewood-edge); stroke-width: 1; }
+  .cell text { text-anchor: middle; dominant-baseline: central; font-weight: 600; paint-order: stroke; stroke-width: 2.2px; stroke-linejoin: round; }
+  .cell.white text { fill: #2b1a14; stroke: var(--bone); }
+  .cell.other text { fill: var(--bone); stroke: var(--rosewood); }
+  .note-name { text-anchor: middle; dominant-baseline: central; font-weight: 700; font-size: 11px; }
+  .triad-name { font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: var(--rosewood); stroke: var(--bone); stroke-width: 2.4px; paint-order: stroke; stroke-linejoin: round; }
+  .legend text { font-weight: 600; dominant-baseline: central; fill: var(--ink); }
+  .slider-track { stroke: var(--track); stroke-width: 8; stroke-linecap: round; }
+  .slider-mark { stroke: var(--track); stroke-width: 4; }
+  .slider-lead { stroke: #9aa8a0; stroke-width: 2; }
+  .slider-name { font-size: 38px; font-weight: 700; text-anchor: end; dominant-baseline: central; fill: var(--ink); opacity: 0.6; }
+  .slider-music { font-size: 34px; dominant-baseline: central; fill: var(--ink); opacity: 0.6; }
+  .slider-name.here, .slider-music.here { fill: var(--here); opacity: 1; }
+  .slider-title { font-size: 40px; font-weight: 800; text-anchor: middle; dominant-baseline: central; fill: var(--ink); }
+  .slider-readout { font-size: 34px; font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: var(--ink); }
+  .slider-knob { fill: var(--here); stroke: #fff; stroke-width: 4; }
+</style>
+</head>
+<body>
+<main>
+  <div id="picture"><svg id="stage" viewBox="0 0 1600 1000" role="img" aria-label="__PLAIN_TITLE__">
+    <g id="img-logo" class="image" data-image="logo"><g class="body">
+      <rect class="shade"></rect><rect class="card"></rect>
+      <svg id="logo-mark">__LOGO_SVG__</svg>
+    </g></g>
+    <g id="img-phone" class="image" data-image="phone"><g class="body"></g></g>
+    <g id="img-staff" class="image" data-image="staff"><g class="body">
+      <rect class="shade"></rect><rect class="card"></rect>
+      <svg id="staff-marks">__STAFF_SVG__</svg>
+    </g></g>
+    <g id="img-tonnetz" class="image" data-image="tonnetz"><g class="body"></g></g>
+    <g id="img-slider" class="image" data-image="slider"><g class="body"></g></g>
+  </svg></div>
+  <div id="words">
+    <h1 id="title">__TITLE__ (draft)</h1>
+    <div class="controls">
+      <button id="play" class="main" type="button">Play</button>
+      <button id="previous" type="button">Previous</button>
+      <span id="where"></span>
+      <button id="next" type="button">Next</button>
+      <button id="replay" type="button">Start again</button>
+    </div>
+    <p id="caption"></p>
+    <p id="note"></p>
+  </div>
+</main>
+<p id="measure"></p>
+<script>
+"use strict";
+const FACTS = __FACTS_JSON__;
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const el = (name, attrs, parent) => { const node = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v); if (parent) parent.appendChild(node); return node; };
+const svg = $("stage");
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const ease = x => { x = clamp01(x); return x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2; };
+const SIZE = {};   // each image's own width and height, in its own units
+const PAD = 0.05;  // a card's margin round its content, as a share of the content's larger side
+
+// A card round content of width w and height h (in the image's units), drawn first in the image's body.
+function card(body, w, h) {
+  const p = PAD * Math.max(w, h), cw = w + 2 * p, ch = h + 2 * p, r = 0.03 * Math.min(cw, ch);
+  let shade = body.querySelector(".shade"), front = body.querySelector(".card");
+  if (!shade) { shade = el("rect", { class: "shade" }); body.prepend(shade); }
+  if (!front) { front = el("rect", { class: "card", "vector-effect": "non-scaling-stroke" }); shade.after(front); }
+  for (const [node, dx] of [[shade, 0.012 * cw], [front, 0]]) Object.entries({ x: dx, y: dx, width: cw, height: ch, rx: r }).forEach(([k, v]) => node.setAttribute(k, v));
+  front.setAttribute("vector-effect", "non-scaling-stroke");
+  return { p, w: cw, h: ch };
+}
+
+// ---- The logo: MeloPresto's own mark, front and centre ------------------------------------------------------------------
+{
+  const [vx, vy, vw, vh] = FACTS.logo.view, c = card($("img-logo").firstElementChild, vw, vh);
+  Object.entries({ x: c.p, y: c.p, width: vw, height: vh, viewBox: `${vx} ${vy} ${vw} ${vh}` }).forEach(([k, v]) => $("logo-mark").setAttribute(k, v));
+  SIZE.logo = c;
+}
+
+// ---- New instruments: the MeloPresto Jammer app on a phone held sideways --------------------------------------------------
+// Every note-button's place, outline and colour (White Notes and the others) is the Kernel's, as Lessons/instruments/ draws it.
+{
+  const P = FACTS.phone, BEZEL = 10, w = P.width / 2, h = P.height / 2, body = $("img-phone").firstElementChild;
+  const c = card(body, P.width + 2 * BEZEL, P.height + 2 * BEZEL);
+  const g = el("g", { class: "phone", "data-held": "sideways", transform: `translate(${c.w / 2}, ${c.h / 2})` }, body);
+  const clip = el("clipPath", { id: "screen" }, el("defs", {}, g));
+  el("rect", { x: -w, y: -h, width: 2 * w, height: 2 * h, rx: 6 }, clip);
+  el("rect", { class: "phone-case", x: -w - BEZEL, y: -h - BEZEL, width: 2 * (w + BEZEL), height: 2 * (h + BEZEL), rx: 26 }, g);
+  el("rect", { class: "phone-screen", x: -w, y: -h, width: 2 * w, height: 2 * h, rx: 6 }, g);
+  const field = el("g", { "clip-path": "url(#screen)" }, g);
+  for (const cell of P.cells) {
+    const n = el("g", { class: "cell " + (cell.white ? "white" : "other"), "data-note": cell.label }, field);
+    el("path", { class: "button", d: "M" + cell.outline.map(v => v.join(",")).join("L") + "Z" }, n);
+    el("text", { x: cell.x, y: cell.y, "font-size": P.text.toFixed(2) }, n).textContent = cell.label;
+  }
+  SIZE.phone = c;
+}
+
+// ---- New staff notation: MeloPresto Score's own export of a MeloPresto Staff (the Canon in D, 31-edo) -----------------------
+{
+  const [vx, vy, vw, vh] = FACTS.staff.view, c = card($("img-staff").firstElementChild, vw, vh);
+  Object.entries({ x: c.p, y: c.p, width: vw, height: vh, viewBox: `${vx} ${vy} ${vw} ${vh}` }).forEach(([k, v]) => $("staff-marks").setAttribute(k, v));
+  SIZE.staff = c;
+}
+
+// ---- New tonnetz and new nomenclature: the Re[Even] tonnetz, its three collections tinted; the Kernel's chord names --------
+// As Lessons/brain_geometry/ draws it. The legend names the collections from left to right as the tonnetz shows them.
+const LEGEND_ORDER = ["Parallel Minor Notes", "White Notes", "Parallel Major Notes"];
+const TINT = { "White Notes": "#FBF6EC", "Parallel Minor Notes": "#9DB9DF", "Parallel Major Notes": "#E7A27F" };
+const EDGE_COLOUR = { M5: "#c62a26", M3: "#2456c0", m3: "#21823f" };
+{
+  const T = FACTS.tonnetz, at = new Map(T.cells.map(c => [c.label, c]));
+  const xs = T.cells.flatMap(c => c.outline.map(v => v[0])), ys = T.cells.flatMap(c => c.outline.map(v => v[1]));
+  const box = { x0: Math.min(...xs) - 8, y0: Math.min(...ys) - 8, x1: Math.max(...xs) + 8, y1: Math.max(...ys) + 8 };
+  const legendSize = (box.x1 - box.x0) / 48, legendH = legendSize * 2.6;
+  const body = $("img-tonnetz").firstElementChild, c = card(body, box.x1 - box.x0, box.y1 - box.y0 + legendH);
+  const g = el("g", { transform: `translate(${c.p - box.x0}, ${c.p - box.y0})` }, body);
+  el("rect", { x: box.x0, y: box.y0, width: box.x1 - box.x0, height: box.y1 - box.y0, rx: 10, fill: "var(--brass)" }, g);
+  const triangles = el("g", { id: "triangles" }, g), edges = el("g", { id: "edges" }, g), buttons = el("g", { id: "buttons" }, g), notes = el("g", { id: "note-names" }, g), names = el("g", { id: "chord-names" }, g);
+  for (const t of T.triangles) {
+    const nodes = t.nodes.map(l => at.get(l));
+    el("polygon", { class: "triangle", "data-name": t.name, "data-collection": t.collection, points: nodes.map(n => `${n.x},${n.y}`).join(" "), fill: TINT[t.collection], "fill-opacity": 0.82 }, triangles);
+    // The name stands on the line from the triangle's apex to the middle of its base, clear of the apex note-button.
+    const major = t.quality === "major", apex = major ? nodes[2] : nodes[0], base = major ? [nodes[0], nodes[1]] : [nodes[1], nodes[2]];
+    const bx = (base[0].x + base[1].x) / 2, by = base[0].y, s = 0.76;
+    el("text", { class: "triad-name", "data-name": t.name, "data-collection": t.collection, x: (apex.x + s * (bx - apex.x)).toFixed(2), y: (apex.y + s * (by - apex.y)).toFixed(2) }, names).textContent = t.name;
+  }
+  for (const e of T.edges) el("line", { class: "edge", "data-interval": e.interval, x1: at.get(e.from).x, y1: at.get(e.from).y, x2: at.get(e.to).x, y2: at.get(e.to).y, stroke: EDGE_COLOUR[e.interval], "stroke-width": 2.2, "stroke-linecap": "round" }, edges);
+  for (const cell of T.cells) {
+    const b = el("g", { class: "note-button", "data-label": cell.label, opacity: cell.even ? 1 : 0.13 }, buttons);
+    el("polygon", { points: cell.outline.map(v => v.join(",")).join(" "), fill: cell.white ? "var(--bone)" : "var(--rosewood)", stroke: cell.white ? "var(--bone-edge)" : "var(--rosewood-edge)", "stroke-width": 1 }, b);
+    if (cell.even) el("text", { class: "note-name", x: cell.x, y: cell.y, fill: cell.white ? "#2b1a14" : "#f6efe2" }, notes).textContent = cell.name;
+  }
+  // The legend, under the tonnetz: the three collections, in the order the tonnetz shows them from left to right.
+  const legend = el("g", { id: "legend", class: "legend" }, g), ly = box.y1 + legendH / 2, sw = legendSize * 1.8;
+  const order = [...T.collections].sort((a, b) => LEGEND_ORDER.indexOf(a.name) - LEGEND_ORDER.indexOf(b.name));
+  const items = order.map(col => { const item = el("g", { class: "legend-item", "data-collection": col.name }, legend);
+    el("rect", { x: 0, y: ly - legendSize * 0.6, width: sw, height: legendSize * 1.2, rx: 2, fill: TINT[col.name], "fill-opacity": 0.82, stroke: "var(--muted)", "stroke-width": 0.8 }, item);
+    el("text", { x: sw + legendSize * 0.4, y: ly, "font-size": legendSize }, item).textContent = col.name; return item; });
+  // Spread the three across the width once their widths are known (fit() calls this again after layout).
+  SIZE.spreadLegend = () => { const widths = items.map(i => i.getBBox().width), free = (box.x1 - box.x0) - widths.reduce((a, b) => a + b, 0);
+    let x = box.x0 + free / 4; items.forEach((i, k) => { i.setAttribute("transform", `translate(${x}, 0)`); x += widths[k] + free / 4; }); };
+  SIZE.tonnetz = c;
+}
+
+// ---- Even a new theory of music: the tuning slider, each tuning's name at its left and its cultures at its right ------------
+{
+  const body = $("img-slider").firstElementChild, H = 760, TX = 250, top = 110, bottom = H - 110;
+  const g = el("g", {}, body);
+  const tunings = [...FACTS.tunings].sort((a, b) => b.generator_cents - a.generator_cents);
+  const hi = tunings[0].generator_cents, lo = tunings[tunings.length - 1].generator_cents, y = cents => top + (hi - cents) / (hi - lo) * (bottom - top);
+  el("text", { class: "slider-title", x: TX, y: top - 62 }, g).textContent = FACTS.words.slider_title;
+  el("line", { class: "slider-track", x1: TX, y1: top, x2: TX, y2: bottom }, g);
+  // Labels close in width are spread apart, each with a lead to its mark, as on the other pages' sliders.
+  let last = -Infinity;
+  for (const t of tunings) {
+    const at = y(t.generator_cents), label = Math.max(at, last + 76); last = label;
+    const here = t.name === FACTS.knob ? " here" : "";
+    el("line", { class: "slider-mark", "data-tuning": t.name, x1: TX - 22, y1: at, x2: TX + 22, y2: at }, g);
+    if (Math.abs(label - at) > 1) { el("line", { class: "slider-lead", x1: TX - 22, y1: at, x2: TX - 40, y2: label }, g); el("line", { class: "slider-lead", x1: TX + 22, y1: at, x2: TX + 40, y2: label }, g); }
+    el("text", { class: "slider-name" + here, "data-tuning": t.name, x: TX - 48, y: label }, g).textContent = t.name;
+    const music = el("text", { class: "slider-music" + here, "data-tuning": t.name, x: TX + 48, y: label }, g);
+    if (t.label) music.textContent = t.label;
+    t.sets.forEach((s, i) => {
+      // Culture, then the instrument in italics, then the author, as Lessons/other_tunings/ shows them.
+      el("tspan", {}, music).textContent = (i ? "; " : "") + s.culture + " ";
+      el("tspan", { "font-style": "italic" }, music).textContent = s.instrument;
+      el("tspan", {}, music).textContent = " " + s.author;
+    });
+  }
+  const knob = tunings.find(t => t.name === FACTS.knob);
+  el("circle", { class: "slider-knob", cx: TX, cy: y(knob.generator_cents), r: 20 }, g);
+  el("text", { class: "slider-readout", x: TX, y: bottom + 66 }, g).textContent = `M5 = ${knob.generator_cents.toFixed(1)}¢`;
+  // The card is as wide as the longest line of cultures.
+  const drawn = g.getBBox(), c = card(body, drawn.x + drawn.width + 30, H);
+  g.setAttribute("transform", `translate(${c.p}, ${c.p})`);
+  SIZE.slider = c;
+}
+
+// ---- Where each image stands -----------------------------------------------------------------------------------------------
+// The stage's units: 1600 wide, as tall as the picture's shape asks. A new image comes in front and centre (BIG), then
+// shrinks and slides to its corner; the slider ends small in the centre, in the room the corners leave.
+const CORNER = { logo: "top-left", phone: "top-right", staff: "bottom-left", tonnetz: "bottom-right" };
+let L = null;
+function layout() {
+  const box = svg.getBoundingClientRect(), W = 1600, H = Math.max(600, Math.min(3200, W * box.height / Math.max(1, box.width)));
+  svg.setAttribute("viewBox", `0 0 ${W} ${H.toFixed(1)}`);
+  const gap = 0.018 * W, portrait = H > W * 1.05;
+  const cw = portrait ? (W - 3 * gap) / 2 : 0.34 * W, ch = portrait ? 0.27 * H : 0.40 * H;
+  const rects = {
+    "top-left": { x: gap, y: gap, w: cw, h: ch, ax: 0, ay: 0 }, "top-right": { x: W - gap - cw, y: gap, w: cw, h: ch, ax: 1, ay: 0 },
+    "bottom-left": { x: gap, y: H - gap - ch, w: cw, h: ch, ax: 0, ay: 1 }, "bottom-right": { x: W - gap - cw, y: H - gap - ch, w: cw, h: ch, ax: 1, ay: 1 },
+  };
+  const big = { x: 0.08 * W, y: 0.06 * H, w: 0.84 * W, h: 0.88 * H, ax: 0.5, ay: 0.5 };
+  const small = portrait ? { x: 0.2 * W, y: gap * 2 + ch, w: 0.6 * W, h: H - 2 * ch - 4 * gap, ax: 0.5, ay: 0.5 }
+                         : { x: 2 * gap + cw, y: 0.2 * H, w: W - 4 * gap - 2 * cw, h: 0.6 * H, ax: 0.5, ay: 0.5 };
+  const place = (image, r) => { const s = Math.min(r.w / SIZE[image].w, r.h / SIZE[image].h); return { s, x: r.x + (r.w - SIZE[image].w * s) * r.ax, y: r.y + (r.h - SIZE[image].h * s) * r.ay }; };
+  L = { W, H, portrait, big: {}, rest: {} };
+  for (const image of ["logo", "phone", "staff", "tonnetz", "slider"]) {
+    L.big[image] = place(image, big);
+    L.rest[image] = place(image, image === "slider" ? small : rects[CORNER[image]]);
+  }
+}
+const mix = (a, b, p) => ({ s: a.s + (b.s - a.s) * p, x: a.x + (b.x - a.x) * p, y: a.y + (b.y - a.y) * p });
+
+// ---- The steps ------------------------------------------------------------------------------------------------------------
+// Step 1 at a moment t (seconds from its start): each image comes in as the voice begins its phrase (FACTS.cues, measured
+// in the recording), over IN seconds, and moves to its corner over MOVE seconds as the next image comes in. Steps 2 to 4:
+// the slider shrinks into the centre over MOVE seconds at the start of step 2, and then stays there.
+const STEPS = FACTS.steps, IN = 0.5, MOVE = 1.0, TAIL = 0.6;
+const ENTER = { logo: 0, phone: FACTS.cues.phone, staff: FACTS.cues.staff, tonnetz: FACTS.cues.tonnetz, slider: FACTS.cues.slider };
+const NEXT = { logo: "phone", phone: "staff", staff: "tonnetz", tonnetz: "slider" };
+function pose(image, index, t) {
+  if (index > 0) {
+    if (image !== "slider") return { o: 1, at: L.rest[image] };
+    return { o: 1, at: mix(L.big.slider, L.rest.slider, index === 1 ? ease(t / MOVE) : 1) };
+  }
+  const e = ENTER[image];
+  if (t < e) return { o: 0, at: L.big[image] };
+  const pop = 0.92 + 0.08 * ease((t - e) / IN), big = L.big[image], grow = { s: big.s * pop, x: big.x + SIZE[image].w * big.s * (1 - pop) / 2, y: big.y + SIZE[image].h * big.s * (1 - pop) / 2 };
+  const leave = NEXT[image] ? ENTER[NEXT[image]] : Infinity;
+  return { o: image === "logo" ? 1 : ease((t - e) / IN), at: t < leave ? grow : mix(big, L.rest[image], ease((t - leave) / MOVE)) };
+}
+let shownStep = 0, shownT = 0;
+function draw(index, t) {
+  shownStep = index; shownT = t;
+  for (const image of ["logo", "phone", "staff", "tonnetz", "slider"]) {
+    const p = pose(image, index, t), node = $("img-" + image);
+    node.setAttribute("transform", `translate(${p.at.x.toFixed(2)}, ${p.at.y.toFixed(2)}) scale(${p.at.s.toFixed(5)})`);
+    node.style.opacity = p.o.toFixed(3);
+    node.style.visibility = p.o > 0.001 ? "visible" : "hidden";
+  }
+  $("chord-names").style.opacity = index > 0 ? 1 : ease((t - FACTS.cues.names) / 0.6).toFixed(3);
+  svg.dataset.t = t.toFixed(2);
+}
+
+// ---- The narration: the owner's recordings, decoded when the page opens ----------------------------------------------------
+const LOG = [];   // for the check: when each step began, each image came in, and each sound started and ended
+let audio = null, sounding = null;
+const decoded = {};
+const ready = (async () => {
+  const began = performance.now();
+  try {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    await Promise.all(Object.entries(FACTS.narration).map(async ([key, n]) => {
+      const bytes = Uint8Array.from(atob(n.src.split(",")[1]), ch => ch.charCodeAt(0));
+      decoded[key] = await audio.decodeAudioData(bytes.buffer);
+    }));
+  } catch (e) { audio = null; }
+  return performance.now() - began;
+})();
+const soundOn = () => !!audio && Object.keys(decoded).length === STEPS.length;
+function silence() { if (sounding) { const s = sounding; sounding = null; try { s.onended = null; s.stop(); } catch (e) {} LOG.push({ at: performance.now(), what: "end", key: s.key, cut: true }); } }
+function speak(key) {
+  silence();
+  const source = audio.createBufferSource(); source.buffer = decoded[key]; source.connect(audio.destination); source.key = key;
+  source.onended = () => { if (sounding === source) { sounding = null; LOG.push({ at: performance.now(), what: "end", key }); } };
+  sounding = source; source.start(); LOG.push({ at: performance.now(), what: "start", key });
+}
+// A step lasts its narration and TAIL more (step 1 at least until its last image has come in and settled).
+const lengthOf = index => Math.max(FACTS.narration[STEPS[index].key].seconds + TAIL, index === 0 ? ENTER.slider + IN + 1 : MOVE + 0.5);
+
+// ---- The words ---------------------------------------------------------------------------------------------------------------
+// A caption may mark words in italics with single asterisks: they are drawn as <em>; every other character is text.
+function writeCaption(node, text) {
+  node.textContent = "";
+  text.split("*").forEach((part, i) => { if (!part) return; if (i % 2) { const em = document.createElement("em"); em.textContent = part; node.appendChild(em); } else node.appendChild(document.createTextNode(part)); });
+}
+$("note").textContent = FACTS.words.note;
+
+let step = 0, playing = false, frame = null, run = 0;
+function render(t) {
+  writeCaption($("caption"), STEPS[step].caption);
+  $("where").textContent = `Step ${step + 1} of ${STEPS.length}`;
+  $("previous").disabled = step === 0; $("next").disabled = step === STEPS.length - 1;
+  svg.dataset.step = STEPS[step].key;
+  draw(step, t === undefined ? lengthOf(step) : t);
+}
+function stop() { run += 1; playing = false; if (frame) cancelAnimationFrame(frame); frame = null; silence(); $("play").textContent = "Play"; }
+// Show a step from its start, with `voice` its narration with it. Resolves when the step's length is over.
+function enter(index, token, voice) {
+  return new Promise(resolve => {
+    step = index;
+    const key = STEPS[step].key, length = lengthOf(step), entered = new Set();
+    render(0);
+    if (voice && soundOn()) speak(key);
+    const began = performance.now();
+    LOG.push({ at: began, what: "step", key, length });
+    const tick = () => {
+      if (token !== run) { resolve(false); return; }
+      const t = (performance.now() - began) / 1000;
+      if (step === 0) for (const [image, at] of [...Object.entries(ENTER), ["names", FACTS.cues.names]]) if (t >= at && !entered.has(image)) { entered.add(image); LOG.push({ at: performance.now(), what: "enter", image, t }); }
+      draw(step, Math.min(t, length));
+      if (t >= length) { frame = null; resolve(true); return; }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  });
+}
+async function play() {
+  stop();
+  const token = run; playing = true; $("play").textContent = "Pause";
+  if (audio && audio.state === "suspended") await audio.resume();
+  if (step === STEPS.length - 1) step = 0;
+  LOG.push({ at: performance.now(), what: "play" });
+  for (let index = step; index < STEPS.length; index++) if (!(await enter(index, token, true))) return;
+  playing = false; $("play").textContent = "Play";
+  LOG.push({ at: performance.now(), what: "done" });
+}
+// Previous and Next stop any sound and show the step from its start, without narration.
+const go = to => { stop(); enter(Math.max(0, Math.min(STEPS.length - 1, to)), run, false); };
+$("play").addEventListener("click", () => { if (playing) stop(); else play(); });
+$("next").addEventListener("click", () => go(step + 1));
+$("previous").addEventListener("click", () => go(step - 1));
+$("replay").addEventListener("click", () => { stop(); step = 0; render(0); });
+
+// ---- Fitting the page to the screen ----------------------------------------------------------------------------------------
+// The caption keeps the height of the longest sentence, so that the picture does not change size from step to step; the
+// stage's units follow the picture's shape, so that the corners are the screen's corners.
+function fit() {
+  const caption = $("caption"), measure = $("measure");
+  caption.style.minHeight = "0px";
+  measure.style.width = caption.getBoundingClientRect().width + "px";
+  measure.style.font = getComputedStyle(caption).font; measure.style.lineHeight = getComputedStyle(caption).lineHeight;
+  caption.style.minHeight = Math.max(...STEPS.map(s => { writeCaption(measure, s.caption); return measure.getBoundingClientRect().height; })) + "px";
+  layout();
+  SIZE.spreadLegend();
+  draw(shownStep, shownT);
+}
+step = 0; fit(); render(0); addEventListener("resize", fit);
+
+// ---- For the check -------------------------------------------------------------------------------------------------------------
+window.INTRO = {
+  facts: FACTS, steps: STEPS, fit, play, go, ready, log: LOG, lengthOf, enter: ENTER,
+  decodedSeconds: () => Object.fromEntries(Object.entries(decoded).map(([k, b]) => [k, b.duration])),
+  sounding: () => (sounding ? sounding.key : null),
+  still: (index, t) => { stop(); step = index; render(t); },
+  state: () => ({ step, playing }),
+  layout: () => L,
+};
+</script>
+</body>
+</html>

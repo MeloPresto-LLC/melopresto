@@ -1,0 +1,21 @@
+{
+  "title": "Twinkle, Twinkle, Little Star",
+  "scale": "M2 m2 M2 M2 M2 m2 M2",
+  "mode": "Do",
+  "tonic_pitch_class": "C",
+  "tempo_bpm": 100.0,
+  "time_signature": "4/4",
+  "JiMS_analysis": {
+    "scale_name": "diatonic",
+    "scale_cycle_starting_at_Re": "M2 m2 M2 M2 M2 m2 M2",
+    "mode_name": "Do-mode (= 'major' in conventional terms)",
+    "tonic_syllable": "Do",
+    "tonic_pitch_class": "C",
+    "tonic_relationship": "tonic-bounded",
+    "range_solfa": "Do (nGen=-2) to La (nGen=+1), spanning a major sixth",
+    "range_lattice": "M5 ∈ [−3, +1]; entirely within OctaveNumber 0",
+    "phrase_structure": "AABB form. A = 4 measures (verse line 1 + verse line 2); B = 4 measures (verse line 3 + verse line 4); then A repeats. 12 measures total.",
+    "accidentals": "none (purely diatonic)",
+    "pedagogical_value": "First-melody candidate par excellence: monophonic, diatonic, tonic-bounded, narrow range, simple rhythm (quarter and half notes only), no accidentals, fully within OctaveNumber 0 of the JiMS button-field. Demonstrates Do-mode without complications."
+  }
+}

@@ -1,0 +1,1211 @@
+{
+  "schema_version": "melo-realtime-export/v1",
+  "rows": [
+    {
+      "id": "SRC-ABLETON",
+      "title": "Ableton Live release notes",
+      "publisher": "Ableton AG",
+      "version": "12.4 (12.4.3)",
+      "publication_date": "12.4 on 2026-05-05; 12.4.3 on 2026-07-14",
+      "accessed_date": "2026-07-25",
+      "source_kind": "vendor_documentation",
+      "independence_group": "ableton",
+      "location": "https://www.ableton.com/en/live/",
+      "locator": "dated release-note entries",
+      "found_by": "gatherer-e",
+      "verified_by": "verifier-e",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Vendor page cited.",
+      "notes": "ASCL tuning-file support. Verifier-E rejected the practice of hiding new fields in comments as a lesson for a lattice identity model."
+    },
+    {
+      "id": "SRC-AM-MIDI2LIB-PHASE1",
+      "title": "AM_MIDI2.0Lib",
+      "publisher": "midi2-dev",
+      "version": "source at ce304eb2eaf5379a929d23fa64cd76956293c5f1",
+      "publication_date": "2026",
+      "accessed_date": "2026-08-19",
+      "source_kind": "reference_implementation",
+      "independence_group": "midi2-dev",
+      "location": "https://github.com/midi2-dev/AM_MIDI2.0Lib",
+      "locator": "umpProcessor SysEx8 packet decoder and UMP tests",
+      "found_by": "codex-phase0",
+      "verified_by": "codex-phase1",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "PROVENANCE.md",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Open-source checkout retained; behavior cited, no code copied into MeloPresto.",
+      "notes": "The library's 346-test suite passed, but the Phase 1 two-packet probe appended one reserved pad byte, so this revision is not counted as an exact multi-packet decoder."
+    },
+    {
+      "id": "SRC-ANDROID-MIDI",
+      "title": "Android MidiUmpDeviceService and platform MIDI documentation",
+      "publisher": "Google",
+      "version": "API 35 / Android 15 for virtual UMP; USB MIDI 2.0 since Android 13",
+      "publication_date": "Android 15 in 2024-10",
+      "accessed_date": "2026-07-25",
+      "source_kind": "vendor_documentation",
+      "independence_group": "google",
+      "location": "https://developer.android.com/reference/android/media/midi/MidiUmpDeviceService and https://source.android.com/docs/core/audio/midi",
+      "locator": "MidiUmpDeviceService reference; MidiDeviceInfo protocol constants",
+      "found_by": "gatherer-e",
+      "verified_by": "verifier-e",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Vendor documentation cited.",
+      "notes": "Establishes that the HOSM API-27 floor is far below any Android UMP support, corroborating D9."
+    },
+    {
+      "id": "SRC-BITWIG",
+      "title": "Bitwig Studio",
+      "publisher": "Bitwig GmbH",
+      "version": "6.0.11",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "vendor_documentation",
+      "independence_group": "bitwig",
+      "location": "https://www.bitwig.com/download/",
+      "locator": "download page version string",
+      "found_by": "verifier-e",
+      "verified_by": "claude-integrator",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Vendor page cited.",
+      "notes": "The gatherer's claim that Bitwig reads UMP directly from PipeWire and preserves 32-bit resolution could not be sourced and is recorded as unproven."
+    },
+    {
+      "id": "SRC-CERT-STUB",
+      "title": "MIDI-CI Profile Conformance TODO",
+      "publisher": "MeloPresto (Jim Plamondon)",
+      "version": "stub",
+      "publication_date": "2026-07-11",
+      "accessed_date": "2026-07-25",
+      "source_kind": "repo_spec",
+      "independence_group": "melo-specs",
+      "location": "GitHub/melopresto-private/certification/MIDI_CI_Profile_Conformance_TODO.md",
+      "locator": "whole file, 21 lines",
+      "found_by": "inventory-b",
+      "verified_by": "claude-integrator",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "Private repository; pointer only.",
+      "notes": "Read-only boundary pointer. Defines no wire assignments, controller numbers, PE resource names or OSC addresses."
+    },
+    {
+      "id": "SRC-CI-PE-1-2",
+      "title": "Common Rules for MIDI-CI Property Exchange, M2-103-UM",
+      "publisher": "MIDI Manufacturers Association and AMEI",
+      "version": "1.2",
+      "publication_date": "2024-11-20",
+      "accessed_date": "2026-08-19",
+      "source_kind": "official_standard",
+      "independence_group": "mma-amei",
+      "location": "https://amei-music.github.io/midi2.0-docs/amei-pdf/M2-103-UM_v1-2_Common%20Rules_for_MIDI-CI_Property_Exchange.pdf",
+      "locator": "section 3.1 Use MIDI Messages Whenever Possible; section 6 and 6.1 payload encoding and mediaType; section 7.1.1 Header property types; section 15.5 Flow Control timeouts",
+      "found_by": "gatherer-c",
+      "verified_by": "verifier-c",
+      "rights_class": "restated_rule",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Rules restated, not reproduced.",
+      "notes": "Verifier-C falsified the gatherer's stronger claim that a float is unrepresentable: mediaType plus MCoded7 carries arbitrary binary."
+    },
+    {
+      "id": "SRC-CI-PROFILES-1-1",
+      "title": "Common Rules for MIDI-CI Profiles, M2-102-U",
+      "publisher": "MIDI Manufacturers Association and AMEI",
+      "version": "1.1",
+      "publication_date": "2023-05-11",
+      "accessed_date": "2026-07-25",
+      "source_kind": "official_standard",
+      "independence_group": "mma-amei",
+      "location": "https://amei-music.github.io/midi2.0-docs/amei-pdf/M2-102-U_v1-1_Common_Rules_for_MIDI-CI_Profiles.pdf",
+      "locator": "section 2.3.4.1 Multi-Channel Profile Manager Channel; section 3.2.1 single-structure rule; sections 3.6.2-3.6.3 controller-assignment approval",
+      "found_by": "gatherer-c",
+      "verified_by": "verifier-c",
+      "rights_class": "restated_rule",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Rules restated, not reproduced.",
+      "notes": "Establishes that a Multi-Channel Profile must place its Manager Channel at the lowest channel of the claimed series."
+    },
+    {
+      "id": "SRC-COMPUTED-JKARRAY",
+      "title": "Exhaustive recomputation of the 2032 jkArray index relation",
+      "publisher": "MeloPresto Real-Time Export research (this plan)",
+      "version": "1",
+      "publication_date": "2026-07-25",
+      "accessed_date": "2026-07-25",
+      "source_kind": "computed_observation",
+      "independence_group": "computed-melo",
+      "location": "tools/test_check_realtime_export.py and the Phase 1 falsification run",
+      "locator": "all 1152 rows of DTF0_JK_ARRAY_2032 tested against (62 + 12*nPer + 7*nGen) mod 128",
+      "found_by": "claude-integrator",
+      "verified_by": "verifier-c",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "First-party computation over first-party data.",
+      "notes": "Falsified the plan's R8 arithmetic-accident rationale. 128 exact matches (block 0), 1024 congruent-mod-128."
+    },
+    {
+      "id": "SRC-COMPUTED-PROJ",
+      "title": "Independent recomputation of the projection oracles",
+      "publisher": "MeloPresto Real-Time Export research (this plan)",
+      "version": "1",
+      "publication_date": "2026-07-25",
+      "accessed_date": "2026-07-25",
+      "source_kind": "computed_observation",
+      "independence_group": "computed-melo",
+      "location": "tools/check_realtime_export.py",
+      "locator": "n1_projection, accidental_level, n2_projection, accidental_channel, tone_diamond_controls",
+      "found_by": "claude-integrator",
+      "verified_by": "verifier-c",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "First-party computation.",
+      "notes": "The validator recomputes every projection rather than reading it from the data."
+    },
+    {
+      "id": "SRC-DEC-D1-D10",
+      "title": "MeloPresto MIDI / Dynamic-Tonality Interface - Design Decisions",
+      "publisher": "MeloPresto (Jim Plamondon)",
+      "version": "decision record",
+      "publication_date": "2026-07-11",
+      "accessed_date": "2026-07-25",
+      "source_kind": "owner_directive",
+      "independence_group": "owner-decisions",
+      "location": "GitHub/melopresto/Specs/MeloPresto_MIDI_Decisions_Historical.md",
+      "locator": "D1-D10, lines 11-29",
+      "found_by": "inventory-a",
+      "verified_by": "claude-integrator",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "First-party MeloPresto material.",
+      "notes": "Transcribed verbatim in Phase 0. Binding per B5."
+    },
+    {
+      "id": "SRC-DRAFT-MIDI",
+      "title": "MeloPresto MIDI Specification (jimmy <-> MIDI 1.0 / MIDI 2.0), DRAFT v0.1",
+      "publisher": "MeloPresto (Jim Plamondon)",
+      "version": "DRAFT v0.1",
+      "publication_date": "2026-07-11",
+      "accessed_date": "2026-07-25",
+      "source_kind": "repo_spec",
+      "independence_group": "melo-specs",
+      "location": "GitHub/melopresto/Specs/MeloPresto_MIDI_Spec_Historical.md",
+      "locator": "sections 3-13, 371 lines",
+      "found_by": "inventory-a",
+      "verified_by": "claude-integrator",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "First-party MeloPresto material.",
+      "notes": "Historical input only after supersession. Contains the stale Theory section 3.5 cross-reference and the f64 wire-field claim."
+    },
+    {
+      "id": "SRC-DT-CMJ2007",
+      "title": "Isomorphic Controllers and Dynamic Tuning: Invariant Fingering over a Tuning Continuum",
+      "publisher": "Andrew Milne, William Sethares, James Plamondon; Computer Music Journal 31:4, MIT Press",
+      "version": "31:4, pages 15-32",
+      "publication_date": "2007-12",
+      "accessed_date": "2026-07-25",
+      "source_kind": "academic_source",
+      "independence_group": "dt-authors",
+      "location": "https://doi.org/10.1162/comj.2007.31.4.15",
+      "locator": "section Tuning Systems and Temperaments (regular-temperament definition, syntonic comma as a=-4 b=4 c=-1, mapping matrix R); section Scales (MOS valid tuning range, Farey rule, 685.7 to 720 cents); section Tuning Ranges of Invariance",
+      "found_by": "inventory-a",
+      "verified_by": "claude-integrator",
+      "rights_class": "citation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Published MIT Press version with the copyright line intact: Computer Music Journal 31:4 pp.15-32 Winter 2007 (c) 2007 Massachusetts Institute of Technology. Publisher copyright. Cite and quote briefly; do not redistribute.",
+      "notes": "Characterises a regular temperament by the commas tempered to unison, and separates temperament from tuning: a temperament is characterised by its temperament-mapping, not its tuning, so any given temperament has a range of suitable tunings. Uses alpha and beta for the two generators, not period and P8/P5. Reserves the phrase valid tuning range for MOS scales and uses rational continuum for temperaments, which it states is context-dependent and not easily specified a priori."
+    },
+    {
+      "id": "SRC-DT-CMS2009",
+      "title": "Dynamic Tonality: Extending the Framework of Tonality into the 21st Century",
+      "publisher": "Jim Plamondon, Andrew Milne, William Sethares; College Music Society",
+      "version": "conference paper",
+      "publication_date": "2009",
+      "accessed_date": "2026-07-25",
+      "source_kind": "academic_source",
+      "independence_group": "dt-authors",
+      "location": "https://sethares.engr.wisc.edu/paperspdf/CMS2009.pdf",
+      "locator": "the temperament definition passage in the opening section, immediately preceding INVARIANCE AND ISOMORPHISM; reference [16]",
+      "found_by": "inventory-a",
+      "verified_by": "claude-integrator",
+      "rights_class": "citation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Cited, not reproduced. Short quotations only. Local markdown conversion of a conference paper; keep the PDF out of public history.",
+      "notes": "THE primary authority for the MeloPresto definition of a temperament. Verbatim: a two-dimensional temperament is defined by two intervals known as its period and generator, collectively called its generators, AND a comma sequence. Also verbatim: the first comma in its comma sequence is the syntonic comma, after which the temperament is named. Neither CMJ 2007 nor JMM 2008 contains the term comma sequence; this paper does, and cites Smith 2006 for it."
+    },
+    {
+      "id": "SRC-DT-JMM2008",
+      "title": "Tuning Continua and Keyboard Layouts",
+      "publisher": "Andrew Milne, William Sethares, James Plamondon; Journal of Mathematics and Music 2:1, Taylor and Francis",
+      "version": "2:1, pages 1-19; DOI 10.1080/17459730701828677",
+      "publication_date": "2008",
+      "accessed_date": "2026-07-25",
+      "source_kind": "academic_source",
+      "independence_group": "dt-authors",
+      "location": "https://doi.org/10.1080/17459730701828677",
+      "locator": "section 2 Tempering by commas (comma lattice, null-space derivation, Example 2.2 syntonic R-hat, Example 2.4 non-uniqueness of the comma set, Example 2.5 11-limit); section 3 Valid tuning range for consistent fingering (VTR definition, cone of half-planes, Example 3.3 7-edo to 5-edo bounds, Example 3.7 686 to 720 cents, Table 1 syntonic VTR 480 to 514 cents on the fourth); section 8 Conclusions",
+      "found_by": "inventory-a",
+      "verified_by": "claude-integrator",
+      "rights_class": "citation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "AUTHORS' REVISED SUBMISSION, not the accepted or published version. Internal evidence: running head TuningContinua-RevisedVersion dated 4 October 2007, and a header block reading Vol. 00, No. 00, March 2007, 1-15 - placeholder volume and issue, 15 pages against the published 19. The ORO cover sheet's Version: Accepted Manuscript is a repository category label and is contradicted by the file itself; the owner confirms the local file is as-submitted. The cover sheet also carries (c) 2008 Taylor and Francis and Copyright and Moral Rights ... retained by the individual authors. Cite by section and example number, NEVER by page.",
+      "notes": "Defines the VTR formally and is the source of the numeric syntonic ranges. DISTINCT PAPER, recorded so the two are never merged: the reviewer history about a thought experiment that could not be categorised, and the response that a proof of faster learning should be submitted instead, attaches to Sight-Reading Music Theory: A Thought Experiment on Improving Pedagogical Efficiency (Plamondon, Milne, Sethares), which PAPER_INDEX.md records as UNPUBLISHED. Tuning Continua and Keyboard Layouts was published at J. Mathematics and Music 2(1), 1-19, per both the ORO cover sheet and PAPER_INDEX.md row 4. Example 2.4 is load-bearing in the negative direction: it shows four different 5-limit commas of which any two give the same temperament, all sharing one null space, so a comma SET is not unique and is not an ordered canonical object in this paper."
+    },
+    {
+      "id": "SRC-IANA-WS",
+      "title": "IANA WebSocket Subprotocol Name Registry",
+      "publisher": "IANA",
+      "version": "registry",
+      "publication_date": "last updated 2026-06-10",
+      "accessed_date": "2026-07-25",
+      "source_kind": "official_standard",
+      "independence_group": "iana",
+      "location": "https://www.iana.org/assignments/websocket/subprotocol-name.csv",
+      "locator": "full registry, 72 entries",
+      "found_by": "verifier-d",
+      "verified_by": "claude-integrator",
+      "rights_class": "fact",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "Public registry. Negative result only.",
+      "notes": "No OSC-related subprotocol name is registered. Independent corroboration that OSC-over-WebSocket has no registered identifier."
+    },
+    {
+      "id": "SRC-IMPLEMENTATION-PLAN",
+      "title": "MeloPresto Real-Time Export converged implementation plan",
+      "publisher": "MeloPresto (Jim Plamondon)",
+      "version": "CONVERGED FINAL",
+      "publication_date": "2026-08-19",
+      "accessed_date": "2026-08-19",
+      "source_kind": "owner_directive",
+      "independence_group": "owner-decisions",
+      "location": "~/Developer/MeloPresto/Plans/JiMS_RealTime_Export_Implementation_FINAL.md",
+      "locator": "sections 5 through 11 and appendices A and B",
+      "found_by": "codex-convergence",
+      "verified_by": "Jim",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "First-party MeloPresto plan accepted for execution.",
+      "notes": "Supersedes the research-only implementation shape with the two receiver categories, eight output modes, product-owned legacy translation, complete monzo-based temperament identity, three bounded scheduler lanes, capability provenance, and the FOSS verification matrix."
+    },
+    {
+      "id": "SRC-JUCE",
+      "title": "JUCE CHANGE_LIST.md",
+      "publisher": "PACE Anti-Piracy / Raw Material Software",
+      "version": "8.0.13 in master (MIDI-CI added at 7.0.9; 9.0.0 released 2026-07-21)",
+      "publication_date": "7.0.9 on 2023-11-20",
+      "accessed_date": "2026-07-25",
+      "source_kind": "reference_implementation",
+      "independence_group": "juce",
+      "location": "https://github.com/juce-framework/JUCE/blob/master/CHANGE_LIST.md",
+      "locator": "7.0.9, 7.0.10, 8.0.8 and 8.0.11 entries",
+      "found_by": "gatherer-e",
+      "verified_by": "verifier-e",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Changelog cited, no code copied.",
+      "notes": "Library/SDK adopter (E09 category d). MIDI-CI Capability Inquiry plus a UMP demo."
+    },
+    {
+      "id": "SRC-KERNEL-API",
+      "title": "melo-api crate source",
+      "publisher": "MeloPresto Rust workspace",
+      "version": "workspace 0.1.0",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "repo_code",
+      "independence_group": "melo-kernel",
+      "location": "GitHub/melopresto/Libraries/melo/crates/melo-api/src/lib.rs",
+      "locator": "LatticePointDto 36-41, canonical_note_class_name 74, is_diatonic 93, octave_number 100, dtf0_note_for_period_generator 1180-1182, dtf0_note_for_jk 1185-1194, set_tuning_snapshot 2338-2359, test assertion 3326",
+      "found_by": "inventory-a",
+      "verified_by": "claude-integrator",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "First-party MeloPresto code.",
+      "notes": "Line anchors re-verified 2026-07-25; drifted from the plan's 2305-2326."
+    },
+    {
+      "id": "SRC-KERNEL-CARGO",
+      "title": "MeloPresto Rust workspace manifest",
+      "publisher": "MeloPresto Rust workspace",
+      "version": "workspace 0.1.0",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "repo_code",
+      "independence_group": "melo-kernel",
+      "location": "GitHub/melopresto/Libraries/melo/Cargo.toml",
+      "locator": "members list, lines 3-26",
+      "found_by": "inventory-a",
+      "verified_by": "claude-integrator",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "First-party MeloPresto code.",
+      "notes": "29 members after the later dt-spectral, melo-vst3 and melo-defaults registrations, the 2026-09-12 archiving of melo-singer and the 2026-11-19 move of dt-spectral out of the Kernel into the SDK as melo-audio-spectral. melo-realtime-export, melo-midi, and melo-osc are present; melo-wasm and melo-uniffi remain present."
+    },
+    {
+      "id": "SRC-KERNEL-DTTUNING",
+      "title": "dt-tuning crate source and the 2032 jkArray",
+      "publisher": "MeloPresto Rust workspace",
+      "version": "workspace 0.1.0",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "repo_code",
+      "independence_group": "melo-kernel",
+      "location": "GitHub/melopresto/Libraries/melo/crates/dt-tuning/src/dtf0_jk_array.rs and src/lib.rs",
+      "locator": "DTF0_JK_ARRAY_2032 declaration line 4 (1152 entries), dtf0_jk_pair_2032 lib.rs:354-356, dtf0_frequency lib.rs:363",
+      "found_by": "inventory-a",
+      "verified_by": "claude-integrator",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "2032-derived numeric data; rights review open per PROVENANCE.md.",
+      "notes": "Array is referenced, never duplicated."
+    },
+    {
+      "id": "SRC-KERNEL-MAPS",
+      "title": "Active temperament files and DTf0 map data",
+      "publisher": "MeloPresto Rust workspace",
+      "version": "workspace 0.1.0",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "repo_code",
+      "independence_group": "melo-kernel",
+      "location": "GitHub/melopresto/MeloSound/library/temperaments/ and Libraries/melo/crates/melo-sound/src/dtf0_maps/",
+      "locator": "six *.temperament.json; six *.dtf0-map.json",
+      "found_by": "inventory-a",
+      "verified_by": "claude-integrator",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "2032-derived data; rights review open per PROVENANCE.md.",
+      "notes": "Referenced as the owning authority. Never duplicated into canonical export data."
+    },
+    {
+      "id": "SRC-KERNEL-MELOSOUND",
+      "title": "melo-sound crate source",
+      "publisher": "MeloPresto Rust workspace",
+      "version": "workspace 0.1.0",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "repo_code",
+      "independence_group": "melo-kernel",
+      "location": "GitHub/melopresto/Libraries/melo/crates/melo-sound/src/lib.rs",
+      "locator": "ToneDiamond::clamped 140-145, ToneDiamond::controls 148-154, set_tuning_snapshot 1381-1398, set_prime_limit 2134-2138",
+      "found_by": "inventory-a",
+      "verified_by": "claude-integrator",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "First-party MeloPresto code.",
+      "notes": "Line anchors re-verified 2026-07-25; drifted from the plan's 1337-1354."
+    },
+    {
+      "id": "SRC-KORG-KEYSTAGE",
+      "title": "KORG Keystage product page",
+      "publisher": "KORG",
+      "version": "ship version",
+      "publication_date": "undated",
+      "accessed_date": "2026-07-25",
+      "source_kind": "vendor_documentation",
+      "independence_group": "korg",
+      "location": "https://www.korg.com/us/products/computergear/keystage/",
+      "locator": "product page MIDI-CI Property Exchange statements",
+      "found_by": "gatherer-e",
+      "verified_by": "verifier-e",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Vendor page cited.",
+      "notes": "The only located shipping MIDI-CI Property Exchange consumer, and it runs over MIDI 1.0 DIN rather than UMP. Undated - recorded gap. Verifier-E corrected the claim that a MIDI 2.0 plugin build exists: Korg states standalone only."
+    },
+    {
+      "id": "SRC-LIBLO",
+      "title": "liblo - Lightweight OSC implementation",
+      "publisher": "Steve Harris and Stephen Sinclair",
+      "version": "master",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "reference_implementation",
+      "independence_group": "osc-implementations",
+      "location": "https://github.com/radarsat1/liblo",
+      "locator": "src/server.c slip_decode and detect_slip; src/send.c slip_encode",
+      "found_by": "verifier-d",
+      "verified_by": "claude-integrator",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Open-source implementation; behaviour cited, no code copied.",
+      "notes": "Runtime autodetection between SLIP framing and the OSC 1.0 int32 length prefix - both framings are live."
+    },
+    {
+      "id": "SRC-LINUX-MIDI2",
+      "title": "MIDI 2.0 on Linux - ALSA UMP support",
+      "publisher": "Linux kernel documentation",
+      "version": "UMP merged for kernel 6.5; page served at 7.2.0-rc4",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "official_documentation",
+      "independence_group": "linux-kernel",
+      "location": "https://docs.kernel.org/sound/designs/midi-2.0.html",
+      "locator": "CONFIG_SND_UMP family; UMP 1.1 Endpoint and Function Block discovery; MIDI-CI delegated to user space",
+      "found_by": "gatherer-e",
+      "verified_by": "verifier-e",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Public kernel documentation cited.",
+      "notes": "Platform adopter fully independent of the MMA. States plainly that the kernel does UMP transport and protocol encode/decode while MIDI-CI lives in user space over SysEx."
+    },
+    {
+      "id": "SRC-LOGIC-PRO",
+      "title": "Logic Pro for Mac - General MIDI settings and release notes",
+      "publisher": "Apple",
+      "version": "12.3 (MIDI 2.0 setting present by 10.8)",
+      "publication_date": "12.3 notes published 2026-07-01",
+      "accessed_date": "2026-07-25",
+      "source_kind": "vendor_documentation",
+      "independence_group": "apple",
+      "location": "https://support.apple.com/guide/logicpro/general-settings-lgcpb839d947/mac and https://support.apple.com/en-us/109503",
+      "locator": "General settings MIDI 2.0 checkbox description; dated release-note entries",
+      "found_by": "gatherer-e",
+      "verified_by": "verifier-e",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Vendor documentation cited.",
+      "notes": "DAW/host adopter (E09 category b). MIDI 2.0 Channel Voice only; no MIDI-CI, Profiles or Property Exchange documented."
+    },
+    {
+      "id": "SRC-MELOSCHEMA",
+      "title": "MeloPresto Schema - the MeloPresto protocol and file format",
+      "publisher": "MeloPresto (Jim Plamondon)",
+      "version": "in-repo document",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "repo_spec",
+      "independence_group": "melo-specs",
+      "location": "GitHub/melopresto/MeloPresto_Schema.md",
+      "locator": "sections 1-2 (layers, OSC lineage), section 5 (namespaces), lines 50-55, 62-64, 92-93, 104-119, 225",
+      "found_by": "inventory-b",
+      "verified_by": "claude-integrator",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "First-party MeloPresto material.",
+      "notes": "Pre-existing owner of the /melo/ OSC namespace. Discovered during inventory; not anticipated by the research plan."
+    },
+    {
+      "id": "SRC-MELOSOUND-SPEC",
+      "title": "MeloPresto Sound Specification",
+      "publisher": "MeloPresto (Jim Plamondon)",
+      "version": "in-repo document",
+      "publication_date": "2026-06-18 revision",
+      "accessed_date": "2026-07-25",
+      "source_kind": "repo_spec",
+      "independence_group": "melo-specs",
+      "location": "MeloPresto Sound/JiMSound_Spec.md (2026-06-18 revision; retired from the tree after the MeloPresto rename, its tuning and DTf0 content now lives in Libraries/melo/crates/melo-sound and Specs/MeloPresto_Jammer_Spec.md)",
+      "locator": "section 4.3 (tuning JSON), 5.1 (Tuning struct), 5.2 (DTf0), 7 item 3 (Tone Diamond), 9 (corrections)",
+      "found_by": "inventory-a",
+      "verified_by": "claude-integrator",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "First-party MeloPresto material.",
+      "notes": "Contains internally corrected prose; section 7 supersedes earlier always-syntonic statements."
+    },
+    {
+      "id": "SRC-MIDI1-DETAILED",
+      "title": "MIDI 1.0 Detailed Specification, Document Version 4.2.1",
+      "publisher": "MIDI Manufacturers Association with the Japan MIDI Standards Committee",
+      "version": "4.2.1",
+      "publication_date": "1996-02",
+      "accessed_date": "2026-07-25",
+      "source_kind": "official_standard",
+      "independence_group": "mma-amei",
+      "location": "midi.org/midi-1-0-detailed-specification (member-gated); read via the CCRMA and Internet Archive mirrors",
+      "locator": "Table I (T-1), Table II (T-2), Table IIIa (T-4); HARDWARE p.3; DATA TYPES / STATUS BYTES / RUNNING STATUS / DATA BYTES pp.5-6; NOTE NUMBER, NOTE-OFF pp.10-11; MASTER TUNING RPN 01/02 p.18; PITCH BEND CHANGE p.19; ALL NOTES OFF / RESET ALL CONTROLLERS pp.24-25; Appendix TRANSPOSING p.A-6",
+      "found_by": "gatherer-b",
+      "verified_by": "claude-integrator",
+      "rights_class": "restated_rule",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Rules restated in MeloPresto-authored language. No normative table reproduced. Canonical PDF is membership-gated; read via third-party mirrors, so locator fidelity is mirror-dependent.",
+      "notes": "Read via mirror, not the publisher's own file. Flagged as a verification caveat."
+    },
+    {
+      "id": "SRC-MIDI2-C99-2026",
+      "title": "midi2 portable MIDI 2.0 infrastructure",
+      "publisher": "Saulo Verissimo",
+      "version": "source at 841f711234b29a4b9140a36b618061110440534d",
+      "publication_date": "2026",
+      "accessed_date": "2026-08-19",
+      "source_kind": "reference_implementation",
+      "independence_group": "sauloverissimo-midi2",
+      "location": "https://github.com/sauloverissimo/midi2",
+      "locator": "C99 zero-allocation UMP, SysEx8, MIDI-CI, and test implementations",
+      "found_by": "codex-phase1",
+      "verified_by": "codex-phase1",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "PROVENANCE.md",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "MIT-licensed source; local checkout and behavior cited, no code copied into MeloPresto.",
+      "notes": "All 406 tests across eight executables passed. Its independent SysEx8 reassembler recovered the exact 14-byte probe produced by midicci."
+    },
+    {
+      "id": "SRC-MIDI2-LOGO",
+      "title": "MIDI 2.0 Logo Licensing Program",
+      "publisher": "The MIDI Association",
+      "version": "web page",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "official_documentation",
+      "independence_group": "mma-amei",
+      "location": "https://midi.org/midi-2-0-logo-licensing-program",
+      "locator": "page body: qualify, licence, self-certify, submit checklist",
+      "found_by": "gatherer-c",
+      "verified_by": "verifier-c",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Publicly published programme description.",
+      "notes": "Conformance is self-certification against a checklist plus a trademark licence. No third-party test body and no MMA-published test procedure were located."
+    },
+    {
+      "id": "SRC-MIDI2-WORKBENCH-PHASE1",
+      "title": "MIDI 2.0 Workbench",
+      "publisher": "midi2-dev",
+      "version": "source at 35132a8d8a3d05a20a207ed56cc61c6adeeaec48",
+      "publication_date": "2026",
+      "accessed_date": "2026-08-19",
+      "source_kind": "reference_implementation",
+      "independence_group": "midi2-dev",
+      "location": "https://github.com/midi2-dev/MIDI2.0Workbench",
+      "locator": "libs/translations.js multi-packet SysEx8 decoder",
+      "found_by": "codex-phase0",
+      "verified_by": "codex-phase1",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "PROVENANCE.md",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Open-source checkout retained; behavior cited, no code copied into MeloPresto.",
+      "notes": "Negative evidence: the Phase 1 two-packet SysEx8 probe decoded as 7700 instead of the 14-byte source payload, so this revision is not counted as a known-good multi-packet decoder."
+    },
+    {
+      "id": "SRC-MIDICCI-0-4",
+      "title": "midicci and umppi",
+      "publisher": "Atsushi Eno",
+      "version": "0.4.0 source at 3c3af1e8f990bca400474ca0ad97c0800d967e78",
+      "publication_date": "2026",
+      "accessed_date": "2026-08-19",
+      "source_kind": "reference_implementation",
+      "independence_group": "atsushieno-midicci",
+      "location": "https://github.com/atsushieno/midicci",
+      "locator": "SysEx8 factory/retriever and MIDI-CI implementation",
+      "found_by": "codex-phase0",
+      "verified_by": "codex-phase1",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "PROVENANCE.md",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "MIT-licensed source; source and local build retained; behavior cited, no code copied into MeloPresto.",
+      "notes": "Static libraries built successfully. The independent SysEx8 probe encoded and recovered exactly 14 payload bytes across two 128-bit UMPs."
+    },
+    {
+      "id": "SRC-MIDICI-1-2",
+      "title": "MIDI Capability Inquiry (MIDI-CI) Specification, M2-101-UM",
+      "publisher": "MIDI Manufacturers Association and AMEI",
+      "version": "1.2 (midi.org advertises a 1.2.1 filename)",
+      "publication_date": "2023-05-11",
+      "accessed_date": "2026-07-25",
+      "source_kind": "official_standard",
+      "independence_group": "mma-amei",
+      "location": "https://amei-music.github.io/midi2.0-docs/amei-pdf/M2-101-UM_v1-2_MIDI-CI_Specification.pdf; midi.org/midi-ci-specification",
+      "locator": "section 9 Process Inquiry and MIDI Message Report, including the section 9.7 optional-omission allowance",
+      "found_by": "gatherer-c",
+      "verified_by": "verifier-c",
+      "rights_class": "restated_rule",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Rules restated, not reproduced.",
+      "notes": "Version currency is contested: midi.org (page modified 2025-12-18) names a v1.2.1 file but serves a byte-identical v1.2 PDF."
+    },
+    {
+      "id": "SRC-MPE-10",
+      "title": "MIDI Polyphonic Expression, Version 1.0 (RP-053)",
+      "publisher": "MIDI Manufacturers Association",
+      "version": "1.0",
+      "publication_date": "2018-03-12",
+      "accessed_date": "2026-07-25",
+      "source_kind": "official_standard",
+      "independence_group": "mma-amei",
+      "location": "https://d30pueezughrda.cloudfront.net/campaigns/mpe/mpespec.pdf",
+      "locator": "sections 1.2, 1.3, 2.1.1, 2.3 and Table 1, 2.4, 2.4.1, 3.3, 3.3.3",
+      "found_by": "gatherer-b",
+      "verified_by": "claude-integrator",
+      "rights_class": "restated_rule",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Rules restated, not reproduced.",
+      "notes": "v1.1 (M1-100-UM) supersedes v1.0 editorially with no technical design change per the publisher; the v1.1 PDF is member-gated and was not obtained."
+    },
+    {
+      "id": "SRC-MTS",
+      "title": "MIDI Tuning Messages plus Bank-Dump (CA-020) and Scale-Octave (CA-021/RP-020) Extensions",
+      "publisher": "MIDI Manufacturers Association, approved by AMEI",
+      "version": "CA-020 / CA-021 / RP-020",
+      "publication_date": "1999-02 (AMEI 1999-05)",
+      "accessed_date": "2026-07-25",
+      "source_kind": "official_standard",
+      "independence_group": "mma-amei",
+      "location": "midi.org/midi-tuning-updated-specification; read via the musescore.org mirror",
+      "locator": "Frequency Data Format; Single Note Tuning Change (Real-Time); Scale/Octave Tuning 1-byte and 2-byte forms; Changing Tuning Programs; Comments; Checksum Calculation",
+      "found_by": "gatherer-b",
+      "verified_by": "claude-integrator",
+      "rights_class": "restated_rule",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Rules restated, not reproduced.",
+      "notes": "Read via mirror. Carries the only normative retune-sounding-notes-without-artifacts requirement located in the MIDI 1.0 family."
+    },
+    {
+      "id": "SRC-NEXTSTEPS",
+      "title": "NextSteps.md - MeloPresto MIDI / DT interface spec follow-ups",
+      "publisher": "MeloPresto (Jim Plamondon)",
+      "version": "lane added 2026-07-11",
+      "publication_date": "2026-07-11",
+      "accessed_date": "2026-07-25",
+      "source_kind": "owner_directive",
+      "independence_group": "owner-decisions",
+      "location": "NextSteps.md",
+      "locator": "lines 274-284",
+      "found_by": "inventory-b",
+      "verified_by": "claude-integrator",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "First-party MeloPresto material.",
+      "notes": "Seven unnumbered bullets, no owner or per-item status field."
+    },
+    {
+      "id": "SRC-ODDSOUND",
+      "title": "MTS-ESP library, API headers and MTS-ESP Suite release history",
+      "publisher": "ODDSound Ltd",
+      "version": "libMTS 1.03; MTS-ESP Suite 1.17",
+      "publication_date": "Suite 1.17 dated 2025-11-11",
+      "accessed_date": "2026-07-25",
+      "source_kind": "vendor_documentation",
+      "independence_group": "oddsound",
+      "location": "https://github.com/ODDSound/MTS-ESP and https://oddsound.com/mtsespsuite.php",
+      "locator": "libMTSClient.h integration steps 1-6 including MTS_ShouldFilterNote; libMTSMaster.h MTS_SetNoteTuning family and MTS_FilterNote; README IPC Support",
+      "found_by": "gatherer-b",
+      "verified_by": "verifier-e",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Vendor API surface cited; wrapper source is 0BSD. No code copied.",
+      "notes": "Not an MMA or AMEI standard. A vendor plugin-host shared-memory API whose core distribution component is a proprietary binary. Note-number-keyed by construction."
+    },
+    {
+      "id": "SRC-ODOT",
+      "title": "CNMAT odot (o.* objects) for Max",
+      "publisher": "CNMAT, University of California Berkeley",
+      "version": "release series",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "reference_implementation",
+      "independence_group": "cnmat-odot",
+      "location": "https://github.com/CNMAT/CNMAT-odot",
+      "locator": "named-field OSC bundles as the atomic unit of transport",
+      "found_by": "gatherer-e",
+      "verified_by": "verifier-e",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Behaviour cited, no code copied. CNMAT notice area already recorded in THIRD_PARTY_NOTICES.md.",
+      "notes": "Closest prior art for committing a whole state frame as one named-field value."
+    },
+    {
+      "id": "SRC-OSC-1-0",
+      "title": "OpenSoundControl Specification 1.0",
+      "publisher": "CNMAT, University of California Berkeley (Matt Wright)",
+      "version": "1.0",
+      "publication_date": "2002-03-26",
+      "accessed_date": "2026-07-25",
+      "source_kind": "official_documentation",
+      "independence_group": "cnmat-osc",
+      "location": "https://opensoundcontrol.stanford.edu/spec-1_0.html",
+      "locator": "Atomic Data Types; OSC Packets; OSC Address Spaces and OSC Addresses; OSC Address Patterns; OSC Type Tag String and its two tables; OSC Message Dispatching and Pattern Matching; Temporal Semantics and OSC Time Tags",
+      "found_by": "gatherer-d",
+      "verified_by": "verifier-d",
+      "rights_class": "restated_rule",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Rules restated in MeloPresto-authored language. Specification is CC BY.",
+      "notes": "The only OSC document that is a specification. The word error does not occur anywhere in it."
+    },
+    {
+      "id": "SRC-OSC-1-1-PAPER",
+      "title": "Features and Future of Open Sound Control version 1.1 for NIME",
+      "publisher": "Adrian Freed and Andrew Schmeder, CNMAT; NIME 2009 proceedings",
+      "version": "conference paper",
+      "publication_date": "2009-06-01",
+      "accessed_date": "2026-07-25",
+      "source_kind": "academic_source",
+      "independence_group": "cnmat-osc",
+      "location": "https://opensoundcontrol.stanford.edu/files/2009-NIME-OSC-1.1.pdf; DOI 10.5281/zenodo.1177517",
+      "locator": "sections 2.1, 2.4, 3.1, 3.5.1-3.5.3, 3.6, 4, 5.1",
+      "found_by": "gatherer-d",
+      "verified_by": "verifier-d",
+      "rights_class": "citation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Cited, not reproduced. Peer-reviewed paper, not a ratified standard.",
+      "notes": "The OSC 1.1 specification the paper cites as its reference 7 was never published; opensoundcontrol.org states this itself."
+    },
+    {
+      "id": "SRC-OSC-STAGE",
+      "title": "Open Stage Control",
+      "publisher": "Jean-Emmanuel Doucet",
+      "version": "1.30.4 (1.30.3 packaged 2026-04-28)",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "reference_implementation",
+      "independence_group": "open-stage-control",
+      "location": "https://openstagecontrol.ammd.net/",
+      "locator": "bidirectional sync and reconnection behaviour",
+      "found_by": "gatherer-e",
+      "verified_by": "verifier-e",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Behaviour cited, no code copied.",
+      "notes": "Prior art for naming pull-one, push-all and apply-without-echo as separate operations."
+    },
+    {
+      "id": "SRC-OSCJS",
+      "title": "osc.js and osc-js WebSocket transports",
+      "publisher": "Colin Clark; Andreas Adzialocha",
+      "version": "master",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "reference_implementation",
+      "independence_group": "osc-implementations",
+      "location": "https://github.com/colinbdclark/osc.js and https://github.com/adzialocha/osc-js",
+      "locator": "osc.WebSocketPort; wsclient.js binaryType arraybuffer; wsserver.js binary send",
+      "found_by": "verifier-d",
+      "verified_by": "claude-integrator",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Behaviour cited, no code copied.",
+      "notes": "Two independent implementations converge on binary WebSocket frames with no subprotocol negotiation."
+    },
+    {
+      "id": "SRC-OSCQUERY",
+      "title": "OSCQuery Proposal",
+      "publisher": "Vidvox",
+      "version": "unversioned third revision, no tag or release",
+      "publication_date": "last upstream commit 2018-08-31",
+      "accessed_date": "2026-07-25",
+      "source_kind": "reference_implementation",
+      "independence_group": "vidvox",
+      "location": "https://github.com/Vidvox/OSCQueryProposal",
+      "locator": "Goal; Core Functionality; Required Attributes; Optional Bi-Directional Communication",
+      "found_by": "gatherer-d",
+      "verified_by": "verifier-d",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Public repository. Cited, not reproduced.",
+      "notes": "A proposal, not a standard. Dormant since 2018. Supplies the only published OSC-over-WebSocket convention: JSON on the text opcode, raw OSC on the binary opcode."
+    },
+    {
+      "id": "SRC-PIANO-PROFILE",
+      "title": "MIDI-CI Profile for Piano, M2-126-UM",
+      "publisher": "MIDI Manufacturers Association and AMEI",
+      "version": "1.0",
+      "publication_date": "2026-07 (page modified 2026-07-23)",
+      "accessed_date": "2026-07-25",
+      "source_kind": "official_standard",
+      "independence_group": "mma-amei",
+      "location": "https://midi.org/midi-ci-profile-for-piano",
+      "locator": "document-level only; distributed as a zip and not retrieved",
+      "found_by": "verifier-c",
+      "verified_by": "claude-integrator",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Listing page only; document not retrieved.",
+      "notes": "Newest MIDI 2.0 document located. Bears on the Registered Controller space and on tuning. Recorded as an open evidence gap for collision analysis."
+    },
+    {
+      "id": "SRC-REAPER-OSC",
+      "title": "REAPER and its Default.ReaperOSC control-surface configuration",
+      "publisher": "Cockos Incorporated",
+      "version": "7.78",
+      "publication_date": "2026-07-18",
+      "accessed_date": "2026-07-25",
+      "source_kind": "vendor_documentation",
+      "independence_group": "cockos",
+      "location": "https://www.reaper.fm/",
+      "locator": "Default.ReaperOSC pattern-and-type binding conventions",
+      "found_by": "gatherer-e",
+      "verified_by": "verifier-e",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Convention cited, file not reproduced.",
+      "notes": "A large documented OSC namespace whose address patterns carry type and scaling. Its normalised-float scaling vocabulary is explicitly not adopted."
+    },
+    {
+      "id": "SRC-RFC1055",
+      "title": "RFC 1055 - A Nonstandard for Transmission of IP Datagrams over Serial Lines: SLIP",
+      "publisher": "IETF / RFC Editor (J. Romkey)",
+      "version": "RFC 1055",
+      "publication_date": "1988-06",
+      "accessed_date": "2026-07-25",
+      "source_kind": "official_standard",
+      "independence_group": "ietf",
+      "location": "https://www.rfc-editor.org/rfc/rfc1055.txt",
+      "locator": "PROTOCOL section; Karn's double-END suggestion",
+      "found_by": "gatherer-d",
+      "verified_by": "verifier-d",
+      "rights_class": "restated_rule",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Public RFC. Rules restated.",
+      "notes": "Self-describes as a de facto standard, not an Internet standard."
+    },
+    {
+      "id": "SRC-RFC2119",
+      "title": "RFC 2119 - Key words for use in RFCs to Indicate Requirement Levels",
+      "publisher": "IETF / RFC Editor (S. Bradner, Harvard University)",
+      "version": "BCP 14",
+      "publication_date": "1997-03",
+      "accessed_date": "2026-07-25",
+      "source_kind": "official_standard",
+      "independence_group": "ietf",
+      "location": "https://www.rfc-editor.org/rfc/rfc2119.txt",
+      "locator": "sections 1-6",
+      "found_by": "gatherer-e",
+      "verified_by": "verifier-e",
+      "rights_class": "restated_rule",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "Public RFC. Referenced as a language convention.",
+      "notes": "With RFC 8174 constitutes BCP 14."
+    },
+    {
+      "id": "SRC-RFC8174",
+      "title": "RFC 8174 - Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words",
+      "publisher": "IETF / RFC Editor (B. Leiba, Huawei Technologies)",
+      "version": "BCP 14, Updates 2119",
+      "publication_date": "2017-05",
+      "accessed_date": "2026-07-25",
+      "source_kind": "official_standard",
+      "independence_group": "ietf",
+      "location": "https://www.rfc-editor.org/rfc/rfc8174.txt",
+      "locator": "section 2 old/new replacement text",
+      "found_by": "gatherer-e",
+      "verified_by": "verifier-e",
+      "rights_class": "restated_rule",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "Public RFC. Referenced as a language convention.",
+      "notes": "Restricts the key words to all-capital use, adds NOT RECOMMENDED to the boilerplate, and confirms uncapitalised words carry ordinary English meaning."
+    },
+    {
+      "id": "SRC-SMITH-COMMASEQ",
+      "title": "Comma Sequences",
+      "publisher": "Gene Ward Smith",
+      "version": "web publication",
+      "publication_date": "2006",
+      "accessed_date": "2026-07-25",
+      "source_kind": "academic_source",
+      "independence_group": "gene-ward-smith",
+      "location": "http://lumma.org/tuning/gws/commaseq.htm (cited as reference [16] of the CMS 2009 Dynamic Tonality paper)",
+      "locator": "whole work; cited, not retrieved",
+      "found_by": "claude-integrator",
+      "verified_by": "verifier-c",
+      "rights_class": "citation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Cited only. NOT RETRIEVED in this research pass; recorded as the named primary for the comma-sequence concept on the strength of the CMS 2009 citation. An honest evidence gap.",
+      "notes": "The independent primary for comma sequences, and the reason the concept can be attributed to something other than the MeloPresto authors themselves. Independence group is distinct from dt-authors."
+    },
+    {
+      "id": "SRC-SOURCE-INDEX",
+      "title": "MeloPresto Source Index",
+      "publisher": "MeloPresto (Jim Plamondon)",
+      "version": "in-repo document",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "repo_spec",
+      "independence_group": "melo-specs",
+      "location": "local-only MeloPresto source index (not included in this repository)",
+      "locator": "all six sections, 166 lines",
+      "found_by": "inventory-b",
+      "verified_by": "claude-integrator",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "First-party index over third-party papers.",
+      "notes": "B11 mined. Contains zero music-protocol standards: no MIDI, UMP, MIDI-CI, MPE, MTS or OSC entry."
+    },
+    {
+      "id": "SRC-SURGE-XT",
+      "title": "Surge XT tuning support",
+      "publisher": "Surge Synth Team",
+      "version": "1.3.4 stable",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "reference_implementation",
+      "independence_group": "surge",
+      "location": "https://surge-synthesizer.github.io/",
+      "locator": "tuning documentation; SCL/KBM and MTS-ESP client support",
+      "found_by": "gatherer-e",
+      "verified_by": "verifier-e",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Behaviour cited, no code copied.",
+      "notes": "1.4.0 remains unreleased; nightly changelog last updated 2026-07-03."
+    },
+    {
+      "id": "SRC-SYNTH-IFACE",
+      "title": "MeloPresto Synth Interface Specification",
+      "publisher": "MeloPresto (Jim Plamondon)",
+      "version": "in-repo document",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "repo_spec",
+      "independence_group": "melo-specs",
+      "location": "GitHub/melopresto/business-public/melopresto-synth-interface-spec.md",
+      "locator": "sections 3.2-3.3 (OSC address tables, OSCQuery), section 8",
+      "found_by": "inventory-b",
+      "verified_by": "claude-integrator",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "First-party MeloPresto material.",
+      "notes": "Second pre-existing OSC address authority, scoped to the on-instrument SLIP-over-UART control link."
+    },
+    {
+      "id": "SRC-SYSEX-ID-POLICY-2025",
+      "title": "New MIDI Association SysEx Id Policies as of Oct 15, 2025",
+      "publisher": "The MIDI Association",
+      "version": "2025 policy",
+      "publication_date": "2025-10-15",
+      "accessed_date": "2026-08-19",
+      "source_kind": "official_documentation",
+      "independence_group": "mma-amei",
+      "location": "https://midi.org/new-midi-association-sysex-id-policies-as-of-oct-15-2025",
+      "locator": "public-release rules for owned identities and Special IDs 0x7C and 0x7D",
+      "found_by": "codex-phase1",
+      "verified_by": "codex-phase1",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Public policy cited and restated; no form was submitted.",
+      "notes": "The free 0x7D identity is limited to private non-commercial research and cannot be used in a public product. The free public non-commercial 0x7C identity cannot identify manufacturer-defined Profiles, SysEx8, MDS, or custom data."
+    },
+    {
+      "id": "SRC-THEORY",
+      "title": "MeloPresto Theory",
+      "publisher": "MeloPresto (Jim Plamondon)",
+      "version": "melo-papers document",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "repo_spec",
+      "independence_group": "melo-specs",
+      "location": "GitHub/melo-papers/Papers/theory/Theory.md",
+      "locator": "sections 1.3, 3.1-3.6",
+      "found_by": "inventory-a",
+      "verified_by": "claude-integrator",
+      "rights_class": "own_work",
+      "rights_route": [
+        "PROVENANCE.md"
+      ],
+      "rights_notes": "First-party MeloPresto material.",
+      "notes": "Section 3.5 is Higher-rank temperaments; Tone-Diamond-X content is section 3.6."
+    },
+    {
+      "id": "SRC-TOUCHOSC",
+      "title": "TouchOSC release history",
+      "publisher": "Hexler",
+      "version": "1.5.2 build 262",
+      "publication_date": "2026-07-08",
+      "accessed_date": "2026-07-25",
+      "source_kind": "vendor_documentation",
+      "independence_group": "hexler",
+      "location": "https://hexler.net/touchosc/releases",
+      "locator": "dated build ledger",
+      "found_by": "gatherer-e",
+      "verified_by": "verifier-e",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Vendor page cited.",
+      "notes": "Release-ledger discipline (number plus date plus hash plus explicit must-update warnings) adopted as the versioning-practice lesson."
+    },
+    {
+      "id": "SRC-TUIO",
+      "title": "TUIO 1.1 and TUIO 2.0 specifications",
+      "publisher": "Kaltenbrunner, Bovermann, Bencina, Costanza and others",
+      "version": "1.1 and 2.0",
+      "publication_date": null,
+      "accessed_date": "2026-07-25",
+      "source_kind": "official_documentation",
+      "independence_group": "tuio",
+      "location": "https://tuio.org/?specification and https://tuio.org/?tuio20",
+      "locator": "address enumerations /tuio/* versus /tuio2/*",
+      "found_by": "verifier-d",
+      "verified_by": "claude-integrator",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Cited, not reproduced.",
+      "notes": "The one documented, widely deployed OSC namespace-versioning pattern: a version token in the root path segment."
+    },
+    {
+      "id": "SRC-UMP-1-1-2",
+      "title": "Universal MIDI Packet Format and MIDI 2.0 Protocol Specification, M2-104-UM",
+      "publisher": "MIDI Manufacturers Association and AMEI",
+      "version": "1.1.2",
+      "publication_date": "2023-11-10",
+      "accessed_date": "2026-08-19",
+      "source_kind": "official_standard",
+      "independence_group": "mma-amei",
+      "location": "https://amei-music.github.io/midi2.0-docs/amei-pdf/M2-104-UM_v1-1-2_UMP_and_MIDI_2-0_Protocol_Specification.pdf",
+      "locator": "Table 1 version history p.3; section 2.1 and 2.1.4 Table 4; section 4.1 and its Note; sections 7.4.4-7.4.5; section 7.4.7 and Figures 55-56, 58; sections 7.4.14-7.4.15; sections 7.8-7.10; Appendices C and G",
+      "found_by": "gatherer-c",
+      "verified_by": "verifier-c",
+      "rights_class": "restated_rule",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Rules restated in MeloPresto-authored language. No normative table or figure reproduced.",
+      "notes": "Probes for a v1.1.3 return 404. Section 4.1's Note is the load-bearing text for the JR-timestamp finding."
+    },
+    {
+      "id": "SRC-WINDOWS-MIDI",
+      "title": "Windows MIDI Services general availability announcement",
+      "publisher": "Microsoft",
+      "version": "GA in in-support Windows 11",
+      "publication_date": "2026-02-17",
+      "accessed_date": "2026-07-25",
+      "source_kind": "vendor_documentation",
+      "independence_group": "microsoft",
+      "location": "https://blogs.windows.com/windowsexperience/2026/02/17/making-music-with-midi-just-got-a-real-boost-in-windows-11/",
+      "locator": "announcement body: UMP transport, protocol negotiation, MIDI1/MIDI2 translation, sub-microsecond timestamps, usbmidi2.sys",
+      "found_by": "gatherer-e",
+      "verified_by": "verifier-e",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Vendor announcement cited.",
+      "notes": "Platform/OS-API adopter (E09 category a). No Profiles or Property Exchange claimed. Lead author chairs the MIDI Association executive board, so not independent of the MMA group for normative purposes."
+    },
+    {
+      "id": "SRC-YAMAHA-MONTAGE",
+      "title": "MONTAGE M firmware version history",
+      "publisher": "Yamaha",
+      "version": "V3.01 (MIDI 2.0 Protocols added at V2.00)",
+      "publication_date": "page last updated 2024-07-10; V2.00 approximately 2024-06",
+      "accessed_date": "2026-07-25",
+      "source_kind": "vendor_documentation",
+      "independence_group": "yamaha",
+      "location": "https://usa.yamaha.com/support/updates/montagem_os_updater.html",
+      "locator": "firmware version-history entries",
+      "found_by": "verifier-e",
+      "verified_by": "claude-integrator",
+      "rights_class": "public_documentation",
+      "rights_route": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "rights_notes": "Vendor page cited.",
+      "notes": "Instrument adopter (E09 category c). MIDI 2.0 Channel Voice over UMP. V2.00 has no per-entry date on Yamaha's own page - recorded gap."
+    }
+  ]
+}

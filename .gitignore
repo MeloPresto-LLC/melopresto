@@ -1,0 +1,70 @@
+.DS_Store
+._*
+__pycache__/
+.Spotlight-V100
+.Trashes
+.deltest_*
+.idea/
+.gradle/
+.kotlin/
+local.properties
+
+target/
+**/target/
+node_modules/
+dist/
+build/
+
+*.tmp
+*.temp
+*.log
+*.swp
+*.bak
+
+.env
+.env.*
+*.pem
+id_rsa
+id_ed25519
+
+# Generated/local outputs. Keep allowlist decisions in provenance docs.
+*.wasm.html
+
+# Intentional SDK/browser demo deliverables. These are source-controlled by
+# policy when labelled with rebuild commands; ordinary generated outputs above
+# remain ignored. The single MeloPresto Simulator deliverable lives under sdk/web/melo-sim/dist/
+# (force-included past the dist/ ignore); the pristine base lives under
+# sdk/web/melo-sim/src/. There is no root compatibility copy.
+!sdk/web/melo-sim/src/MeloPresto_Simulator.base.html
+!sdk/web/melo-sim/dist/
+!sdk/web/melo-sim/dist/MeloPresto_Simulator.html
+
+# Defense-in-depth for paths that must not enter the public-destined monorepo.
+# The migration should exclude these before Git history exists, not rely only on
+# ignore rules.
+Business/
+2032_Independent_Analysis/
+Sources/
+!sdk/apple/realtime-export/Sources/
+!sdk/apple/realtime-export/Sources/**
+!sdk/examples/melopresto-jammer-kotlin/iosApp/Sources/
+!sdk/examples/melopresto-jammer-kotlin/iosApp/Sources/**
+2032.app/
+Backup/
+Junk/
+Code, old/
+!Temp/
+Temp/*
+!Temp/Rank2_Period_Generator_Migration_Spec.md
+!Temp/Hex_Field_Boundary_Spec.md
+!Temp/Hex_Field_Implementation_Report.md
+certification/fixtures/private/
+certification/scoring/private/
+
+# Third-party media stays out of this repository (owner decision 2026-11-27): the builders read it from a folder
+# outside the repository (--media or MELO_INTRO_MEDIA), and the pages that embed it are never committed.
+Lessons/brain_geometry/ipanema_chunk.*
+Lessons/brain_geometry/Brain_Geometry.html
+Lessons/staff_cross_field/Staff_Across_Field_and_Brain_Geometry.html
+Lessons/instruments/Instruments.html
+Lessons/other_tunings/Other_Tunings.html

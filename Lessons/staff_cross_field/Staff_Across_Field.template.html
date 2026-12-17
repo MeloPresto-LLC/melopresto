@@ -1,0 +1,488 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Jim Plamondon
+SPDX-License-Identifier: Apache-2.0
+Built by Lessons/staff_cross_field/build_staff_across_field.py from the Kernel's export. Do not edit the built page.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeloPresto: the staff laid across the button-field (draft)</title>
+<style>
+  :root { --page: #fbf8f1; --ink: #2b1a14; --rule: #d9cdb8; --control: #efe6d3; --bone: #F6EFE2; --bone-edge: #8f6f3e; --rosewood: #4A2220; --rosewood-edge: #2c1211; --brass: #C9A44C; --isotone: #7A1720; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: var(--ink); }
+  body { font-family: Helvetica, Arial, sans-serif; line-height: 1.4; }
+  /* The whole page stands on one screen, a phone's included: the picture takes the height the words leave it. */
+  main { max-width: 1180px; margin: 0 auto; padding: clamp(6px, 2vmin, 16px); }
+  h1 { font-size: clamp(0.95rem, 3.4vmin, 1.3rem); margin: 0 0 clamp(2px, 1vmin, 8px); }
+  p { margin: 4px 0; }
+  svg { display: block; margin: 0 auto; width: min(100%, calc((100dvh - var(--words, 300px)) * var(--aspect, 2.6))); height: auto; background: #f7f1e3; border-radius: 14px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(4px, 1vmin, 8px); margin: clamp(4px, 1.4vmin, 10px) 0; }
+  #note { min-height: 1.3em; font-size: clamp(0.68rem, 2.3vmin, 0.9rem); line-height: 1.25; color: #6b5a4c; margin: 0; }
+  button { font: inherit; color: var(--ink); background: var(--control); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 14px; min-height: 44px; cursor: pointer; }
+  button.main { font-weight: 700; }
+  #voice-retry { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  #caption { min-height: 3.2em; font-size: clamp(0.8rem, 3vmin, 1.05rem); line-height: 1.3; }
+  #naming { min-height: 2.6em; font-size: clamp(0.95rem, 4.4vmin, 1.7rem); font-weight: 700; line-height: 1.2; }
+  #naming .said { padding: 0 6px; border-radius: 6px; }
+  #naming .said.sounding { background: #9ED7FF; }
+  #naming .lead { font-size: clamp(0.75rem, 2.8vmin, 1.05rem); font-weight: 400; display: block; }
+  #joined { min-height: 13.5em; margin-top: 6px; }
+  /* On a small screen the list of the note-buttons on each isotone is left out: the picture rings them. */
+  @media (max-height: 620px), (max-width: 520px) { #joined { display: none; } button { min-height: 36px; padding: 4px 10px; } }
+  #joined table { border-collapse: collapse; }
+  #joined td { padding: 1px 14px 1px 0; vertical-align: baseline; }
+  #joined .on-staff { font-weight: 700; }
+  #joined .line { color: var(--isotone); font-weight: 700; }
+  .button { stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .cell.white .button { fill: var(--bone); stroke: var(--bone-edge); }
+  .cell.other .button { fill: var(--rosewood); stroke: var(--rosewood-edge); }
+  .cell text { font-size: 10px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+  .cell.white text { fill: #2b1a14; }
+  .cell.other text { fill: var(--bone); }
+  .cell { transition: opacity 500ms ease-out; }
+  /* The closing step: Re[Odd] fades while the staff turns back, and the tonnetz's edges join Re[Even]. */
+  .finale .cell.odd { opacity: 0.13; transition: opacity calc(6500ms * var(--stretch, 1)) ease-in-out calc(800ms * var(--stretch, 1)); }
+  #edges { opacity: 0; transition: opacity 500ms ease-out; }
+  .finale #edges { opacity: 1; transition: opacity calc(3500ms * var(--stretch, 1)) ease-in calc(4800ms * var(--stretch, 1)); }
+  .edge { stroke-width: 2; stroke-linecap: round; opacity: 0.8; }
+  #tonnetz-legend { opacity: 0; transition: opacity 500ms ease-out; }
+  .finale #tonnetz-legend { opacity: 1; transition: opacity calc(2000ms * var(--stretch, 1)) ease-in calc(5500ms * var(--stretch, 1)); }
+  .stopped .cell:not(.joined) { opacity: 0.42; }
+  /* A step is shown as it stands when the step begins: at once, with no fade under way. */
+  .instant .cell, .instant .cell.odd, .instant #edges, .instant #tonnetz-legend, .instant .centre { transition: none !important; }
+  .cell.joined .button { stroke: var(--brass); stroke-width: 3.2; }
+  .centre { fill: var(--isotone); stroke: #fff; stroke-width: 0.8; opacity: 0; transition: opacity 400ms ease-out; }
+  .cell.home .centre, .cell.joined .centre { opacity: 1; }
+  .isotone { stroke: var(--isotone); stroke-width: 1.3; }
+  .isotone.sounding { stroke-width: 3.4; }
+  .cell.sounding .button { fill: #9ED7FF; stroke: #163E54; stroke-width: 3.2; }
+  .cell.sounding text { fill: #12110c; }
+  #joined tr.sounding td { background: #f3e2b8; }
+  #joined span.sounding { background: #9ED7FF; border-radius: 4px; padding: 0 3px; }
+  .clef { fill: #f7f1e3; stroke: #25383d; }
+  .sdot { fill: #f7f1e3; stroke: #25383d; stroke-width: 1.1; }
+  .stonic { fill: none; stroke: #2f7a4a; }
+  .slabel { font-size: 9px; font-weight: 700; dominant-baseline: central; fill: #25383d; stroke: #f7f1e3; stroke-width: 2.6; paint-order: stroke; }
+  .slider-track { stroke: #647375; stroke-width: 3; stroke-linecap: round; }
+  .slider-mark { stroke: #647375; stroke-width: 2; }
+  .slider-lead { stroke: #9aa8a0; stroke-width: 1; }
+  .slider-name { font-size: 10px; font-weight: 700; dominant-baseline: central; fill: #25383d; cursor: pointer; }
+  .slider-name.stop { fill: var(--isotone); }
+  .slider-title { font-size: 12px; font-weight: 800; dominant-baseline: central; fill: #25383d; }
+  .slider-readout { font-size: 11px; font-weight: 700; dominant-baseline: central; fill: #25383d; }
+  .slider-knob { fill: var(--isotone); stroke: #fff; stroke-width: 2; }
+  .legend-text { font-size: 10px; font-weight: 700; dominant-baseline: central; fill: #25383d; }
+</style>
+</head>
+<body>
+<main>
+  <h1>MeloPresto™: the staff laid across the button-field (draft)</h1>
+  <svg id="stage" viewBox="0 0 1240 478" role="img" aria-label="A one-octave MeloPresto Staff laid across a button-field, with isotones"></svg>
+  <div class="controls">
+    <button id="play" class="main" type="button">Play</button>
+    <button id="previous" type="button">Previous</button>
+    <span id="where"></span>
+    <button id="next" type="button">Next</button>
+    <button id="replay" type="button">Start again</button>
+  </div>
+  <p id="caption"></p>
+  <p id="naming"></p>
+  <div id="joined"></div>
+  <p id="note"></p>
+  <button id="voice-retry" type="button" hidden>Play narration</button>
+</main>
+<script>
+"use strict";
+const KERNEL = __KERNEL_JSON__;
+const NS = "http://www.w3.org/2000/svg";
+const el = (name, attrs, parent) => { const node = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v); if (parent) parent.appendChild(node); return node; };
+const svg = document.getElementById("stage");
+// Everything is drawn in the units of the Kernel's button-field (pixels of its pane, Re0 at the origin), scaled once.
+const K = 1.2, ORIGIN = [800, 196];
+const world = el("g", { transform: `translate(${ORIGIN[0]}, ${ORIGIN[1]}) scale(${K})` }, svg);
+
+const cross = KERNEL.cross, cells = cross.cells, byLabel = new Map(cells.map(c => [c.label, c]));
+const tunings = [...KERNEL.staff.tunings].sort((p, q) => p.generator_cents - q.generator_cents);
+const narrow = tunings[0], wide = tunings[tunings.length - 1];
+const STOPS = __STOPS_JSON__;   // where the animation pauses, from the top of the slider down
+// MeloSinger's rendering of each note on an isotone at each stop, at the Kernel's frequency for that note in that tuning.
+const SOUND = __SOUND_JSON__;
+const NARRATION = __NARRATION_JSON__;   // the owner's recordings of the sentences, by the name the page knows each by
+const staffNotes = cross.staff_notes;           // Do-1 ... Do0, low to high
+
+// ---- The pitch of every note-button at any width of the M5 ----------------------------------------------------
+// A note's height is linear in the width of the M5, so between the Kernel's two outermost tunings it is found by
+// interpolation; the build has checked that this gives the Kernel's own height at each of its other tunings.
+const share = g => (g - narrow.generator_cents) / (wide.generator_cents - narrow.generator_cents);
+const centsAt = (label, g) => narrow.cross_cents[label] + share(g) * (wide.cross_cents[label] - narrow.cross_cents[label]);
+// On the button-field, pitch is one affine function of place: cents = a*x + b*y + c. A least-squares fit over the
+// Kernel's note-button centres gives it for a tuning (the residual, checked by the build, is the rounding of the centres).
+function fit(centsOf) {
+  let sxx = 0, sxy = 0, sx = 0, syy = 0, sy = 0, n = 0, sxp = 0, syp = 0, sp = 0;
+  for (const c of cells) { const p = centsOf(c.label), x = c.cx, y = c.cy; sxx += x * x; sxy += x * y; sx += x; syy += y * y; sy += y; n += 1; sxp += x * p; syp += y * p; sp += p; }
+  const m = [[sxx, sxy, sx, sxp], [sxy, syy, sy, syp], [sx, sy, n, sp]];
+  for (let i = 0; i < 3; i++) { const pivot = m[i][i]; for (let j = i; j < 4; j++) m[i][j] /= pivot; for (let r = 0; r < 3; r++) if (r !== i) { const f = m[r][i]; for (let j = i; j < 4; j++) m[r][j] -= f * m[i][j]; } }
+  return { a: m[0][3], b: m[1][3], c: m[2][3] };
+}
+const fitNarrow = fit(label => narrow.cross_cents[label]), fitWide = fit(label => wide.cross_cents[label]);
+const planeAt = g => { const t = share(g), mix = k => fitNarrow[k] + t * (fitWide[k] - fitNarrow[k]); return { a: mix("a"), b: mix("b"), c: mix("c") }; };
+
+// ---- The button-field -------------------------------------------------------------------------------------------
+const gField = el("g", { id: "field" }, world), gEdges = el("g", { id: "edges" }, world), gLines = el("g", { id: "isotones" }, world), gCentres = el("g", { id: "centres" }, world), gStaff = el("g", { id: "staff" }, world), gSlider = el("g", { id: "slider" }, world);
+const cellNodes = new Map();
+for (const c of cells) {
+  const g = el("g", { class: `cell ${c.white ? "white" : "other"} ${c.even ? "even" : "odd"}${staffNotes.includes(c.label) ? " home" : ""}`, "data-note": c.label }, gField);
+  el("path", { class: "button", d: "M" + c.vertices.map(v => v.join(",")).join("L") + "Z" }, g);
+  el("text", { x: c.cx, y: c.cy - 9 }, g).textContent = c.label;
+  const dot = el("circle", { class: "centre", cx: c.cx, cy: c.cy, r: 2.6 }, g);
+  cellNodes.set(c.label, g);
+}
+// The tonnetz: the Kernel's edges between Re[Even] note-buttons one M5, one M3 or one m3 apart, in the colors of the tonnetz lesson.
+const EDGE_COLOUR = { M5: "#c62a26", M3: "#2456c0", m3: "#21823f" };
+for (const edge of cross.edges) {
+  const a = byLabel.get(edge.from), b = byLabel.get(edge.to);
+  el("line", { class: "edge", "data-interval": edge.interval, "data-from": edge.from, "data-to": edge.to, x1: a.cx, y1: a.cy, x2: b.cx, y2: b.cy, stroke: EDGE_COLOUR[edge.interval] }, gEdges);
+}
+const xs = cells.flatMap(c => c.vertices.map(v => v[0])), ys = cells.flatMap(c => c.vertices.map(v => v[1]));
+const FIELD = { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+
+// ---- The staff: one octave, Do-bounded, laid across the field ---------------------------------------------------
+const G = KERNEL.staff.glyphs, glyph = Object.fromEntries(G.glyphs.map(g => [g.slug, g])), pathOf = g => /(?:^|\s)d="([^"]*)"/.exec(g.markup)[1];
+const STAFF_X = FIELD.left - 128, DOT_GAP = 20, NAME_GAP = 34, NAME_STEP = 30, NAME_ROOM = 10;
+const clefNode = el("path", { class: "clef", d: pathOf(glyph["crescent-clef"]), "stroke-width": glyph["crescent-clef"].stroke_width }, gStaff);
+const isotoneNodes = new Map(), dotNodes = new Map(), nameNodes = new Map(), tonicNodes = [];
+for (const label of staffNotes) {
+  isotoneNodes.set(label, el("line", { class: "isotone", "data-note": label }, gLines));
+  dotNodes.set(label, el("ellipse", { class: "sdot", "data-note": label }, gStaff));
+  nameNodes.set(label, el("text", { class: "slabel", "data-note": label }, gStaff));
+  nameNodes.get(label).textContent = label;
+}
+for (const label of staffNotes.filter(l => byLabel.get(l).name === "Do")) tonicNodes.push([label, el("path", { class: "stonic", d: pathOf(glyph["tonic-indicator"]), "stroke-width": glyph["tonic-indicator"].stroke_width, "data-note": label }, gStaff)]);
+el("line", { class: "isotone", x1: FIELD.left - 190, y1: FIELD.top + 4, x2: FIELD.left - 168, y2: FIELD.top + 4 }, gStaff);
+el("text", { class: "legend-text", x: FIELD.left - 162, y: FIELD.top + 4 }, gStaff).textContent = "isotones";
+const gLegend = el("g", { id: "tonnetz-legend" }, gStaff);
+el("text", { class: "legend-text", x: FIELD.left - 190, y: FIELD.top + 20 }, gLegend).textContent = "tonnetz:";
+Object.keys(EDGE_COLOUR).forEach((name, i) => {
+  el("line", { class: "edge", x1: FIELD.left - 142 + i * 38, y1: FIELD.top + 20, x2: FIELD.left - 128 + i * 38, y2: FIELD.top + 20, stroke: EDGE_COLOUR[name] }, gLegend);
+  el("text", { class: "legend-text", x: FIELD.left - 125 + i * 38, y: FIELD.top + 20 }, gLegend).textContent = name;
+});
+
+// ---- The tuning slider ------------------------------------------------------------------------------------------
+const SLIDER_X = FIELD.left - 300, sliderTop = FIELD.top + 26, sliderBottom = FIELD.bottom - 30;
+const sy = g => sliderBottom - share(g) * (sliderBottom - sliderTop);
+el("line", { class: "slider-track", x1: SLIDER_X, y1: sliderTop, x2: SLIDER_X, y2: sliderBottom }, gSlider);
+el("text", { class: "slider-title", x: SLIDER_X - 10, y: FIELD.top + 4 }, gSlider).textContent = "Tuning";
+const readout = el("text", { class: "slider-readout", x: SLIDER_X - 10, y: FIELD.bottom - 6 }, gSlider);
+let lastY = Infinity;
+for (const tuning of tunings) {
+  const at = sy(tuning.generator_cents), labelY = Math.min(at, lastY - 12);
+  lastY = labelY;
+  el("line", { class: "slider-mark", "data-tuning": tuning.name, x1: SLIDER_X - 6, y1: at, x2: SLIDER_X + 6, y2: at }, gSlider);
+  if (Math.abs(labelY - at) > 0.5) el("line", { class: "slider-lead", x1: SLIDER_X + 6, y1: at, x2: SLIDER_X + 12, y2: labelY }, gSlider);
+  const name = el("text", { class: "slider-name" + (STOPS.includes(tuning.name) ? " stop" : ""), "data-tuning": tuning.name, x: SLIDER_X + 14, y: labelY }, gSlider);
+  name.textContent = tuning.name;
+  name.addEventListener("click", () => goTo(tuning));
+}
+const knob = el("circle", { class: "slider-knob", cx: SLIDER_X, cy: 0, r: 7 }, gSlider);
+
+// ---- The isotones of one of the Kernel's tunings: which notes of the staff each belongs to, and which note-buttons it passes through
+function isotonesOf(tuning) {
+  const groups = [];
+  for (const label of [...staffNotes].reverse()) { const p = tuning.cross_cents[label], group = groups.find(gr => sameCents(gr.cents, p)); if (group) group.notes.unshift(label); else groups.push({ cents: p, notes: [label] }); }
+  for (const group of groups) group.through = cells.filter(c => sameCents(tuning.cross_cents[c.label], group.cents)).sort((p, q) => p.nGen - q.nGen).map(c => c.label);
+  return groups;   // from the top isotone down
+}
+
+// ---- Drawing one tuning -----------------------------------------------------------------------------------------
+// quiet: the note-buttons are not ringed. The page shows the start of the turn back so, before the tonnetz appears.
+let now = wide.generator_cents, finale = false, quiet = false;
+function setFinale(on) { finale = on; svg.classList.toggle("finale", on); }
+const exact = g => tunings.find(t => Math.abs(t.generator_cents - g) < 1e-9) || null;
+const sameCents = (p, q) => Math.abs(p - q) < 1e-6;
+function draw(g) {
+  now = g;
+  const { a, b, c } = planeAt(g), grad = Math.hypot(a, b);
+  // u runs along an isotone, to the right; d runs down the staff, across the isotones.
+  const u = [-b / grad, a / grad], d = [-a / grad, -b / grad];
+  const tuning = exact(g), cents = label => tuning ? tuning.cross_cents[label] : centsAt(label, g);
+  // The staff's axis crosses the isotones at STAFF_X, where the pitch midway between its two Do lies.
+  const low = cents(staffNotes[0]), high = cents(staffNotes[staffNotes.length - 1]), mid = (low + high) / 2;
+  const P = [STAFF_X, (mid - c - a * STAFF_X) / b];
+  const onAxis = p => [P[0] - d[0] * (p - mid) / grad, P[1] - d[1] * (p - mid) / grad];
+  const angle = Math.atan2(u[1], u[0]) * 180 / Math.PI;
+  for (const label of staffNotes) {
+    const home = byLabel.get(label), q = onAxis(cents(label));
+    // An isotone passes through the centre of its own note-button, along u; it is drawn from the staff to the field's far side.
+    const from = (q[0] - home.cx) / u[0], to = (FIELD.right + 14 - home.cx) / u[0], line = isotoneNodes.get(label);
+    line.setAttribute("x1", (home.cx + from * u[0]).toFixed(3)); line.setAttribute("y1", (home.cy + from * u[1]).toFixed(3));
+    line.setAttribute("x2", (home.cx + to * u[0]).toFixed(3)); line.setAttribute("y2", (home.cy + to * u[1]).toFixed(3));
+    const dotH = G.dot_height_cents / grad, dot = dotNodes.get(label), at = [q[0] + u[0] * DOT_GAP, q[1] + u[1] * DOT_GAP];
+    dot.setAttribute("cx", at[0].toFixed(3)); dot.setAttribute("cy", at[1].toFixed(3)); dot.setAttribute("rx", (dotH * 0.68).toFixed(3)); dot.setAttribute("ry", (dotH / 2).toFixed(3));
+    dot.setAttribute("transform", `rotate(${angle.toFixed(4)} ${at[0].toFixed(3)} ${at[1].toFixed(3)})`);
+  }
+  // Notes that share a pitch share a scale dot: one name is written for them.
+  const groups = [];
+  for (const label of [...staffNotes].reverse()) { const p = cents(label), group = groups.find(gr => sameCents(gr.cents, p)); if (group) group.notes.push(label); else groups.push({ cents: p, notes: [label] }); }
+  for (const group of groups) group.notes.forEach((label, i) => { const node = nameNodes.get(label); node.textContent = i === 0 ? [...group.notes].reverse().join("/") : ""; });
+  // The names stand beside their scale dots, along the isotones. Where two scale dots are too close for two names
+  // in one column, the upper name stands further along its isotone.
+  let column = 0, below = -Infinity;
+  for (const group of [...groups].reverse()) {
+    column = (group.cents - below) * 1 / grad < NAME_ROOM && column === 0 ? 1 : 0;
+    if (column === 0) below = group.cents;
+    const q = onAxis(group.cents), along = NAME_GAP + column * NAME_STEP, node = nameNodes.get(group.notes[0]);
+    node.setAttribute("x", (q[0] + u[0] * along).toFixed(3)); node.setAttribute("y", (q[1] + u[1] * along).toFixed(3));
+    node.dataset.column = column;
+  }
+  // The crescent clef: its upper tip on the upper Do's isotone, its lower tip on the lower Do's.
+  const clef = glyph["crescent-clef"], s = (clef.staff_height_cents / grad) / clef.design_height, top = onAxis(high);
+  clefNode.setAttribute("transform", `matrix(${(u[0] * s).toFixed(6)}, ${(u[1] * s).toFixed(6)}, ${(d[0] * s).toFixed(6)}, ${(d[1] * s).toFixed(6)}, ${(top[0] - s * (u[0] * clef.anchor_x + d[0] * clef.anchor_y)).toFixed(4)}, ${(top[1] - s * (u[1] * clef.anchor_x + d[1] * clef.anchor_y)).toFixed(4)})`);
+  const ring = glyph["tonic-indicator"], rs = (ring.staff_height_cents / grad) / ring.design_height;
+  for (const [label, node] of tonicNodes) {
+    const q = onAxis(cents(label)), at = [q[0] + u[0] * DOT_GAP, q[1] + u[1] * DOT_GAP];
+    node.setAttribute("transform", `matrix(${(u[0] * rs).toFixed(6)}, ${(u[1] * rs).toFixed(6)}, ${(d[0] * rs).toFixed(6)}, ${(d[1] * rs).toFixed(6)}, ${(at[0] - rs * (u[0] * ring.anchor_x + d[0] * ring.anchor_y)).toFixed(4)}, ${(at[1] - rs * (u[1] * ring.anchor_x + d[1] * ring.anchor_y)).toFixed(4)})`);
+  }
+  knob.setAttribute("cy", sy(g).toFixed(3));
+  readout.textContent = `M5 = ${g.toFixed(1)} cents`;
+  // At one of the Kernel's tunings, the note-buttons each isotone passes through are marked and listed.
+  const joinedLabels = new Set();
+  const marking = !!tuning && !finale && !quiet;   // in the closing steps the picture is the tonnetz, and no note-button is ringed
+  if (marking) for (const group of groups) for (const c of cells) if (sameCents(tuning.cross_cents[c.label], group.cents)) joinedLabels.add(c.label);
+  for (const [label, node] of cellNodes) node.classList.toggle("joined", joinedLabels.has(label));
+  svg.classList.toggle("stopped", marking);
+  svg.dataset.tuning = tuning ? tuning.name : "";
+  svg.dataset.cents = String(g);
+  const panel = document.getElementById("joined");
+  if (!marking) { panel.innerHTML = ""; return; }
+  const rows = isotonesOf(tuning).map(group => `<tr data-notes="${group.notes.join(" ")}"><td class="line">isotone of ${group.notes.join(" and ")}</td><td>` + group.through.map(label => `<span class="${staffNotes.includes(label) ? "on-staff" : ""}" data-note="${label}">${label}</span>`).join(" = ") + "</td></tr>");
+  panel.innerHTML = `<p><strong>${tuning.name}</strong>: the note-buttons each isotone passes through, from the top isotone down. All the notes on one isotone sound one pitch.</p><table>${rows.join("")}</table>`;
+}
+
+// ---- The animation: from the top of the slider down, pausing at each stop ------------------------------------------
+// At a stop the page names and plays the notes that sound the pitch of the staff's upper Do: one at a time, from
+// flatward to sharpward, each note-button is pressed, its name is written, and MeloSinger sings it.
+const NAMED = staffNotes[staffNotes.length - 1];
+// Every sentence is from captions.txt, by way of the builder.
+const CAPTIONS = __CAPTIONS_JSON__;
+const HOME_TUNING = "12-edo";
+const SLIDE_MS = 9000, SETTLE_MS = 1300, NOTE_MS = 1250, AFTER_MS = 2600;
+let run = 0, frame = null, timer = null, playing = false;
+const HEARD = [];
+// Every sound, the sung notes and the sentences, is decoded when the page opens, so the sound starts the moment Play
+// is pressed. Each sound's start and end, and each step's start, are written in LOG for the check.
+const LOG = [], clock = () => performance.now() / 1000, TAIL_MS = 600, SPOKEN = NARRATION.seconds || {};
+const track = (a, name) => { a.addEventListener("playing", () => LOG.push({ what: "start", name, at: clock() })); for (const e of ["ended", "pause"]) a.addEventListener(e, () => LOG.push({ what: "end", name, how: e, at: clock() })); };
+const SUNG = {}, VOICE = {};
+for (const [tuning, notes] of Object.entries(SOUND)) for (const [label, clip] of Object.entries(notes)) { const a = new Audio(clip.audio); a.preload = "auto"; a.load(); SUNG[tuning + " " + label] = a; track(a, `sung:${tuning}:${label}`); }
+for (const [name, src] of Object.entries(NARRATION.voice || {})) { const a = new Audio(src); a.preload = "auto"; a.load(); VOICE[name] = a; track(a, "voice:" + name); }
+const narrated = () => Object.keys(VOICE).length > 0;
+let speaking = null;
+let cancelSentence = null;
+function hush() { if (cancelSentence) cancelSentence(); for (const a of [...Object.values(VOICE), ...Object.values(SUNG)]) if (!a.paused) a.pause(); speaking = null; }
+// Each step's entry holds the tuning and the caption the picture shows as it begins, for the check.
+const step = (name, label) => LOG.push({ what: "step", index: stage, say: name && VOICE[name] ? name : null, label, tuning: svg.dataset.tuning, caption: document.getElementById("caption").textContent, at: clock() });
+// Say one sentence; resolves once it has been said to its end (true), or when the play was stopped (false).
+function say(name, token) {
+  return new Promise(resolve => {
+    const a = VOICE[name]; if (!a || token !== run || !narrated()) { resolve(token === run); return; }
+    if (speaking && !speaking.paused) speaking.pause();
+    speaking = a; a.currentTime = 0;
+    const retry = document.getElementById("voice-retry");
+    const finish = ok => {
+      a.removeEventListener("ended", ended);
+      retry.removeEventListener("click", start);
+      retry.hidden = true;
+      cancelSentence = null;
+      resolve(ok);
+    };
+    const ended = () => finish(token === run);
+    const start = () => {
+      retry.hidden = true;
+      a.play().catch(() => {
+        if (token !== run || speaking !== a) return;
+        retry.hidden = false;
+        retry.focus();
+      });
+    };
+    cancelSentence = () => finish(false);
+    a.addEventListener("ended", ended);
+    retry.addEventListener("click", start);
+    start();
+  });
+}
+const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const caption = text => { document.getElementById("caption").textContent = text; };
+const widthOf = name => tunings.find(t => t.name === name).generator_cents;
+// Each action takes a new number; what an earlier action scheduled then does nothing more.
+const wait = (ms, token) => new Promise(resolve => { timer = setTimeout(() => resolve(token === run), ms); });
+function clearSounding() { for (const node of document.querySelectorAll(".sounding")) node.classList.remove("sounding"); }
+const naming = html => { document.getElementById("naming").innerHTML = html; };
+function stop() { run += 1; playing = false; quiet = false; setFinale(false); hush(); if (frame) cancelAnimationFrame(frame); if (timer) clearTimeout(timer); frame = timer = null; clearSounding(); document.getElementById("play").textContent = "Play"; }
+function glide(to, ms, token, words = {}) {
+  return new Promise(resolve => {
+    const from = now, start = performance.now(), arrive = () => { draw(to); caption(words.arrived || CAPTIONS[(exact(to) || {}).name] || ""); if (words.onArrive) words.onArrive(); resolve(token === run); };
+    if (Math.abs(to - from) < 1e-9 || ms <= 0) { arrive(); return; }
+    caption("moving" in words ? words.moving : CAPTIONS.moving);
+    const step = time => {
+      if (token !== run) { resolve(false); return; }
+      const t = Math.min(1, (time - start) / ms);
+      if (t < 1) { draw(from + (to - from) * ease(t)); frame = requestAnimationFrame(step); return; }
+      frame = null; arrive();
+    };
+    frame = requestAnimationFrame(step);
+  });
+}
+function sing(tuning, label) {
+  const clip = (SOUND[tuning.name] || {})[label], audible = !!clip;
+  HEARD.push({ tuning: tuning.name, note: label, hz: clip ? clip.hz : null, at: performance.now(), audible });
+  if (audible) { const a = SUNG[tuning.name + " " + label]; a.currentTime = 0; a.play().catch(() => {}); }
+}
+async function showAndPlay(tuning, token) {
+  const group = isotonesOf(tuning).find(gr => gr.notes.includes(NAMED));
+  const row = document.querySelector(`#joined tr[data-notes="${group.notes.join(" ")}"]`);
+  for (const note of group.notes) isotoneNodes.get(note).classList.add("sounding");
+  if (row) row.classList.add("sounding");
+  const lead = `<span class="lead">In ${tuning.name}, the notes that sound the pitch of ${NAMED}, from flatward to sharpward:</span>`, said = [];
+  naming(lead);
+  for (const label of group.through) {
+    const span = row ? row.querySelector(`span[data-note="${label}"]`) : null;
+    said.push(label);
+    naming(lead + said.map((name, i) => `<span class="said${i === said.length - 1 ? " sounding" : ""}" data-note="${name}">${name}</span>`).join(" = "));
+    cellNodes.get(label).classList.add("sounding"); if (span) span.classList.add("sounding");
+    sing(tuning, label);
+    const going = await wait(NOTE_MS, token);
+    cellNodes.get(label).classList.remove("sounding"); if (span) span.classList.remove("sounding");
+    if (!going) return false;
+  }
+  naming(lead + said.map(name => `<span class="said" data-note="${name}">${name}</span>`).join(" = "));
+  return true;
+}
+
+// ---- The steps: one for each narrated sentence, in order ----------------------------------------------------------
+// A step runs from its sentence's start to the next sentence's start, and holds everything in that span: the notes
+// named and sung, and the glides. `at` is the tuning the picture shows when the step begins; `quiet`, that no
+// note-button is ringed (the turn back has begun); `finale`, that Re[Odd] has faded and the tonnetz has appeared.
+const STEPS = [
+  { say: STOPS[0], at: STOPS[0] },
+  { say: "moving", at: STOPS[0] },
+  { say: STOPS[1], at: STOPS[1] },
+  { say: STOPS[2], at: STOPS[2] },
+  { say: "back", at: STOPS[2], quiet: true },
+  { say: "three", at: HOME_TUNING, finale: true },
+];
+let stage = 0, finished = false;
+// Change the picture at once, with no fade under way, as the step stands when it begins.
+const instantly = work => { svg.classList.add("instant"); work(); void svg.getBoundingClientRect(); for (const node of svg.querySelectorAll(".cell, #edges, #tonnetz-legend")) void getComputedStyle(node).opacity; svg.classList.remove("instant"); };
+function counter() {
+  document.getElementById("where").textContent = `Step ${stage + 1} of ${STEPS.length}`;
+  document.getElementById("previous").disabled = stage === 0; document.getElementById("next").disabled = stage === STEPS.length - 1;
+}
+// Show one step as it stands when it begins in a full play-through. The caller has stopped the play.
+function show(index) {
+  stage = index; finished = false;
+  const s = STEPS[index];
+  instantly(() => { setFinale(!!s.finale); quiet = !!s.quiet; naming(""); clearSounding(); draw(widthOf(s.at)); caption(CAPTIONS[s.say]); });
+  counter();
+}
+// At a stop: its sentence, then the notes on the isotone of the staff's upper Do, named and sung one at a time.
+async function atStop(name, token, voiced) {
+  const tuning = tunings.find(t => t.name === name);
+  step(name, `${name}: the sentence`);
+  if (voiced) { if (!(await say(name, token)) || !(await wait(TAIL_MS, token))) return false; }
+  else if (!(await wait(SETTLE_MS, token))) return false;
+  step(null, `${name}: the notes on ${NAMED}'s isotone, named and sung`);
+  if (!(await showAndPlay(tuning, token))) return false;
+  return wait(voiced ? TAIL_MS : AFTER_MS, token);
+}
+// With narration, each stop's sentence is said first and then its notes are named and sung; the glide from the top
+// lasts as long as its sentence; the turn back and the tonnetz's appearance stretch to theirs. Without its recordings (a
+// draft) the page runs on reading time.
+const RUN = [
+  (token, voiced) => atStop(STOPS[0], token, voiced),
+  async (token, voiced, lasting) => {
+    naming(""); clearSounding(); caption(CAPTIONS.moving);
+    step(voiced ? "moving" : null, `the glide to ${STOPS[1]}` + (voiced ? ": moving" : ""));
+    const spoken = voiced ? say("moving", token) : Promise.resolve(true);
+    if (!(await glide(widthOf(STOPS[1]), voiced ? lasting("moving", SLIDE_MS) : SLIDE_MS, token))) return false;
+    return spoken;
+  },
+  // The glide on to the bottom shows the M5's sentence again, so the voice says it again, and the glide lasts as long.
+  async (token, voiced, lasting) => {
+    if (!(await atStop(STOPS[1], token, voiced))) return false;
+    naming(""); clearSounding(); caption(CAPTIONS.moving);
+    step(voiced ? "moving" : null, `the glide to ${STOPS[2]}` + (voiced ? ": moving" : ""));
+    const spoken = voiced ? say("moving", token) : Promise.resolve(true);
+    if (!(await glide(widthOf(STOPS[2]), voiced ? lasting("moving", SLIDE_MS) : SLIDE_MS, token))) return false;
+    return spoken;
+  },
+  (token, voiced) => atStop(STOPS[2], token, voiced),
+  // The turn back to 12-edo while Re[Odd] fades and the tonnetz's edges appear.
+  async (token, voiced, lasting) => {
+    const back = lasting("back", SLIDE_MS);
+    document.documentElement.style.setProperty("--stretch", (back / SLIDE_MS).toFixed(4));
+    naming(""); clearSounding(); setFinale(true); draw(now); caption(CAPTIONS.back);
+    step("back", "the turn back to 12-edo, and the tonnetz");
+    const spoken = say("back", token);
+    if (!(await glide(widthOf(HOME_TUNING), back, token, { moving: CAPTIONS.back, arrived: CAPTIONS.back }))) return false;
+    // The tonnetz has finished appearing (its edges by 8.3 s of the 9 s turn, stretched alike) before the last sentence.
+    return spoken;
+  },
+  async (token, voiced) => {
+    caption(CAPTIONS.three); step("three", "the three user interfaces");
+    if (voiced) { if (!(await say("three", token)) || !(await wait(TAIL_MS, token))) return false; }
+    return token === run;
+  },
+];
+// Play goes on from the step shown, from its start; once the play-through has ended, it starts again at step 1.
+async function play() {
+  const from = finished ? 0 : stage;
+  stop(); show(from);
+  const token = ++run, voiced = narrated();
+  playing = true; document.getElementById("play").textContent = "Pause";
+  const lasting = (name, ms) => voiced && SPOKEN[name] ? Math.max(ms, SPOKEN[name] * 1000 + TAIL_MS) : ms;
+  for (let index = from; index < STEPS.length; index++) {
+    stage = index; counter();
+    if (!(await RUN[index](token, voiced, lasting))) return;
+  }
+  playing = false; finished = true; LOG.push({ what: "finished", at: clock() }); document.getElementById("play").textContent = "Play";
+}
+// Previous, Next and Start again stop every sound and show their step, paused.
+const go = to => { stop(); show(Math.max(0, Math.min(STEPS.length - 1, to))); };
+document.getElementById("play").addEventListener("click", () => { if (playing) stop(); else play(); });
+document.getElementById("previous").addEventListener("click", () => go(stage - 1));
+document.getElementById("next").addEventListener("click", () => go(stage + 1));
+document.getElementById("replay").addEventListener("click", () => go(0));
+// A click on a tuning's name slides to it; at a stop, the page then shows and plays. The slide is too short for a
+// sentence, and may widen the M5, so no sentence is shown while it slides.
+async function goTo(tuning) {
+  stop(); naming("");
+  const token = ++run;
+  if (!(await glide(tuning.generator_cents, 1200, token, { moving: "" }))) return;
+  if (SOUND[tuning.name] && (await wait(SETTLE_MS, token))) await showAndPlay(tuning, token);
+}
+document.getElementById("note").textContent = Object.keys(VOICE).length ? NARRATION.credit : "";
+// The picture is as wide as the screen, or as tall as the words leave room for, whichever is smaller.
+const VIEW = svg.viewBox.baseVal, main = document.querySelector("main");
+// The room the words take is a whole number of pixels, and it changes only when the words take more room, or more
+// than a pixel less: a fraction carried over from the picture's own height would shrink the picture a little at
+// every frame of a glide, and the controls would creep up the screen.
+let wordsRoom = null;
+const fitPage = () => {
+  document.documentElement.style.setProperty("--aspect", (VIEW.width / VIEW.height).toFixed(4));
+  const words = Math.ceil(main.getBoundingClientRect().height - svg.getBoundingClientRect().height) + 2;
+  if (wordsRoom === null || words > wordsRoom || words < wordsRoom - 1) { wordsRoom = words; document.documentElement.style.setProperty("--words", words + "px"); }
+};
+new MutationObserver(fitPage).observe(main, { childList: true, subtree: true, characterData: true });
+show(0);
+fitPage(); addEventListener("resize", fitPage);
+// For the check: set any width of the M5, and read what is drawn.
+const signature = () => [svg.dataset.cents, document.getElementById("caption").textContent, document.getElementById("naming").innerHTML, svg.classList.contains("finale"), getComputedStyle(document.getElementById("edges")).opacity, getComputedStyle(document.querySelector(".cell.odd")).opacity].join("|");
+const sounding = () => Object.entries({ ...Object.fromEntries(Object.entries(VOICE).map(([k, a]) => ["voice:" + k, a])), ...Object.fromEntries(Object.entries(SUNG).map(([k, a]) => ["sung:" + k, a])) }).filter(([, a]) => !a.paused && !a.ended).map(([k]) => k);
+window.STAFF_ACROSS = { signature, sounding, log: LOG, state: () => ({ playing, stage }), steps: STEPS.map(s => ({ ...s })), show: index => { stop(); show(index); }, voice: VOICE, narration: NARRATION.seconds, set: g => { stop(); draw(g); }, tunings, stops: STOPS, staffNotes, plane: planeAt, cells, K, heard: HEARD, sound: SOUND, isotonesOf, named: NAMED, edges: cross.edges, home: HOME_TUNING };
+</script>
+</body>
+</html>

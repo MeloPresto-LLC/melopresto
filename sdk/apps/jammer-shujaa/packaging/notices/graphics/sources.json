@@ -1,0 +1,136 @@
+{
+  "skiko": "0.8.18",
+  "skia": "m126-6bfb13368b",
+  "files": [
+    {
+      "file": "brotli-LICENSE.txt",
+      "url": "https://skia.googlesource.com/external/github.com/google/brotli.git/+/6d03dfbedda1615c4cba1211f8d81735575209c8/LICENSE?format=TEXT",
+      "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94"
+    },
+    {
+      "file": "dng_sdk-LICENSE.txt",
+      "url": "https://android.googlesource.com/platform/external/dng_sdk.git/+/c8d0c9b1d16bfda56f15165d39e0ffa360a11123/LICENSE?format=TEXT",
+      "sha256": "012e875468ac2f9a2070ee25a950588afa2735b4b2d961f491e3d72c8f572306"
+    },
+    {
+      "file": "dng_sdk-LICENSE.source_code.txt",
+      "url": "https://android.googlesource.com/platform/external/dng_sdk.git/+/c8d0c9b1d16bfda56f15165d39e0ffa360a11123/LICENSE.source_code?format=TEXT",
+      "sha256": "0c993758dd78dbb15ce6aae8aee79639b428d8ebeca6d416019939dc90fdc08f"
+    },
+    {
+      "file": "dng_sdk-LICENSE.technology.txt",
+      "url": "https://android.googlesource.com/platform/external/dng_sdk.git/+/c8d0c9b1d16bfda56f15165d39e0ffa360a11123/LICENSE.technology?format=TEXT",
+      "sha256": "4731d85e841e1d8b5dbf7e0ba07e0b524c012f9371db3508551f996cb40c8fe6"
+    },
+    {
+      "file": "dng_sdk-NOTICE.txt",
+      "url": "https://android.googlesource.com/platform/external/dng_sdk.git/+/c8d0c9b1d16bfda56f15165d39e0ffa360a11123/NOTICE?format=TEXT",
+      "sha256": "b60660d2a5a3ee1a49366400e7e9b01c1872356d6f08942f095d356a44deb5f6"
+    },
+    {
+      "file": "expat-COPYING.txt",
+      "url": "https://chromium.googlesource.com/external/github.com/libexpat/libexpat.git/+/441f98d02deafd9b090aea568282b28f66a50e36/COPYING?format=TEXT",
+      "sha256": "122f2c27000472a201d337b9b31f7eb2b52d091b02857061a8880371612d9534"
+    },
+    {
+      "file": "freetype-LICENSE.TXT.txt",
+      "url": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git/+/a46424228f0998a72c715f32e18dca8a7a764c1f/LICENSE.TXT?format=TEXT",
+      "sha256": "2e3bbb7d7c5c396368dd0853a790ec29ce5b8647163dde42a0493fb0d6556b2b"
+    },
+    {
+      "file": "freetype-FTL.TXT.txt",
+      "url": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git/+/a46424228f0998a72c715f32e18dca8a7a764c1f/docs/FTL.TXT?format=TEXT",
+      "sha256": "08c135755dd589039470f1fdbb400daaabaaa50d0b366d19cebff4d22986baa1"
+    },
+    {
+      "file": "freetype-GPLv2.TXT.txt",
+      "url": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git/+/a46424228f0998a72c715f32e18dca8a7a764c1f/docs/GPLv2.TXT?format=TEXT",
+      "sha256": "c4120c6752c910c299e3bd9cb3a46ff262c268303ca2069b61f92f10a5656c18"
+    },
+    {
+      "file": "harfbuzz-COPYING.txt",
+      "url": "https://chromium.googlesource.com/external/github.com/harfbuzz/harfbuzz.git/+/b74a7ecc93e283d059df51ee4f46961a782bcdb8/COPYING?format=TEXT",
+      "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64"
+    },
+    {
+      "file": "icu-LICENSE.txt",
+      "url": "https://chromium.googlesource.com/chromium/deps/icu.git/+/364118a1d9da24bb5b770ac3d762ac144d6da5a4/LICENSE?format=TEXT",
+      "sha256": "17510cf7a58b4879b887ec05a45d72cf1b73544dd9ec7e72f20110ed104229ee"
+    },
+    {
+      "file": "icu-license.html.txt",
+      "url": "https://chromium.googlesource.com/chromium/deps/icu.git/+/364118a1d9da24bb5b770ac3d762ac144d6da5a4/license.html?format=TEXT",
+      "sha256": "c62d7697c03979f5056d28b338fafc7a1152820f7b379adf4a9d88cd37160f96"
+    },
+    {
+      "file": "libavif-LICENSE.txt",
+      "url": "https://skia.googlesource.com/external/github.com/AOMediaCodec/libavif.git/+/55aab4ac0607ab651055d354d64c4615cf3d8000/LICENSE?format=TEXT",
+      "sha256": "cb93d895444b7b8531749445696c2a184b6937b26371a5925ca392a0c5b2f4df"
+    },
+    {
+      "file": "libgav1-LICENSE.txt",
+      "url": "https://chromium.googlesource.com/codecs/libgav1.git/+/5cf722e659014ebaf2f573a6dd935116d36eadf1/LICENSE?format=TEXT",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "file": "libjpeg-turbo-LICENSE.md.txt",
+      "url": "https://chromium.googlesource.com/chromium/deps/libjpeg_turbo.git/+/ed683925e4897a84b3bffc5c1414c85b97a129a3/LICENSE.md?format=TEXT",
+      "sha256": "ee1eaf194d5924b6360af8a6ba6a4e1554037091f7505943300cdeec65f1aebb"
+    },
+    {
+      "file": "libjpeg-turbo-README.ijg.txt",
+      "url": "https://chromium.googlesource.com/chromium/deps/libjpeg_turbo.git/+/ed683925e4897a84b3bffc5c1414c85b97a129a3/README.ijg?format=TEXT",
+      "sha256": "4b7b9f8c03bb8d60270dfd12684e70ab21e4abfd27e73905cd1a7c4cae6f5cdb"
+    },
+    {
+      "file": "libpng-LICENSE.txt",
+      "url": "https://skia.googlesource.com/third_party/libpng.git/+/ed217e3e601d8e462f7fd1e04bed43ac42212429/LICENSE?format=TEXT",
+      "sha256": "7317e078e2d3b5d7ba5a6159e650945153262b44b76f6700f8e9edb261c5143e"
+    },
+    {
+      "file": "libwebp-COPYING.txt",
+      "url": "https://chromium.googlesource.com/webm/libwebp.git/+/845d5476a866141ba35ac133f856fa62f0b7445f/COPYING?format=TEXT",
+      "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf"
+    },
+    {
+      "file": "libyuv-LICENSE.txt",
+      "url": "https://chromium.googlesource.com/libyuv/libyuv.git/+/d248929c059ff7629a85333699717d7a677d8d96/LICENSE?format=TEXT",
+      "sha256": "2b2cc1180c7e6988328ad2033b04b80117419db9c4c584918bbb3cfec7e9364f"
+    },
+    {
+      "file": "piex-LICENSE.txt",
+      "url": "https://android.googlesource.com/platform/external/piex.git/+/bb217acdca1cc0c16b704669dd6f91a1b509c406/LICENSE?format=TEXT",
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+    },
+    {
+      "file": "piex-MODULE_LICENSE_APACHE2.txt",
+      "url": "https://android.googlesource.com/platform/external/piex.git/+/bb217acdca1cc0c16b704669dd6f91a1b509c406/MODULE_LICENSE_APACHE2?format=TEXT",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "piex-NOTICE.txt",
+      "url": "https://android.googlesource.com/platform/external/piex.git/+/bb217acdca1cc0c16b704669dd6f91a1b509c406/NOTICE?format=TEXT",
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+    },
+    {
+      "file": "wuffs-LICENSE.txt",
+      "url": "https://skia.googlesource.com/external/github.com/google/wuffs-mirror-release-c.git/+/e3f919ccfe3ef542cfc983a82146070258fb57f8/LICENSE?format=TEXT",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "file": "zlib-LICENSE.txt",
+      "url": "https://chromium.googlesource.com/chromium/src/third_party/zlib/+/646b7f569718921d7d4b5b8e22572ff6c76f2596/LICENSE?format=TEXT",
+      "sha256": "e1cfcc55c325b3f78cf55df9664abaa066e2271dffe8213347d9fccdfbac8f2c"
+    },
+    {
+      "file": "skia-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/JetBrains/skia/6bfb13368b/LICENSE",
+      "sha256": "5f787c1dee3c56547f09ccc2906ab5f5293c4d8dd6c8654e573216c38e908dbd"
+    },
+    {
+      "file": "skiko-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/JetBrains/skiko/v0.8.18/LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    }
+  ]
+}

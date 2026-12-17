@@ -1,0 +1,20 @@
+{
+  "schema_version": "melo-realtime-export/v1",
+  "rows": [
+    {
+      "id": "A02",
+      "wave": "inventory",
+      "question": "Fixture manifest row.",
+      "minimum_records": 1,
+      "load_bearing": true,
+      "required_source_kinds": [
+        "repo_code"
+      ],
+      "deliverables": [
+        "records.json:midi1"
+      ],
+      "status": "inventoried",
+      "notes": "Fixture only."
+    }
+  ]
+}

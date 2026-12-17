@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evidence",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/HarmonicEvidence"
+    },
+    {
+      "$ref": "#/$defs/PerformedEvidence"
+    }
+  ],
+  "$defs": {
+    "HarmonicEvidence": {
+      "type": "object",
+      "properties": {
+        "analysis": true,
+        "interval": {
+          "$ref": "#/$defs/Interval"
+        },
+        "naming": true,
+        "observation_status": {
+          "type": "string"
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TimedObservation"
+          }
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "analysis",
+        "interval",
+        "naming",
+        "observation_status",
+        "observations"
+      ]
+    },
+    "Interval": {
+      "type": "object",
+      "properties": {
+        "duration": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "offset",
+        "duration"
+      ]
+    },
+    "Observation": {
+      "type": "object",
+      "properties": {
+        "bass_ngen": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Point"
+          }
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "notes"
+      ]
+    },
+    "PerformedEvidence": {
+      "type": "object",
+      "properties": {
+        "analysis": true,
+        "disagreements": true,
+        "function_basis": {
+          "type": "string"
+        },
+        "interval": {
+          "$ref": "#/$defs/Interval"
+        },
+        "naming": true,
+        "observation": {
+          "$ref": "#/$defs/Observation"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "analysis",
+        "interval",
+        "observation",
+        "naming",
+        "function_basis",
+        "disagreements"
+      ]
+    },
+    "Point": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number",
+          "format": "double"
+        },
+        "n_gen": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "n_per": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "n_gen",
+        "height"
+      ]
+    },
+    "TimedObservation": {
+      "type": "object",
+      "properties": {
+        "interval": {
+          "$ref": "#/$defs/Interval"
+        },
+        "observation": {
+          "$ref": "#/$defs/Observation"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "interval",
+        "observation"
+      ]
+    }
+  }
+}

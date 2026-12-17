@@ -1,0 +1,66 @@
+{
+ "generated_by": "Lessons/introduction_narration/make_narration_scripts.py",
+ "use": "Edit captions.txt, not this file. 'text' is the caption; 'speak' is the sentence the voice says; 'recording' names its file in narration/.",
+ "pronunciations": {
+  "MeloPresto": "Mellow Presto",
+  "MeloSinger": "Mellow Singer",
+  "solfa": "sol-fah",
+  "diatonic": "dye-atonic",
+  "tonnetz": "tawn-etz",
+  "Petr": "Peter",
+  "SATB": "S A T B",
+  "Euler": "Oiler",
+  "Clough": "Cluff",
+  "Guido": "Gwee-doh",
+  "d'Arezzo": "dee-aRET-zoh",
+  "Majapahit": "Mah-jah-pah-hit",
+  "gyil": "Jill",
+  "roneat": "ROH-nee-aht",
+  "timbila": "tim-BEE-lah",
+  "Birifor": "Beery-for",
+  "meantone": "mean-tone"
+ },
+ "beats": [
+  {
+   "id": "brain_geometry-narration-script-01",
+   "key": "why.experiment",
+   "text": "In 2002, Petr Janata and five colleagues scanned the brains of listeners while they heard a melody that moved through all 24 major and minor keys. One area at the front of the brain followed the key of the music.",
+   "speak": "In 2002, Peter Janata and five colleagues scanned the brains of listeners while they heard a melody that moved through all 24 major and minor keys. One area at the front of the brain followed the key of the music.",
+   "recording": "e5198bd63713"
+  },
+  {
+   "id": "brain_geometry-narration-script-02",
+   "key": "why.ipanema",
+   "text": "This video shows the movement of the listener's attention on the brain's built-in map of tonal space. Although the video's tonal map labels pitches, the paper's data is as easily explained by Moveable Do with a single reference pitch.",
+   "speak": "This video shows the movement of the listener's attention on the brain's built-in map of tonal space. Although the video's tonal map labels pitches, the paper's data is as easily explained by Moveable Doh with a single reference pitch.",
+   "recording": "0af4b0a40e50"
+  },
+  {
+   "id": "brain_geometry-narration-script-03",
+   "key": "why.tonnetz",
+   "text": "MeloPresto's tonnetz holds the same relations, and names every triad in them.",
+   "speak": "Mellow Presto's tawn-etz holds the same relations, and names every triad in them.",
+   "recording": "eb10e3b07983"
+  },
+  {
+   "id": "brain_geometry-narration-script-04",
+   "key": "why.so",
+   "text": "MeloPresto's tonal geometry is easy to learn because it is **ALREADY IN YOUR BRAIN!**",
+   "speak": "Mellow Presto's tonal geometry is easy to learn because it is already in your brain!",
+   "recording": "fe510dc27cee",
+   "emphasis": [
+    "ALREADY",
+    "IN",
+    "YOUR",
+    "BRAIN"
+   ],
+   "emphasis_at": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "emphasis_strength": "strong"
+  }
+ ]
+}

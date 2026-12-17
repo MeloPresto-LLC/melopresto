@@ -1,0 +1,268 @@
+{
+ "generated_by": "Lessons/staff_introduction/make_script.py",
+ "use": "Edit captions.txt, not this generated file.",
+ "pronunciations": {
+  "MeloPresto": "Mellow Presto",
+  "MeloSinger": "Mellow Singer",
+  "solfa": "sol-fah",
+  "diatonic": "dye-atonic",
+  "tonnetz": "tawn-etz",
+  "Petr": "Peter",
+  "SATB": "S A T B",
+  "Euler": "Oiler",
+  "Clough": "Cluff",
+  "Guido": "Gwee-doh",
+  "d'Arezzo": "dee-aRET-zoh",
+  "Majapahit": "Mah-jah-pah-hit",
+  "gyil": "Jill",
+  "roneat": "ROH-nee-aht",
+  "timbila": "tim-BEE-lah",
+  "Birifor": "Beery-for",
+  "meantone": "mean-tone",
+  "etc": "et cetera",
+  "700": "seven hundred"
+ },
+ "beats": [
+  {
+   "id": "staff.clef",
+   "key": "staff.clef",
+   "text": "This is a one-octave MeloPresto clef.",
+   "speak": "This is a one-octave Mellow Presto clef.",
+   "recording": "1dc805bbfdb9"
+  },
+  {
+   "id": "staff.tips",
+   "key": "staff.tips",
+   "text": "Its tips always point to this solid red line.",
+   "speak": "Its tips always point to this solid red line.",
+   "recording": "ed82c99c225d"
+  },
+  {
+   "id": "staff.octave",
+   "key": "staff.octave",
+   "text": "They indicate the width of the 2:1 ratio: the Perfect Octave.",
+   "speak": "They indicate the width of the two-to-one ratio: the Perfect Octave.",
+   "recording": "71ea2ceb3bc8"
+  },
+  {
+   "id": "staff.lower",
+   "key": "staff.lower",
+   "text": "Do is always on the red line. In this case, Do0 is on the lower red line,",
+   "speak": "Doh is always on the red line. In this case, Doh zero is on the lower red line,",
+   "recording": "97ca227ef331",
+   "cue_words": [
+    10
+   ],
+   "cue_lengths": [
+    2
+   ]
+  },
+  {
+   "id": "staff.upper",
+   "key": "staff.upper",
+   "text": "and Do1 is on the upper red line, one octave higher.",
+   "speak": "And Doh one is on the upper red line, one octave higher.",
+   "recording": "2b8d4f265fe3",
+   "cue_words": [
+    1
+   ],
+   "cue_lengths": [
+    2
+   ]
+  },
+  {
+   "id": "staff.white",
+   "key": "staff.white",
+   "text": "Do is among the diatonic White Notes,",
+   "speak": "Doh is among the dye-atonic White Notes,",
+   "recording": "6b5678bb4db0"
+  },
+  {
+   "id": "staff.dots",
+   "key": "staff.dots",
+   "text": "as indicated by this stack of scale dots. Each label includes an octave number, so you can match the note to its button on the jammer.",
+   "speak": "As indicated by this stack of scale dots. Each label includes an octave number, so you can match the note to its button on the jammer.",
+   "recording": "7e6363198f2a"
+  },
+  {
+   "id": "staff.tonic",
+   "key": "staff.tonic",
+   "text": "The tonic indicator around Do indicates Do-mode, which you might know as 'Ionian'.",
+   "speak": "The tonic indicator around Doh indicates Doh-mode, which you might know as 'Ionian'.",
+   "recording": "51719b507875"
+  },
+  {
+   "id": "staff.pitch",
+   "key": "staff.pitch",
+   "text": "The pitch indicator next to the tonic indicator indicates that the pitch of Do0 is C4.",
+   "speak": "The pitch indicator next to the tonic indicator indicates that the pitch of Doh zero is C four.",
+   "recording": "299248ae9431"
+  },
+  {
+   "id": "staff.key",
+   "key": "staff.key",
+   "text": "Together with the tonic indicator, this specifies that the piece is in the diatonic Do-mode of C, which you may know as C Major.",
+   "speak": "Together with the tonic indicator, this specifies that the piece is in the dye-atonic Doh-mode of C, which you may know as C Major.",
+   "recording": "25fd9ac6c94d"
+  },
+  {
+   "id": "staff.time",
+   "key": "staff.time",
+   "text": "In 4/4 time,",
+   "speak": "In four-four time.",
+   "recording": "cb5dd84a1b27"
+  },
+  {
+   "id": "staff.ratios",
+   "key": "staff.ratios",
+   "text": "The lines on the MeloPresto staff provide a fixed background of the ratios — 2:1, 3:2, 5:4, etc. — that arise from the Harmonic Series.",
+   "speak": "The lines on the Mellow Presto staff provide a fixed background of the ratios — two to one, three to two, five to four, et cetera — that arise from the Harmonic Series.",
+   "recording": "13c5dc95d90f"
+  },
+  {
+   "id": "staff.near",
+   "key": "staff.near",
+   "text": "Unsurprisingly, the notes of the diatonic scale fall pretty close to these lines.",
+   "speak": "Unsurprisingly, the notes of the dye-atonic scale fall pretty close to these lines.",
+   "recording": "cd12f7158014"
+  },
+  {
+   "id": "staff.scale",
+   "key": "staff.scale",
+   "text": "the notes of diatonic Do-mode in C, from Do0, are:",
+   "speak": "The notes of dye-atonic Doh-mode in C, from Doh zero, are:",
+   "recording": "98baacf0a28d"
+  },
+  {
+   "id": "staff.up",
+   "key": "staff.up",
+   "text": "Now, let's transpose that same notation to be an octave higher.",
+   "speak": "Now, let's transpose that same notation to be an octave higher.",
+   "recording": "5cea78a30442"
+  },
+  {
+   "id": "staff.watch",
+   "key": "staff.watch",
+   "text": "Watch the pitch indicator closely, as it changes from C4 to C5.",
+   "speak": "Watch the pitch indicator closely, as it changes from C four ... To C five.",
+   "recording": "0c128510cc43",
+   "cue_words": [
+    12
+   ],
+   "cue_lengths": [
+    3
+   ]
+  },
+  {
+   "id": "staff.higher",
+   "key": "staff.higher",
+   "text": "Now, playing it sounds an octave higher.",
+   "speak": "Now, playing it sounds an octave higher.",
+   "recording": "79bc32c464c4"
+  },
+  {
+   "id": "staff.reference",
+   "key": "staff.reference",
+   "text": "The Reference Pitch has changed, so playing the same notation — and the same buttons on the jammer — plays the same notes an octave higher.",
+   "speak": "The Reference Pitch has changed, so playing the same notation — and the same buttons on the jammer — plays the same notes an octave higher.",
+   "recording": "8ea41e3b9306"
+  },
+  {
+   "id": "staff.a",
+   "key": "staff.a",
+   "text": "Now, watch the pitch indicator again, while we change the key from C5 to A3.",
+   "speak": "Now, watch the pitch indicator again, while we change the key from C five to A three.",
+   "recording": "c6dddf5a4a6e",
+   "cue_words": [
+    14
+   ],
+   "cue_lengths": [
+    3
+   ]
+  },
+  {
+   "id": "staff.new-key",
+   "key": "staff.new-key",
+   "text": "Other than the pitch indicator, nothing else has changed, but the notation and the jammer play in the new key.",
+   "speak": "Other than the pitch indicator, nothing else has changed, but the notation and the jammer play in the new key.",
+   "recording": "c6a3f0f0e515"
+  },
+  {
+   "id": "staff.invariant",
+   "key": "staff.invariant",
+   "text": "That is, the notation is the same in every key and octave; only the tonic's pitch indicator says what key and octave the notation is in.",
+   "speak": "That is, the notation is the same in every key and octave; only the tonic's pitch indicator says what key and octave the notation is in.",
+   "recording": "ea87bd7b5a39"
+  },
+  {
+   "id": "staff.apprentice",
+   "key": "staff.apprentice",
+   "text": "MeloPresto's apprentice-phase lessons are almost entirely in standard 12-edo tuning — except for ear training, which is in Just Intonation, aligned with the Harmonic Series — but the staff works in any tuning of the syntonic temperament.",
+   "speak": "Mellow Presto's apprentice-phase lessons are almost entirely in standard twelve E D O tuning — except for ear training, which is in Just Intonation, aligned with the Harmonic Series — but the staff works in any tuning of the syntonic temperament.",
+   "recording": "b52325f062f6"
+  },
+  {
+   "id": "staff.tuning",
+   "key": "staff.tuning",
+   "text": "The tuning indicator, above the staff, indicates that the current width of M5 — the generator — is 700¢, which is standard 12-edo, that is, the equal division of the octave, e-d-o.",
+   "speak": "The tuning indicator, above the staff, indicates that the current width of major fifth — the generator — is seven hundred cents, which is standard twelve E D O, that is, the equal division of the octave, E D O.",
+   "recording": "c3b34eeb9d65"
+  },
+  {
+   "id": "staff.slider",
+   "key": "staff.slider",
+   "text": "This session is about MeloPresto's staff notation, not about alternative tunings, so just watch the stack of scale dots and the notes on the staff as I change the tuning.",
+   "speak": "This session is about Mellow Presto's staff notation, not about alternative tunings, so just watch the stack of scale dots and the notes on the staff as I change the tuning.",
+   "recording": "b2e0721656ab"
+  },
+  {
+   "id": "staff.widen",
+   "key": "staff.widen",
+   "text": "See how the m2 intervals, between Mi-Fa and Ti-Do, are widening?",
+   "speak": "See how the minor second intervals, between Mee and Fah and Tee and Doh, are widening?",
+   "recording": "0de4f543cf5d"
+  },
+  {
+   "id": "staff.seven",
+   "key": "staff.seven",
+   "text": "At 7-edo, the m2 and the M2 are equally wide, so the octave is divided into 7 equally-wide seconds.",
+   "speak": "At seven E D O, the minor second and the major second are equally wide, so the octave is divided into seven equally-wide seconds.",
+   "recording": "5a456672701e"
+  },
+  {
+   "id": "staff.top",
+   "key": "staff.top",
+   "text": "Let's slide the tuning all the way to the top.",
+   "speak": "Let's slide the tuning all the way to the top.",
+   "recording": "69038215c9f2"
+  },
+  {
+   "id": "staff.moving",
+   "key": "staff.moving",
+   "text": "Watch the scale dots and the notes on the staff again.",
+   "speak": "Watch the scale dots and the notes on the staff again.",
+   "recording": "69157ba8ca23"
+  },
+  {
+   "id": "staff.five",
+   "key": "staff.five",
+   "text": "Here at 5-edo, the m2 has shrunk to unison — zero pitch-width — so Mi and Fa have the same pitch, as do Ti and Do.",
+   "speak": "Here at five E D O, the minor second has shrunk to unison — zero pitch-width — so Mee and Fah have the same pitch, as do Tee and Doh.",
+   "recording": "171b8cafa0af"
+  },
+  {
+   "id": "staff.pentatonic",
+   "key": "staff.pentatonic",
+   "text": "Therefore, the octave is divided into only five equal-width intervals.",
+   "speak": "Therefore, the octave is divided into only five equal-width intervals.",
+   "recording": "dba68fe3ff64"
+  },
+  {
+   "id": "staff.return",
+   "key": "staff.return",
+   "text": "Again, novices will be taught in 12-edo primarily until the end of their apprenticeships, but now you know that MeloPresto's staff and jammer both work in a wide range of tunings.",
+   "speak": "Again, novices will be taught in twelve E D O primarily until the end of their apprenticeships, but now you know that Mellow Presto's staff and jammer both work in a wide range of tunings.",
+   "recording": "325825bfa7d1"
+  }
+ ]
+}

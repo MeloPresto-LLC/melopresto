@@ -1,0 +1,130 @@
+# SPDX-FileCopyrightText: 2026 Jim Plamondon
+# SPDX-License-Identifier: Apache-2.0
+# Only caption/spoken lines are presented or narrated. Direction lines are production instructions.
+
+[staff.clef]
+caption: This is a one-octave MeloPresto clef.
+direction: Show only the one-octave crescent clef.
+
+[staff.tips]
+caption: Its tips always point to this solid red line.
+direction: Add the two solid red 2:1 ratio-lines from the clef's tips, long enough for two bars.
+
+[staff.octave]
+caption: They indicate the width of the 2:1 ratio: the Perfect Octave.
+spoken: They indicate the width of the two-to-one ratio: the Perfect Octave.
+
+[staff.lower]
+caption: Do is always on the red line. In this case, Do0 is on the lower red line,
+cues: Do0
+direction: Extend the octave lines left behind the clef; show the lower Do dot left of the clef as Do0 is spoken. Reserve space for full note names, including octave subscripts, on both sides.
+
+[staff.upper]
+caption: and Do1 is on the upper red line, one octave higher.
+cues: Do1
+direction: Reveal the upper labeled scale dot as its name is spoken.
+
+[staff.white]
+caption: Do is among the diatonic White Notes,
+direction: Add the other White Note scale dots left of the clef, with full note names, including octave subscripts.
+
+[staff.dots]
+caption: as indicated by this stack of scale dots. Each label includes an octave number, so you can match the note to its button on the jammer.
+direction: Emphasize the scale dots and labels.
+
+[staff.tonic]
+caption: The tonic indicator around Do indicates Do-mode, which you might know as 'Ionian'.
+direction: Add and emphasize the tonic indicator.
+
+[staff.pitch]
+caption: The pitch indicator next to the tonic indicator indicates that the pitch of Do0 is C4.
+direction: Add and emphasize the pitch indicator C4.
+
+[staff.key]
+caption: Together with the tonic indicator, this specifies that the piece is in the diatonic Do-mode of C, which you may know as C Major.
+
+[staff.time]
+caption: In 4/4 time,
+spoken: In four-four time.
+direction: Add and emphasize 4/4.
+
+[staff.ratios]
+caption: The lines on the MeloPresto staff provide a fixed background of the ratios — 2:1, 3:2, 5:4, etc. — that arise from the Harmonic Series.
+spoken: The lines on the MeloPresto staff provide a fixed background of the ratios — two to one, three to two, five to four, et cetera — that arise from the Harmonic Series.
+direction: Add the remaining canonical ratio-lines. Keep every ratio-line fixed during retuning.
+
+[staff.near]
+caption: Unsurprisingly, the notes of the diatonic scale fall pretty close to these lines.
+
+[staff.scale]
+caption: the notes of diatonic Do-mode in C, from Do0, are:
+direction: Add the landscape phone. Notate and sing Do0 Re0 Mi0 Fa0 So0 La0 Ti0 Do1 as quarter notes in two bars, highlighting matching buttons. Keep the phone through the end.
+
+[staff.up]
+caption: Now, let's transpose that same notation to be an octave higher.
+
+[staff.watch]
+caption: Watch the pitch indicator closely, as it changes from C4 to C5.
+spoken: Watch the pitch indicator closely, as it changes from C4 ... to C5.
+cues: to C5
+direction: Change C4 to C5 and emphasize it; all note and button positions stay fixed.
+
+[staff.higher]
+caption: Now, playing it sounds an octave higher.
+direction: Play the same eight quarter notes in C5.
+
+[staff.reference]
+caption: The Reference Pitch has changed, so playing the same notation — and the same buttons on the jammer — plays the same notes an octave higher.
+
+[staff.a]
+caption: Now, watch the pitch indicator again, while we change the key from C5 to A3.
+cues: to A3
+direction: Change C5 to A3 and emphasize it.
+
+[staff.new-key]
+caption: Other than the pitch indicator, nothing else has changed, but the notation and the jammer play in the new key.
+direction: Play the same eight quarter notes in A3.
+
+[staff.invariant]
+caption: That is, the notation is the same in every key and octave; only the tonic's pitch indicator says what key and octave the notation is in.
+
+[staff.apprentice]
+caption: MeloPresto's apprentice-phase lessons are almost entirely in standard 12-edo tuning — except for ear training, which is in Just Intonation, aligned with the Harmonic Series — but the staff works in any tuning of the syntonic temperament.
+
+[staff.tuning]
+caption: The tuning indicator, above the staff, indicates that the current width of M5 — the generator — is 700¢, which is standard 12-edo, that is, the equal division of the octave, e-d-o.
+spoken: The tuning indicator, above the staff, indicates that the current width of M5 — the generator — is seven hundred cents, which is standard 12-edo, that is, the equal division of the octave, E D O.
+direction: Add and emphasize the tuning indicator M5 = 700¢.
+
+[staff.slider]
+caption: This session is about MeloPresto's staff notation, not about alternative tunings, so just watch the stack of scale dots and the notes on the staff as I change the tuning.
+direction: Add the vertical tuning slider to the staff's left, at 12-edo, with the same N-edo marks and cultural names as Other tunings.
+
+[staff.widen]
+caption: See how the m2 intervals, between Mi-Fa and Ti-Do, are widening?
+spoken: See how the minor second intervals, between Mi and Fa and Ti and Do, are widening?
+direction: Slide smoothly downward to 7-edo during this sentence; dots and notes follow continuously.
+
+[staff.seven]
+caption: At 7-edo, the m2 and the M2 are equally wide, so the octave is divided into 7 equally-wide seconds.
+spoken: At 7-edo, the minor second and the major second are equally wide, so the octave is divided into seven equally-wide seconds.
+direction: Play diatonic Do-mode from Do0 in 7-edo.
+
+[staff.top]
+caption: Let's slide the tuning all the way to the top.
+
+[staff.moving]
+caption: Watch the scale dots and the notes on the staff again.
+direction: Slide smoothly upward from 7-edo to 5-edo.
+
+[staff.five]
+caption: Here at 5-edo, the m2 has shrunk to unison — zero pitch-width — so Mi and Fa have the same pitch, as do Ti and Do.
+spoken: Here at 5-edo, the minor second has shrunk to unison — zero pitch-width — so Mi and Fa have the same pitch, as do Ti and Do.
+
+[staff.pentatonic]
+caption: Therefore, the octave is divided into only five equal-width intervals.
+direction: Dim the staff notes Fa and Ti, never the scale dots. Play Do0 Re0 Mi0 So0 La0 Do1, omitting Fa and Ti.
+
+[staff.return]
+caption: Again, novices will be taught in 12-edo primarily until the end of their apprenticeships, but now you know that MeloPresto's staff and jammer both work in a wide range of tunings.
+direction: Undim Fa and Ti while sliding downward from 5-edo back to 12-edo, starting the sentence during the slide.

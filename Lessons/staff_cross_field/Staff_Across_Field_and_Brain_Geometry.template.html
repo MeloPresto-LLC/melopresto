@@ -1,0 +1,126 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Jim Plamondon
+SPDX-License-Identifier: Apache-2.0
+Built by Lessons/staff_cross_field/build_staff_and_brain.py. Do not edit the built page.
+The page hosts two pages, each built by its own builder and unchanged: Staff_Across_Field.html (the staff laid across
+the button-field) and then Brain_Geometry.html (the geometry the brain uses). It shows one of them at a time, and its
+one row of controls runs the two as one sequence of steps. The built page embeds third-party video and is never
+committed.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  :root { --page: #fbf8f1; --ink: #2b1a14; --rule: #d9cdb8; --control: #efe6d3; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: var(--ink); }
+  body { font-family: Helvetica, Arial, sans-serif; line-height: 1.4; }
+  /* The whole page stands on one screen: the hosted page takes the height the title and the controls leave it. */
+  main { display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 1280px; margin: 0 auto; padding: clamp(6px, 2vmin, 16px) clamp(6px, 2vmin, 16px) 0; }
+  h1 { font-size: clamp(0.95rem, 3.4vmin, 1.3rem); margin: 0; }
+  .frames { flex: 1; min-height: 0; position: relative; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+  iframe[hidden] { display: none; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(4px, 1vmin, 8px); margin: clamp(4px, 1.4vmin, 10px) 0; }
+  button { font: inherit; color: var(--ink); background: var(--control); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 14px; min-height: 44px; cursor: pointer; }
+  button.main { font-weight: 700; min-width: 5.5em; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  @media (max-height: 620px), (max-width: 520px) { button { min-height: 36px; padding: 4px 10px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>__TITLE__</h1>
+  <div class="frames">
+    <iframe id="staff" name="staff" title="The staff laid across the button-field" allow="autoplay" srcdoc="__STAFF_SRCDOC__"></iframe>
+    <iframe id="brain" name="brain" title="The geometry the brain uses" allow="autoplay" hidden srcdoc="__BRAIN_SRCDOC__"></iframe>
+  </div>
+  <div class="controls">
+    <button id="play" class="main" type="button" disabled>Play</button>
+    <button id="previous" type="button" disabled>Previous</button>
+    <span id="count"></span>
+    <button id="next" type="button" disabled>Next</button>
+    <button id="replay" type="button" disabled>Start again</button>
+  </div>
+</main>
+<script>
+"use strict";
+// The two hosted pages, in order. Each keeps its own player; this page presses its buttons and reads its counter.
+const PARTS = ["staff", "brain"].map(id => ({ id, frame: document.getElementById(id) }));
+const doc = part => part.frame.contentDocument;
+const ready = part => { const d = doc(part); return !!d && !!d.getElementById("play") && !!stepOf(part); };
+const press = (part, id) => { const b = doc(part).getElementById(id); if (b && !b.disabled) b.click(); };
+const label = part => doc(part).getElementById("play").textContent.trim();
+function stepOf(part) {
+  const d = doc(part), e = d && [...d.querySelectorAll(".controls *")].find(e => e.children.length === 0 && /^Step \d+ of \d+$/.test(e.textContent.trim()));
+  return e ? e.textContent.trim().match(/\d+/g).map(Number) : null;
+}
+// Everything a hosted page plays, in the document or not (series_controls.py counts this page's own media alone).
+const sounding = part => { const w = part.frame.contentWindow; return !!w && [...(w.__MELO_MEDIA__ || []), ...doc(part).querySelectorAll("audio, video")].some(m => !m.loop && !m.paused && !m.ended); };
+let active = 0, playing = false;
+function focus(i) {
+  active = i;
+  PARTS.forEach((part, k) => { part.frame.hidden = k !== i; });
+}
+// Stop a hosted page that plays.
+const halt = part => { if (label(part) === "Pause") press(part, "play"); };
+// A hosted page put at its first or its last step, paused.
+function toFirst(part) { halt(part); press(part, "replay"); }
+function toLast(part) { halt(part); for (let n = 0; n < 100; n++) { const s = stepOf(part); if (s[0] >= s[1]) break; press(part, "next"); } }
+function update() {
+  if (!PARTS.every(ready)) return;
+  const steps = PARTS.map(stepOf), before = steps.slice(0, active).reduce((n, s) => n + s[1], 0), total = steps.reduce((n, s) => n + s[1], 0);
+  const here = steps[active][0] + before;
+  document.getElementById("play").disabled = false;
+  document.getElementById("replay").disabled = false;
+  document.getElementById("count").textContent = `Step ${here} of ${total}`;
+  document.getElementById("previous").disabled = here === 1;
+  document.getElementById("next").disabled = here === total;
+  document.getElementById("play").textContent = playing ? "Pause" : "Play";
+}
+// While this page plays: when the first page has played to its end, the second starts from its first step.
+function tick() {
+  if (!PARTS.every(ready)) return;
+  const part = PARTS[active];
+  if (playing && label(part) === "Play") {
+    const s = stepOf(part);
+    if (active + 1 < PARTS.length && s[0] === s[1]) { focus(active + 1); toFirst(PARTS[active]); press(PARTS[active], "play"); }
+    else playing = false;
+  }
+  update();
+}
+setInterval(tick, 150);
+PARTS.forEach(part => part.frame.addEventListener("load", update));
+document.getElementById("play").addEventListener("click", () => {
+  const part = PARTS[active];
+  if (playing) { playing = false; halt(part); }
+  else { playing = true; press(part, "play"); }
+  update();
+});
+document.getElementById("next").addEventListener("click", () => {
+  const part = PARTS[active], s = stepOf(part);
+  if (s[0] < s[1]) press(part, "next");
+  else if (active + 1 < PARTS.length) { const was = playing; halt(part); focus(active + 1); toFirst(PARTS[active]); if (was) press(PARTS[active], "play"); }
+  update();
+});
+document.getElementById("previous").addEventListener("click", () => {
+  const part = PARTS[active], s = stepOf(part);
+  if (s[0] > 1) press(part, "previous");
+  else if (active > 0) { const was = playing; halt(part); focus(active - 1); toLast(PARTS[active]); if (was) press(PARTS[active], "play"); }
+  update();
+});
+document.getElementById("replay").addEventListener("click", () => { playing = false; PARTS.forEach(toFirst); focus(0); update(); });
+// The series' Proceed button: the page is at its end on the second page's last step, and plays while either sounds.
+window.MELO_SERIES_PAGE = {
+  atLast: () => { if (!PARTS.every(ready)) return false; const s = stepOf(PARTS[PARTS.length - 1]); return active === PARTS.length - 1 && s[0] === s[1]; },
+  busy: () => playing || PARTS.some(part => ready(part) && (label(part) === "Pause" || sounding(part))),
+};
+// For the hosted pages' own checks: show one page, by name.
+window.MELO_HOST = { focus: name => { focus(PARTS.findIndex(p => p.id === name)); update(); }, active: () => PARTS[active].id };
+focus(0);
+</script>
+</body>
+</html>

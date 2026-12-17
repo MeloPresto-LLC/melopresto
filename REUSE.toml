@@ -1,0 +1,48 @@
+version = 1
+
+# Supplement file headers, adjacent .license notices and the Rust workspace
+# manifest. Original third-party texts keep their own copyright and terms.
+[[annotations]]
+path = [
+    ".architecture-exceptions.toml", ".gitattributes", ".gitignore",
+    ".split-units.toml", ".github/workflows/checks.yml", "MUSIC_SYSTEM_VERSION",
+    "sdk/apps/jammer-shujaa/desktop/src/desktopMain/kotlin/org/melopresto/shujaa/bindings/jammer_shujaa_bindings.kt",
+    "sdk/apps/jammer-shujaa/desktop/src/desktopMain/resources/songs/catalog.json",
+    "sdk/apps/jammer-shujaa/desktop/src/desktopMain/resources/songs/Choral_Do_Four_Parts.melosong",
+    "sdk/apps/jammer-shujaa/desktop/src/desktopMain/resources/songs/Generator_Shift_Etude.melosong",
+    "sdk/apps/jammer-shujaa/desktop/src/desktopMain/resources/songs/Re_Mode_Trio.melosong",
+    "sdk/apps/jammer-shujaa/gradle/wrapper/gradle-wrapper.properties",
+    "sdk/audio/melosinger/.gitignore", "sdk/audio/melosinger/Cargo.lock",
+    "sdk/conformance/melo_lattice_note_expression_v1.json",
+]
+SPDX-FileCopyrightText = "2026 MeloPresto LLC"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+    "Code_Architecture_Rules.md", "PROVENANCE.md", "TRADEMARKS.md",
+    "sdk/apps/jammer-shujaa/tutorials/README.md",
+    "sdk/audio/melosinger/README.md", "sdk/audio/melosinger/ATTRIBUTION.md",
+    "sdk/conformance/realtime-export/evidence/phase-1-midi2-carrier-spike.md",
+]
+SPDX-FileCopyrightText = "2026 MeloPresto LLC"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["sdk/audio/melosinger/assets/fricatives.f32", "sdk/audio/melosinger/assets/fricatives.json"]
+SPDX-FileCopyrightText = "2007 digifishmusic"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["sdk/apps/jammer-shujaa/gradle/wrapper/gradle-wrapper.jar"]
+SPDX-FileCopyrightText = "Gradle, Inc."
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+    "sdk/apps/jammer-shujaa/desktop/src/desktopMain/resources/songs/CMajor_Scale_Drill.melosong",
+    "sdk/apps/jammer-shujaa/desktop/src/desktopMain/resources/songs/Mary_Had_a_Little_Lamb.melosong",
+    "sdk/apps/jammer-shujaa/desktop/src/desktopMain/resources/songs/Twinkle_Twinkle.melosong",
+]
+SPDX-FileCopyrightText = "NONE"
+SPDX-License-Identifier = "LicenseRef-Public-Domain"

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "authority_fingerprints": {
+    "bootstrap": [
+      "fa9fce4435053f7a4e02f6fafc78ef0cf2e0eadc0e84290820b42b22fc4e748a"
+    ],
+    "fixture": [
+      "7d60a7e90f40b7497fd1c78bdf2fc8dbd90edaf473244e6f2649c2599d1d375d"
+    ],
+    "matrix": [
+      "2125799859b3f0a4e6df40649a913a50a0b11721dcc2c64d0b12be41000812c6"
+    ],
+    "profile": [
+      "e721910ecff6622b896b53c68d29f79253ae2a34381b0a3d432c0cf3c3ea451b"
+    ],
+    "runtime": [
+      "3ec72255bfec65d96910edf752100ed189ecaaa2ec97862cee019aa045f1c193",
+      "85332cef161d627ff5488da6f2f29330e411302fd28fdad80926f1f9ea74cc77"
+    ],
+    "schema": [
+      "15a86f9ef767113f267993a1bf4eb863f6ebaed801a8ce35baa68b07db9c71d5"
+    ],
+    "validator": [
+      "52729187df78a63d8a279db5eacd59cc116e7369312bef2e3d6f3da0dbab81c3",
+      "a99734e4e95bc9045eec7b8c4f2edd0bf04cd600d918ec8daea31a6930b44c65"
+    ]
+  },
+  "destination": {
+    "repository": "https://github.com/JimPlamondon/RESPECT_testkit",
+    "authority_commit": "ba470d447f06cbd50fb9fcce49fa9609fd7b9cba"
+  }
+}

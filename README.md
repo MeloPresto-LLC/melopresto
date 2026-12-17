@@ -1,0 +1,22 @@
+<!-- SPDX-FileCopyrightText: 2026 MeloPresto LLC -->
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+# MeloPresto Music System
+
+The [Rust Kernel](Libraries/melo/) provides the musical model, tuning, geometry and synthesis used by the [SDK](sdk/), [browser Jammer](sdk/examples/melopresto-jammer/) and [Jammer for iOS and Android](sdk/examples/melopresto-jammer-kotlin/). See the [specifications](Specs/), [notation studies](Notations/) and [sound catalog](Sounds/library/).
+
+## Build and test
+
+Use a full checkout. The Rust workspace includes SDK and tool crates outside its own directory.
+
+```sh
+cd Libraries/melo
+cargo test --workspace --locked
+```
+
+From the repository root, run `tools/check_split_readiness.sh` for CHECK-002. The [workflow](.github/workflows/checks.yml) lists the Python packages, OPA setup and Cargo fetch commands required before running offline tests. Staging-only research and corpus manifests are excluded from the public gate.
+
+For Android, use JDK 17 and follow the [Jammer build instructions](sdk/examples/melopresto-jammer-kotlin/README.md). Each successful Android job publishes the debug APK and unit-test reports under Actions. Debug packages are for testing. Distribution signing and device qualification are separate.
+
+## Reuse
+
+See [LICENSE](LICENSE), [provenance](PROVENANCE.md), [component notices](THIRD_PARTY_NOTICES.md) and [Rust dependency notices](RUST_THIRD_PARTY_NOTICES.md). Public lesson sources omit private narration, recordings and pages containing them. The desktop graphics packaging step retrieves four upstream notice files by pinned URL and verifies their checksums before distribution.

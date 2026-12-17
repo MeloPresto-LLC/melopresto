@@ -1,0 +1,100 @@
+{
+ "generated_by": "Lessons/neo_riemannian/ (engine_pages.narration_script)",
+ "use": "Edit captions.txt, not this file. 'text' is the caption; 'speak' is the sentence the voice says; 'recording' names its file in narration/.",
+ "pronunciations": {
+  "MeloPresto": "Mellow Presto",
+  "MeloSinger": "Mellow Singer",
+  "solfa": "sol-fah",
+  "diatonic": "dye-atonic",
+  "tonnetz": "tawn-etz",
+  "Petr": "Peter",
+  "SATB": "S A T B",
+  "Euler": "Oiler",
+  "Clough": "Cluff",
+  "Guido": "Gwee-doh",
+  "d'Arezzo": "dee-aRET-zoh",
+  "Majapahit": "Mah-jah-pah-hit",
+  "gyil": "Jill",
+  "roneat": "ROH-nee-aht",
+  "timbila": "tim-BEE-lah",
+  "Birifor": "Beery-for",
+  "meantone": "mean-tone"
+ },
+ "beats": [
+  {
+   "id": "neo_riemannian-01",
+   "key": "nr.central",
+   "text": "The tonnetz is central to neo-Riemannian theory.",
+   "speak": "The tawn-etz is central to neo-Riemannian theory.",
+   "recording": "cf5da279dd80"
+  },
+  {
+   "id": "neo_riemannian-02",
+   "key": "nr.leading",
+   "text": "In neo-Riemannian theory, chord movement from Do5 across its triangle's green m3 edge is called a Leading Tone flip, abbreviated L;",
+   "speak": "In neo-Riemannian theory, chord movement from Doh five across its triangle's green minor third edge is called a Leading Tone flip, abbreviated L;",
+   "recording": "6a16ea51f1d3",
+   "cue_words": [
+    11,
+    18
+   ],
+   "cue_lengths": [
+    4,
+    3
+   ]
+  },
+  {
+   "id": "neo_riemannian-03",
+   "key": "nr.relative",
+   "text": "movement from Do5 across its blue M3 edge takes you to Do5's *relative* minor triad, La5, so it's called the *Relative* flip;",
+   "speak": "Movement from Doh five across its blue major third edge takes you to Doh five's relative minor triad, Lah five, so it's called the relative flip;",
+   "recording": "5f6e0bf6ba2f",
+   "emphasis": [
+    "RELATIVE",
+    "RELATIVE"
+   ],
+   "emphasis_at": [
+    15,
+    24
+   ],
+   "cue_words": [
+    6,
+    24
+   ],
+   "cue_lengths": [
+    4,
+    2
+   ]
+  },
+  {
+   "id": "neo_riemannian-04",
+   "key": "nr.parallel",
+   "text": "and movement from Do5 across its red M5 edge takes you to Do5's *parallel* minor, Do:La5, so it's called the *Parallel* flip.",
+   "speak": "And movement from Doh five across its red major fifth edge takes you to Doh five's parallel minor, Doh Lah five, so it's called the parallel flip.",
+   "recording": "263ed433bf1f",
+   "emphasis": [
+    "PARALLEL",
+    "PARALLEL"
+   ],
+   "emphasis_at": [
+    16,
+    25
+   ],
+   "cue_words": [
+    7,
+    25
+   ],
+   "cue_lengths": [
+    4,
+    2
+   ]
+  },
+  {
+   "id": "neo_riemannian-05",
+   "key": "nr.instrument",
+   "text": "In the MeloPresto Music System, neo-Riemannian theory is built right into the instrument.",
+   "speak": "In the Mellow Presto Music System, neo-Riemannian theory is built right into the instrument.",
+   "recording": "b10c2f79a3d8"
+  }
+ ]
+}

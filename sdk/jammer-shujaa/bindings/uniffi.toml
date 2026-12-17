@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jim Plamondon
+# SPDX-License-Identifier: Apache-2.0
+[bindings.kotlin]
+package_name = "org.melopresto.shujaa.bindings"
+cdylib_name = "jammer_shujaa_bindings"

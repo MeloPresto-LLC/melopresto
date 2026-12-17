@@ -1,0 +1,42 @@
+# MeloPresto: the words of every step of Diatonic_Set_Theory.html ([dst.…]).
+#
+# SPDX-FileCopyrightText: 2026 Jim Plamondon
+# SPDX-License-Identifier: Apache-2.0
+#
+# build_diatonic_set_theory.py reads this file: change a sentence here and build again. No sentence of the page is
+# written anywhere else. The sentences are the owner's text of 2026-11-28 (Plans/Handover_Introduction_Animatics_20261127.md,
+# "Jim's two new animatics of 2026-11-28"), split into steps; his stage directions in brackets are shown, not spoken.
+# Words between asterisks are shown in italics; in a spoken: line the same words are written in capitals, and the
+# voice emphasises them. cues: the phrases at which the page shows its pictures, parted by |.
+
+# Shows: the button-field grown past the phone's edges, 21 note-buttons in each row-pair, Re0 at its centre.
+[dst.intro]
+caption: MeloPresto also easily integrates Diatonic Set Theory into music education.
+
+# At "seven natural notes" the chromatic notes fade, leaving the White Notes; at "flats" the flats come back; at
+# "sharps" the sharps come back, so that every note-button is shown again.
+[dst.field]
+caption: Here's an expanded MeloPresto button-field, with the seven natural notes in the center, the flats on the left, and the sharps on the right.
+cues: seven natural notes | flats on the left | sharps on the right
+
+# One row-pair at a time from the top, each with its label at the left margin and a line under it: at "Pentatonic
+# Scale" every note-button fades except So1, La1, Do2, Re2 and Mi2 in the top row-pair; then the Diatonic Scale in
+# the next row-pair down, then the Chromatic Scale (both: with both Si and Le).
+[dst.scales]
+caption: Diatonic Set Theory defines well-formed scales, including the Pentatonic Scale; The Diatonic Scale; The Chromatic Scale;
+cues: Pentatonic Scale | Diatonic Scale | Chromatic Scale
+
+# The 17-note scale in the next row-pair down; then one more row is added below, to fit the 19-note scale.
+[dst.higher]
+caption: and higher-cardinality scales of 17 notes and 19 notes.
+cues: 17 notes | 19 notes
+
+[dst.embedded]
+caption: Each well-formed scale is symmetrically embedded in the next-higher-cardinality well-formed scale.
+
+[dst.teach]
+caption: I'm not trying to teach you Diatonic Set Theory in this one image;
+
+[dst.baked]
+caption: I am just showing you that — like neo-Riemannian theory — Diatonic Set Theory is *baked into* the tonal geometry of the MeloPresto Music System.
+spoken: I am just showing you that — like neo-Riemannian theory — Diatonic Set Theory is BAKED INTO the tonal geometry of the MeloPresto Music System.
