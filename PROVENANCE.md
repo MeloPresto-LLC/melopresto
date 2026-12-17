@@ -1,11 +1,20 @@
 # MeloPresto Provenance
 
+## Acknowledgments
+
+We are grateful to the musicians, researchers and developers whose work shaped the sound of MeloPresto.
+
+- **Milne & Prechtl LLC** gave us permission to build on 2032 and its MeloSound presets. We thank them for the sounds that inspired our catalog, including the instrument bodies and temperaments we adapted.
+- **UC Berkeley’s Center for New Music and Audio Technologies (CNMAT)** shared [`resonators~`](https://github.com/CNMAT/CNMAT-Externs/blob/8bf25c21596e064cf121b7bd677db1ae2f9465d8/license.txt). Its resonator model helped us reproduce the way individual partials ring and fade in 2032.
+- **Paul Kellett** shared an efficient [pink-noise filter](https://www.musicdsp.org/en/latest/Filters/76-pink-noise-filter.html). His design gives our synthesizer a way to excite resonators with pink noise.
+- **William A. Sethares and Stefan Tiedje** shared the Spectral Toolbox routines behind TransFormSynth. Their work showed us how to analyze a sound, move its partials to a new tuning and recombine them to hear the result.
+
 ## Release decisions of 17 December 2026
 
-- **Milne & Prechtl LLC** granted MeloPresto permission by email in early December 2026 for the 2032 application and MeloSound presets, as confirmed by MeloPresto's owner. Retain their CC-BY-4.0 preset credits. The catalog includes adapted bodies and temperaments and the Kernel tests use a numeric JI reference table. MeloPresto claims no ownership of underlying facts, models or functional systems. The application and correspondence are excluded.
-- **UC Berkeley CNMAT** provided the resonator model for the 2032-compatible implementation. MeloPresto recognizes the permissive UC BSD-style [2017 repository license for `resonators~`](https://github.com/CNMAT/CNMAT-Externs/blob/8bf25c21596e064cf121b7bd677db1ae2f9465d8/license.txt). The full Regents notice appears in THIRD_PARTY_NOTICES.md.
-- **Paul Kellet** developed the pink-noise filter. MeloPresto treats the filter method as public domain in the absence of an identified grant. This records the project's decision. Absence of a grant alone does not establish public-domain status for another author's source code.
-- **William A. Sethares and Stefan Tiedje** developed the Spectral Toolbox / TransFormSynth routines. MeloPresto relies on the Creative Commons release statement covering programs and source on page 3 of the [2008 Computer Music Journal paper](https://sethares.engr.wisc.edu/paperspdf/SpectralTools.pdf). It specifies no CC variant or version. The download page also identifies GPL v2. The Rust adaptations credit the originals in place. First-party SPDX identifiers cover MeloPresto contributions and do not change upstream terms.
+- **2032 and MeloSound.** MeloPresto’s owner confirmed that Milne & Prechtl LLC granted permission by email in early December 2026. Please keep their CC-BY-4.0 credits with the presets. Kernel tests use a numeric just-intonation reference table from 2032. The underlying facts, models and functional systems remain outside MeloPresto’s copyright claim. The 2032 application and correspondence remain private.
+- **CNMAT.** The University of California’s 2017 BSD-style license covers `resonators~`. See the [full Regents notice](THIRD_PARTY_NOTICES.md#cnmat-notice).
+- **Pink noise.** MeloPresto treats Kellett’s filter method as public domain. We have identified no separate license for his source code.
+- **Spectral Toolbox.** Our Rust adaptations credit the original routines in the source files. MeloPresto relies on the Creative Commons release statement for programs and source on page 3 of the [2008 Computer Music Journal paper](https://sethares.engr.wisc.edu/paperspdf/SpectralTools.pdf). The paper leaves the variant and version unspecified. The download page also lists GPL v2. Our SPDX identifiers apply to MeloPresto’s contributions. The original terms remain unchanged.
 
 ## Promotion Rule
 
