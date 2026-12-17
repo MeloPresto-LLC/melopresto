@@ -224,6 +224,45 @@ mod tests {
     }
 
     #[test]
+    fn score_input_midi_ci_requires_whole_packets_within_the_stream_limit() {
+        let source = NativeMidiCi::development(123, true).unwrap();
+        let discovery = source.begin().unwrap();
+        let mut receiver = NativeMidiCi::development(456, false).unwrap();
+        for end in 1..discovery.len() {
+            if end % 8 != 0 {
+                assert!(receiver.receive(&discovery[..end]).is_err(), "{end} bytes");
+            }
+        }
+        assert!(receiver.receive(&vec![0; 65536 + 8]).is_err());
+        assert!(!receiver.receive(&discovery).unwrap().outgoing.is_empty());
+    }
+
+    #[test]
+    fn score_input_incomplete_snapshot_never_prepares_a_staff() {
+        let snapshot: DtSnapshotDto =
+            (&melo_api::realtime_export_conformance_snapshot(1, false).unwrap()).into();
+        let payload = [SNAPSHOT_TAG, serde_json::to_vec(&snapshot).unwrap().as_slice()].concat();
+        // Encode each prefix as a complete SysEx8 message so the JSON parser
+        // sees the truncation. Include the short tag and sample the full body.
+        let ends = (1..=SNAPSHOT_TAG.len())
+            .chain((SNAPSHOT_TAG.len() + 1..payload.len()).step_by(37))
+            .chain(std::iter::once(payload.len() - 1));
+        for end in ends {
+            let mut session = development_session(&json!({ "muid": 456 })).unwrap();
+            let packets = melo_api::sysex8_encode_bytes(&payload[..end], 0, 0).unwrap();
+            let failure = packets.iter().try_for_each(|packet| session.ingest(packet).map(|_| ()));
+            let expected = if end < SNAPSHOT_TAG.len() {
+                "native Score expected its tagged state snapshot"
+            } else {
+                "native Score state snapshot is malformed"
+            };
+            assert_eq!(failure.unwrap_err().to_string(), expected, "{end} bytes");
+            assert!(!session.prepared && !session.ready);
+            assert!(confirm_session(&mut session).is_err());
+        }
+    }
+
+    #[test]
     fn a_negotiated_snapshot_precedes_exact_note_events_and_close_rejects_stale_voice() {
         let id = open(&json!({ "muid": 0x123456 })).unwrap()["handle"].as_u64().unwrap();
         let mut source = NativeMidiCi::development(0x654321, true).unwrap();

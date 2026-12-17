@@ -378,6 +378,11 @@ impl ScoreLink {
             self.receive_ump(&datagram[..size])?;
             return Ok(true);
         }
+        self.ingest_datagram(&datagram[..size])
+    }
+
+    fn ingest_datagram(&mut self, datagram: &[u8]) -> Result<bool> {
+        let size = datagram.len();
         if size < 8 || &datagram[..4] != b"MIDI" {
             return Err("malformed Network MIDI datagram from Score".into());
         }
@@ -451,6 +456,25 @@ mod tests {
             strength: Some(0.6),
             expression: None,
             snapshot_revision: 1,
+        }
+    }
+
+    #[test]
+    fn score_input_datagram_requires_the_entire_declared_command() {
+        let fixture = UdpSocket::bind("127.0.0.1:0").unwrap();
+        let mut link = ScoreLink::connect(fixture.local_addr().unwrap(), snapshot()).unwrap();
+        // Vary the declared word count across its entire range. Parse each
+        // prefix in memory, without sending test inputs over the network.
+        for words in 0..=u8::MAX {
+            let mut reply = b"MIDI".to_vec();
+            append_command(&mut reply, 0x10, 0, &vec![0; usize::from(words) * 4]).unwrap();
+            link.connected = false;
+            for end in 0..reply.len() {
+                assert!(link.ingest_datagram(&reply[..end]).is_err(), "{words} words, {end} bytes");
+                assert!(!link.connected);
+            }
+            assert!(link.ingest_datagram(&reply).unwrap());
+            assert!(link.connected);
         }
     }
 
