@@ -20,6 +20,9 @@ final class NativeScoreTests: XCTestCase {
             try tapVisible("MIDI destination", in: app)
             try tapVisible(route, in: app)
         }
+        // Score's own connection controls live on the Play tab, separate from
+        // the MIDI tab's destination picker (issue #11).
+        try tapVisible("Play", in: app)
         let tagged = app.descendants(matching: .any)["score.address"].firstMatch
         let address = tagged.exists ? tagged : app.textFields.firstMatch
         if try visibleText(host, in: app) == nil {
@@ -123,6 +126,12 @@ final class NativeScoreTests: XCTestCase {
         for attempt in 0..<4 {
             if let coordinate = try visibleText(title, in: app) { coordinate.tap(); return }
             if attempt < 3 { app.swipeUp() }
+        }
+        // The control may live on a different top tab (issue #11): try each.
+        for tab in ["Play", "Motion", "MIDI", "About"] {
+            guard let tabCoordinate = try visibleText(tab, in: app) else { continue }
+            tabCoordinate.tap()
+            if let coordinate = try visibleText(title, in: app) { coordinate.tap(); return }
         }
         attach(app.screenshot(), "Missing " + title)
         XCTFail("Jammer did not show " + title)

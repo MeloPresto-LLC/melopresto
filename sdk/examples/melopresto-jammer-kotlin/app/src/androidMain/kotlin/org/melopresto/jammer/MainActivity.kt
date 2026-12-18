@@ -410,11 +410,14 @@ private fun JammerMenu(
                 }
             }
         } else null,
-        outputContent = {
+        synthesizerContent = {
             if (BuildConfig.SCORE_PAIRING_ENABLED && audioEngine != null) {
                 ScorePairing(audioEngine)
             }
-            outputs?.let { JammerOutputChoices(it, onSynthScreen) }
+            outputs?.let { JammerSynthesizerChoices(it, onSynthScreen) }
+        },
+        midiContent = {
+            outputs?.let { JammerMidiChoices(it) }
         },
         motionAxisContent = audioEngine?.let { engine ->
             { MotionAxisControl(port = remember(engine) { JammerAudioEngineMotionAxisPort(engine) }) }

@@ -6,6 +6,7 @@ package org.melopresto.jammer
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -28,6 +29,8 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,11 +40,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
@@ -108,171 +113,284 @@ data class JammerMenuActions(
     val chooseScoreComputer: (String) -> Unit = {},
 )
 
+/** The menu's four top tabs (issue #11). `Play` is always the default on launch. */
+private enum class JammerMenuTab(val label: String) {
+    Play("Play"),
+    Motion("Motion"),
+    Midi("MIDI"),
+    About("About"),
+}
+
 /** The Android menu's controls, driven by each platform's discovered outputs. */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun JammerMenuContent(
     state: JammerMenuState,
     actions: JammerMenuActions,
     calibrationContent: (@Composable () -> Unit)? = null,
-    outputContent: (@Composable () -> Unit)? = null,
+    synthesizerContent: (@Composable () -> Unit)? = null,
+    midiContent: (@Composable () -> Unit)? = null,
     motionAxisContent: (@Composable () -> Unit)? = null,
 ) {
+    var selectedTab by remember { mutableStateOf(JammerMenuTab.Play) }
     Column(
         Modifier.fillMaxSize()
             .background(JammerPalette.BrassBright)
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
+            .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        Text("MeloPresto™ Jammer", color = JammerPalette.Rosewood, fontSize = 28.sp)
-        FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Text(
+            "MeloPresto™ Jammer",
+            color = JammerPalette.Rosewood,
+            fontSize = 28.sp,
+            modifier = Modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp),
+        )
+        PrimaryTabRow(
+            selectedTabIndex = selectedTab.ordinal,
+            containerColor = JammerPalette.BrassBright,
+            contentColor = JammerPalette.Rosewood,
+            modifier = Modifier.padding(top = 12.dp).testTag("menu.tabs"),
         ) {
-            Button(onClick = actions.play) { Text("Play") }
-            Button(onClick = actions.stagePlay) { Text("Stage Play") }
-            Button(onClick = actions.exit) { Text("Exit") }
+            JammerMenuTab.entries.forEach { tab ->
+                Tab(
+                    selected = selectedTab == tab,
+                    onClick = { selectedTab = tab },
+                    text = { Text(tab.label) },
+                    modifier = Modifier.testTag("menu.tab.${tab.name.lowercase()}"),
+                )
+            }
         }
-        val fingerWidth = (state.fingerWidthMm * 10.0).roundToInt() / 10.0
-        Button(onClick = actions.fitHand, modifier = Modifier.padding(top = 12.dp)) {
-            Text("Fit to your hand (finger $fingerWidth mm)")
-        }
-        calibrationContent?.invoke()
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(top = 4.dp),
+        Column(
+            Modifier.fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
         ) {
-            Checkbox(checked = state.mirrored, onCheckedChange = actions.mirror)
-            Text("Mirror the button field", color = JammerPalette.Rosewood)
-        }
-        motionAxisContent?.invoke()
-        if (outputContent != null) {
-            outputContent()
-        } else Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
-            MenuChoice(
-                label = "Synthesizer",
-                options = state.synthesizers,
-                selectedId = state.selectedSynthesizer,
-                emptyLabel = "None",
-                onChoose = actions.chooseSynthesizer,
-            )
-            if (state.synthesizerHasScreen) {
-                Button(onClick = actions.openSynthesizerScreen, modifier = Modifier.padding(top = 4.dp)) {
-                    Text("Synthesizer screen")
+            when (selectedTab) {
+                JammerMenuTab.Play -> {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Button(onClick = actions.play) { Text("Play") }
+                        Button(onClick = actions.stagePlay) { Text("Stage Play") }
+                        Button(onClick = actions.exit) { Text("Exit") }
+                    }
+                    if (synthesizerContent != null) synthesizerContent()
+                    else DefaultSynthesizerAndScoreChoices(state, actions)
                 }
+                JammerMenuTab.Motion -> {
+                    motionAxisContent?.invoke()
+                    val fingerWidth = (state.fingerWidthMm * 10.0).roundToInt() / 10.0
+                    Button(onClick = actions.fitHand, modifier = Modifier.padding(top = 12.dp)) {
+                        Text("Fit to your hand (finger $fingerWidth mm)")
+                    }
+                    calibrationContent?.invoke()
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(top = 12.dp),
+                    ) {
+                        Checkbox(checked = state.mirrored, onCheckedChange = actions.mirror)
+                        Text("Mirror the button field", color = JammerPalette.Rosewood)
+                    }
+                }
+                JammerMenuTab.Midi -> {
+                    if (midiContent != null) midiContent() else DefaultMidiChoices(state, actions)
+                }
+                JammerMenuTab.About -> AboutChoices()
             }
-            MenuChoice(
-                label = "Presets",
-                options = state.presets,
-                selectedId = state.selectedPreset,
-                emptyLabel = if (state.presetsLoading) "Loading presets…" else if (state.presets.isEmpty()) "No presets available here" else "Synthesizer default",
-                enabled = !state.presetsLoading && state.presets.isNotEmpty(),
-                onChoose = actions.choosePreset,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-            if (state.synthesizerStatus.isNotEmpty()) {
-                Text(state.synthesizerStatus, color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+        }
+    }
+}
+
+/**
+ * The default Play-tab synthesizer and Score connection controls, built from
+ * [JammerMenuState] directly. Used when the platform launcher supplies no
+ * [JammerMenuContent.synthesizerContent] of its own (iOS today).
+ */
+@Composable
+private fun DefaultSynthesizerAndScoreChoices(state: JammerMenuState, actions: JammerMenuActions) {
+    Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
+        MenuChoice(
+            label = "Synthesizer",
+            options = state.synthesizers,
+            selectedId = state.selectedSynthesizer,
+            emptyLabel = "None",
+            onChoose = actions.chooseSynthesizer,
+        )
+        if (state.synthesizerHasScreen) {
+            Button(onClick = actions.openSynthesizerScreen, modifier = Modifier.padding(top = 4.dp)) {
+                Text("Synthesizer screen")
             }
-            state.synthesizerNotice?.let {
+        }
+        MenuChoice(
+            label = "Presets",
+            options = state.presets,
+            selectedId = state.selectedPreset,
+            emptyLabel = if (state.presetsLoading) "Loading presets…" else if (state.presets.isEmpty()) "No presets available here" else "Synthesizer default",
+            enabled = !state.presetsLoading && state.presets.isNotEmpty(),
+            onChoose = actions.choosePreset,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        if (state.synthesizerStatus.isNotEmpty()) {
+            Text(state.synthesizerStatus, color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+        }
+        state.synthesizerNotice?.let {
+            Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+        }
+        if (state.scoreAddress != null) {
+            if (state.scoreComputers.isNotEmpty()) {
+                MenuChoice(
+                    label = ScoreLinkStrings.discoveredComputersLabel,
+                    options = state.scoreComputers,
+                    selectedId = state.selectedScoreComputer,
+                    emptyLabel = ScoreLinkStrings.chooseComputer,
+                    onChoose = actions.chooseScoreComputer,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+            state.scoreDiscoveryStatus?.let {
                 Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
             }
-            MenuChoice(
-                label = "MIDI destination",
-                options = listOf(JammerMenuOption("", "None")) + state.midiDestinations,
-                selectedId = state.selectedMidiDestination ?: "",
-                emptyLabel = "None",
-                onChoose = { actions.chooseMidiDestination(it.ifEmpty { null }) },
-                modifier = Modifier.padding(top = 14.dp),
-            )
-            if (state.scoreAddress != null) {
-                if (state.scoreComputers.isNotEmpty()) {
-                    MenuChoice(
-                        label = ScoreLinkStrings.discoveredComputersLabel,
-                        options = state.scoreComputers,
-                        selectedId = state.selectedScoreComputer,
-                        emptyLabel = ScoreLinkStrings.chooseComputer,
-                        onChoose = actions.chooseScoreComputer,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
+            state.scorePairingCode?.let { code ->
+                Text(ScoreLinkStrings.computerShowsCode(code), color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+                Button(onClick = actions.openScoreInvitationPaste, modifier = Modifier.padding(top = 4.dp).testTag("score.pair.confirm")) {
+                    Text(ScoreLinkStrings.confirmCode)
                 }
-                state.scoreDiscoveryStatus?.let {
-                    Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
-                }
-                state.scorePairingCode?.let { code ->
-                    Text(ScoreLinkStrings.computerShowsCode(code), color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
-                    Button(onClick = actions.openScoreInvitationPaste, modifier = Modifier.padding(top = 4.dp).testTag("score.pair.confirm")) {
-                        Text(ScoreLinkStrings.confirmCode)
-                    }
-                }
-                if (state.scoreUsesInvitation) {
-                    Button(
-                        onClick = actions.openScoreInvitationPaste,
-                        modifier = Modifier.padding(top = 4.dp).testTag("score.paste.open"),
-                    ) { Text(ScoreLinkStrings.pasteInvitation) }
-                }
-                var address by remember(state.scoreAddress) { mutableStateOf(state.scoreAddress) }
-                val focus = LocalFocusManager.current
-                val submitScore: () -> Unit = {
-                    if (address.isNotBlank()) {
-                        focus.clearFocus()
-                        val target = if (state.scoreUsesInvitation) address else scoreNetworkAddress(address)
-                        if (state.scoreUsesInvitation) address = ""
-                        actions.connectScore(target)
-                    }
-                }
-                OutlinedTextField(
-                    value = address,
-                    onValueChange = { address = it },
-                    label = { Text(if (state.scoreUsesInvitation) ScoreLinkStrings.invitationLabel else ScoreLinkStrings.manualAddressLabel) },
-                    supportingText = {
-                        Text(if (state.scoreUsesInvitation) ScoreLinkStrings.invitationHelp
-                             else ScoreLinkStrings.manualAddressHelp)
-                    },
-                    visualTransformation = if (state.scoreUsesInvitation) PasswordVisualTransformation()
-                                           else VisualTransformation.None,
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { submitScore() }),
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("score.address"),
-                )
+            }
+            if (state.scoreUsesInvitation) {
                 Button(
-                    onClick = submitScore,
-                    enabled = address.isNotBlank(),
-                    modifier = Modifier.padding(top = 4.dp).testTag("score.connect"),
-                ) { Text(ScoreLinkStrings.connect) }
-                Text(
-                    ScoreLinkStrings.playTuningNote,
-                    color = JammerPalette.Rosewood,
-                    fontSize = 14.sp,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            } else if (state.selectedMidiDestination != null) {
-                if (state.receivingSynths.size > 1) {
-                    MenuChoice(
-                        label = "Receiving synth",
-                        options = state.receivingSynths,
-                        selectedId = state.selectedReceivingSynth,
-                        emptyLabel = "Choose a receiving synth",
-                        onChoose = actions.chooseReceivingSynth,
-                        modifier = Modifier.padding(top = 14.dp),
-                    )
+                    onClick = actions.openScoreInvitationPaste,
+                    modifier = Modifier.padding(top = 4.dp).testTag("score.paste.open"),
+                ) { Text(ScoreLinkStrings.pasteInvitation) }
+            }
+            var address by remember(state.scoreAddress) { mutableStateOf(state.scoreAddress) }
+            val focus = LocalFocusManager.current
+            val submitScore: () -> Unit = {
+                if (address.isNotBlank()) {
+                    focus.clearFocus()
+                    val target = if (state.scoreUsesInvitation) address else scoreNetworkAddress(address)
+                    if (state.scoreUsesInvitation) address = ""
+                    actions.connectScore(target)
                 }
+            }
+            OutlinedTextField(
+                value = address,
+                onValueChange = { address = it },
+                label = { Text(if (state.scoreUsesInvitation) ScoreLinkStrings.invitationLabel else ScoreLinkStrings.manualAddressLabel) },
+                supportingText = {
+                    Text(if (state.scoreUsesInvitation) ScoreLinkStrings.invitationHelp
+                         else ScoreLinkStrings.manualAddressHelp)
+                },
+                visualTransformation = if (state.scoreUsesInvitation) PasswordVisualTransformation()
+                                       else VisualTransformation.None,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { submitScore() }),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("score.address"),
+            )
+            Button(
+                onClick = submitScore,
+                enabled = address.isNotBlank(),
+                modifier = Modifier.padding(top = 4.dp).testTag("score.connect"),
+            ) { Text(ScoreLinkStrings.connect) }
+            Text(
+                ScoreLinkStrings.playTuningNote,
+                color = JammerPalette.Rosewood,
+                fontSize = 14.sp,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+    }
+}
+
+/**
+ * The default MIDI-tab controls, built from [JammerMenuState] directly. Used
+ * when the platform launcher supplies no [JammerMenuContent.midiContent] of
+ * its own (iOS today). The receiving-synth and route choices stay hidden
+ * while Score owns the connection (`state.scoreAddress != null`): Score
+ * negotiates its own routing once connected, on the Play tab.
+ */
+@Composable
+private fun DefaultMidiChoices(state: JammerMenuState, actions: JammerMenuActions) {
+    Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
+        MenuChoice(
+            label = "MIDI destination",
+            options = listOf(JammerMenuOption("", "None")) + state.midiDestinations,
+            selectedId = state.selectedMidiDestination ?: "",
+            emptyLabel = "None",
+            onChoose = { actions.chooseMidiDestination(it.ifEmpty { null }) },
+        )
+        if (state.scoreAddress == null && state.selectedMidiDestination != null) {
+            if (state.receivingSynths.size > 1) {
                 MenuChoice(
-                    label = "Route",
-                    options = state.midiRoutes,
-                    selectedId = state.selectedMidiRoute,
-                    emptyLabel = "Choose a route",
-                    enabled = state.midiRoutes.isNotEmpty(),
-                    onChoose = actions.chooseMidiRoute,
+                    label = "Receiving synth",
+                    options = state.receivingSynths,
+                    selectedId = state.selectedReceivingSynth,
+                    emptyLabel = "Choose a receiving synth",
+                    onChoose = actions.chooseReceivingSynth,
                     modifier = Modifier.padding(top = 14.dp),
                 )
             }
-            Text(state.midiStatus, color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp).testTag("midi.status"))
-            state.midiNotice?.let {
-                Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
-            }
+            MenuChoice(
+                label = "Route",
+                options = state.midiRoutes,
+                selectedId = state.selectedMidiRoute,
+                emptyLabel = "Choose a route",
+                enabled = state.midiRoutes.isNotEmpty(),
+                onChoose = actions.chooseMidiRoute,
+                modifier = Modifier.padding(top = 14.dp),
+            )
         }
+        Text(state.midiStatus, color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp).testTag("midi.status"))
+        state.midiNotice?.let {
+            Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+        }
+    }
+}
+
+/** Legal links and third-party notices, identical on Android and iOS. */
+@Composable
+private fun AboutChoices() {
+    val uriHandler = LocalUriHandler.current
+    Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
+        Text(
+            "Privacy Policy",
+            color = JammerPalette.Rosewood,
+            fontSize = 16.sp,
+            textDecoration = TextDecoration.Underline,
+            modifier = Modifier.clickable { uriHandler.openUri("https://www.melopresto.com/privacy/") }.testTag("about.privacy"),
+        )
+        Text(
+            "Terms of Service",
+            color = JammerPalette.Rosewood,
+            fontSize = 16.sp,
+            textDecoration = TextDecoration.Underline,
+            modifier = Modifier.padding(top = 12.dp).clickable { uriHandler.openUri("https://www.melopresto.com/terms/") }.testTag("about.terms"),
+        )
+        Text(
+            "Open-source notices",
+            color = JammerPalette.Rosewood,
+            fontSize = 18.sp,
+            modifier = Modifier.padding(top = 20.dp),
+        )
+        Text(
+            "MeloPresto™ Jammer uses AndroidX, Jetpack Compose, and Kotlin and kotlinx libraries from the Android Open Source Project and JetBrains and their contributors (Apache-2.0); Java Native Access (Apache-2.0); and the AAP and cmidi2 libraries (MIT). Individual upstream notices remain in force.",
+            color = JammerPalette.Rosewood,
+            fontSize = 14.sp,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        Text(
+            "Sound attribution",
+            color = JammerPalette.Rosewood,
+            fontSize = 18.sp,
+            modifier = Modifier.padding(top = 20.dp),
+        )
+        Text(
+            "MeloSinger's voice samples were recorded by digifishmusic, published on Freesound, and are used under a Creative Commons Attribution 4.0 license. No endorsement by the performer or uploader is implied.",
+            color = JammerPalette.Rosewood,
+            fontSize = 14.sp,
+            modifier = Modifier.padding(top = 4.dp),
+        )
     }
 }
 
