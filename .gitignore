@@ -68,3 +68,8 @@ Lessons/brain_geometry/Brain_Geometry.html
 Lessons/staff_cross_field/Staff_Across_Field_and_Brain_Geometry.html
 Lessons/instruments/Instruments.html
 Lessons/other_tunings/Other_Tunings.html
+
+# Local converter environment, output and restricted corpus data.
+/.venv/
+/out/
+/local-corpora/

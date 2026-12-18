@@ -1,0 +1,40 @@
+{
+  "schema_version": "melo-rock-residual-semantics/v1",
+  "population": {
+    "corpus_id": "rock-corpus",
+    "chord_token_count": 37403,
+    "residual_count": 559,
+    "source_label_count": 28,
+    "work_count": 51,
+    "analysis_count": 66,
+    "canonical_chord_token_sha256": "542f7772c7b0395e7d26213c286c9bbaec8451e1766dc92f05bca970c0a1efc1",
+    "raw_archive_sha256": "ad715fbd132380a3f6ecc686a87008d5e6d6ae8d05cf23ea09094229eabe3bab",
+    "timed_archive_sha256": "796582dcb5e2a945cb1dcf5307dc193ccb5a2e574866a4c7d6958888fa2dd30a",
+    "expanded_archive_sha256": "7054ae6599280732bfba2ce2d531b93ca06274004380c2549756e468a8793fee",
+    "restricted_adjudications_sha256": "b6f10ff87492bfa4f5d82dcbcd07b5e5ca67036e46fe3f2cdf4a588a59685ba4",
+    "restricted_adjudication_entry_count": 213
+  },
+  "evidence_sources": [
+    {"evidence_id": "rock-guide", "kind": "corpus_documentation", "url": "https://rockcorpus.midside.com/harmonic_analyses.html"},
+    {"evidence_id": "corpus-paper", "kind": "published_literature", "doi": "10.1017/S026114301000067X"},
+    {"evidence_id": "cadential-iv", "kind": "published_literature", "url": "https://www.mtosmt.org/issues/mto.11.17.1/mto.11.17.1.temperley.html"},
+    {"evidence_id": "open-music-theory-chord-symbols", "kind": "academic_reference", "url": "https://viva.pressbooks.pub/openmusictheory/chapter/chord-symbols/"},
+    {"evidence_id": "puget-sound-jazz-chords", "kind": "academic_reference", "url": "https://musictheory.pugetsound.edu/mt21c/JazzChordBasics.html"},
+    {"evidence_id": "adapter-owner-mappings", "kind": "owner_decision", "path": "research/tims_to_melo/reports/adapter-label-mappings.md"},
+    {"evidence_id": "living-city-gb7sharp9", "kind": "independent_analysis", "url": "https://shigepiano.shisyou.com/living_for_the_city.html"},
+    {"evidence_id": "living-city-tonal-expansion", "kind": "published_literature", "url": "https://tagg.org/bookxtrax/FFabBk08/EvTon11OneChordSample.pdf"},
+    {"evidence_id": "pitch-down-the-middle", "kind": "published_literature", "doi": "10.4324/9780203940044"}
+  ],
+  "classes": [
+    {"class_id": "rock-residual-01", "name": "35-class functional adoption", "priority": 0, "labels": ["#IV", "bVI64/ii", "bVId7/ii", "viix7/ii"], "token_count": 12, "surface_status": "source_established", "function_status": "source_established", "decision": "shared_pipeline_repair", "evidence": ["adapter-owner-mappings"]},
+    {"class_id": "rock-residual-02", "name": "documented V11 surface", "priority": 1, "labels": ["V11", "V11/IV"], "token_count": 129, "surface_status": "source_established", "function_status": "source_established", "decision": "generalized_grammar", "formula": "analytical root and bass on scale degree 5; sounding IV major triad above it", "evidence": ["rock-guide", "cadential-iv"]},
+    {"class_id": "rock-residual-03", "name": "Trevor de Clercq plain ninth dialect", "priority": 2, "labels": ["Id9", "IV9", "V9", "i9", "bVII9", "VId9", "ii9", "vi9", "V9/IV", "VI9"], "token_count": 159, "surface_status": "convention_established", "function_status": "source_established", "decision": "generalized_grammar", "formula": "triad plus case-defined seventh plus major ninth; d and V use minor seventh", "evidence": ["rock-guide", "open-music-theory-chord-symbols", "puget-sound-jazz-chords"]},
+    {"class_id": "rock-residual-04", "name": "explicit altered ninth", "priority": 2, "labels": ["Id7#9", "I#9", "V7b9"], "token_count": 40, "surface_status": "convention_established_with_song_scope", "function_status": "source_established", "decision": "typed_grammar_and_location_evidence", "formula": "explicit seventh plus raised or lowered ninth; Living for the City I#9 is song-scoped dominant seventh with raised ninth", "evidence": ["rock-guide", "open-music-theory-chord-symbols", "living-city-gb7sharp9", "living-city-tonal-expansion"]},
+    {"class_id": "rock-residual-05", "name": "altered fifth dialect", "priority": 2, "labels": ["bVIb5", "bVb5"], "token_count": 12, "surface_status": "analyst_correlated", "function_status": "source_established", "decision": "generalized_grammar", "formula": "case-defined triad with the fifth lowered; the leading flat belongs to the root", "evidence": ["rock-guide", "open-music-theory-chord-symbols"]},
+    {"class_id": "rock-residual-06", "name": "reviewed major supertonic function", "priority": 3, "labels": ["II", "II6"], "token_count": 119, "surface_status": "source_established", "function_status": "reviewed_owner_mapping", "decision": "format_neutral_shape_mapping", "formula": "major scale-degree-2 triad uses JiMS So shape; inversion changes bass only", "evidence": ["adapter-owner-mappings"]},
+    {"class_id": "rock-residual-07", "name": "La-mode seventh-degree power-chord passage", "priority": 3, "labels": ["vii"], "token_count": 11, "surface_status": "song_specific_thirdless", "function_status": "documented_nonfunctional", "decision": "location_family_source_surface", "formula": "preserve root, fifth, and bass without inventing the case-implied third", "evidence": ["corpus-paper", "pitch-down-the-middle"]},
+    {"class_id": "rock-residual-08", "name": "Trevor de Clercq added-extension dialect", "priority": 4, "labels": ["V+11", "bIII+9"], "token_count": 69, "surface_status": "analyst_scoped", "function_status": "source_established", "decision": "analyst_scoped_grammar", "formula": "plus introduces an added extension without implying the intervening seventh or ninth", "evidence": ["rock-guide", "corpus-paper"]},
+    {"class_id": "rock-residual-09", "name": "analyst-specific minor eleventh", "priority": 4, "labels": ["ii11", "v11"], "token_count": 8, "surface_status": "analyst_and_song_scoped", "function_status": "source_established", "decision": "analyst_scoped_grammar", "formula": "minor triad plus minor seventh, major ninth, and perfect eleventh; V11 special rule never inherited", "evidence": ["rock-guide", "open-music-theory-chord-symbols", "puget-sound-jazz-chords"]}
+  ],
+  "rights": "Aggregate semantics only; restricted token locations and contexts are not committed."
+}

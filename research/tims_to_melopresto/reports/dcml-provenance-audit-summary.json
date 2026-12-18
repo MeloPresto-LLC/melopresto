@@ -1,0 +1,13 @@
+{
+  "engraved_confirmation_count": 55,
+  "first_failing_boundary_counts": {
+    "dcml_annotation_semantics_to_score": 55,
+    "dcml_annotation_semantics_to_score_candidate": 28
+  },
+  "schema_version": "melo-dcml-provenance-audit/v1",
+  "token_count": 83,
+  "upstream_to_melo_evidence_counts": {
+    "confirmed_preserved": 83
+  },
+  "work_count": 52
+}

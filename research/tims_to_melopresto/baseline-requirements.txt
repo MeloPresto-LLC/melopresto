@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jim Plamondon
+# SPDX-License-Identifier: Apache-2.0
+
+# Deterministic symbolic-music baseline; not a JiMS runtime dependency.
+music21==10.5.0

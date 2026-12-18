@@ -1,0 +1,25 @@
+{
+  "by_mode": {
+    "Do-mode": 6,
+    "La-mode": 4,
+    "Mi-mode": 1
+  },
+  "by_stratum": {
+    "common_practice": {
+      "InsufficientInterpretation": 1,
+      "Named": 8
+    },
+    "jazz": {
+      "Named": 1
+    },
+    "popular": {
+      "Named": 1
+    }
+  },
+  "case_count": 11,
+  "disagreement_count": 0,
+  "equivalent_count": 10,
+  "restricted_case_data_committed": false,
+  "schema_version": "melo-tims-to-melo-pilot/v1",
+  "transposition_tested_count": 10
+}

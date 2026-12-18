@@ -1,0 +1,9 @@
+{
+  "choices": {
+    "dcml:bartok_bagatelles:op06n10:published:row:143": {
+      "basis": "retained_prior_construction: explicit capture from canonical row during approved solution D migration; not a published functional claim",
+      "shape_root": "Re"
+    }
+  },
+  "schema": "melo.construction-choices.v1"
+}

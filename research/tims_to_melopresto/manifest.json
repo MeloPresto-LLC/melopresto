@@ -1,0 +1,96 @@
+{
+  "authority_status": "incremental",
+  "data_files": {
+    "chord_tokens": "data/chord-tokens.json",
+    "note_events": "data/note-events.json",
+    "regions": "data/regions.json",
+    "sources": "data/sources.json",
+    "trails": "data/trails.json",
+    "works": "data/works.json"
+  },
+  "evaluation_split": {
+    "grouping_unit": "complete_work",
+    "leakage_rule": "No work may occur in more than one evaluation partition.",
+    "sensitivity_groups": [
+      "corpus",
+      "composer_family"
+    ]
+  },
+  "metrics": {
+    "compression": [
+      "coverage",
+      "vocabulary_90_99_100",
+      "identity_and_full_name_counts",
+      "source_vocabulary_comparisons",
+      "a_priori_shape_coverage",
+      "decomposed_savings",
+      "work_level_resampling",
+      "matched_size_rarefaction",
+      "inter_analyst_agreement"
+    ],
+    "transcription": [
+      "segmentation",
+      "note_assignment",
+      "chord_membership",
+      "analytical_root",
+      "analytical_root_sounded",
+      "bass",
+      "shape_root_or_function",
+      "mode",
+      "persistent_tonal_event_coverage",
+      "tonicization_vs_modulation_status",
+      "score_evidence_enrichment",
+      "reference_pitch_and_mode_timeline_change",
+      "diatonic_pitch_set_change_evidence",
+      "complete_record",
+      "direct_vs_transposed_to_c_equivalence"
+    ]
+  },
+  "normalizer_commit": "36764a12e49fdc13632728fa0219d7efb9daa7de",
+  "restricted_partition": {
+    "availability": "local_required",
+    "commit_policy": "manifest_and_aggregate_results_only",
+    "corpus_ids": [
+      "when-in-rome",
+      "distant-listening-corpus",
+      "jazz-harmony-treebank",
+      "rock-corpus",
+      "hooktheory-sheetsage"
+    ],
+    "root": "./local-corpora/_derived/canonical"
+  },
+  "schema": "schemas/tims-to-melo.schema.json",
+  "schema_version": "melo-tims-to-melo/v1",
+  "transformation_version": "tims-to-melo/v1",
+  "partition_naming_provenance": {
+    "distant-listening-corpus": {
+      "adapter_source_sha256": "b4cab26b5c6d4608ce919a75e0f2b4a1c290505f1d701286931df173e3948dff",
+      "kernel_executable_sha256": "da5a516d158579806acbb4725b4f8d615e4ff508fc1d9e78fc4f0603fcb1cbe9",
+      "kernel_source_sha256": "8206b9a54c6272bc8eb2f75a01584f30df2d2dab5a0593bb963c74f152cd48fd"
+    },
+    "hooktheory-sheetsage": {
+      "adapter_source_sha256": "b4cab26b5c6d4608ce919a75e0f2b4a1c290505f1d701286931df173e3948dff",
+      "kernel_executable_sha256": "da5a516d158579806acbb4725b4f8d615e4ff508fc1d9e78fc4f0603fcb1cbe9",
+      "kernel_source_sha256": "8206b9a54c6272bc8eb2f75a01584f30df2d2dab5a0593bb963c74f152cd48fd"
+    },
+    "jazz-harmony-treebank": {
+      "adapter_source_sha256": "b4cab26b5c6d4608ce919a75e0f2b4a1c290505f1d701286931df173e3948dff",
+      "kernel_executable_sha256": "da5a516d158579806acbb4725b4f8d615e4ff508fc1d9e78fc4f0603fcb1cbe9",
+      "kernel_source_sha256": "8206b9a54c6272bc8eb2f75a01584f30df2d2dab5a0593bb963c74f152cd48fd"
+    },
+    "rock-corpus": {
+      "adapter_source_sha256": "b4cab26b5c6d4608ce919a75e0f2b4a1c290505f1d701286931df173e3948dff",
+      "kernel_executable_sha256": "da5a516d158579806acbb4725b4f8d615e4ff508fc1d9e78fc4f0603fcb1cbe9",
+      "kernel_source_sha256": "8206b9a54c6272bc8eb2f75a01584f30df2d2dab5a0593bb963c74f152cd48fd"
+    }
+  },
+  "rebuild_revision": {
+    "date": "2026-11-23",
+    "converter_commit": "b5d7cebd8cba3717fedf3c68243af180280ecf9f",
+    "kernel_commit": "36764a12e49fdc13632728fa0219d7efb9daa7de",
+    "scope": "All four populated chord partitions converted again after the Kernel rule that a chord of two or more notes always takes a name; trails linked again; conversion summaries and the harmonic-surface, work-failure, data-chain and compression reports regenerated.",
+    "evidence": "./History/Kernel_Chord_Naming_Work_20261123/kernel-note-list-20261123",
+    "verification": "The converted corpus data passes tools/check_tims_to_melo_data.py in final mode. Every chord name was compared with the data it replaces.",
+    "unknown_modes": "Unsupported Hooktheory source collections retain their intervals with explicit unknown mode; no inferred mode is substituted."
+  }
+}

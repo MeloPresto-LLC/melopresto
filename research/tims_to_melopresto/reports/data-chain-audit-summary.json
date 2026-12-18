@@ -1,0 +1,13 @@
+{
+ "chain_verdicts": {
+  "enharmonic_divergence": 1
+ },
+ "population": "residual unnamed actual chords, Distant Listening Corpus",
+ "schema_version": "melo-data-chain-audit/v1",
+ "token_count": 1,
+ "verdicts_by_failure_class": {
+  "potential_melo_grammar_gap": {
+   "enharmonic_divergence": 1
+  }
+ }
+}
