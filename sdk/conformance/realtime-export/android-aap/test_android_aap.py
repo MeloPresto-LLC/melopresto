@@ -890,7 +890,13 @@ def test_the_builds_refuse_a_cargo_configuration_and_clear_the_overrides(tmp_pat
     (tmp_path / "Libraries/.cargo/config.toml").write_text("[build]\nrustflags = ['-Cdebuginfo=0']\n")
     with pytest.raises(SystemExit, match="Cargo configuration"):
         generator._environment()
-    (tmp_path / "Libraries/.cargo/config.toml").unlink()
+    config = tmp_path / "Libraries/.cargo/config.toml"
+    config.write_text('[build]\ntarget-dir = "shared"\n')
+    assert generator._environment()["CARGO_TARGET_DIR"] == str(generator.CLAIM_TARGET)
+    config.write_text('[build]\ntarget-dir = "shared"\n[net]\noffline = true\n')
+    with pytest.raises(SystemExit, match="Cargo configuration"):
+        generator._environment()
+    config.unlink()
     monkeypatch.setenv("RUSTFLAGS", "-Copt-level=0")
     monkeypatch.setenv("CARGO_BUILD_TARGET_DIR", "/elsewhere")
     monkeypatch.setenv("RUSTC_WRAPPER", "sccache")
@@ -906,7 +912,7 @@ def test_jammers_library_is_built_by_the_one_build_program_with_no_feature(tmp_p
     generator = _generator()
     generator._check_gradle_builds_what_is_built_here()
     program = generator._build_program()
-    assert program.command("out")[:2] == ["cargo", "ndk"] and "--release" in program.command("out")
+    assert program.command("out", tmp_path)[:2] == ["cargo", "ndk"] and "--release" in program.command("out", tmp_path)
     # A module that runs cargo itself again, or another program, is refused.
     doctored = tmp_path / "build.gradle.kts"
     text = generator.SYNTH_PLUGIN_BUILD.read_text()
@@ -919,7 +925,7 @@ def test_jammers_library_is_built_by_the_one_build_program_with_no_feature(tmp_p
     doctored.write_text(text.replace("tools/build_melopresto_synth_aap.py", "tools/another.py"))
     with pytest.raises(SystemExit, match="build program"):
         generator._check_gradle_builds_what_is_built_here()
-    # A build program that names a feature, or loses the fixed path or a remapping, is refused.
+    # A build program that names a feature, or loses the private workspace or a remapping, is refused.
     doctored.write_text(text)
     for attribute, value, problem in (("NDK_BUILD", [*program.NDK_BUILD, "--features", "test-hooks"], "feature"),
                                       ("REMAPPED", {"alias": "/melopresto"}, None)):
@@ -929,48 +935,46 @@ def test_jammers_library_is_built_by_the_one_build_program_with_no_feature(tmp_p
         monkeypatch.undo()
         monkeypatch.setattr(generator, "SYNTH_PLUGIN_BUILD", doctored)
     monkeypatch.setattr(program, "environment", lambda env, alias=None: {"CARGO_ENCODED_RUSTFLAGS": "-Copt-level=3"})
-    with pytest.raises(SystemExit, match="fixed path"):
+    with pytest.raises(SystemExit, match="private workspace"):
         generator._check_gradle_builds_what_is_built_here()
 
 
-def test_the_build_program_builds_through_one_fixed_path_and_holds_it_for_itself(tmp_path, monkeypatch):
-    """The library's bytes must not depend on where the checkout is: the program points one fixed
-    link at the checkout, gives cargo the workspace's manifest by that link, remaps the link and
-    Cargo's home in what rustc writes, and removes the link afterwards. The build record's toolchain
-    block states this, so a change of it is a change of toolchain."""
+def test_private_builds_use_the_same_sources_without_sharing_a_path(tmp_path, monkeypatch):
     import subprocess
+    import tomllib
     generator = _generator()
     program = generator._build_program()
-    assert str(program.ALIAS) == "/tmp/melopresto-synth-aap-src", "the fixed path is the same on every computer"
-    alias, lock, root = tmp_path / "alias", tmp_path / "alias.lock", tmp_path / "checkout"
-    (root / "Libraries/melo").mkdir(parents=True)
-    seen = {}
+    stages = []
+    plugin = Path("sdk/apps/melopresto-synth-aap/plugin")
 
-    def cargo(command, cwd=None, env=None, check=None):
-        seen.update(command=command, cwd=Path(cwd), env=env, link=os.readlink(alias))
+    def cargo(command, cwd, env, check):
+        stage = Path(cwd)
+        stages.append(stage)
+        assert check and command == ["cargo", "ndk", "-t", "armeabi-v7a", "-t", "arm64-v8a", "-P", "29",
+                                     "-o", str(tmp_path / "out"), "build", "--manifest-path", str(stage / "Cargo.toml"),
+                                     "--release", "-p", "melopresto-synth-aap", "--lib", "--locked", "--offline"]
+        assert env["CARGO_ENCODED_RUSTFLAGS"].split("\x1f") == [
+            f"--remap-path-prefix={stage}=/melopresto", "--remap-path-prefix=/home/someone/.cargo=/cargo"]
+        assert "RUSTFLAGS" not in env
+        assert (stage / "Cargo.lock").samefile(program.ROOT / "Libraries/melo/Cargo.lock")
+        assert (stage / plugin / "src").samefile(program.ROOT / plugin / "src")
+        workspace = tomllib.loads((stage / "Cargo.toml").read_text())["workspace"]
+        assert plugin.as_posix() in workspace["members"]
+        for member in workspace["members"]:
+            assert (stage / member).absolute().resolve().is_relative_to(program.ROOT)
+            assert ".." not in Path(member).parts
+            assert (stage / member / "Cargo.toml").is_file()
+        if len(stages) == 1:
+            build()
+            assert stage.is_dir() and not stages[1].exists()
+
+    def build():
+        program.build(tmp_path / "out", env={"CARGO_HOME": "/home/someone/.cargo", "RUSTFLAGS": "-Copt-level=0"})
+
     monkeypatch.setattr(subprocess, "run", cargo)
-    program.build(tmp_path / "out", env={"CARGO_HOME": "/home/someone/.cargo", "RUSTFLAGS": "-Copt-level=0"}, alias=alias, lock=lock, root=root)
-    assert seen["link"] == str(root) and not alias.exists() and not alias.is_symlink()
-    assert seen["command"] == ["cargo", "ndk", "-t", "armeabi-v7a", "-t", "arm64-v8a", "-P", "29", "-o", str(tmp_path / "out"), "build",
-                               "--manifest-path", str(alias / "Libraries/melo/Cargo.toml"), "--release", "-p", "melopresto-synth-aap",
-                               "--lib", "--locked", "--offline"]
-    assert seen["cwd"] == alias / "Libraries/melo"
-    assert seen["env"]["CARGO_ENCODED_RUSTFLAGS"].split("\x1f") == [f"--remap-path-prefix={alias}=/melopresto",
-                                                                    "--remap-path-prefix=/home/someone/.cargo=/cargo"]
-    assert "RUSTFLAGS" not in seen["env"]
-    # A link left by a build that was killed is replaced; anything else at the path is refused.
-    alias.symlink_to(tmp_path)
-    program.build(tmp_path / "out", env={}, alias=alias, lock=lock, root=root)
-    assert seen["link"] == str(root)
-    alias.mkdir()
-    with pytest.raises(SystemExit, match="not this program's link"):
-        program.build(tmp_path / "out", env={}, alias=alias, lock=lock, root=root)
-    # The toolchain block of a build record states the fixed path and the remappings.
-    monkeypatch.undo()
-    stated = generator._build_program().PATH_INDEPENDENCE
-    assert stated["built_through"] == "/tmp/melopresto-synth-aap-src" and len(stated["rustflags"]) == 2
-    import inspect
-    assert '"path_independence": _build_program().PATH_INDEPENDENCE' in inspect.getsource(generator._toolchain)
+    build()
+    assert len(set(stages)) == 2 and not stages[0].exists()
+    assert program.PATH_INDEPENDENCE["built_through"] == "private repository-root workspace"
 
 
 def test_the_claims_and_the_files_made_from_them_are_written_together_or_not_at_all(tmp_path, monkeypatch):

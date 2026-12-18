@@ -673,12 +673,12 @@
     "package": "com.melopresto.jammer",
     "version_name": "1.0.0",
     "version_code": 3,
-    "measured_build": "MeloPresto Jammer debug APK built by record-synth-build at fdb053987ce408824e3d3c488a6bd60e1d92a4d8; SHA-256 50141c4754c2a841c0de3b760958cd6482f6afc6442bf2a76ec1c08396a1f789; measured on the emulator before this claim was stated",
-    "apk_sha256": "50141c4754c2a841c0de3b760958cd6482f6afc6442bf2a76ec1c08396a1f789",
-    "source_digest": "0bdfff675064f283a585937117bea65b78b99b06a8061d1824cd34d05b7ac35e",
+    "measured_build": "MeloPresto Jammer debug APK built by record-synth-build at 71359465ca85d016b16b0c2aa5acee4d6a3e8f52; SHA-256 32baeb8a6699a30d197c4f42b72ac00ca9d46915f1b8fee084e14b38aa7d82d1; measured on the emulator before this claim was stated",
+    "apk_sha256": "32baeb8a6699a30d197c4f42b72ac00ca9d46915f1b8fee084e14b38aa7d82d1",
+    "source_digest": "64e5f6b4748f8cd55e1cef0baf93ce44bcf84462bc09e9a7712f756e10f753cf",
     "parts_sha256": {
-     "lib/arm64-v8a/libmelopresto_synth_aap.so": "008c4debe74dc6ff19f9769ff56e9f54cb90d65f4144a9e53bc7ef399d516c7d",
-     "lib/armeabi-v7a/libmelopresto_synth_aap.so": "5c4b2ac313303cc1351381fcb8b5a5ae19accb75957e7d6448fc82018423ff89",
+     "lib/arm64-v8a/libmelopresto_synth_aap.so": "dd1148537a4bb2f3cce4cce715148a9bcc5b15e71bb71930f066dc19af72d499",
+     "lib/armeabi-v7a/libmelopresto_synth_aap.so": "4d5eb7547796dc39d332856f53598d0847440b5deab6b3f8fa45008f57c3c1e1",
      "assets/melo_sound_library.json": "e96906ebf1a345c54c838c0b7d108fa23de75483b6b8b1f9d66136f0d181d944",
      "aap_metadata.xml": "e2db20e1686860c3423395f4621f4250d830a18ad8278c2f7174d819dbcee344"
     },
@@ -689,7 +689,7 @@
      "ndk": "28.2.13676358",
      "cargo_home_config_sha256": null,
      "path_independence": {
-      "built_through": "/tmp/melopresto-synth-aap-src",
+      "built_through": "private repository-root workspace",
       "rustflags": [
        "--remap-path-prefix=<alias>=/melopresto",
        "--remap-path-prefix=<Cargo's home>=/cargo"
@@ -698,7 +698,7 @@
     }
    },
    "sound": "LineOut (preset 12) for the pitch facts and the MeloPresto Support facts; Pipes, the sound the plug-in starts on, for readiness",
-   "measured_on": "2026-12-15",
+   "measured_on": "2026-12-18",
    "facts": [
     {
      "domain": "protocols",
@@ -976,12 +976,12 @@
     "name": "MeloPresto Singer",
     "plugin_id": "urn:org.melopresto/singer",
     "package": "com.melopresto.jammer",
-    "measured_build": "MeloPresto Jammer debug APK built by record-synth-build at fdb053987ce408824e3d3c488a6bd60e1d92a4d8; SHA-256 50141c4754c2a841c0de3b760958cd6482f6afc6442bf2a76ec1c08396a1f789; measured on the emulator before this claim was stated",
-    "apk_sha256": "50141c4754c2a841c0de3b760958cd6482f6afc6442bf2a76ec1c08396a1f789",
-    "source_digest": "0bdfff675064f283a585937117bea65b78b99b06a8061d1824cd34d05b7ac35e",
+    "measured_build": "MeloPresto Jammer debug APK built by record-synth-build at 71359465ca85d016b16b0c2aa5acee4d6a3e8f52; SHA-256 32baeb8a6699a30d197c4f42b72ac00ca9d46915f1b8fee084e14b38aa7d82d1; measured on the emulator before this claim was stated",
+    "apk_sha256": "32baeb8a6699a30d197c4f42b72ac00ca9d46915f1b8fee084e14b38aa7d82d1",
+    "source_digest": "64e5f6b4748f8cd55e1cef0baf93ce44bcf84462bc09e9a7712f756e10f753cf",
     "parts_sha256": {
-     "lib/arm64-v8a/libmelopresto_synth_aap.so": "008c4debe74dc6ff19f9769ff56e9f54cb90d65f4144a9e53bc7ef399d516c7d",
-     "lib/armeabi-v7a/libmelopresto_synth_aap.so": "5c4b2ac313303cc1351381fcb8b5a5ae19accb75957e7d6448fc82018423ff89",
+     "lib/arm64-v8a/libmelopresto_synth_aap.so": "dd1148537a4bb2f3cce4cce715148a9bcc5b15e71bb71930f066dc19af72d499",
+     "lib/armeabi-v7a/libmelopresto_synth_aap.so": "4d5eb7547796dc39d332856f53598d0847440b5deab6b3f8fa45008f57c3c1e1",
      "assets/melo_sound_library.json": "e96906ebf1a345c54c838c0b7d108fa23de75483b6b8b1f9d66136f0d181d944",
      "aap_metadata.xml": "e2db20e1686860c3423395f4621f4250d830a18ad8278c2f7174d819dbcee344"
     },
@@ -992,7 +992,7 @@
      "ndk": "28.2.13676358",
      "cargo_home_config_sha256": null,
      "path_independence": {
-      "built_through": "/tmp/melopresto-synth-aap-src",
+      "built_through": "private repository-root workspace",
       "rustflags": [
        "--remap-path-prefix=<alias>=/melopresto",
        "--remap-path-prefix=<Cargo's home>=/cargo"
@@ -1003,7 +1003,7 @@
     "version_code": 3
    },
    "sound": "the voice Katy: each note sung on the solfa syllable of its note-class",
-   "measured_on": "2026-12-15",
+   "measured_on": "2026-12-18",
    "facts": [
     {
      "domain": "protocols",

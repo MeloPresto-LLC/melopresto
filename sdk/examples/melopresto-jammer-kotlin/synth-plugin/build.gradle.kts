@@ -73,7 +73,7 @@ val writeAapMetadata by tasks.registering(Exec::class) {
 // libmelopresto_synth_aap.so for both ABIs. The shared C++ runtime it links is the
 // one MeloPresto Jammer's app module already packages (the same NDK).
 // The library is built by the one program that record-synth-build and restate-synth-digest also run
-// (tools/build_melopresto_synth_aap.py: cargo-ndk through a fixed path, so that the library's bytes do
+// (tools/build_melopresto_synth_aap.py: cargo-ndk in a private workspace, so that the library's bytes do
 // not depend on where this checkout is, and the package can be held to the measured build byte for byte).
 val buildMeloPrestoSynthAapProgram = layout.projectDirectory.file("../../../../tools/build_melopresto_synth_aap.py")
 val buildMeloPrestoSynthAap by tasks.registering(Exec::class) {
