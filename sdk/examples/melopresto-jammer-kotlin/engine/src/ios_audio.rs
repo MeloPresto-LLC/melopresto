@@ -734,6 +734,54 @@ pub unsafe extern "C" fn melo_ios_audio_set_shift_active(handle: *const IosAudio
     }
 }
 
+/// Sets what the jammist's assigned mode does with the Roll motion axis
+/// (issue #10); mirrors Android's `nativeSetMotionAxisConfigJson`. `0` on
+/// malformed JSON, a null `config_json`, or an unknown mode name; the
+/// engine's motion-axis config is left unchanged.
+#[no_mangle]
+pub unsafe extern "C" fn melo_ios_audio_set_motion_axis_config_json(
+    handle: *const IosAudioOutput,
+    config_json: *const c_char,
+) -> u8 {
+    let result = (|| -> Result<(), String> {
+        let output = handle.as_ref().ok_or("Audio handle is unavailable")?;
+        let input = cstr_arg(config_json, "config_json")?;
+        let config = crate::motion_axis_mode::parse_motion_axis_config_json(&input)?;
+        output.control.set_motion_axis_config(config);
+        Ok(())
+    })();
+    u8::from(result.is_ok())
+}
+
+/// The kernel's diatonic Valid Tuning Range (generator cents), the Tuning
+/// Bend UI control's own bounds; mirrors Android's
+/// `nativeTuningBendContinuumJson`. Needs no handle: a kernel fact, not
+/// engine state.
+#[no_mangle]
+pub unsafe extern "C" fn melo_ios_audio_tuning_bend_continuum_json() -> *mut c_char {
+    json_string(crate::motion_axis_mode::full_tuning_continuum_cents_json())
+}
+
+/// The named Pitch Bend range presets the UI offers:
+/// `[{"name":"M2","cents":200.0}, …]`; mirrors Android's
+/// `nativePitchBendRangePresetsJson`.
+#[no_mangle]
+pub unsafe extern "C" fn melo_ios_audio_pitch_bend_range_presets_json() -> *mut c_char {
+    let presets: Vec<serde_json::Value> = crate::motion_axis_mode::PITCH_BEND_RANGE_PRESETS_CENTS
+        .iter()
+        .map(|(name, cents)| serde_json::json!({ "name": name, "cents": cents }))
+        .collect();
+    json_string(serde_json::Value::Array(presets).to_string())
+}
+
+/// The generator width, in cents, of N-edo nearest the rank-2
+/// fifth-generated representation; mirrors Android's
+/// `nativeEdoGeneratorCents`.
+#[no_mangle]
+pub unsafe extern "C" fn melo_ios_audio_edo_generator_cents(steps_per_octave: u32) -> f32 {
+    melo_api::edo_generator_cents(steps_per_octave) as f32
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn melo_ios_audio_blue_axis_consonance_cue(handle: *const IosAudioOutput) -> u8 {
     handle.as_ref().map_or(0, |output| u8::from(output.control.blue_axis_consonance_cue()))

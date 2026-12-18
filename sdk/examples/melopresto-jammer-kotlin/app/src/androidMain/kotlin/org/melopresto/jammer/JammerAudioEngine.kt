@@ -5,6 +5,11 @@ package org.melopresto.jammer
 
 import android.content.Context
 import android.util.Log
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.float
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 class JammerAudioEngine private constructor(
     initialHandle: Long,
@@ -74,6 +79,28 @@ class JammerAudioEngine private constructor(
                 loadAttempted = true
             }
             return loaded
+        }
+
+        /** The kernel's diatonic Valid Tuning Range, in generator cents. Needs no live engine. */
+        fun tuningBendContinuumCents(): Pair<Float, Float> {
+            if (!ensureLoaded()) return 685.71f to 720f
+            val value = Json.parseToJsonElement(nativeTuningBendContinuumJson()).jsonObject
+            return value["min_cents"]!!.jsonPrimitive.float to value["max_cents"]!!.jsonPrimitive.float
+        }
+
+        /** The named Pitch Bend range presets the UI offers. Needs no live engine. */
+        fun pitchBendRangePresets(): List<PitchBendRangePreset> {
+            if (!ensureLoaded()) return DefaultPitchBendRangePresets
+            return Json.parseToJsonElement(nativePitchBendRangePresetsJson()).jsonArray.map { element ->
+                val entry = element.jsonObject
+                PitchBendRangePreset(entry["name"]!!.jsonPrimitive.content, entry["cents"]!!.jsonPrimitive.float)
+            }
+        }
+
+        /** The generator width, in cents, of N-edo nearest the rank-2 fifth-generated representation. */
+        fun edoGeneratorCents(stepsPerOctave: Int): Float {
+            if (!ensureLoaded()) return 0f
+            return nativeEdoGeneratorCents(stepsPerOctave)
         }
 
         @JvmStatic
@@ -192,6 +219,18 @@ class JammerAudioEngine private constructor(
 
         @JvmStatic
         private external fun nativeSetShiftActive(handle: Long, active: Boolean)
+
+        @JvmStatic
+        private external fun nativeSetMotionAxisConfigJson(handle: Long, configJson: String): Boolean
+
+        @JvmStatic
+        private external fun nativeTuningBendContinuumJson(): String
+
+        @JvmStatic
+        private external fun nativePitchBendRangePresetsJson(): String
+
+        @JvmStatic
+        private external fun nativeEdoGeneratorCents(stepsPerOctave: Int): Float
 
         @JvmStatic
         private external fun nativeLessonClick(handle: Long, accent: Boolean)
@@ -428,4 +467,19 @@ class JammerAudioEngine private constructor(
     fun realtimeMotionSnapshotJson(): String =
         withNativeHandle { nativeMotionExpressionSnapshotJson(it) }
             ?: "{\"arousal\":0,\"blue_axis\":0,\"motion_vibrato_intensity\":0,\"tremolo_intensity\":0}"
+
+    /**
+     * Sets what the jammist's assigned mode does with the Roll motion axis
+     * (issue #10); see [JammerMotionAxisPort.setMotionAxisConfig].
+     */
+    fun setMotionAxisConfig(config: MotionAxisConfig): Boolean =
+        withNativeHandle { nativeSetMotionAxisConfigJson(it, config.toJson()) } == true
+}
+
+/** [JammerMotionAxisPort] backed by the Android native engine; a kernel fact needs no live handle. */
+class JammerAudioEngineMotionAxisPort(private val engine: JammerAudioEngine) : JammerMotionAxisPort {
+    override fun setMotionAxisConfig(config: MotionAxisConfig): Boolean = engine.setMotionAxisConfig(config)
+    override fun tuningBendContinuumCents(): Pair<Float, Float> = JammerAudioEngine.tuningBendContinuumCents()
+    override fun edoGeneratorCents(stepsPerOctave: Int): Float = JammerAudioEngine.edoGeneratorCents(stepsPerOctave)
+    override fun pitchBendRangePresets(): List<PitchBendRangePreset> = JammerAudioEngine.pitchBendRangePresets()
 }

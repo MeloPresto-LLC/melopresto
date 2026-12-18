@@ -4241,6 +4241,15 @@ pub fn melo_staff_same_reference(state_json: &str, other_state_json: &str) -> Re
     state.same_reference(&other).map_err(melo_staff_error)
 }
 
+/// The generator width, in cents, of N-edo (N-step equal division of the
+/// octave) nearest the rank-2 fifth-generated representation: see
+/// `dt_tuning::edo_generator_cents`. A caller naming a named tuning (5-edo,
+/// 19-edo, …) by its step count derives the number from here and never
+/// hardcodes it.
+pub fn edo_generator_cents(steps_per_octave: u32) -> f64 {
+    dt_tuning::edo_generator_cents(steps_per_octave)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -5721,6 +5730,12 @@ mod theory_tests {
         .is_err());
     }
 
+    #[test]
+    fn edo_generator_cents_matches_the_named_tunings() {
+        assert_eq!(edo_generator_cents(12), 700.0);
+        assert_eq!(edo_generator_cents(5), 720.0);
+        assert!((edo_generator_cents(19) - 694.736_842_105).abs() < 1e-6);
+    }
 
 }
 

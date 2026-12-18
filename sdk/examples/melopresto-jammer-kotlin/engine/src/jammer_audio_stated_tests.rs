@@ -136,7 +136,7 @@ impl ComponentSource {
             self.all_off(control);
         }
         let gestures = self.motion.extract(control.latest_motion_sample(), control.shift_active());
-        self.apply_motion_controls(control, MotionExpressionRouter::route(gestures, MotionAxisSwitches::all_active()));
+        self.apply_motion_controls(control, MotionExpressionRouter::route(gestures, MotionAxisSwitches::all_active(), &crate::motion_axis_mode::MotionAxisConfig::default()));
         let state = crate::continuous_state::ContinuousState {
             revision: 0,
             effective_sequence: self.performance_sequence,
@@ -1207,6 +1207,8 @@ fn the_stated_expression_is_the_expression_the_component_reports() {
                         blue_axis: b as f32 / steps as f32 - 1.0,
                         motion_vibrato_intensity: v as f32 / steps as f32,
                         tremolo_intensity: t as f32 / steps as f32,
+                        pitch_bend_cents: 0.0,
+                        tuning_generator_cents_override: None,
                     };
                     source.apply_motion_controls(&source_control, controls);
                     core.apply_motion_controls(&core_control, controls);
@@ -1235,8 +1237,8 @@ fn the_record_states_the_arousal_the_engine_took_up_inside_the_components_dead_b
     let mut core = JammerAudioCore::new(DEFAULT_SAMPLE_RATE, test_library()).unwrap();
     let (source_control, core_control) = (AudioSharedControl::new(), AudioSharedControl::new());
     for controls in [
-        MotionExpressionControls { arousal: 0.5, blue_axis: 0.0, motion_vibrato_intensity: 0.0, tremolo_intensity: 0.0 },
-        MotionExpressionControls { arousal: 0.5005, blue_axis: 0.1, motion_vibrato_intensity: 0.3, tremolo_intensity: 0.7 },
+        MotionExpressionControls { arousal: 0.5, blue_axis: 0.0, motion_vibrato_intensity: 0.0, tremolo_intensity: 0.0, pitch_bend_cents: 0.0, tuning_generator_cents_override: None },
+        MotionExpressionControls { arousal: 0.5005, blue_axis: 0.1, motion_vibrato_intensity: 0.3, tremolo_intensity: 0.7, pitch_bend_cents: 0.0, tuning_generator_cents_override: None },
     ] {
         source.apply_motion_controls(&source_control, controls);
         core.apply_motion_controls(&core_control, controls);

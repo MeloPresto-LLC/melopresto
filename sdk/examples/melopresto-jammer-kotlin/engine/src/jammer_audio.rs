@@ -18,7 +18,7 @@
 
 #![cfg_attr(not(target_os = "android"), allow(dead_code))]
 
-use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU32, AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU32, AtomicU64, AtomicU8, AtomicUsize, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use crate::sound_library::JammerLibrary;
@@ -551,11 +551,20 @@ impl MotionGestures {
 struct MotionExpressionControls {
     arousal: f32,
     /// The Blue Axis position (dimensionless axis-units in [-1, +1]; 0 = the
-    /// 12-TET rest). Roll drives this; the kernel turns it into the per-note
-    /// blues bend.
+    /// 12-TET rest). Roll drives this when [`MotionAxisMode::BlueAxis`] is
+    /// assigned; zero under the other two modes, so no stale Blue Axis bend
+    /// survives a mode switch.
     blue_axis: f32,
     motion_vibrato_intensity: f32,
     tremolo_intensity: f32,
+    /// A uniform cents offset applied to every sounding voice's frequency.
+    /// Roll drives this when [`MotionAxisMode::PitchBend`] is assigned; zero
+    /// otherwise.
+    pitch_bend_cents: f32,
+    /// When `Some`, every sounding voice is recomputed at this generator
+    /// width (cents) instead of the stated tuning's. Roll drives this when
+    /// [`MotionAxisMode::TuningBend`] is assigned; `None` otherwise.
+    tuning_generator_cents_override: Option<f32>,
 }
 
 impl MotionExpressionControls {
@@ -565,10 +574,15 @@ impl MotionExpressionControls {
             blue_axis: 0.0,
             motion_vibrato_intensity: 0.0,
             tremolo_intensity: 0.0,
+            pitch_bend_cents: 0.0,
+            tuning_generator_cents_override: None,
         }
     }
 
-    /// The motion values as the expression a note record carries.
+    /// The motion values as the expression a note record carries. Pitch Bend
+    /// and Tuning Bend are not kernel expression facts (the kernel owns only
+    /// the Blue Axis bend); the engine applies them itself, see
+    /// `publish_continuous` and `note_on`.
     fn expression(self) -> melo_api::ExpressionSnapshotDto {
         melo_api::ExpressionSnapshotDto {
             arousal: self.arousal,
@@ -584,6 +598,12 @@ impl MotionExpressionControls {
             && (self.motion_vibrato_intensity - other.motion_vibrato_intensity).abs()
                 <= MOTION_CONTROL_EPSILON
             && (self.tremolo_intensity - other.tremolo_intensity).abs() <= MOTION_CONTROL_EPSILON
+            && (self.pitch_bend_cents - other.pitch_bend_cents).abs() <= MOTION_CONTROL_EPSILON
+            && match (self.tuning_generator_cents_override, other.tuning_generator_cents_override) {
+                (Some(mine), Some(theirs)) => (mine - theirs).abs() <= MOTION_CONTROL_EPSILON,
+                (None, None) => true,
+                _ => false,
+            }
     }
 }
 
@@ -616,18 +636,25 @@ impl MotionAxisSwitches {
 struct MotionExpressionRouter;
 
 impl MotionExpressionRouter {
-    fn route(gestures: MotionGestures, axes: MotionAxisSwitches) -> MotionExpressionControls {
+    fn route(
+        gestures: MotionGestures,
+        axes: MotionAxisSwitches,
+        motion_axis_config: &crate::motion_axis_mode::MotionAxisConfig,
+    ) -> MotionExpressionControls {
+        // Roll is one bipolar control, in [-1, +1]: leftward Roll negative,
+        // rightward Roll positive, rest at zero. What it DOES with the sound
+        // is the jammist's assigned mode (issue #10): the Blue Axis bend
+        // (unchanged default), a uniform Pitch Bend, or a Tuning Bend; never
+        // more than one at once, so switching modes leaves no stale bend.
+        let roll = gestures.right_roll - gestures.left_roll;
+        let (blue_axis, pitch_bend_cents, tuning_generator_cents_override) = motion_axis_config.resolve(roll);
         MotionExpressionControls {
             arousal: if axes.arousal {
                 gestures.upward_pitch
             } else {
                 0.0
             },
-            // Roll IS the Blue Axis: one bipolar control. Leftward Roll
-            // (negative) reaches the Left / Far-Left JI landings, rightward Roll
-            // (positive) the Near / Mid / Far-Right ones; rest is the 12-TET
-            // center. Not gated by a switch — Roll is always the Blue Axis.
-            blue_axis: gestures.right_roll - gestures.left_roll,
+            blue_axis,
             // Tremolo and vibrato intensity moved off Roll onto Yaw
             // (recorded-default handedness, owner-flippable by ear): rightward
             // Yaw drives vibrato, leftward Yaw drives tremolo. Yaw's drift is
@@ -638,6 +665,8 @@ impl MotionExpressionRouter {
                 0.0
             },
             tremolo_intensity: if axes.tremolo { gestures.left_yaw } else { 0.0 },
+            pitch_bend_cents,
+            tuning_generator_cents_override,
         }
     }
 }
@@ -733,6 +762,34 @@ fn positive_axis(angle: f32) -> f32 {
         0.0
     } else {
         (angle / MOTION_CONTROL_RANGE_RAD).clamp(0.0, 1.0)
+    }
+}
+
+/// The frequency ratio a uniform Pitch Bend of `cents` multiplies every
+/// sounding voice's frequency by; `0.0` cents is exactly `1.0` (no bend).
+fn cents_to_ratio(cents: f32) -> f64 {
+    2.0_f64.powf(f64::from(cents) / 1200.0)
+}
+
+/// [`crate::motion_axis_mode::MotionAxisMode`] as the one byte the
+/// cross-thread atomic carries. An ordinal the mode never had (a stale
+/// build's byte, or a torn read) is held at [`MotionAxisMode::BlueAxis`], the
+/// out-of-the-box default, never at an unmapped or panicking state.
+fn motion_axis_mode_ordinal(mode: crate::motion_axis_mode::MotionAxisMode) -> u8 {
+    use crate::motion_axis_mode::MotionAxisMode;
+    match mode {
+        MotionAxisMode::BlueAxis => 0,
+        MotionAxisMode::PitchBend => 1,
+        MotionAxisMode::TuningBend => 2,
+    }
+}
+
+fn motion_axis_mode_from_ordinal(ordinal: u8) -> crate::motion_axis_mode::MotionAxisMode {
+    use crate::motion_axis_mode::MotionAxisMode;
+    match ordinal {
+        1 => MotionAxisMode::PitchBend,
+        2 => MotionAxisMode::TuningBend,
+        _ => MotionAxisMode::BlueAxis,
     }
 }
 
@@ -1169,6 +1226,17 @@ struct AudioSharedControl {
     /// The lesson click the app asked for; the callback takes it and plays
     /// it. It is no note: nothing of it is recorded or sent anywhere.
     lesson_click: LessonClickRequest,
+    /// What the jammist's assigned mode does with the Roll motion axis
+    /// (issue #10), set from the UI thread and read by the audio callback at
+    /// the start of its next `process_controls` (see `set_motion_axis_config`
+    /// / `motion_axis_config`). The three atomics below may be read as a
+    /// torn combination for at most one tick after a change — harmless for a
+    /// continuous performance control, exactly like the published motion
+    /// values above, and corrected on the next tick.
+    motion_axis_mode: AtomicU8,
+    motion_axis_pitch_bend_range_cents: AtomicU32,
+    motion_axis_tuning_bend_bounds_present: AtomicBool,
+    motion_axis_tuning_bend_bounds: [AtomicU32; 2],
     #[cfg(feature = "jammer-debug-param-bridge")]
     live_control: LiveControlRing,
     #[cfg(feature = "jammer-debug-param-bridge")]
@@ -1539,6 +1607,10 @@ impl AudioSharedControl {
             published_blue_axis_cue: AtomicBool::new(false),
             reference: crate::reference_identity::ReferenceIdentity::new(),
             lesson_click: LessonClickRequest::new(),
+            motion_axis_mode: AtomicU8::new(motion_axis_mode_ordinal(crate::motion_axis_mode::MotionAxisMode::BlueAxis)),
+            motion_axis_pitch_bend_range_cents: AtomicU32::new(crate::motion_axis_mode::DEFAULT_PITCH_BEND_RANGE_CENTS.to_bits()),
+            motion_axis_tuning_bend_bounds_present: AtomicBool::new(false),
+            motion_axis_tuning_bend_bounds: [AtomicU32::new(0), AtomicU32::new(0)],
             #[cfg(feature = "jammer-debug-param-bridge")]
             live_control: LiveControlRing::new(),
             #[cfg(feature = "jammer-debug-param-bridge")]
@@ -1583,6 +1655,12 @@ impl AudioSharedControl {
             blue_axis: values[1],
             motion_vibrato_intensity: values[2],
             tremolo_intensity: values[3],
+            // Not part of the published four-value motion snapshot (the
+            // real-time export transport's JSON shape, unchanged by this
+            // feature): a caller wanting the live Pitch Bend/Tuning Bend
+            // numbers reads `AudioSharedControl::motion_axis_config` instead.
+            pitch_bend_cents: 0.0,
+            tuning_generator_cents_override: None,
         }
     }
 
@@ -1697,6 +1775,39 @@ impl AudioSharedControl {
 
     fn shift_active(&self) -> bool {
         self.shift_active.load(Ordering::Acquire)
+    }
+
+    /// Sets what the jammist's assigned mode does with the Roll motion axis
+    /// (issue #10). Called from the UI/control thread; the audio callback
+    /// takes it up at the start of its next `process_controls`.
+    fn set_motion_axis_config(&self, config: crate::motion_axis_mode::MotionAxisConfig) {
+        self.motion_axis_mode.store(motion_axis_mode_ordinal(config.mode), Ordering::Release);
+        self.motion_axis_pitch_bend_range_cents.store(config.pitch_bend_range_cents.to_bits(), Ordering::Release);
+        match config.tuning_bend_bounds {
+            Some((at_left, at_right)) => {
+                self.motion_axis_tuning_bend_bounds[0].store(at_left.to_bits(), Ordering::Release);
+                self.motion_axis_tuning_bend_bounds[1].store(at_right.to_bits(), Ordering::Release);
+                self.motion_axis_tuning_bend_bounds_present.store(true, Ordering::Release);
+            }
+            None => self.motion_axis_tuning_bend_bounds_present.store(false, Ordering::Release),
+        }
+    }
+
+    /// The jammist's assigned motion-axis mode and its numbers, as last set
+    /// by [`Self::set_motion_axis_config`]. Audio thread: plain atomic loads.
+    fn motion_axis_config(&self) -> crate::motion_axis_mode::MotionAxisConfig {
+        let mode = motion_axis_mode_from_ordinal(self.motion_axis_mode.load(Ordering::Acquire));
+        let pitch_bend_range_cents = f32::from_bits(self.motion_axis_pitch_bend_range_cents.load(Ordering::Acquire));
+        let tuning_bend_bounds = self.motion_axis_tuning_bend_bounds_present.load(Ordering::Acquire).then(|| {
+            (
+                f32::from_bits(self.motion_axis_tuning_bend_bounds[0].load(Ordering::Acquire)),
+                f32::from_bits(self.motion_axis_tuning_bend_bounds[1].load(Ordering::Acquire)),
+            )
+        });
+        crate::motion_axis_mode::MotionAxisConfig::default()
+            .with_mode(mode)
+            .with_pitch_bend_range_cents(pitch_bend_range_cents)
+            .with_tuning_bend_bounds(tuning_bend_bounds)
     }
 
     /// Sets one number of the stated state: a tuning number or the stated
@@ -1886,9 +1997,13 @@ struct JammerAudioCore {
     /// is the most notes the engine keeps a record of at once.
     performance_voices: [Option<(u16, u64)>; 64],
     mute_until_note_on: bool,
-    continuous_stamp: Option<(u64, u64, melo_api::ExpressionSnapshotDto)>,
+    continuous_stamp: Option<(u64, u64, melo_api::ExpressionSnapshotDto, MotionExpressionControls)>,
     motion: MotionExpressionTracker,
     motion_axes: MotionAxisSwitches,
+    /// What the jammist's assigned mode does with the Roll motion axis
+    /// (issue #10): Blue Axis (the out-of-the-box default), Pitch Bend, or
+    /// Tuning Bend, plus each mode's own numbers.
+    motion_axis_config: crate::motion_axis_mode::MotionAxisConfig,
     motion_controls: MotionExpressionControls,
     /// The stated expression: the motion values last taken up (those that
     /// moved by more than [`MOTION_CONTROL_EPSILON`]), or an arousal the
@@ -1961,6 +2076,7 @@ impl JammerAudioCore {
             continuous_stamp: None,
             motion: MotionExpressionTracker::new(),
             motion_axes: MotionAxisSwitches::all_active(),
+            motion_axis_config: crate::motion_axis_mode::MotionAxisConfig::default(),
             motion_controls: MotionExpressionControls::neutral(),
             expression: MotionExpressionControls::neutral().expression(),
             hosted: crate::hosted_audio::HostedConsumer::new(),
@@ -2053,8 +2169,12 @@ impl JammerAudioCore {
     /// the existing Kernel function. Work happens only when a musical input
     /// or the held voices changed, never from an output-specific callback timer.
     fn publish_continuous(&mut self, control: &AudioSharedControl) {
-        let stamp = (self.performance_sequence, self.stated.state().revision, self.expression);
+        let stamp = (self.performance_sequence, self.stated.state().revision, self.expression, self.motion_controls);
         if self.continuous_stamp == Some(stamp) { return; }
+        let expression = self.expression;
+        let sequence = self.performance_sequence;
+        let pitch_bend_multiplier = cents_to_ratio(self.motion_controls.pitch_bend_cents);
+        let tuning_generator_cents_override = self.motion_controls.tuning_generator_cents_override;
         let state = crate::continuous_state::ContinuousState {
             revision: 0, // The mailbox assigns its own monotonic publication revision.
             effective_sequence: self.performance_sequence,
@@ -2062,8 +2182,16 @@ impl JammerAudioCore {
             expression: self.expression,
             voices: self.performance_voices.map(|held| {
                 let (note, voice) = held?;
-                let event = self.stated.note_start(note, 1.0, &self.expression, self.performance_sequence, voice)?;
-                Some(crate::continuous_state::VoicePitch { voice, frequency_hz: event.sounding_pitch?.frequency_hz })
+                let event = self.stated.note_start_with_generator_override(
+                    note,
+                    1.0,
+                    &expression,
+                    sequence,
+                    voice,
+                    tuning_generator_cents_override,
+                )?;
+                let frequency_hz = event.sounding_pitch?.frequency_hz * pitch_bend_multiplier;
+                Some(crate::continuous_state::VoicePitch { voice, frequency_hz })
             }),
         };
         control.continuous.publish(&state, self.stated.state().revision);
@@ -2178,9 +2306,23 @@ impl JammerAudioCore {
         };
         let sequence = self.performance_sequence + 1 + u64::from(taken.is_some());
         let expression = self.stated_expression();
-        let Some(start) = self.stated.note_start(note, strength, &expression, sequence, sequence) else {
+        let tuning_generator_cents_override = self.motion_controls.tuning_generator_cents_override;
+        let Some(mut start) = self.stated.note_start_with_generator_override(
+            note,
+            strength,
+            &expression,
+            sequence,
+            sequence,
+            tuning_generator_cents_override,
+        ) else {
             return;
         };
+        // Pitch Bend, like Blue Axis, is a performance bend on top of the
+        // kernel's resolved pitch, not a kernel fact: a freshly struck note
+        // sounds already bent to wherever the axis stands.
+        if let Some(pitch) = start.sounding_pitch.as_mut() {
+            pitch.frequency_hz *= cents_to_ratio(self.motion_controls.pitch_bend_cents);
+        }
         if let Some(index) = taken {
             let (_, voice) = self.performance_voices[index].take().unwrap();
             self.end_note(control, voice, captured_ns);
@@ -2281,12 +2423,13 @@ impl JammerAudioCore {
     }
 
     fn update_motion_expression(&mut self, control: &AudioSharedControl) {
+        self.motion_axis_config = control.motion_axis_config();
         let gestures = self
             .motion
             .extract(control.latest_motion_sample(), control.shift_active());
         self.apply_motion_controls(
             control,
-            MotionExpressionRouter::route(gestures, self.motion_axes),
+            MotionExpressionRouter::route(gestures, self.motion_axes, &self.motion_axis_config),
         );
     }
 
@@ -3172,6 +3315,26 @@ mod android {
                 fn_ptr: native_set_shift_active as *mut c_void,
             },
             NativeMethod {
+                name: "nativeSetMotionAxisConfigJson".into(),
+                sig: "(JLjava/lang/String;)Z".into(),
+                fn_ptr: native_set_motion_axis_config_json as *mut c_void,
+            },
+            NativeMethod {
+                name: "nativeTuningBendContinuumJson".into(),
+                sig: "()Ljava/lang/String;".into(),
+                fn_ptr: native_tuning_bend_continuum_json as *mut c_void,
+            },
+            NativeMethod {
+                name: "nativePitchBendRangePresetsJson".into(),
+                sig: "()Ljava/lang/String;".into(),
+                fn_ptr: native_pitch_bend_range_presets_json as *mut c_void,
+            },
+            NativeMethod {
+                name: "nativeEdoGeneratorCents".into(),
+                sig: "(I)F".into(),
+                fn_ptr: native_edo_generator_cents as *mut c_void,
+            },
+            NativeMethod {
                 name: "nativeLessonClick".into(),
                 sig: "(JZ)V".into(),
                 fn_ptr: native_lesson_click as *mut c_void,
@@ -3792,6 +3955,63 @@ mod android {
         })
     }
 
+    /// Sets what the jammist's assigned mode does with the Roll motion axis
+    /// (issue #10); see `motion_axis_mode::parse_motion_axis_config_json`
+    /// for `config_json`'s shape. `false` on malformed JSON or an unknown
+    /// mode name; the engine's motion-axis config is left unchanged.
+    unsafe extern "system" fn native_set_motion_axis_config_json(
+        mut env: JNIEnv,
+        _class: JClass,
+        handle: jlong,
+        config_json: JString,
+    ) -> jboolean {
+        let result = (|| -> Result<(), String> {
+            let input: String = env.get_string(&config_json).map_err(|e| e.to_string())?.into();
+            let config = crate::motion_axis_mode::parse_motion_axis_config_json(&input)?;
+            AUDIO_HANDLES
+                .with(handle, |audio| audio.control.set_motion_axis_config(config))
+                .ok_or_else(|| "Audio handle is unavailable".to_string())
+        })();
+        match result {
+            Ok(()) => 1,
+            Err(_) => 0,
+        }
+    }
+
+    /// The kernel's diatonic Valid Tuning Range (generator cents), the
+    /// Tuning Bend UI control's own bounds; see
+    /// `motion_axis_mode::full_tuning_continuum_cents_json`. Needs no handle:
+    /// a kernel fact, not engine state.
+    unsafe extern "system" fn native_tuning_bend_continuum_json(env: JNIEnv, _class: JClass) -> jstring {
+        guard(ptr::null_mut(), || {
+            env.new_string(crate::motion_axis_mode::full_tuning_continuum_cents_json())
+                .map(|s| s.into_raw())
+                .unwrap_or(ptr::null_mut())
+        })
+    }
+
+    /// The named Pitch Bend range presets (`±M2`, …) the UI offers, each a
+    /// MeloPresto interval name and its cents width:
+    /// `[{"name":"M2","cents":200.0}, …]`.
+    unsafe extern "system" fn native_pitch_bend_range_presets_json(env: JNIEnv, _class: JClass) -> jstring {
+        guard(ptr::null_mut(), || {
+            let presets: Vec<serde_json::Value> = crate::motion_axis_mode::PITCH_BEND_RANGE_PRESETS_CENTS
+                .iter()
+                .map(|(name, cents)| serde_json::json!({ "name": name, "cents": cents }))
+                .collect();
+            let json = serde_json::Value::Array(presets).to_string();
+            env.new_string(json).map(|s| s.into_raw()).unwrap_or(ptr::null_mut())
+        })
+    }
+
+    /// The generator width, in cents, of N-edo nearest the rank-2
+    /// fifth-generated representation; see `melo_api::edo_generator_cents`.
+    /// The UI resolves a jammist's named set-point ("5-edo") to its cents
+    /// width through here, never by its own arithmetic.
+    unsafe extern "system" fn native_edo_generator_cents(_env: JNIEnv, _class: JClass, steps_per_octave: jint) -> jfloat {
+        guard(0.0, || melo_api::edo_generator_cents(steps_per_octave.max(0) as u32) as f32)
+    }
+
     /// Asks for one lesson click (`accent` for a bar's first beat): the
     /// output stream's next callback starts it. It is the engine's own
     /// sound, no note; see `lesson_click`.
@@ -4311,7 +4531,7 @@ mod tests {
         let initial = melo_api::syntonic_realtime_snapshot(melo_api::DtTuningDto { period_cents:1200.0, generator_cents:700.0, reference_tone_hz:293.66476, tone_diamond_x:0.0, tone_diamond_y:0.0 }, 1, 7).unwrap();
         let target = melo_api::DtTuningDto { generator_cents:720.0, reference_tone_hz:329.62756, ..initial.tuning };
         let mut core = JammerAudioCore::new_prepared_bank(DEFAULT_SAMPLE_RATE, test_library(), Some(&initial), &[target]).unwrap();
-        // The prepared state's Reference Pitch is one key change (a whole tone up) from D4.
+        // The prepared state's Reference Pitch is one key change (an M2 up) from D4.
         let (start, prepared) = stated_reference_names(r#"{"initial":{"initial":{"step":"D","alter":0,"octave":4},"displacement":{"nPer":0,"nGen":0}},"presets":[{"initial":{"step":"D","alter":0,"octave":4},"displacement":{"nPer":-1,"nGen":2}}]}"#, 1).unwrap();
         control.reference.prepared(start, prepared, core.stated.reference_pitch_hz()).unwrap();
         assert_eq!(pitch_label(&control, 0, 0).as_deref(), Some("D4"));
@@ -4531,6 +4751,7 @@ mod tests {
                 vibrato: true,
                 tremolo: true,
             },
+            &crate::motion_axis_mode::MotionAxisConfig::default(),
         );
         // Rightward Roll is now the positive Blue Axis, not vibrato.
         assert_close(controls.arousal, 0.0, normalized_motion_dead_zone());
@@ -4604,7 +4825,7 @@ mod tests {
         assert_close(right.left_roll, 0.0, normalized_motion_dead_zone());
         assert_close(right.right_roll, 0.5, 0.03);
         let right_controls =
-            MotionExpressionRouter::route(right, MotionAxisSwitches::all_inactive());
+            MotionExpressionRouter::route(right, MotionAxisSwitches::all_inactive(), &crate::motion_axis_mode::MotionAxisConfig::default());
         assert_close(right_controls.arousal, 0.0, normalized_motion_dead_zone());
         assert_close(
             right_controls.tremolo_intensity,
@@ -4618,7 +4839,7 @@ mod tests {
         assert_close(left.upward_pitch, 0.0, normalized_motion_dead_zone());
         assert_close(left.left_roll, 0.5, 0.03);
         assert_close(left.right_roll, 0.0, normalized_motion_dead_zone());
-        let left_controls = MotionExpressionRouter::route(left, MotionAxisSwitches::all_inactive());
+        let left_controls = MotionExpressionRouter::route(left, MotionAxisSwitches::all_inactive(), &crate::motion_axis_mode::MotionAxisConfig::default());
         assert_close(left_controls.arousal, 0.0, normalized_motion_dead_zone());
         assert_close(
             left_controls.motion_vibrato_intensity,
@@ -4632,7 +4853,7 @@ mod tests {
         assert_close(pitch.upward_pitch, 0.5, 0.03);
         assert_close(max_roll(pitch), 0.0, normalized_motion_dead_zone());
         assert_close(
-            MotionExpressionRouter::route(pitch, MotionAxisSwitches::all_inactive()).arousal,
+            MotionExpressionRouter::route(pitch, MotionAxisSwitches::all_inactive(), &crate::motion_axis_mode::MotionAxisConfig::default()).arousal,
             0.0,
             normalized_motion_dead_zone(),
         );
@@ -4647,7 +4868,7 @@ mod tests {
             yaw.right_yaw
         );
         assert_close(
-            MotionExpressionRouter::route(yaw, MotionAxisSwitches::all_inactive()).blue_axis,
+            MotionExpressionRouter::route(yaw, MotionAxisSwitches::all_inactive(), &crate::motion_axis_mode::MotionAxisConfig::default()).blue_axis,
             0.0,
             0.05,
         );
@@ -4684,7 +4905,7 @@ mod tests {
         // Body-frame composition measures no Pitch-to-Roll residual beyond f32 noise here, so the tight dead-zone-derived bound applies.
         assert_close(max_roll(gestures), 0.0, normalized_motion_dead_zone());
         assert_close(
-            MotionExpressionRouter::route(gestures, MotionAxisSwitches::all_inactive()).arousal,
+            MotionExpressionRouter::route(gestures, MotionAxisSwitches::all_inactive(), &crate::motion_axis_mode::MotionAxisConfig::default()).arousal,
             0.0,
             normalized_motion_dead_zone(),
         );
@@ -4711,7 +4932,7 @@ mod tests {
             right_yaw: 0.75,
         };
 
-        let controls = MotionExpressionRouter::route(gestures, MotionAxisSwitches::all_inactive());
+        let controls = MotionExpressionRouter::route(gestures, MotionAxisSwitches::all_inactive(), &crate::motion_axis_mode::MotionAxisConfig::default());
 
         // arousal / vibrato / tremolo are switch-gated (off here); the Blue Axis
         // is not gated — Roll always maps to it (right_roll − left_roll).
@@ -4727,6 +4948,7 @@ mod tests {
                 vibrato: true,
                 tremolo: true,
             },
+            &crate::motion_axis_mode::MotionAxisConfig::default(),
         );
         assert_eq!(enabled.arousal, 0.25);
         // Vibrato ← rightward Yaw, tremolo ← leftward Yaw.
@@ -5190,6 +5412,125 @@ mod tests {
         assert!(control.continuous.read().unwrap().voices.iter().all(Option::is_none));
     }
 
+    /// Issue #10: the jammist's assigned mode decides what the Roll motion
+    /// axis does. [`crate::motion_axis_mode::MotionAxisMode::BlueAxis`] is
+    /// the out-of-the-box default with zero regression — every pre-existing
+    /// test above exercises it unchanged. These exercise the other two modes
+    /// end to end: `AudioSharedControl::set_motion_axis_config` (the
+    /// cross-thread setter a UI control calls) through to the bent
+    /// frequency a held note publishes.
+    #[test]
+    fn setting_the_motion_axis_config_round_trips_through_the_shared_control() {
+        let control = AudioSharedControl::new();
+        let config = crate::motion_axis_mode::MotionAxisConfig::default()
+            .with_mode(crate::motion_axis_mode::MotionAxisMode::TuningBend)
+            .with_tuning_bend_bounds(Some((melo_api::edo_generator_cents(5) as f32, melo_api::edo_generator_cents(19) as f32)));
+        control.set_motion_axis_config(config);
+        assert_eq!(control.motion_axis_config(), config);
+    }
+
+    // The Roll motion axis (the user-facing gesture that drives the Blue
+    // Axis / Pitch Bend / Tuning Bend) is the device-frame YAW component of
+    // the motion sample's euler decomposition — see `extract`'s own
+    // comment ("user lean (Roll) = rotation about screen-z = euler yaw").
+    // These tests hold a sample at rest (every component zero) and move
+    // only that third `sample_from_euler` argument.
+    fn roll_sample(timestamp_ns: i64, roll_degrees: f32) -> NeutralMotionSample {
+        sample_from_euler(timestamp_ns, 0.0, 0.0, degrees(roll_degrees))
+    }
+
+    #[test]
+    fn pitch_bend_mode_bends_every_sounding_note_symmetrically_and_leaves_blue_axis_untouched() {
+        let control = AudioSharedControl::new();
+        let mut core = JammerAudioCore::new(DEFAULT_SAMPLE_RATE, test_library()).unwrap();
+        let notes = [(-4, 7), (-3, 7)].map(|(p, g)| melo_api::dtf0_note_for_period_generator(p, g).unwrap());
+        control.submit_motion_sample(roll_sample(1, 0.0));
+        for note in notes { control.enqueue_note_on_2032(note, 0.8); }
+        core.render_frames(&control, &mut [(0.0, 0.0); BLOCK_SIZE]);
+        let at_rest = control.continuous.read().unwrap();
+
+        control.set_motion_axis_config(
+            crate::motion_axis_mode::MotionAxisConfig::default().with_mode(crate::motion_axis_mode::MotionAxisMode::PitchBend),
+        );
+        control.submit_motion_sample(roll_sample(2, 60.0));
+        core.render_frames(&control, &mut [(0.0, 0.0); BLOCK_SIZE]);
+        assert_close(core.motion_controls.pitch_bend_cents, 200.0, 1.0); // owner-confirmed default ±M2
+        assert_eq!(core.motion_controls.blue_axis, 0.0, "Pitch Bend must not also bend the Blue Axis");
+        let bent_up = control.continuous.read().unwrap();
+        for ((_, voice), (rest_pitch, bent_pitch)) in
+            core.performance_voices.iter().flatten().zip(at_rest.voices.iter().zip(bent_up.voices.iter()))
+        {
+            let rest_hz = rest_pitch.unwrap().frequency_hz;
+            let bent_hz = bent_pitch.unwrap().frequency_hz;
+            assert_eq!(bent_pitch.unwrap().voice, *voice);
+            let ratio = bent_hz / rest_hz;
+            assert_close(ratio as f32, cents_to_ratio(core.motion_controls.pitch_bend_cents) as f32, 1e-4);
+        }
+
+        control.submit_motion_sample(roll_sample(3, -60.0));
+        core.render_frames(&control, &mut [(0.0, 0.0); BLOCK_SIZE]);
+        assert_close(core.motion_controls.pitch_bend_cents, -200.0, 1.0);
+    }
+
+    #[test]
+    fn tuning_bend_mode_bends_every_sounding_note_including_notes_the_blue_axis_never_would() {
+        let control = AudioSharedControl::new();
+        let mut core = JammerAudioCore::new(DEFAULT_SAMPLE_RATE, test_library()).unwrap();
+        // Neither lattice position is one of the three Blue Note classes
+        // (Me, Te, Fi, at n_gen -5, -4 and 4); the Blue Axis alone would
+        // leave both unmoved.
+        let notes = [(-4, 7), (-3, 7)].map(|(p, g)| melo_api::dtf0_note_for_period_generator(p, g).unwrap());
+        for note in notes {
+            assert!(!melo_api::blue_axis_note_is_blue(note), "the test fixture must not pick a Blue Note");
+        }
+        control.submit_motion_sample(roll_sample(1, 0.0));
+        for note in notes { control.enqueue_note_on_2032(note, 0.8); }
+        core.render_frames(&control, &mut [(0.0, 0.0); BLOCK_SIZE]);
+        let at_rest = control.continuous.read().unwrap();
+
+        control.set_motion_axis_config(
+            crate::motion_axis_mode::MotionAxisConfig::default().with_mode(crate::motion_axis_mode::MotionAxisMode::TuningBend),
+        );
+        control.submit_motion_sample(roll_sample(2, 60.0));
+        core.render_frames(&control, &mut [(0.0, 0.0); BLOCK_SIZE]);
+        assert_eq!(core.motion_controls.blue_axis, 0.0);
+        assert_eq!(core.motion_controls.pitch_bend_cents, 0.0);
+        let generator_cents = core.motion_controls.tuning_generator_cents_override.expect("Tuning Bend sets an override");
+        // The default full continuum's wide end (the kernel's diatonic VTR's
+        // 5-edo edge); see `motion_axis_mode::full_tuning_continuum_cents`.
+        assert_close(generator_cents, 720.0, 0.5);
+        let bent = control.continuous.read().unwrap();
+        let mut compared = 0;
+        for (rest_pitch, bent_pitch) in at_rest.voices.iter().flatten().zip(bent.voices.iter().flatten()) {
+            assert_ne!(
+                rest_pitch.frequency_hz,
+                bent_pitch.frequency_hz,
+                "Tuning Bend must move every sounding note, not only the Blue Notes",
+            );
+            compared += 1;
+        }
+        assert_eq!(compared, notes.len(), "both held notes must have been compared");
+    }
+
+    #[test]
+    fn switching_from_blue_axis_to_pitch_bend_leaves_no_stale_blue_axis_bend() {
+        let control = AudioSharedControl::new();
+        let mut core = JammerAudioCore::new(DEFAULT_SAMPLE_RATE, test_library()).unwrap();
+        control.submit_motion_sample(roll_sample(1, 0.0));
+        control.enqueue_note_on_2032(melo_api::dtf0_note_for_period_generator(0, 0).unwrap(), 0.8);
+        core.render_frames(&control, &mut [(0.0, 0.0); BLOCK_SIZE]);
+        control.submit_motion_sample(roll_sample(2, 60.0));
+        core.render_frames(&control, &mut [(0.0, 0.0); BLOCK_SIZE]);
+        assert_close(core.motion_controls.blue_axis, 1.0, 0.03);
+
+        control.set_motion_axis_config(
+            crate::motion_axis_mode::MotionAxisConfig::default().with_mode(crate::motion_axis_mode::MotionAxisMode::PitchBend),
+        );
+        core.render_frames(&control, &mut [(0.0, 0.0); BLOCK_SIZE]);
+        assert_eq!(core.motion_controls.blue_axis, 0.0, "no stale Blue Axis bend survives the mode switch");
+        assert_close(core.motion_controls.pitch_bend_cents, 200.0, 1.0);
+    }
+
     fn degrees(value: f32) -> f32 {
         value.to_radians()
     }
@@ -5467,7 +5808,7 @@ mod midi_port_feed_tests {
         let initial: serde_json::Value = serde_json::from_str(&midi_port_take_json(&control, &mut port)).unwrap();
         assert_eq!(initial.as_array().unwrap().iter().filter(|p| p["bytes"][0].as_u64().unwrap() & 0xf0 == 0x90).count(), 2);
         core.change_tuning(&control, melo_api::DtTuningDto { generator_cents: 696.578, ..tuning }, 0, None, None);
-        core.apply_motion_controls(&control, MotionExpressionControls { arousal: 0.8, blue_axis: 0.5, motion_vibrato_intensity: 0.25, tremolo_intensity: 0.75 });
+        core.apply_motion_controls(&control, MotionExpressionControls { arousal: 0.8, blue_axis: 0.5, motion_vibrato_intensity: 0.25, tremolo_intensity: 0.75, pitch_bend_cents: 0.0, tuning_generator_cents_override: None });
         core.publish_continuous(&control);
         let state = control.continuous.read().unwrap();
         let packets = port.continuous_at(Some(&state), 1_000_000_000);

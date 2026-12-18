@@ -347,6 +347,21 @@ impl DtTuning {
     }
 }
 
+/// `log2(3/2)`: the fifth's fraction of an octave, the constant an N-edo
+/// (N-step equal division of the octave) generator is measured against.
+const LOG2_FIFTH: f64 = 0.584_962_500_721_156_2;
+
+/// The generator width, in cents, of the rank-2 (period + generator) chain
+/// that represents N-edo: the N-edo step count nearest a 3/2 fifth, scaled
+/// back to cents. For example `edo_generator_cents(12) == 700.0`,
+/// `edo_generator_cents(19)` ≈ `694.74`, `edo_generator_cents(5) == 720.0`.
+/// `steps_per_octave` below 1 is held at 1 so the result stays finite.
+pub fn edo_generator_cents(steps_per_octave: u32) -> f64 {
+    let steps = f64::from(steps_per_octave.max(1));
+    let fifth_steps = (steps * LOG2_FIFTH).round();
+    1200.0 * fifth_steps / steps
+}
+
 // --- DTf0 (2032 note index -> f0 Hz) ---------------------------------------
 
 /// Why a table of just-intonation pitches was refused: a prime map that is
@@ -1355,6 +1370,22 @@ mod tests {
             (1200.0, 0.0, 293.66)
         );
         assert_eq!((tuning.tone_diamond_x(), tuning.tone_diamond_y()), (50.0, 100.0));
+    }
+
+    #[test]
+    fn edo_generator_cents_matches_the_named_tunings() {
+        // Nomenclature.md's notable-tuning table: 7-edo 685.7c, 12-edo
+        // 700.0c, 19-edo 694.7c, 5-edo 720.0c.
+        assert!((edo_generator_cents(7) - 685.714_285_714).abs() < 1e-6);
+        assert_eq!(edo_generator_cents(12), 700.0);
+        assert!((edo_generator_cents(19) - 694.736_842_105).abs() < 1e-6);
+        assert_eq!(edo_generator_cents(5), 720.0);
+    }
+
+    #[test]
+    fn edo_generator_cents_never_panics_at_the_degenerate_edge() {
+        assert!(edo_generator_cents(0).is_finite());
+        assert!(edo_generator_cents(1).is_finite());
     }
 
     #[test]

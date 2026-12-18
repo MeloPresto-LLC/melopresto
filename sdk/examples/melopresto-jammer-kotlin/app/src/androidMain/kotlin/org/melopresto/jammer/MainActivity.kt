@@ -416,6 +416,9 @@ private fun JammerMenu(
             }
             outputs?.let { JammerOutputChoices(it, onSynthScreen) }
         },
+        motionAxisContent = audioEngine?.let { engine ->
+            { MotionAxisControl(port = remember(engine) { JammerAudioEngineMotionAxisPort(engine) }) }
+        },
     )
 }
 
