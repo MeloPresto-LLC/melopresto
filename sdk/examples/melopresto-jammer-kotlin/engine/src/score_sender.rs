@@ -108,7 +108,18 @@ impl Destination {
     }
 }
 
-#[cfg(feature = "score-pairing")]
+#[cfg(all(feature = "score-pairing", target_os = "ios"))]
+fn connect_paired(
+    peer: SocketAddr,
+    invitation: melo_realtime_session::score_tls::PairingInvitation,
+    cancel: &Arc<AtomicBool>,
+) -> Result<Option<melo_realtime_session::score_tls::PairedSocket>, String> {
+    invitation
+        .connect_apple(peer, cancel, Instant::now() + Duration::from_secs(4))
+        .map_err(|_| crate::score_link_strings::COULD_NOT_PAIR.into())
+}
+
+#[cfg(all(feature = "score-pairing", not(target_os = "ios")))]
 fn connect_paired(
     peer: SocketAddr,
     invitation: melo_realtime_session::score_tls::PairingInvitation,
@@ -496,6 +507,36 @@ mod tests {
 
     #[cfg(feature = "score-pairing")]
     #[test]
+    fn score_v1_factory_invitation_preserves_tuning_and_authentication() {
+        // The signed Score candidate sends six fields. Keep the tuning in
+        // place while checking the certificate code and one-use secret.
+        let mut token = serde_json::json!({
+            "version": 1, "host": "127.0.0.1:60794", "pairing_code": "782398",
+            "certificate_der": [1, 2], "pairing_secret": vec![1; 32],
+            "staff_tuning": {
+                "generator_cents": 700.0, "period_cents": 1200.0,
+                "reference_frequency_hz": 293.6647679174076
+            }
+        });
+        let Destination::Paired {
+            staff, invitation, ..
+        } = Destination::from_invitation_json(&token.to_string()).unwrap()
+        else {
+            panic!("expected paired Score destination");
+        };
+        let live = melo_api::realtime_export_conformance_snapshot(1, false).unwrap();
+        let snapshot: DtSnapshotDto = (&live).into();
+        let tuning = staff.apply(snapshot.tuning);
+        assert_eq!(tuning.generator_cents, 700.0);
+        assert_eq!(tuning.period_cents, 1200.0);
+        assert_eq!(tuning.reference_tone_hz, f64::from(293.6647679174076_f32));
+        assert_eq!(invitation.pairing_parts().1, &[1; 32]);
+        token["certificate_der"] = serde_json::json!([1, 3]);
+        assert!(Destination::from_invitation_json(&token.to_string()).is_err());
+    }
+
+    #[cfg(feature = "score-pairing")]
+    #[test]
     fn invitation_decoder_checks_shape_version_endpoint_and_sizes() {
         use serde_json::json;
         let mut invitation = json!({
@@ -638,7 +679,6 @@ mod tests {
         );
     }
 }
-
 
 #[cfg(all(test, feature = "score-pairing"))]
 #[path = "score_pairing_test.rs"]

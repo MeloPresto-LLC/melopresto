@@ -6,20 +6,33 @@
 //! data. The application must own socket creation/cancellation and run this
 //! adapter on its network worker, never on an audio callback or the UI thread.
 
+#[cfg(not(target_os = "ios"))]
 use rcgen::generate_simple_self_signed;
+#[cfg(not(target_os = "ios"))]
 use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer, ServerName};
+#[cfg(not(target_os = "ios"))]
 use rustls::{
     ClientConfig, ClientConnection, Connection, RootCertStore, ServerConfig, ServerConnection,
 };
 use std::collections::VecDeque;
-use std::io::{self, Read, Write};
+use std::io;
+#[cfg(not(target_os = "ios"))]
+use std::io::{Read, Write};
+#[cfg(not(target_os = "ios"))]
 use std::net::TcpStream;
+#[cfg(not(target_os = "ios"))]
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+#[cfg(not(target_os = "ios"))]
 use subtle::ConstantTimeEq;
 use zeroize::Zeroizing;
 
+#[cfg(target_os = "ios")]
+mod apple;
+
+#[cfg(not(target_os = "ios"))]
 const TLS_NAME: &str = "score-pairing.invalid";
+#[cfg(not(target_os = "ios"))]
 const ALPN: &[u8] = b"melopresto-score/2";
 const PAIRING_SECRET_BYTES: usize = 32;
 const MAX_CERT_DER: usize = 4096;
@@ -32,7 +45,7 @@ const PEER_TIMEOUT: Duration = Duration::from_secs(8);
 // This certificate is a public key binding, not a network destination.
 // The host socket is opened separately by the application.
 pub struct PairingInvitation {
-    certificate: CertificateDer<'static>,
+    certificate: Vec<u8>,
     secret: Zeroizing<[u8; PAIRING_SECRET_BYTES]>,
 }
 
@@ -47,13 +60,14 @@ impl PairingInvitation {
             return Err(invalid("invalid pairing certificate size"));
         }
         Ok(Self {
-            certificate: CertificateDer::from(certificate),
+            certificate,
             secret,
         })
     }
 
     /// The six decimal digits Score displays for this window's certificate.
     /// This comparison supplements the TLS pin and never replaces it.
+    #[cfg(not(target_os = "ios"))]
     pub fn display_code(&self) -> String {
         let hash = ring::digest::digest(&ring::digest::SHA256, self.certificate.as_ref());
         let prefix = u32::from_be_bytes(hash.as_ref()[..4].try_into().unwrap());
@@ -65,9 +79,12 @@ impl PairingInvitation {
         (self.certificate.as_ref(), &self.secret)
     }
 
+    #[cfg(not(target_os = "ios"))]
     pub fn connect(self, mut socket: TcpStream, deadline: Instant) -> io::Result<PairedSocket> {
         let mut pinned = RootCertStore::empty();
-        pinned.add(self.certificate.clone()).map_err(other)?;
+        pinned
+            .add(CertificateDer::from(self.certificate.clone()))
+            .map_err(other)?;
         let mut config = ClientConfig::builder_with_provider(provider())
             .with_protocol_versions(&[&rustls::version::TLS13])
             .map_err(other)?
@@ -82,7 +99,7 @@ impl PairingInvitation {
         let leaf = connection
             .peer_certificates()
             .and_then(|certs| certs.first());
-        if leaf != Some(&self.certificate) {
+        if leaf.map(AsRef::as_ref) != Some(self.certificate.as_slice()) {
             return Err(denied());
         }
         let mut stream = tls_stream(&mut connection, &mut socket, deadline);
@@ -102,6 +119,7 @@ impl PairingInvitation {
 }
 
 /// The desktop owns this state only while its pairing window is open.
+#[cfg(not(target_os = "ios"))]
 pub struct PairingWindow {
     config: Arc<ServerConfig>,
     secret: Zeroizing<[u8; PAIRING_SECRET_BYTES]>,
@@ -109,6 +127,7 @@ pub struct PairingWindow {
     attempts_left: u8,
 }
 
+#[cfg(not(target_os = "ios"))]
 impl PairingWindow {
     pub fn open(expires: Instant, attempts: u8) -> io::Result<(Self, PairingInvitation)> {
         if expires <= Instant::now() || attempts == 0 {
@@ -126,7 +145,7 @@ impl PairingWindow {
         ));
         let certificate = identity.cert.der().clone();
         let invite = PairingInvitation {
-            certificate: certificate.clone(),
+            certificate: certificate.to_vec(),
             secret: secret.clone(),
         };
         let mut config = ServerConfig::builder_with_provider(provider)
@@ -184,8 +203,12 @@ impl PairingWindow {
 
 /// Only a successfully paired connection can read or write a frame.
 pub struct PairedSocket {
+    #[cfg(not(target_os = "ios"))]
     socket: TcpStream,
+    #[cfg(not(target_os = "ios"))]
     connection: Connection,
+    #[cfg(target_os = "ios")]
+    connection: apple::Client,
     failed: bool,
 }
 
@@ -195,6 +218,7 @@ impl PairedSocket {
         if self.failed {
             return Err(io::ErrorKind::NotConnected.into());
         }
+        #[cfg(not(target_os = "ios"))]
         self.socket.set_nonblocking(true)?;
         let now = Instant::now();
         Ok(PollingPairedSocket {
@@ -207,6 +231,7 @@ impl PairedSocket {
         })
     }
 
+    #[cfg(not(target_os = "ios"))]
     pub fn read_frame(&mut self, deadline: Instant) -> io::Result<Vec<u8>> {
         self.frame_io(deadline, |stream| {
             let mut header = [0; 2];
@@ -221,6 +246,7 @@ impl PairedSocket {
         })
     }
 
+    #[cfg(not(target_os = "ios"))]
     pub fn write_frame(&mut self, deadline: Instant, frame: &[u8]) -> io::Result<()> {
         if frame.is_empty() || frame.len() > MAX_FRAME {
             return Err(invalid("invalid paired frame size"));
@@ -232,6 +258,7 @@ impl PairedSocket {
         })
     }
 
+    #[cfg(not(target_os = "ios"))]
     fn frame_io<T>(
         &mut self,
         deadline: Instant,
@@ -328,6 +355,7 @@ impl PollingPairedSocket {
         self.close_on_failure(result)
     }
 
+    #[cfg(not(target_os = "ios"))]
     fn flush_once(&mut self) -> io::Result<()> {
         let connection = &mut self.inner.connection;
         for _ in 0..8 {
@@ -351,8 +379,23 @@ impl PollingPairedSocket {
         Ok(())
     }
 
+    #[cfg(target_os = "ios")]
+    fn flush_once(&mut self) -> io::Result<()> {
+        if self.inner.connection.writable()? {
+            if let Some(frame) = self.send_queue.pop_front() {
+                self.send_bytes -= frame.len();
+                self.inner.connection.send(&frame)?;
+            }
+        }
+        Ok(())
+    }
+
     pub fn has_pending_writes(&self) -> bool {
-        !self.send_queue.is_empty() || self.inner.connection.wants_write()
+        #[cfg(target_os = "ios")]
+        let busy = !self.inner.connection.writable().unwrap_or(false);
+        #[cfg(not(target_os = "ios"))]
+        let busy = self.inner.connection.wants_write();
+        !self.send_queue.is_empty() || busy
     }
 
     /// Read at most one frame; an incomplete frame survives this poll. Never
@@ -396,6 +439,7 @@ impl PollingPairedSocket {
     fn close_on_failure<T>(&mut self, result: io::Result<T>) -> io::Result<T> {
         if result.is_err() {
             self.inner.failed = true;
+            #[cfg(not(target_os = "ios"))]
             let _ = self.inner.socket.shutdown(std::net::Shutdown::Both);
         }
         result
@@ -403,6 +447,7 @@ impl PollingPairedSocket {
 
     fn read_once(&mut self) -> io::Result<PairedRead> {
         let connection = &mut self.inner.connection;
+        #[cfg(not(target_os = "ios"))]
         let mut may_read_socket = true;
         let mut block = [0u8; 4096];
         loop {
@@ -425,9 +470,16 @@ impl PollingPairedSocket {
                 n + 2
             };
             let count = (expected - self.receive.len()).min(block.len());
-            match connection.reader().read(&mut block[..count]) {
+            #[cfg(target_os = "ios")]
+            let result = connection.read(&mut block[..count]);
+            #[cfg(not(target_os = "ios"))]
+            let result = connection.reader().read(&mut block[..count]);
+            match result {
+                #[cfg(target_os = "ios")]
+                Err(e) if e.kind() == io::ErrorKind::WouldBlock => return Ok(PairedRead::Pending),
                 Ok(0) => return Err(io::ErrorKind::UnexpectedEof.into()),
                 Ok(n) => self.receive.extend_from_slice(&block[..n]),
+                #[cfg(not(target_os = "ios"))]
                 Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
                     if !may_read_socket {
                         return Ok(PairedRead::Pending);
@@ -455,15 +507,19 @@ impl PollingPairedSocket {
     }
 }
 
+#[cfg(not(target_os = "ios"))]
 trait Duplex: Read + Write {}
+#[cfg(not(target_os = "ios"))]
 impl<T: Read + Write> Duplex for T {}
 
+#[cfg(not(target_os = "ios"))]
 fn provider() -> Arc<rustls::crypto::CryptoProvider> {
     // Ring is the prototype's cross-platform provider, not a shipping decision.
     #[allow(deprecated)]
     Arc::new(rustls::crypto::ring::default_provider())
 }
 
+#[cfg(not(target_os = "ios"))]
 fn handshake(
     connection: &mut Connection,
     socket: &mut TcpStream,
@@ -479,6 +535,7 @@ fn handshake(
     Ok(())
 }
 
+#[cfg(not(target_os = "ios"))]
 fn tls_stream<'a>(
     connection: &'a mut Connection,
     socket: &'a mut TcpStream,
@@ -490,11 +547,13 @@ fn tls_stream<'a>(
     }
 }
 
+#[cfg(not(target_os = "ios"))]
 struct RoleStream<'a> {
     connection: &'a mut Connection,
     io: DeadlineIo<'a>,
 }
 
+#[cfg(not(target_os = "ios"))]
 impl Read for RoleStream<'_> {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         match self.connection {
@@ -504,6 +563,7 @@ impl Read for RoleStream<'_> {
     }
 }
 
+#[cfg(not(target_os = "ios"))]
 impl Write for RoleStream<'_> {
     fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
         match self.connection {
@@ -520,11 +580,13 @@ impl Write for RoleStream<'_> {
     }
 }
 
+#[cfg(not(target_os = "ios"))]
 struct DeadlineIo<'a> {
     socket: &'a mut TcpStream,
     deadline: Instant,
 }
 
+#[cfg(not(target_os = "ios"))]
 impl DeadlineIo<'_> {
     fn remaining(&self) -> io::Result<Duration> {
         self.deadline
@@ -534,6 +596,7 @@ impl DeadlineIo<'_> {
     }
 }
 
+#[cfg(not(target_os = "ios"))]
 impl Read for DeadlineIo<'_> {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         self.socket.set_read_timeout(Some(self.remaining()?))?;
@@ -541,6 +604,7 @@ impl Read for DeadlineIo<'_> {
     }
 }
 
+#[cfg(not(target_os = "ios"))]
 impl Write for DeadlineIo<'_> {
     fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
         self.socket.set_write_timeout(Some(self.remaining()?))?;
@@ -561,11 +625,12 @@ fn denied() -> io::Error {
     io::Error::new(io::ErrorKind::PermissionDenied, "pairing not accepted")
 }
 
+#[cfg(not(target_os = "ios"))]
 fn other(error: impl std::fmt::Display) -> io::Error {
     io::Error::other(error.to_string())
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_os = "ios")))]
 mod tests {
     use super::*;
     use std::net::TcpListener;

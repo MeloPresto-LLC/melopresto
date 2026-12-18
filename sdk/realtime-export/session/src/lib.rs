@@ -15,9 +15,9 @@
 pub mod score_network;
 #[cfg(feature = "score-tls")]
 pub mod score_tls;
-#[cfg(feature = "score-tls")]
+#[cfg(all(feature = "score-tls", not(target_os = "ios")))]
 pub mod score_host;
-#[cfg(feature = "score-tls")]
+#[cfg(all(feature = "score-tls", not(target_os = "ios")))]
 pub mod score_link;
 mod melo_support;
 pub mod continuous;

@@ -82,6 +82,7 @@ kotlin {
                 "-framework", "AudioToolbox",
                 "-framework", "CoreAudio",
                 "-framework", "CoreFoundation",
+                "-framework", "Network",
                 "-framework", "Security",
                 "-framework", "SystemConfiguration",
             )
@@ -93,6 +94,7 @@ kotlin {
                     "-framework", "AudioToolbox",
                     "-framework", "CoreAudio",
                     "-framework", "CoreFoundation",
+                    "-framework", "Network",
                     "-framework", "Security",
                     "-framework", "SystemConfiguration",
                 )
@@ -322,6 +324,7 @@ fun registerIosRustBuild(taskName: String, rustTarget: String) = tasks.register<
         "--features", "score-pairing",
     )
     inputs.files(rustSourceInputs("melopresto-jammer-engine", emptyList()))
+    inputs.file("../../../realtime-export/session/src/score_tls/AppleClient.swift")
     outputs.file(meloRustWorkspace.file("target/$rustTarget/release/libmelopresto_jammer_engine.a"))
 }
 

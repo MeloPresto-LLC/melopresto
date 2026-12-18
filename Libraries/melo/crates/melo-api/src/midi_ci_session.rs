@@ -8,7 +8,14 @@ use melo_midi::*;
 use serde::Serialize;
 use std::result::Result;
 
-const PRIVATE_PROFILE: [u8; 5] = [0x7d, 0, 0, 0x4a, 1];
+// MIDI-CI uses three bytes for both discovery and the profile prefix.
+// Replace this development placeholder with the paid MIDI Association
+// SysEx manufacturer ID once issued. A one-byte ID has two trailing zeros.
+const MANUFACTURER_ID: [u8; 3] = [0x7d, 0, 0];
+const PRIVATE_PROFILE: [u8; 5] = {
+    let [a, b, c] = MANUFACTURER_ID;
+    [a, b, c, MELO_FAMILY, 1]
+};
 const RESOURCE: &str = "X-MeloPrestoDefinition";
 fn wire(message: &[u8]) -> Result<Vec<u8>, ApiError> {
     sysex7_ump_encode(message, 0)
@@ -77,8 +84,8 @@ impl NativeMidiCi {
             device_id: 0x7f,
             source: self.muid,
             destination,
-            manufacturer: [0x7d, 0, 0],
-            family: [0x4a, 0],
+            manufacturer: MANUFACTURER_ID,
+            family: [MELO_FAMILY, 0],
             model: [1, 0],
             software_version: [1, 0, 0, 0],
             capability_flags: 0x0c,
@@ -450,6 +457,17 @@ mod tests {
         assert!(host.enabled && host.properties && phone.enabled && phone.properties);
         (host, phone)
     }
+    #[test]
+    fn discovery_and_profile_use_the_same_manufacturer() {
+        let (host, phone) = pair();
+        for endpoint in [host, phone] {
+            let discovery = endpoint.discovery(CiDiscoveryKind::Inquiry, BROADCAST_MUID, 0);
+            assert_eq!(discovery.manufacturer, PRIVATE_PROFILE[..3]);
+            assert_eq!(discovery.family[0], PRIVATE_PROFILE[3]);
+            assert!(ProfileId::new(PRIVATE_PROFILE).is_ok());
+        }
+    }
+
     #[test]
     fn real_profile_and_property_exchange_gate_the_exact_snapshot() {
         let snapshot = crate::syntonic_realtime_snapshot(
