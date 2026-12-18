@@ -36,14 +36,12 @@ private val ChoiceText = JammerPalette.Rosewood
 private val ChoiceNotice = JammerPalette.Rosewood
 
 /**
- * The two output choices on MeloPresto Jammer's menu, beside "Fit to your
- * hand": which synthesizer plays what the jammist plays on the button-field,
- * and, separately, one MIDI destination that is also sent it, with the
- * route supported by the receiver behind that destination. This draws
- * what [JammerOutputs] states and passes each tap on; it decides nothing.
+ * The Play tab's synthesizer choice: which synthesizer plays what the
+ * jammist plays on the button-field. This draws what [JammerOutputs] states
+ * and passes each tap on; it decides nothing.
  */
 @Composable
-internal fun JammerOutputChoices(outputs: JammerOutputs, onSynthScreen: () -> Unit) {
+internal fun JammerSynthesizerChoices(outputs: JammerOutputs, onSynthScreen: () -> Unit) {
     val synth = outputs.synthState
     synth.setup?.let { plugin ->
         val samsungSleeping = outputs.samsungBatterySettings && plugin.availability == SynthAvailability.Sleeping
@@ -117,7 +115,17 @@ internal fun JammerOutputChoices(outputs: JammerOutputs, onSynthScreen: () -> Un
                 Text("Retry")
             }
         }
+    }
+}
 
+/**
+ * The MIDI tab's controls: one external MIDI destination, the route
+ * supported by the receiver behind it, and MIDI status. This draws what
+ * [JammerOutputs] states and passes each tap on; it decides nothing.
+ */
+@Composable
+internal fun JammerMidiChoices(outputs: JammerOutputs) {
+    Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
         val midi = outputs.midiState
         OutputDropdown(
             label = "MIDI destination",
@@ -126,7 +134,6 @@ internal fun JammerOutputChoices(outputs: JammerOutputs, onSynthScreen: () -> Un
             optionLabel = { it.label },
             emptyLabel = "None",
             onChoose = { outputs.chooseMidiDestination(it.identity) },
-            modifier = Modifier.padding(top = 14.dp),
         )
         if (midi.chosen != null) {
             if (midi.receivingSynths.size > 1) {
