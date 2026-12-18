@@ -148,6 +148,9 @@ fun JammerIosViewController(
                         calibrating = false
                     }
                 }} else null,
+                motionAxisContent = {
+                    MotionAxisControl(port = remember(noteSink) { IosNoteEventSinkMotionAxisPort(noteSink) })
+                },
             )
         }
     }

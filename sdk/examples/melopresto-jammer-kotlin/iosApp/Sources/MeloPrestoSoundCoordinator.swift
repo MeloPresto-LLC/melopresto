@@ -476,6 +476,11 @@ final class MeloPrestoSoundCoordinator: NSObject, ObservableObject, @preconcurre
         return accepted
     }
 
+    /// What the jammist's assigned mode does with the Roll motion axis (issue #10).
+    func setMotionAxisConfig(config: MotionAxisConfig) -> Bool {
+        audio?.setMotionAxisConfig(config: config) ?? false
+    }
+
     func notePitchLabelsJson(flatPositionsJson: String) -> String {
         audio?.notePitchLabelsJson(flatPositionsJson: flatPositionsJson) ?? "[]"
     }

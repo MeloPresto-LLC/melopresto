@@ -116,6 +116,7 @@ fun JammerMenuContent(
     actions: JammerMenuActions,
     calibrationContent: (@Composable () -> Unit)? = null,
     outputContent: (@Composable () -> Unit)? = null,
+    motionAxisContent: (@Composable () -> Unit)? = null,
 ) {
     Column(
         Modifier.fillMaxSize()
@@ -145,6 +146,7 @@ fun JammerMenuContent(
             Checkbox(checked = state.mirrored, onCheckedChange = actions.mirror)
             Text("Mirror the button field", color = JammerPalette.Rosewood)
         }
+        motionAxisContent?.invoke()
         if (outputContent != null) {
             outputContent()
         } else Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {

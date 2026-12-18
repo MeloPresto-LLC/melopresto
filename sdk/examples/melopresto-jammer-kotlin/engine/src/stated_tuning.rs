@@ -340,6 +340,35 @@ impl StatedTuning {
         )
         .ok()
     }
+
+    /// [`Self::note_start`], but under a Tuning Bend generator-cents
+    /// override: `Some(generator_cents)` resolves the note's pitch as though
+    /// the stated tuning's generator were `generator_cents`, everything else
+    /// held (period, Reference Pitch, Tone Diamond point); `None` is exactly
+    /// [`Self::note_start`]. The override never becomes "the" stated tuning —
+    /// no revision is raised, no tuning-change event is recorded, and the
+    /// stated generator is restored before this call returns — so a
+    /// Tuning Bend performance control reads and releases like the Blue Axis
+    /// does, not like a key change. Callback: allocation-free; the swap below
+    /// writes one `f64` in place and writes it back, asking for no memory.
+    pub(crate) fn note_start_with_generator_override(
+        &mut self,
+        note: u16,
+        strength: f32,
+        expression: &ExpressionSnapshotDto,
+        sequence: u64,
+        voice_token: u64,
+        generator_cents_override: Option<f32>,
+    ) -> Option<ExportEventDto> {
+        let Some(generator_cents) = generator_cents_override else {
+            return self.note_start(note, strength, expression, sequence, voice_token);
+        };
+        let stated_generator_cents = self.state.tuning.generator_cents;
+        self.state.tuning.generator_cents = f64::from(generator_cents);
+        let event = self.note_start(note, strength, expression, sequence, voice_token);
+        self.state.tuning.generator_cents = stated_generator_cents;
+        event
+    }
 }
 
 /// The record of the note of voice `voice_token` ending, numbered

@@ -48,6 +48,17 @@ void melo_ios_audio_set_shift_active(const MeloIosAudio *audio, uint8_t active);
 uint8_t melo_ios_audio_blue_axis_consonance_cue(const MeloIosAudio *audio);
 char *melo_ios_audio_motion_expression_snapshot_json(const MeloIosAudio *audio);
 
+/* What the jammist's assigned mode does with the Roll motion axis (issue
+ * #10); mirrors Android's nativeSetMotionAxisConfigJson. Zero on malformed
+ * JSON, a null config_json, or an unknown mode name. */
+uint8_t melo_ios_audio_set_motion_axis_config_json(const MeloIosAudio *audio, const char *config_json);
+/* The kernel's diatonic Valid Tuning Range (generator cents); needs no handle. */
+char *melo_ios_audio_tuning_bend_continuum_json(void);
+/* The named Pitch Bend range presets the UI offers; needs no handle. */
+char *melo_ios_audio_pitch_bend_range_presets_json(void);
+/* The generator width, in cents, of N-edo nearest the rank-2 fifth-generated representation. */
+float melo_ios_audio_edo_generator_cents(uint32_t steps_per_octave);
+
 /* JSON route and receiver choices from the shared Rust selector. Returned
  * strings are owned by Rust and must be released with melo_ios_audio_string_free. */
 char *melo_ios_audio_midi_port_routes_json(const char *name, const char *version,

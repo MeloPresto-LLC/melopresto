@@ -30,6 +30,7 @@ mod jammer_audio;
 mod latency_tap;
 mod lesson_click;
 mod midi_port;
+mod motion_axis_mode;
 mod performance_ring;
 mod reference_identity;
 #[allow(dead_code)]
