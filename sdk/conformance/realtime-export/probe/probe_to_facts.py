@@ -303,7 +303,7 @@ CLAIM_TARGET = WORKSPACE / "target" / "melopresto-synth-claim"
 KEPT_APKS = JAMMER / "build" / "synth-claim"
 # The one program that builds the plug-in library: the synth-plugin module's task
 # buildMeloPrestoSynthAap runs it, and so do these commands (tools/build_melopresto_synth_aap.py:
-# cargo-ndk through a fixed path, so that the bytes do not depend on where the checkout is).
+# cargo-ndk in a private workspace, so that the bytes do not depend on where the checkout is).
 BUILD_PROGRAM = REPO / "tools/build_melopresto_synth_aap.py"
 
 
@@ -367,7 +367,7 @@ def _gradle_build_command():
 
 def _check_gradle_builds_what_is_built_here():
     """The synth-plugin module builds the library with the one build program and nothing else, and that
-    program's cargo-ndk command names no feature and builds through the fixed path with both remappings."""
+    program's cargo-ndk command names no feature and builds in the private workspace with both remappings."""
     import re
     command = _gradle_build_command()
     if command[:1] != ["python3"] or "buildMeloPrestoSynthAapProgram" not in command[1] or command[2] != "--out" or len(command) != 4:
@@ -376,14 +376,14 @@ def _check_gradle_builds_what_is_built_here():
                      SYNTH_PLUGIN_BUILD.read_text()):
         raise SystemExit("synth-plugin's build program is not tools/build_melopresto_synth_aap.py")
     program = _build_program()
-    cargo = program.command("out")
+    stage = Path("isolated-workspace")
+    cargo = program.command("out", stage)
     if any(word.startswith(("--features", "-F", "--all-features")) for word in cargo):
         raise SystemExit(f"the build program's cargo-ndk command enables a feature: {cargo}")
-    flags = program.environment({})["CARGO_ENCODED_RUSTFLAGS"].split("\x1f")
-    remapped = [flag for flag in flags if flag.startswith("--remap-path-prefix=")]
-    if (len(remapped) != 2 or not remapped[0].startswith(f"--remap-path-prefix={program.ALIAS}=")
-            or str(program.ALIAS) not in " ".join(cargo) or "--manifest-path" not in cargo):
-        raise SystemExit(f"the build program does not build through its fixed path with both remappings: {cargo} {flags}")
+    flags = program.environment({"CARGO_HOME": "registry"}, stage)["CARGO_ENCODED_RUSTFLAGS"].split("\x1f")
+    if (flags != [f"--remap-path-prefix={stage}=/melopresto", "--remap-path-prefix=registry=/cargo"]
+            or "--manifest-path" not in cargo or cargo[cargo.index("--manifest-path") + 1] != str(stage / "Cargo.toml")):
+        raise SystemExit(f"the build program does not use its private workspace with both remappings: {cargo} {flags}")
 
 
 def _cargo_configs():
@@ -403,14 +403,23 @@ def _cargo_home():
     return Path(os.environ.get("CARGO_HOME") or Path.home() / ".cargo")
 
 
+def _overridden_target_only(path):
+    """CARGO_TARGET_DIR overrides build.target-dir. No other setting is safe to ignore."""
+    import tomllib
+    config = tomllib.loads(path.read_text())
+    build = config.get("build")
+    return (set(config) == {"build"} and isinstance(build, dict) and set(build) == {"target-dir"}
+            and isinstance(build["target-dir"], str))
+
+
 def _environment():
     """The environment of the builds: this process's, without RUSTFLAGS, RUSTDOCFLAGS, the RUSTC
     overrides and every CARGO_* variable but CARGO_HOME (where the offline registry lives), with the
     target directory set to CLAIM_TARGET and the NDK the synth-plugin module names. A Cargo
     configuration file in the workspace or above it is refused (one could redirect a crate or add
-    flags); the one in Cargo's home is part of the toolchain record."""
+    flags), except for a target directory overridden here; the one in Cargo's home is part of the toolchain record."""
     import re
-    configs = [path for path in _cargo_configs() if not path.is_relative_to(_cargo_home())]
+    configs = [path for path in _cargo_configs() if not path.is_relative_to(_cargo_home()) and not _overridden_target_only(path)]
     if configs:
         raise SystemExit("a Cargo configuration file applies to the workspace, which could redirect a crate or add flags: "
                          + ", ".join(map(str, configs)))
