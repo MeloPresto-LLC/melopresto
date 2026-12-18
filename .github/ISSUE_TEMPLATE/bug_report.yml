@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: 2026 MeloPresto LLC
+# SPDX-License-Identifier: CC-BY-4.0
+name: Bug report
+description: Report a problem with the Rust Kernel, SDK, synths, notation formats, converters, or Jammer.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For the MeloPresto Score application, use [Score issues](https://github.com/MeloPresto-LLC/melopresto-score/issues) instead.
+        Keep suspected security vulnerabilities out of public issues — see [Support](../../SUPPORT.md).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Expected result vs. actual result.
+      placeholder: Expected ... but got ...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: Release or commit
+      description: Tag (e.g. jammer/v1.0.0), commit SHA, or "main" plus the commit you built from.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system and platform
+      description: e.g. iOS 18.1 / iPhone 15, Android 15, macOS 15, Linux.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or output
+      description: Remove personal information and local file paths before pasting.
+  - type: textarea
+    id: music-example
+    attributes:
+      label: Music example (if applicable)
+      description: Use a small original CC0 exercise or documented public-domain material, following the [fixture guidelines](../../docs/CONVERTER-FIXTURE-RIGHTS.md).

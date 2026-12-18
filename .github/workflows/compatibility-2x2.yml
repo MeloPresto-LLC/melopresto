@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 Jim Plamondon
+# SPDX-License-Identifier: Apache-2.0
+name: 2x2 Jammer-by-Score compatibility
+
+# Fast, deterministic, fork-safe protocol-contract check (see
+# docs/RELEASE.md: "2x2 compatibility contract"). It runs the shared
+# two-sided check_compatibility() across {last stable Jammer release
+# baseline, current PR candidate Jammer} x {minimum supported Score
+# protocol version, current Score protocol version} without building the
+# Qt/C++ MeloPresto Score application — that full binary cross-app smoke
+# test runs in melopresto-score's own release gate instead.
+on:
+  pull_request:
+    paths:
+      - 'Libraries/melo/**'
+      - 'sdk/realtime-export/session/**'
+      - '.github/workflows/compatibility-2x2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility-2x2:
+    name: 2x2 protocol contract
+    runs-on: ubuntu-latest
+    env:
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run the 2x2 Jammer-by-Score compatibility contract
+        working-directory: Libraries/melo
+        run: |
+          cargo test --locked -p melo-realtime-session --features score-tls \
+            --lib --test compatibility_2x2
