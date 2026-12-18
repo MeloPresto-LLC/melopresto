@@ -25,8 +25,19 @@ volume="$out/score-volume"
 mkdir "$volume"
 curl --fail --silent --show-error --location --retry 3 "$base/$asset" -o "$out/$asset"
 printf '%s  %s\n' "$digest" "$out/$asset" | shasum --algorithm 256 --check -
+# macOS can hold the app volume briefly after Score exits.
+detach_score() {
+    local delay
+    for delay in 1 2 4 8; do
+        if hdiutil detach "$volume"; then
+            return 0
+        fi
+        sleep "$delay"
+    done
+    hdiutil detach "$volume"
+}
 hdiutil attach -readonly -nobrowse -mountpoint "$volume" "$out/$asset"
-trap 'hdiutil detach "$volume"' EXIT
+trap detach_score EXIT
 
 apps=("$volume"/*.app)
 if [[ ${#apps[@]} != 1 || ! -d ${apps[0]} ]]; then
