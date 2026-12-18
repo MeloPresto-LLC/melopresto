@@ -1,0 +1,25 @@
+{
+  "chords_in_trails": 3996,
+  "compositions": 49,
+  "distinct_chord_tokens_covered": 3878,
+  "output": "./local-corpora/_derived/canonical/data/trails.json",
+  "passage_trails": 69,
+  "schema_version": "melo-trail-layer-summary/v1",
+  "segment_patterns": {
+    "all_functional": 53,
+    "all_trail": 11,
+    "bookends": 14
+  },
+  "skipped_artifacts": [],
+  "token_refusals": [],
+  "trail_types": {
+    "a": 4,
+    "b": 3,
+    "c": 1,
+    "open": 70
+  },
+  "trails": 78,
+  "unresolved_compositions": {},
+  "whole_piece_trails": 9,
+  "works": 49
+}

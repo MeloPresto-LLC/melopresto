@@ -1,0 +1,53 @@
+{
+  "adjudication_counts": {
+    "engraved_score_confirms_score_natural": 29,
+    "engraved_score_confirms_score_sharp": 26,
+    "needs_source_score_review": 28
+  },
+  "change_annotation_counts": {
+    "explicit_sharp_in_change_annotation": 11,
+    "sharp_implied_by_dcml_expansion": 40,
+    "sharp_present_in_score_only": 32
+  },
+  "corpus_counts": {
+    "ABC": 14,
+    "bach_en_fr_suites": 2,
+    "bartok_bagatelles": 6,
+    "beethoven_piano_sonatas": 2,
+    "chopin_mazurkas": 3,
+    "corelli": 5,
+    "couperin_concerts": 2,
+    "cpe_bach_keyboard": 4,
+    "debussy_suite_bergamasque": 4,
+    "frescobaldi_fiori_musicali": 3,
+    "grieg_lyric_pieces": 1,
+    "kleine_geistliche_konzerte": 1,
+    "kozeluh_sonatas": 2,
+    "liszt_pelerinage": 1,
+    "medtner_tales": 7,
+    "mendelssohn_quartets": 5,
+    "rachmaninoff_piano": 3,
+    "ravel_piano": 4,
+    "scarlatti_sonatas": 1,
+    "schubert_winterreise": 1,
+    "schulhoff_suite_dansante_en_jazz": 4,
+    "schumann_liederkreis": 1,
+    "tchaikovsky_seasons": 4,
+    "wagner_overtures": 3
+  },
+  "direction_counts": {
+    "published_natural_score_sharp": 32,
+    "published_sharp_score_natural": 51
+  },
+  "population": "exact natural-versus-sharp substitutions among unambiguous source/score conflict candidates",
+  "raw_score_encoding_counts": {
+    "score_tpc_present_in_raw_mscx_measure": 83
+  },
+  "schema_version": "melo-sharp-natural-audit/v1",
+  "score_timing_counts": {
+    "enters_after_harmony_start": 4,
+    "sounding_at_harmony_start": 79
+  },
+  "token_count": 83,
+  "work_count": 52
+}

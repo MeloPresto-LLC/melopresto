@@ -1,0 +1,186 @@
+{
+  "$id": "https://melopresto.com/schemas/tims-to-melo-v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "rows": {
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/corpusSnapshot"
+          },
+          {
+            "$ref": "#/$defs/work"
+          },
+          {
+            "$ref": "#/$defs/region"
+          },
+          {
+            "$ref": "#/$defs/noteEvent"
+          },
+          {
+            "$ref": "#/$defs/chordToken"
+          },
+          {
+            "$ref": "#/$defs/trail"
+          }
+        ]
+      },
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "melo-tims-to-melo/v1"
+    }
+  },
+  "required": [
+    "schema_version",
+    "rows"
+  ],
+  "title": "TiMS-to-JiMS canonical research rows",
+  "type": "object",
+  "$defs": {
+    "chordToken": {
+      "required": [
+        "token_id",
+        "analysis_id",
+        "region_id",
+        "work_id",
+        "corpus_id",
+        "mode",
+        "member_ngens",
+        "analytical_root_ngen",
+        "analytical_root_sounded",
+        "normalizer_result",
+        "evidence_status",
+        "confidence",
+        "alternatives",
+        "provenance"
+      ],
+      "type": "object"
+    },
+    "corpusSnapshot": {
+      "required": [
+        "corpus_id",
+        "upstream_name",
+        "upstream_url",
+        "acquisition_kind",
+        "upstream_commit",
+        "content_manifest",
+        "license",
+        "redistribution",
+        "rights_source",
+        "retrieved_at"
+      ],
+      "type": "object"
+    },
+    "lattice": {
+      "additionalProperties": false,
+      "properties": {
+        "nGen": {
+          "type": "integer"
+        },
+        "nPer": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "nPer",
+        "nGen"
+      ],
+      "type": "object"
+    },
+    "noteEvent": {
+      "required": [
+        "event_id",
+        "work_id",
+        "analysis_id",
+        "source_location",
+        "lattice",
+        "membership_status",
+        "status",
+        "confidence",
+        "alternatives",
+        "provenance"
+      ],
+      "type": "object"
+    },
+    "region": {
+      "required": [
+        "region_id",
+        "work_id",
+        "analysis_id",
+        "source_start",
+        "source_end",
+        "source_tims_key_claim",
+        "diatonic_pitch_set_evidence",
+        "mode",
+        "status",
+        "confidence",
+        "alternatives",
+        "direct_transposition_equivalence",
+        "provenance"
+      ],
+      "type": "object"
+    },
+    "trail": {
+      "properties": {
+        "scope": {
+          "enum": [
+            "residue_passage",
+            "whole_piece"
+          ]
+        },
+        "trail_schema_version": {
+          "const": "melo-trails/v1"
+        },
+        "trail_type": {
+          "enum": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "open"
+          ]
+        }
+      },
+      "required": [
+        "trail_id",
+        "trail_schema_version",
+        "scope",
+        "composition",
+        "work_id",
+        "analysis_id",
+        "corpus_id",
+        "row_interval",
+        "source_location_start",
+        "source_location_end",
+        "mn_range",
+        "n_chords",
+        "token_string",
+        "token_refusal",
+        "trail_type",
+        "trail_type_name",
+        "net_displacement_fifths",
+        "segments",
+        "seams",
+        "cusp",
+        "applicability",
+        "chord_token_ids"
+      ],
+      "type": "object"
+    },
+    "work": {
+      "required": [
+        "work_id",
+        "corpus_id",
+        "source_work_id",
+        "title",
+        "stratum",
+        "source_files",
+        "rights",
+        "analyses"
+      ],
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "dcml:ABC:n11op95_01:published:row:23": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Beethoven Op. 95, movement 1, measure 16: the printed G is natural, not sharp; source PDF page 247."
+  },
+  "dcml:ABC:n15op132_05:published:row:134": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Beethoven Op. 132, movement 5, measure 63: the printed F is natural, not sharp; source PDF page 406."
+  },
+  "dcml:bach_en_fr_suites:BWV812_03_Sarabande:published:row:43": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Bach BWV 812 Sarabande, measure 15: the printed A is natural, not sharp; source PDF page 5."
+  },
+  "dcml:grieg_lyric_pieces:op12n01:published:row:17": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Grieg Op. 12 No. 1, measure 10: the printed A is natural, not sharp; source PDF page 1."
+  },
+  "dcml:mendelssohn_quartets:06op80a:published:row:67": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Mendelssohn Op. 80, movement 1, measure 25: the printed G is natural, not sharp; source PDF page 2."
+  },
+  "dcml:mendelssohn_quartets:06op80a:published:row:78": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Mendelssohn Op. 80, movement 1, measure 29: the printed G is natural, not sharp; source PDF page 2."
+  },
+  "dcml:mendelssohn_quartets:06op80a:published:row:373": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Mendelssohn Op. 80, movement 1, measure 174: the printed G is natural, not sharp; source PDF page 8."
+  },
+  "dcml:mendelssohn_quartets:06op80a:published:row:384": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Mendelssohn Op. 80, movement 1, measure 178: the printed G is natural, not sharp; source PDF page 8."
+  },
+  "dcml:rachmaninoff_piano:op42_20:published:row:25": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Rachmaninoff Op. 42, variation 20, measure 12: the printed E is natural, not sharp."
+  },
+  "dcml:scarlatti_sonatas:K036:published:row:66": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Scarlatti K. 36, measure 34: the printed B is natural, not sharp; reference-edition PDF page 1."
+  },
+  "dcml:schulhoff_suite_dansante_en_jazz:suite_dansante_en_jazz_1_stomp:published:row:11": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Schulhoff Suite dansante en jazz, Stomp, measure 7: the printed B is natural, not sharp; source PDF page 4."
+  },
+  "dcml:schulhoff_suite_dansante_en_jazz:suite_dansante_en_jazz_1_stomp:published:row:14": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Schulhoff Suite dansante en jazz, Stomp, measure 7: the printed G is sharp, not natural; source PDF page 4."
+  },
+  "dcml:bartok_bagatelles:op06n09:published:row:52": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Bartók Op. 6 No. 9, measure 45: the printed D is natural, not sharp; source PDF page 3."
+  },
+  "dcml:bartok_bagatelles:op06n09:published:row:56": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Bartók Op. 6 No. 9, measure 47: the printed G is natural, not sharp; source PDF page 3."
+  },
+  "dcml:bartok_bagatelles:op06n09:published:row:57": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Bartók Op. 6 No. 9, measure 48: the printed G is natural, not sharp; source PDF page 3."
+  },
+  "dcml:bartok_bagatelles:op06n10:published:row:162": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Bartók Op. 6 No. 10, measure 71: the printed F is sharp, not natural; source PDF page 5."
+  },
+  "dcml:bartok_bagatelles:op06n11:published:row:21": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Bartók Op. 6 No. 11, measure 14: the printed C is natural, not sharp; source PDF page 1."
+  },
+  "dcml:bartok_bagatelles:op06n11:published:row:57": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Bartók Op. 6 No. 11, measure 47: the printed F is natural, not sharp; source PDF page 2."
+  },
+  "dcml:debussy_suite_bergamasque:l075-04_suite_passepied:published:row:102": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Debussy Passepied, measure 51: the printed D is sharp, not natural; Peters source PDF page 19."
+  },
+  "dcml:debussy_suite_bergamasque:l075-04_suite_passepied:published:row:104": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Debussy Passepied, measure 52: the printed D is sharp, not natural; Peters source PDF page 19."
+  },
+  "dcml:debussy_suite_bergamasque:l075-04_suite_passepied:published:row:109": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Debussy Passepied, measure 53: the printed D is sharp, not natural; Peters source PDF page 19."
+  },
+  "dcml:debussy_suite_bergamasque:l075-04_suite_passepied:published:row:111": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Debussy Passepied, measure 54: the printed D is sharp, not natural; Peters source PDF page 19."
+  },
+  "dcml:rachmaninoff_piano:op42_07:published:row:30": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Rachmaninoff Op. 42, variation 7, measure 10: the printed C is natural, not sharp; source PDF page 8."
+  },
+  "dcml:rachmaninoff_piano:op42_18:published:row:28": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Rachmaninoff Op. 42, variation 18, measure 8: the printed C is natural, not sharp; source PDF page 22."
+  },
+  "dcml:ravel_piano:Ravel_-_Jeux_dEau:published:row:130": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Ravel Jeux d'eau, measure 46 at the start: the printed E is sharp, not natural; source PDF page 7."
+  },
+  "dcml:ravel_piano:Ravel_-_Jeux_dEau:published:row:134": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Ravel Jeux d'eau, measure 46 halfway through: the printed E is sharp, not natural; source PDF page 7."
+  },
+  "dcml:ravel_piano:Ravel_-_Jeux_dEau:published:row:138": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Ravel Jeux d'eau, measure 47 at the start: the printed E is sharp, not natural; source PDF page 7."
+  },
+  "dcml:ravel_piano:Ravel_-_Jeux_dEau:published:row:142": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Ravel Jeux d'eau, measure 47 halfway through: the printed E is sharp, not natural; source PDF page 7."
+  },
+  "dcml:schulhoff_suite_dansante_en_jazz:suite_dansante_en_jazz_4_tango:published:row:3": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Schulhoff Suite dansante en jazz, Tango, measure 3: the printed F is natural, not sharp; source PDF page 10."
+  },
+  "dcml:schulhoff_suite_dansante_en_jazz:suite_dansante_en_jazz_4_tango:published:row:56": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Schulhoff Suite dansante en jazz, Tango, measure 39: the printed F is natural, not sharp; source PDF page 11."
+  },
+  "dcml:bach_en_fr_suites:BWV814_01_Allemande:published:row:38": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Bach BWV 814 Allemande, measure 7: the printed G is sharp, not natural; source PDF page 1."
+  },
+  "dcml:kleine_geistliche_konzerte:op08n08swv289_Erhöre_mich,_wenn_ich_rufe:published:row:114": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Schütz SWV 289, measure 58: the printed C is sharp, not natural; source PDF page 2."
+  },
+  "dcml:medtner_tales:op34n01:published:row:586": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Medtner Op. 34 No. 1, measure 210 at three quarters: the printed D is natural, not sharp; source PDF page 14."
+  },
+  "dcml:medtner_tales:op34n01:published:row:590": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Medtner Op. 34 No. 1, measure 211 halfway through: the printed D is natural, not sharp; source PDF page 14."
+  },
+  "dcml:medtner_tales:op34n01:published:row:589": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Medtner Op. 34 No. 1, measure 211 at one quarter: the printed D is natural, not sharp; source PDF page 14."
+  },
+  "dcml:medtner_tales:op34n01:published:row:595": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Medtner Op. 34 No. 1, measure 212 halfway through: the printed D is natural, not sharp; source PDF page 14."
+  },
+  "dcml:medtner_tales:op34n01:published:row:594": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Medtner Op. 34 No. 1, measure 212 at three eighths: the printed D is natural, not sharp; source PDF page 14."
+  },
+  "dcml:medtner_tales:op35n03:published:row:73": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Medtner Op. 35 No. 3, measure 22: the printed C is sharp, not natural; source PDF page 13."
+  },
+  "dcml:medtner_tales:op42n03:published:row:245": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Medtner Op. 42 No. 3, measure 98: the key signature and printed note make A sharp, not natural; source PDF page 19."
+  },
+  "dcml:liszt_pelerinage:160.06_Vallee_dObermann:published:row:264": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Liszt Vallée d'Obermann, measure 105: the printed B is natural, not sharp; source PDF page 35."
+  },
+  "dcml:mendelssohn_quartets:02op13b:published:row:165": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Mendelssohn Op. 13, movement 2, measure 40: the second violin's printed G is natural, not sharp; source PDF page 9."
+  },
+  "dcml:schubert_winterreise:n02:published:row:45": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Schubert Winterreise No. 2, measure 33: the printed C is sharp, not natural; source PDF page 11."
+  },
+  "dcml:schumann_liederkreis:op39n05:published:row:74": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "Schumann Liederkreis Op. 39 No. 5, measure 60: the printed D is natural, not sharp; source PDF page 11."
+  },
+  "dcml:tchaikovsky_seasons:op37a04:published:row:51": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Tchaikovsky The Seasons, April, measure 23: the printed G is sharp, not natural; source PDF page 13."
+  },
+  "dcml:tchaikovsky_seasons:op37a04:published:row:178": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Tchaikovsky The Seasons, April, measure 73: the printed G is sharp, not natural; source PDF page 13."
+  },
+  "dcml:tchaikovsky_seasons:op37a12:published:row:50": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Tchaikovsky The Seasons, December, measure 43: the printed D is sharp, not natural; source PDF page 29."
+  },
+  "dcml:tchaikovsky_seasons:op37a12:published:row:61": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Tchaikovsky The Seasons, December, measure 51: the printed D is sharp, not natural; source PDF page 29."
+  },
+  "dcml:cpe_bach_keyboard:wq50n04a:published:row:73": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "C. P. E. Bach Wq. 50 No. 4, first movement, measure 31: the printed G is sharp, not natural; source PDF page 1."
+  },
+  "dcml:cpe_bach_keyboard:wq50n04c:published:row:255": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "C. P. E. Bach Wq. 50 No. 4, third movement, measure 104: the printed C is sharp, not natural; source PDF page 9."
+  },
+  "dcml:cpe_bach_keyboard:wq55n04a:published:row:139": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "C. P. E. Bach Wq. 55 No. 4, first movement, measure 57: the printed A is sharp, not natural; source PDF page 3."
+  },
+  "dcml:cpe_bach_keyboard:wq55n04c:published:row:151": {
+    "adjudication": "engraved_score_confirms_score_natural",
+    "evidence_note": "C. P. E. Bach Wq. 55 No. 4, third movement, measure 79: the printed E is natural, not sharp; source PDF page 12."
+  },
+  "dcml:beethoven_piano_sonatas:02-4:published:row:66": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Beethoven Piano Sonata Op. 2 No. 2, fourth movement, measure 34: the printed D is sharp, not natural; source PDF page 17."
+  },
+  "dcml:beethoven_piano_sonatas:17-1:published:row:153": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Beethoven Piano Sonata Op. 31 No. 2, first movement, measure 97: the printed A is sharp, not natural; source PDF page 5."
+  },
+  "dcml:chopin_mazurkas:BI145-3op50-3:published:row:210": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Chopin Mazurka Op. 50 No. 3, measure 143: the printed D is sharp, not natural; source PDF page 13."
+  },
+  "dcml:chopin_mazurkas:BI89-4op24-4:published:row:7": {
+    "adjudication": "engraved_score_confirms_score_sharp",
+    "evidence_note": "Chopin Mazurka Op. 24 No. 4, measure 5: the printed G is sharp, not natural; source PDF page 10."
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "rows": [
+    {
+      "acquisition_kind": "clone",
+      "content_manifest": [
+        {
+          "path": "README.md",
+          "sha256": "6001082b744f690e9439f034ba367f611f64760382e2c3e0bf7428d632767acb",
+          "size": 21765
+        }
+      ],
+      "corpus_id": "when-in-rome",
+      "fork_url": null,
+      "license": "CC-BY-SA-4.0 for native material; mixed original-source licenses",
+      "notes": "Read-only local snapshot. Contains 1,293 primary analysis.txt files and 369 human alternative analysis files. Automatically generated analyses are segregated from published-analysis truth.",
+      "redistribution": "restricted",
+      "retrieved_at": "2026-08-02T16:39:09+07:00",
+      "rights_source": "https://github.com/MarkGotham/When-in-Rome#licence-citation-contribution",
+      "upstream_commit": "1c61fe41b8c2910296d7d2bcbf6476c7c1f2fe35",
+      "upstream_name": "When in Rome",
+      "upstream_url": "https://github.com/MarkGotham/When-in-Rome"
+    },
+    {
+      "acquisition_kind": "clone",
+      "content_manifest": [
+        {
+          "path": ".gitmodules",
+          "sha256": "7321d7ac4f2f05a991312aee85819cd4880717e159ed33dce1d1d3d351ae25d2",
+          "size": 5038
+        },
+        {
+          "path": "distant_listening_corpus.metadata.tsv",
+          "sha256": "6196b4f98343b3ae211147a61b59122264440a3d817bc99a6cfe94a70d621223",
+          "size": 1054681
+        },
+        {
+          "path": "README.md",
+          "sha256": "4429a0c99c4ca9574c742b1c5c090e1d4113c7ecdc7e1468e7537107fc361374",
+          "size": 89166
+        }
+      ],
+      "corpus_id": "distant-listening-corpus",
+      "fork_url": null,
+      "license": "CC-BY-NC-SA-4.0",
+      "notes": "Read-only recursive local snapshot containing 40 submodules at the exact commits pinned by the parent commit; 1,308 harmony tables were observed.",
+      "redistribution": "restricted",
+      "retrieved_at": "2026-08-02T16:39:09+07:00",
+      "rights_source": "https://github.com/DCMLab/distant_listening_corpus#license",
+      "upstream_commit": "12be0d3ff7c6e0ef67c7d4e8e44541e5f288f39d",
+      "upstream_name": "The Distant Listening Corpus",
+      "upstream_url": "https://github.com/DCMLab/distant_listening_corpus"
+    },
+    {
+      "acquisition_kind": "clone",
+      "content_manifest": [
+        {
+          "path": "LICENSE.md",
+          "sha256": "66eea18fe8cb99e0d178d838a4932be0d3af8a6f844e933a8bbb0054e22f2592",
+          "size": 19093
+        },
+        {
+          "path": "treebank.json",
+          "sha256": "06b8998d811f3fb924edb5332754bff606506755c2db325a5341cceb2e4d5a86",
+          "size": 4826895
+        }
+      ],
+      "corpus_id": "jazz-harmony-treebank",
+      "fork_url": null,
+      "license": "CC-BY-NC-SA-4.0",
+      "notes": "Read-only local snapshot. The JSON contains 1,170 chord sequences; 150 tunes contain published tree analyses, comprising 4,162 chord tokens.",
+      "redistribution": "restricted",
+      "retrieved_at": "2026-08-02T16:39:09+07:00",
+      "rights_source": "https://github.com/DCMLab/JazzHarmonyTreebank/blob/master/LICENSE.md",
+      "upstream_commit": "26ec6170939054f08ba1b63db44712636d0d1db3",
+      "upstream_name": "Jazz Harmony Treebank",
+      "upstream_url": "https://github.com/DCMLab/JazzHarmonyTreebank"
+    },
+    {
+      "acquisition_kind": "archive",
+      "content_manifest": [
+        {
+          "path": "rs200_harmony.zip",
+          "sha256": "ad715fbd132380a3f6ecc686a87008d5e6d6ae8d05cf23ea09094229eabe3bab",
+          "size": 248704
+        },
+        {
+          "path": "rs200_harmony_exp.zip",
+          "sha256": "7054ae6599280732bfba2ce2d531b93ca06274004380c2549756e468a8793fee",
+          "size": 211202
+        },
+        {
+          "path": "rs200_harmony_clt.zip",
+          "sha256": "796582dcb5e2a945cb1dcf5307dc193ccb5a2e574866a4c7d6958888fa2dd30a",
+          "size": 499372
+        },
+        {
+          "path": "harmonic_analyses.html",
+          "sha256": "f332d1b68ca087fe8ae122a14d4190d7f10c060e66fff9c124f015f5c38e487e",
+          "size": 14211
+        },
+        {
+          "path": "rs200.txt",
+          "sha256": "7882b29b420e70b7493c66d593239f62a391ac62de84326af25e8ffdff8a1f3c",
+          "size": 11754
+        }
+      ],
+      "corpus_id": "rock-corpus",
+      "fork_url": null,
+      "license": "unknown",
+      "notes": "Restricted local snapshot from the official download page. All three archives passed integrity checks. Each contains two independent analyses for 200 songs. No source or converted token data may be published without permission.",
+      "redistribution": "prohibited",
+      "retrieved_at": "2026-08-02T16:39:09+07:00",
+      "rights_source": "https://rockcorpus.midside.com/harmonic_analyses.html",
+      "upstream_commit": "sha256:f332d1b68ca087fe8ae122a14d4190d7f10c060e66fff9c124f015f5c38e487e",
+      "upstream_name": "A Corpus Study of Rock Music harmonic analyses",
+      "upstream_url": "https://rockcorpus.midside.com/harmonic_analyses.html"
+    },
+    {
+      "acquisition_kind": "archive",
+      "content_manifest": [
+        {
+          "path": "Hooktheory.json.gz",
+          "sha256": "917b7cd58f5f4e07d6c36acf7bfad958c99ee05472dab3555399141094698e0c",
+          "size": 20075896
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "aa068ddba7202a0a536f52992228b6fe854ddfa350aefd50ee9cb34a051aac5e",
+          "size": 1333
+        },
+        {
+          "path": "SHEETSAGE_README.md",
+          "sha256": "693760246bac98ccbc5f73ecd3757e6c440ef2fbc677bff82e4b432cc3080227",
+          "size": 11572
+        }
+      ],
+      "corpus_id": "hooktheory-sheetsage",
+      "fork_url": null,
+      "license": "CC-BY-NC-SA-3.0",
+      "notes": "Official simplified HookTheory release distributed with Sheet Sage. The source supplies analytical pitch-class roots, root-position interval arrays, inversions, key events, melody, and excerpt timing; it does not preserve enharmonic spelling or establish a complete performed accompaniment surface.",
+      "redistribution": "restricted",
+      "retrieved_at": "2026-08-13T17:52:00+07:00",
+      "rights_source": "https://github.com/chrisdonahue/sheetsage#hooktheory-dataset",
+      "upstream_commit": "sha256:917b7cd58f5f4e07d6c36acf7bfad958c99ee05472dab3555399141094698e0c",
+      "upstream_name": "Sheet Sage simplified HookTheory dataset",
+      "upstream_url": "https://github.com/chrisdonahue/sheetsage-data/raw/refs/heads/main/hooktheory/Hooktheory.json.gz"
+    },
+    {
+      "acquisition_kind": "manifest_only",
+      "content_manifest": [],
+      "corpus_id": "hooktheory-unlicensed-dump",
+      "fork_url": null,
+      "license": "unknown",
+      "notes": "No content acquired. The repository states that it contains song XML collected from Hooktheory endpoints but provides no license. Rights clarification is required before use.",
+      "redistribution": "prohibited",
+      "retrieved_at": "2026-08-02T16:39:09+07:00",
+      "rights_source": "https://github.com/owencm/hooktheory-data/blob/master/README.md",
+      "upstream_commit": "6bbda0615cf0183a72162d1b66998ab54c66c402",
+      "upstream_name": "Third-party Hooktheory XML dump",
+      "upstream_url": "https://github.com/owencm/hooktheory-data"
+    }
+  ],
+  "schema_version": "melo-tims-to-melo/v1"
+}
