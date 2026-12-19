@@ -136,7 +136,7 @@ internal class OutputChoiceStore(private val keyValue: OutputChoiceKeyValue) {
 
 /** Finds installed AAP synthesizers and starts one. Android and the AAP host library are behind it. */
 internal interface HostedSynthConnector {
-    /** Every installed AAP synthesizer, in the host library's order. */
+    /** Every installed AAP synthesizer, in the host library's order; a plug-in id may repeat across packages. */
     fun plugins(): List<HostedSynthPlugin>
 
     /**
@@ -152,6 +152,32 @@ internal interface HostedSynthConnector {
     /** Why no AAP synthesizer can be started on this device (the host library could not be loaded); null when one can. */
     fun unavailable(): String? = null
 }
+
+/**
+ * One [HostedSynthPlugin] per plug-in id: when co-installed packages each
+ * bundle their own copy of the same AAP synth — a release build of
+ * MeloPresto Jammer beside a QA or debug build, say — [HostedSynthConnector.plugins]
+ * lists it once per package, and the menu must not repeat it. The running
+ * app's own package ([ownPackageName]) wins when it is among a plug-in id's
+ * copies, since that is the one the app already verified at build time;
+ * otherwise the copy with the highest [HostedSynthPlugin.versionCode] wins,
+ * and a tie is broken by [HostedSynthPlugin.packageName] (the greatest,
+ * ordered as plain text) so the choice never depends on discovery's order.
+ * A plug-in id found only once, such as a third-party synth's, passes
+ * through untouched.
+ */
+internal fun dedupeHostedSynthPlugins(
+    plugins: List<HostedSynthPlugin>,
+    ownPackageName: String = BuildConfig.APPLICATION_ID,
+): List<HostedSynthPlugin> =
+    plugins.groupBy { it.pluginId }.values.map { copies ->
+        if (copies.size == 1) {
+            copies[0]
+        } else {
+            copies.firstOrNull { it.packageName == ownPackageName }
+                ?: copies.maxWith(compareBy<HostedSynthPlugin> { it.versionCode }.thenBy { it.packageName })
+        }
+    }
 
 /**
  * How long a start of a synthesizer may take, from the request to the
@@ -400,7 +426,7 @@ internal class JammerSynthChooser(
      * is gone gives way to MeloPresto Singer, and the screen says so.
      */
     fun refresh() {
-        plugins = connector.plugins()
+        plugins = dedupeHostedSynthPlugins(connector.plugins())
         setup = setupIdentity?.let { requested -> plugins.firstOrNull { it.identity == requested } }
         if (!ownSynthChosen && plugins.none { it.identity == chosen.identity }) {
             goToMeloPrestoSinger(HostedSynthNotice.notInstalled(chosen.label))
@@ -411,7 +437,7 @@ internal class JammerSynthChooser(
     /** The jammist's choice: one installed synthesizer, with one of its own presets or the sound it loads. */
     fun choose(identity: String, presetIndex: Int = OutputChoiceStore.NoPreset) {
         // Re-read at the user's act: Android may have disabled a service since the menu opened.
-        plugins = connector.plugins()
+        plugins = dedupeHostedSynthPlugins(connector.plugins())
         val plugin = plugins.firstOrNull { it.identity == identity }
         if (plugin != null && plugin.availability != SynthAvailability.Ready) {
             setup = plugin
@@ -436,7 +462,7 @@ internal class JammerSynthChooser(
     fun retry() {
         byTheJammist()
         suspended = false
-        plugins = connector.plugins()
+        plugins = dedupeHostedSynthPlugins(connector.plugins())
         begin()
     }
 
@@ -456,7 +482,7 @@ internal class JammerSynthChooser(
     /** The app is in the foreground: the stored choice plays again. */
     fun resume() {
         val wasSuspended = suspended
-        plugins = connector.plugins()
+        plugins = dedupeHostedSynthPlugins(connector.plugins())
         val requested = setupIdentity?.let { wanted -> plugins.firstOrNull { it.identity == wanted } }
         setup = requested
         if (requested?.availability == SynthAvailability.Ready) {
@@ -535,7 +561,7 @@ internal class JammerSynthChooser(
         reopening = true
         reopenTakesLong = false
         // What is installed is read again: the app may have gone since the list was last read.
-        plugins = connector.plugins()
+        plugins = dedupeHostedSynthPlugins(connector.plugins())
         begin()
     }
 
