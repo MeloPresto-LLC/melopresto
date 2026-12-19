@@ -158,7 +158,7 @@ internal fun JammerMidiChoices(outputs: JammerOutputs) {
                 modifier = Modifier.padding(top = 14.dp),
             )
         }
-        Text(midi.status, color = ChoiceText, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+        MidiStatus(hasDestination = midi.chosen != null, status = midi.status)
         midi.notice?.let { Text(it, color = ChoiceNotice, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp)) }
     }
 }

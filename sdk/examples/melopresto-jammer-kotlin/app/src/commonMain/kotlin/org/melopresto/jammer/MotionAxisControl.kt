@@ -3,6 +3,7 @@
 
 package org.melopresto.jammer
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -10,8 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,10 +26,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -102,16 +109,21 @@ private fun RadioRow(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    description: String? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+            .heightIn(min = 48.dp)
             .padding(vertical = 4.dp),
     ) {
         RadioButton(selected = selected, onClick = null)
-        Text(label, modifier = Modifier.padding(start = 8.dp))
+        Column(Modifier.padding(start = 8.dp)) {
+            Text(label, color = JammerPalette.Rosewood)
+            if (description != null) Text(description, color = JammerPalette.Rosewood, fontSize = 14.sp)
+        }
     }
 }
 
@@ -130,6 +142,11 @@ fun MotionAxisModePicker(
         for (mode in MotionAxisMode.entries) {
             RadioRow(
                 label = motionAxisModeLabel(mode),
+                description = when (mode) {
+                    MotionAxisMode.BlueAxis -> "Bends the blue notes."
+                    MotionAxisMode.PitchBend -> "Bends all sounding notes together."
+                    MotionAxisMode.TuningBend -> "Shifts the fifth across the tuning continuum."
+                },
                 selected = mode == selected,
                 onClick = { onSelect(mode) },
                 modifier = Modifier.testTag("MotionAxisModeRadio_${mode.wireName}"),
@@ -157,59 +174,111 @@ fun pitchBendRangeMenuOptions(presets: List<PitchBendRangePreset>): List<JammerM
 fun selectedPitchBendRangeId(presets: List<PitchBendRangePreset>, cents: Float): String? =
     presets.firstOrNull { it.cents == cents }?.name
 
-/**
- * A generator width in cents, rounded to one decimal place for the Tuning
- * Axis slider's labels and current-value readout (issue #19). The UI only
- * formats the number Rust already computed; it names no tuning fact of its
- * own ([JammerMotionAxisPort]'s doc comment).
- */
+/** A generator width in cents, rounded to one decimal place. */
 fun formatGeneratorCents(cents: Float): String {
     val rounded = (cents * 10.0).roundToInt() / 10.0
     return "$rounded¢"
 }
 
-/**
- * The Tuning Axis slider's left/right endpoint labels (issue #19): the two
- * edo (equal division of the octave) presets Tuning Bend is bounded to, or
- * the diatonic Valid Tuning Range's own generator-cents extremes when
- * Tuning Bend is unbounded.
- */
-fun tuningAxisEndpointLabels(
-    tuningBendBoundsCents: Pair<Float, Float>?,
-    continuumCents: Pair<Float, Float>,
-): Pair<String, String> {
-    if (tuningBendBoundsCents != null) return "5-edo" to "19-edo"
-    val (low, high) = continuumCents
-    return formatGeneratorCents(minOf(low, high)) to formatGeneratorCents(maxOf(low, high))
+private const val TiltInstruction = "Tilt left or right to change the tuning."
+
+internal data class TuningAxisReading(
+    val fraction: Float,
+    val value: String,
+    val left: String,
+    val right: String,
+) {
+    val description: String
+        get() = "Tuning Axis. $value. Left: $left. Right: $right. $TiltInstruction".replace("¢", " cents")
 }
 
-/**
- * The whole motion-axis assignment control (issue #10): the three-way mode
- * picker, and each mode's own numbers — the Pitch Bend range presets, or
- * the Tuning Bend full-continuum/bounded choice with its Tuning Axis
- * slider. Self-contained: it keeps its own state and pushes every change to
- * [port] immediately. With no [port] (a preview, or a platform that has not
- * wired one yet) it is still fully interactive, just silent.
- */
+/** Only the continuum is sorted. Named bounds follow the physical direction of tilt. */
+internal fun tuningAxisReading(
+    bounds: Pair<Float, Float>?,
+    continuum: Pair<Float, Float>,
+    tilt: Float?,
+): TuningAxisReading {
+    val (a, b) = continuum
+    val (left, right) = bounds ?: (minOf(a, b) to maxOf(a, b))
+    val live = tilt?.takeIf { it.isFinite() }
+    val fraction = ((live ?: 0f).coerceIn(-1f, 1f) + 1f) / 2f
+    val fifth = formatGeneratorCents(left + fraction * (right - left))
+    return TuningAxisReading(
+        fraction = fraction,
+        value = if (live == null) "Center fifth: $fifth" else "Fifth: $fifth",
+        left = (if (bounds == null) "" else "5-edo ") + formatGeneratorCents(left),
+        right = (if (bounds == null) "" else "19-edo ") + formatGeneratorCents(right),
+    )
+}
+
 @Composable
-fun MotionAxisControl(
-    port: JammerMotionAxisPort?,
-    modifier: Modifier = Modifier,
+private fun TuningAxisMeter(
+    bounds: Pair<Float, Float>?,
+    continuum: Pair<Float, Float>,
+    liveTilt: @Composable () -> Float?,
 ) {
-    var config by remember { mutableStateOf(MotionAxisConfig()) }
-    val continuum = remember(port) { port?.tuningBendContinuumCents() ?: (685.71f to 720f) }
-    val pitchBendPresets = remember(port) { port?.pitchBendRangePresets() ?: DefaultPitchBendRangePresets }
-
-    fun apply(next: MotionAxisConfig) {
-        config = next
-        port?.setMotionAxisConfig(next)
+    val reading = tuningAxisReading(bounds, continuum, liveTilt())
+    val ink = JammerPalette.Rosewood
+    Column(
+        Modifier.fillMaxWidth().padding(top = 12.dp).testTag("TuningAxisMeter")
+            .semantics(mergeDescendants = true) { contentDescription = reading.description },
+    ) {
+        Column(Modifier.clearAndSetSemantics {}) {
+            Text("Tuning Axis", color = ink, fontSize = 18.sp)
+            Text(TiltInstruction, color = ink, fontSize = 14.sp)
+            Text(reading.value, color = ink, fontSize = 16.sp, modifier = Modifier.padding(top = 6.dp))
+            Canvas(Modifier.fillMaxWidth().height(36.dp).padding(horizontal = 8.dp)) {
+                val y = 24.dp.toPx()
+                val tick = 6.dp.toPx()
+                val stroke = 3.dp.toPx()
+                drawLine(ink, Offset(0f, y), Offset(size.width, y), stroke)
+                for (x in listOf(0f, size.width)) {
+                    drawLine(ink, Offset(x, y - tick), Offset(x, y + tick), stroke)
+                }
+                val x = size.width * reading.fraction
+                val halfWidth = 8.dp.toPx()
+                drawPath(Path().apply {
+                    moveTo(x - halfWidth, 3.dp.toPx())
+                    lineTo(x + halfWidth, 3.dp.toPx())
+                    lineTo(x, y - 4.dp.toPx())
+                    close()
+                }, ink)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Absolute.SpaceBetween) {
+                Text(reading.left, color = ink, fontSize = 14.sp, textAlign = TextAlign.Left, modifier = Modifier.weight(1f))
+                Text(reading.right, color = ink, fontSize = 14.sp, textAlign = TextAlign.Right, modifier = Modifier.weight(1f))
+            }
+        }
     }
+}
 
-    Column(modifier = modifier.padding(12.dp)) {
-        Text("Motion Axis")
+/** Keep the last accepted assignment for the lifetime of the audio engine. */
+internal class MotionAxisState(val port: JammerMotionAxisPort) {
+    var config by mutableStateOf(MotionAxisConfig())
+        private set
+
+    fun select(next: MotionAxisConfig) {
+        if (port.setMotionAxisConfig(next)) config = next
+    }
+}
+
+/** The silent preview reads tilt only while the Tuning Bend meter is visible. */
+@Composable
+internal fun MotionAxisControl(
+    state: MotionAxisState,
+    modifier: Modifier = Modifier,
+    liveTilt: @Composable () -> Float? = { null },
+) {
+    val config = state.config
+    val continuum = remember(state) { state.port.tuningBendContinuumCents() }
+    val pitchBendPresets = remember(state) { state.port.pitchBendRangePresets() }
+
+    Column(modifier = modifier) {
+        Text("Motion Axis", color = JammerPalette.Rosewood, fontSize = 18.sp)
+        Text("Left and right tilt", color = JammerPalette.Rosewood, fontSize = 14.sp)
         MotionAxisModePicker(
             selected = config.mode,
-            onSelect = { mode -> apply(config.copy(mode = mode)) },
+            onSelect = { mode -> state.select(config.copy(mode = mode)) },
             modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
         )
         when (config.mode) {
@@ -221,7 +290,7 @@ fun MotionAxisControl(
                 emptyLabel = "Choose a Pitch Bend range",
                 onChoose = { id ->
                     pitchBendPresets.firstOrNull { it.name == id }
-                        ?.let { apply(config.copy(pitchBendRangeCents = it.cents)) }
+                        ?.let { state.select(config.copy(pitchBendRangeCents = it.cents)) }
                 },
             )
             MotionAxisMode.TuningBend -> Column {
@@ -246,7 +315,7 @@ fun MotionAxisControl(
                     RadioRow(
                         label = "Full continuum",
                         selected = config.tuningBendBoundsCents == null,
-                        onClick = { apply(config.copy(tuningBendBoundsCents = null)) },
+                        onClick = { state.select(config.copy(tuningBendBoundsCents = null)) },
                         modifier = Modifier.testTag("TuningBendFullContinuumRadio"),
                     )
                     RadioRow(
@@ -254,44 +323,15 @@ fun MotionAxisControl(
                         selected = config.tuningBendBoundsCents != null,
                         onClick = {
                             if (config.tuningBendBoundsCents == null) {
-                                val atLeft = port?.edoGeneratorCents(5) ?: 720f
-                                val atRight = port?.edoGeneratorCents(19) ?: 694.74f
-                                apply(config.copy(tuningBendBoundsCents = atLeft to atRight))
+                                val atLeft = state.port.edoGeneratorCents(5)
+                                val atRight = state.port.edoGeneratorCents(19)
+                                state.select(config.copy(tuningBendBoundsCents = atLeft to atRight))
                             }
                         },
                         modifier = Modifier.testTag("TuningBendBoundedRadio"),
                     )
                 }
-                // The Tuning Axis slider shows the travel the Roll motion
-                // axis currently sweeps; the jammist's tilt drives it, not a
-                // finger drag, so it is disabled for touch. Its orientation
-                // still always follows the pane's wider side (issue #10).
-                val bounds = config.tuningBendBoundsCents
-                val (rangeLow, rangeHigh) = bounds ?: continuum
-                val sliderRange = minOf(rangeLow, rangeHigh)..maxOf(rangeLow, rangeHigh)
-                val sliderValue = sliderRange.start + (sliderRange.endInclusive - sliderRange.start) / 2f
-                val (leftLabel, rightLabel) = tuningAxisEndpointLabels(bounds, continuum)
-                Text("Tuning Axis", modifier = Modifier.padding(top = 12.dp))
-                Text(
-                    "Fifth: ${formatGeneratorCents(sliderValue)}",
-                    color = JammerPalette.Rosewood,
-                    fontSize = 14.sp,
-                    modifier = Modifier.testTag("TuningAxisCurrentValue"),
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth().testTag("TuningAxisEndpointLabels"),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(leftLabel, color = JammerPalette.Rosewood, fontSize = 12.sp)
-                    Text(rightLabel, color = JammerPalette.Rosewood, fontSize = 12.sp)
-                }
-                TuningAxisSlider(
-                    value = sliderValue,
-                    onValueChange = {},
-                    valueRange = sliderRange,
-                    enabled = false,
-                    modifier = Modifier.fillMaxWidth().height(48.dp).padding(top = 4.dp),
-                )
+                TuningAxisMeter(config.tuningBendBoundsCents, continuum, liveTilt)
             }
         }
     }

@@ -7,11 +7,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/**
- * The pure mappings behind [MotionAxisModePicker] and the Pitch Bend range
- * drop-down (issue #17): each control draws these, deciding nothing itself,
- * so the mapping is tested directly, with no Compose rendering needed.
- */
 class MotionAxisControlTest {
     @Test
     fun everyMotionAxisModeHasAJammistFacingLabel() {
@@ -53,24 +48,51 @@ class MotionAxisControlTest {
         assertEquals("685.7¢", formatGeneratorCents(685.71f))
     }
 
+    private val continuum = 685.71f to 720f
+    private val bounded = 720f to 694.74f
+
     @Test
-    fun theTuningAxisEndpointsNameTheBoundedEdoPresetsWhenTuningBendIsBounded() {
-        val (left, right) = tuningAxisEndpointLabels(720f to 694.74f, 685.71f to 720f)
-        assertEquals("5-edo", left)
-        assertEquals("19-edo", right)
+    fun theMenuKeepsTheLastAssignmentAcceptedByTheEngine() {
+        val port = object : JammerMotionAxisPort {
+            override fun setMotionAxisConfig(config: MotionAxisConfig) = config.mode == MotionAxisMode.TuningBend
+            override fun tuningBendContinuumCents() = continuum
+            override fun edoGeneratorCents(stepsPerOctave: Int) = error("Unexpected preset request")
+            override fun pitchBendRangePresets() = DefaultPitchBendRangePresets
+        }
+        val state = MotionAxisState(port)
+        val tuning = MotionAxisConfig(mode = MotionAxisMode.TuningBend, tuningBendBoundsCents = bounded)
+        state.select(tuning)
+        assertEquals(tuning, state.config)
+        state.select(MotionAxisConfig(mode = MotionAxisMode.PitchBend))
+        assertEquals(tuning, state.config)
     }
 
     @Test
-    fun theTuningAxisEndpointsAreTheContinuumsOwnCentsWhenTuningBendIsUnbounded() {
-        val (low, high) = tuningAxisEndpointLabels(null, 685.71f to 720f)
-        assertEquals("685.7¢", low)
-        assertEquals("720.0¢", high)
+    fun missingTiltIdentifiesTheCenterAndDescribesBothEndpointsInCents() {
+        val reading = tuningAxisReading(bounded, continuum, null)
+        assertEquals(0.5f, reading.fraction)
+        assertEquals("Center fifth: 707.4¢", reading.value)
+        assertEquals(
+            "Tuning Axis. Center fifth: 707.4 cents. Left: 5-edo 720.0 cents. Right: 19-edo 694.7 cents. " +
+                "Tilt left or right to change the tuning.",
+            reading.description,
+        )
+        assertEquals("Center fifth: 702.9¢", tuningAxisReading(null, continuum, Float.NaN).value)
     }
 
     @Test
-    fun theTuningAxisEndpointsSortTheContinuumRegardlessOfInputOrder() {
-        val (low, high) = tuningAxisEndpointLabels(null, 720f to 685.71f)
-        assertEquals("685.7¢", low)
-        assertEquals("720.0¢", high)
+    fun boundedTiltMovesRightAsTheFifthDecreases() {
+        val readings = listOf(-1f, 0f, 1f).map { tuningAxisReading(bounded, continuum, it) }
+        assertEquals(listOf(0f, 0.5f, 1f), readings.map { it.fraction })
+        assertEquals(listOf("Fifth: 720.0¢", "Fifth: 707.4¢", "Fifth: 694.7¢"), readings.map { it.value })
+    }
+
+    @Test
+    fun fullContinuumAlwaysIncreasesLeftToRightAndClampsExcessTilt() {
+        val readings = listOf(-2f, 0f, 2f).map { tuningAxisReading(null, 720f to 685.71f, it) }
+        assertEquals("685.7¢", readings.first().left)
+        assertEquals("720.0¢", readings.first().right)
+        assertEquals(listOf(0f, 0.5f, 1f), readings.map { it.fraction })
+        assertEquals(listOf("Fifth: 685.7¢", "Fifth: 702.9¢", "Fifth: 720.0¢"), readings.map { it.value })
     }
 }

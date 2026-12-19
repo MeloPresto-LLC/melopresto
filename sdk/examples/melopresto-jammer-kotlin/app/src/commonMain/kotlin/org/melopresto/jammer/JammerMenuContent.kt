@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -27,10 +28,12 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,6 +48,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
@@ -55,19 +59,26 @@ import kotlin.math.roundToInt
 /** One platform-discovered choice. Musical policy is decided by Rust. */
 data class JammerMenuOption(val id: String, val label: String)
 
-/** The Play tab's hand-fit button label, rounded to the nearest tenth of a millimetre. */
-internal fun fitHandLabel(fingerWidthMm: Double): String {
+internal fun fingerWidthLabel(fingerWidthMm: Double): String {
     val rounded = (fingerWidthMm * 10.0).roundToInt() / 10.0
-    return "Fit to your hand (finger $rounded mm)"
+    return "Finger width: $rounded mm"
 }
 
-/** Editable user-visible copy for the MIDI tab's destination context (issue #19). */
 internal object MidiTabStrings {
     const val destinationExplanation =
-        "Choosing a MIDI destination routes Jammer's live MIDI (Musical Instrument Digital Interface) " +
-            "and UMP (Universal MIDI Packet) output to an external MIDI device or app. Installed " +
-            "synthesizers — AAP (Audio Plugins For Android) or AUv3 (Audio Unit version 3) plug-ins — " +
-            "are chosen in the Synthesizer picker on the Play tab, not here."
+        "Choose a device or app to receive Jammer’s live MIDI and UMP output. " +
+            "For installed synthesizers, go to Play → Synthesizer."
+    const val noDestination = "No MIDI destination is chosen."
+
+    fun visibleStatus(hasDestination: Boolean, status: String): String? =
+        status.takeUnless { it.isBlank() || (!hasDestination && it == noDestination) }
+}
+
+@Composable
+internal fun MidiStatus(hasDestination: Boolean, status: String) {
+    MidiTabStrings.visibleStatus(hasDestination, status)?.let {
+        Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp).testTag("midi.status"))
+    }
 }
 
 /** Score's native Network MIDI 2.0 listener defaults to port 5504. */
@@ -101,7 +112,7 @@ data class JammerMenuState(
     val selectedReceivingSynth: String? = null,
     val midiRoutes: List<JammerMenuOption> = emptyList(),
     val selectedMidiRoute: String? = null,
-    val midiStatus: String = "No MIDI destination is chosen.",
+    val midiStatus: String = MidiTabStrings.noDestination,
     val midiNotice: String? = null,
     val scoreAddress: String? = null,
     val scoreUsesInvitation: Boolean = false,
@@ -164,13 +175,22 @@ fun JammerMenuContent(
             selectedTabIndex = selectedTab.ordinal,
             containerColor = JammerPalette.BrassBright,
             contentColor = JammerPalette.Rosewood,
+            indicator = {
+                TabRowDefaults.SecondaryIndicator(
+                    modifier = Modifier.tabIndicatorOffset(selectedTab.ordinal, matchContentSize = false),
+                    height = 4.dp,
+                    color = JammerPalette.Rosewood,
+                )
+            },
+            divider = { HorizontalDivider(color = JammerPalette.Rosewood.copy(alpha = 0.25f)) },
             modifier = Modifier.padding(top = 12.dp).testTag("menu.tabs"),
         ) {
             JammerMenuTab.entries.forEach { tab ->
+                val selected = selectedTab == tab
                 Tab(
-                    selected = selectedTab == tab,
+                    selected = selected,
                     onClick = { selectedTab = tab },
-                    text = { Text(tab.label) },
+                    text = { Text(tab.label, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal) },
                     modifier = Modifier.testTag("menu.tab.${tab.name.lowercase()}"),
                 )
             }
@@ -203,15 +223,20 @@ fun JammerMenuContent(
                         modifier = Modifier.padding(top = 20.dp),
                     )
                     Button(onClick = actions.fitHand, modifier = Modifier.padding(top = 8.dp)) {
-                        Text(fitHandLabel(state.fingerWidthMm))
+                        Text("Fit to your hand")
                     }
+                    Text(fingerWidthLabel(state.fingerWidthMm), color = JammerPalette.Rosewood, fontSize = 14.sp)
                     calibrationContent?.invoke()
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(top = 12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp)
+                            .toggleable(value = state.mirrored, onValueChange = actions.mirror, role = Role.Checkbox)
+                            .heightIn(min = 48.dp),
                     ) {
-                        Checkbox(checked = state.mirrored, onCheckedChange = actions.mirror)
-                        Text("Mirror the button field", color = JammerPalette.Rosewood)
+                        Checkbox(checked = state.mirrored, onCheckedChange = null)
+                        Text("Mirror the button field", color = JammerPalette.Rosewood, modifier = Modifier.padding(start = 8.dp))
                     }
                 }
                 JammerMenuTab.Motion -> {
@@ -371,7 +396,7 @@ private fun DefaultMidiChoices(state: JammerMenuState, actions: JammerMenuAction
                 modifier = Modifier.padding(top = 14.dp),
             )
         }
-        Text(state.midiStatus, color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp).testTag("midi.status"))
+        MidiStatus(hasDestination = !state.selectedMidiDestination.isNullOrEmpty(), status = state.midiStatus)
         state.midiNotice?.let {
             Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
         }

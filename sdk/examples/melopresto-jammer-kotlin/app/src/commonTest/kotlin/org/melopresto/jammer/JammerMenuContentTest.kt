@@ -5,27 +5,31 @@ package org.melopresto.jammer
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import kotlin.test.assertNull
 
-/**
- * The pure mappings behind the Play tab's button-field layout controls
- * (issue #19: moved here from Motion) and the MIDI tab's destination
- * context copy. Each control draws these, deciding nothing itself, so the
- * mapping is tested directly, with no Compose rendering needed.
- */
 class JammerMenuContentTest {
     @Test
-    fun theHandFitLabelRoundsTheFingerWidthToOneDecimalPlace() {
-        assertEquals("Fit to your hand (finger 12.0 mm)", fitHandLabel(12.0))
-        assertEquals("Fit to your hand (finger 12.3 mm)", fitHandLabel(12.34))
+    fun fingerWidthIsSeparateFromTheCalibrationAction() {
+        assertEquals("Finger width: 18.0 mm", fingerWidthLabel(18.0))
+        assertEquals("Finger width: 12.3 mm", fingerWidthLabel(12.34))
+        assertEquals("Finger width: 12.4 mm", fingerWidthLabel(12.36))
     }
 
     @Test
-    fun theMidiDestinationExplanationNamesTheSynthesizerPickerOnPlay() {
-        val explanation = MidiTabStrings.destinationExplanation
-        assertTrue("Synthesizer" in explanation)
-        assertTrue("Play tab" in explanation)
-        assertTrue("AAP" in explanation)
-        assertTrue("AUv3" in explanation)
+    fun midiExplanationDirectsPlayersToBothOutputChoices() {
+        assertEquals(
+            "Choose a device or app to receive Jammer’s live MIDI and UMP output. " +
+                "For installed synthesizers, go to Play → Synthesizer.",
+            MidiTabStrings.destinationExplanation,
+        )
+    }
+
+    @Test
+    fun noneHidesOnlyTheRedundantStatus() {
+        val idle = JammerMenuState(18.0, false).midiStatus
+        assertNull(MidiTabStrings.visibleStatus(false, idle))
+        assertEquals(idle, MidiTabStrings.visibleStatus(true, idle))
+        assertEquals("Connected", MidiTabStrings.visibleStatus(true, "Connected"))
+        assertEquals("Connection failed", MidiTabStrings.visibleStatus(false, "Connection failed"))
     }
 }

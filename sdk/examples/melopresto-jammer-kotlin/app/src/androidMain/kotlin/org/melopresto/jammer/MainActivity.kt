@@ -13,6 +13,7 @@ import android.content.pm.PackageManager
 import android.graphics.Paint
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.util.Log
@@ -53,6 +54,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -171,6 +173,9 @@ private fun JammerApp() {
         audioEngine?.let { JammerOutputs(context.applicationContext, it, activityIntent) }
     }
     val motionSample = remember { JammerMotionSampleHolder() }
+    val motionAxis = remember(audioEngine) {
+        audioEngine?.let { MotionAxisState(JammerAudioEngineMotionAxisPort(it)) }
+    }
     // Blue Axis haptics live entirely here in the UI: the Vibrator is an OS
     // service the kernel must never see. Rust owns the tilt-to-position math,
     // the tuning bend, and the decision that the cue applies; this runs the
@@ -316,6 +321,9 @@ private fun JammerApp() {
         }
         when (appMode) {
             AppMode.Menu -> JammerMenu(
+                motionAxisContent = motionAxis?.let { state ->
+                    { MotionAxisControl(state, liveTilt = { tuningPreviewTilt(motionSample) }) }
+                },
                 outputs = outputs,
                 audioEngine = audioEngine,
                 onSynthScreen = { navigation.openSynthScreen(); appMode = navigation.mode },
@@ -371,6 +379,7 @@ private fun Context.blueAxisVibrator(): Vibrator? =
 
 @Composable
 private fun JammerMenu(
+    motionAxisContent: (@Composable () -> Unit)?,
     outputs: JammerOutputs?,
     audioEngine: JammerAudioEngine?,
     onPlay: () -> Unit,
@@ -419,10 +428,21 @@ private fun JammerMenu(
         midiContent = {
             outputs?.let { JammerMidiChoices(it) }
         },
-        motionAxisContent = audioEngine?.let { engine ->
-            { MotionAxisControl(port = remember(engine) { JammerAudioEngineMotionAxisPort(engine) }) }
-        },
+        motionAxisContent = motionAxisContent,
     )
+}
+
+/** Sample only while the meter is visible, on the same thread as the sensor listener. */
+@Composable
+private fun tuningPreviewTilt(sample: JammerMotionSampleHolder): Float? {
+    val tilt by produceState<Float?>(null, sample) {
+        val preview = TuningTiltPreview()
+        while (true) {
+            value = preview.read(sample, SystemClock.elapsedRealtimeNanos())
+            delay(33)
+        }
+    }
+    return tilt
 }
 
 internal enum class ScorePanel { Idle, Discovering, Connected }
