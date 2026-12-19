@@ -48,3 +48,10 @@ interface JammerMotionAxisPort {
     /** The named Pitch Bend range presets the UI offers. */
     fun pitchBendRangePresets(): List<PitchBendRangePreset>
 }
+
+/** Supplement the kernel's named landmarks with fifths from the same generator. */
+internal fun JammerMotionAxisPort.tuningAxisLandmarks(): List<TuningLandmark> {
+    val named = notableTuningLandmarks()
+    val additional = listOf(26, 31, 17).map { TuningLandmark("$it-edo", edoGeneratorCents(it)) }
+    return (named + additional).distinctBy { it.name }.sortedBy { it.cents }
+}

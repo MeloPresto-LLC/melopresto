@@ -33,9 +33,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -79,6 +79,15 @@ private fun RadioRow(
     }
 }
 
+internal const val MotionAxisSubtitle = "When playing, tilt left or right to bend...:"
+internal val motionAxisDisplayOrder = listOf(MotionAxisMode.PitchBend, MotionAxisMode.BlueAxis, MotionAxisMode.TuningBend)
+
+internal fun motionAxisDescription(mode: MotionAxisMode): String = when (mode) {
+    MotionAxisMode.BlueAxis -> "Bends the Blue Notes: Me, Te, Fi"
+    MotionAxisMode.PitchBend -> "Bends all sounding notes together."
+    MotionAxisMode.TuningBend -> "Shifts the fifth across the tuning continuum."
+}
+
 /**
  * A radio-button group, one row per [MotionAxisMode]: a small, mutually
  * exclusive set of choices, so each row carries `Role.RadioButton`
@@ -91,14 +100,10 @@ fun MotionAxisModePicker(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.selectableGroup()) {
-        for (mode in MotionAxisMode.entries) {
+        for (mode in motionAxisDisplayOrder) {
             RadioRow(
                 label = motionAxisModeLabel(mode),
-                description = when (mode) {
-                    MotionAxisMode.BlueAxis -> "Bends the blue notes."
-                    MotionAxisMode.PitchBend -> "Bends all sounding notes together."
-                    MotionAxisMode.TuningBend -> "Shifts the fifth across the tuning continuum."
-                },
+                description = motionAxisDescription(mode),
                 selected = mode == selected,
                 onClick = { onSelect(mode) },
                 modifier = Modifier.testTag("MotionAxisModeRadio_${mode.wireName}"),
@@ -132,8 +137,6 @@ fun formatGeneratorCents(cents: Float): String {
     return "$rounded¢"
 }
 
-private const val TiltInstruction = "Tilt left or right to change the tuning."
-
 internal data class TuningAxisReading(
     val fraction: Float,
     val value: String,
@@ -141,7 +144,7 @@ internal data class TuningAxisReading(
     val right: String,
 ) {
     val description: String
-        get() = "Tuning Axis. $value. Left: $left. Right: $right. $TiltInstruction".replace("¢", " cents")
+        get() = "Tuning Axis. $value. Left: $left. Right: $right.".replace("¢", " cents")
 }
 
 /** Tilt interpolates within the selected bounds, independently of the slider scale. */
@@ -174,7 +177,6 @@ private fun TuningAxisReadingText(state: MotionAxisState, liveTilt: @Composable 
     ) {
         Text("Left: ${reading.left}  ·  Right: ${reading.right}", color = ink, fontSize = 16.sp)
         Text(reading.value, color = ink, fontSize = 16.sp)
-        Text(TiltInstruction, color = ink, fontSize = 14.sp)
     }
 }
 
@@ -184,80 +186,122 @@ private val ThumbWidth = 12.dp
 internal fun tuningTickX(fraction: Float, width: Int, thumbWidth: Int): Int =
     (thumbWidth / 2f + fraction.coerceIn(0f, 1f) * (width - thumbWidth)).roundToInt()
 
-/** Keep each label in its own cell, wrapping at large font scales. */
-internal fun tuningLabelCells(ticks: List<Int>, width: Int, gap: Int): List<IntRange> =
-    ticks.mapIndexed { index, x ->
-        val left = if (index == 0) 0 else (ticks[index - 1] + x + gap) / 2
-        val right = if (index == ticks.lastIndex) width else (x + ticks[index + 1] - gap) / 2
-        left until right
+internal data class TuningLabelCell(val tick: Int, val outer: Boolean, val span: IntRange)
+
+/** Split adjacent labels at their midpoint and leave a clear lane for each longer tick. */
+internal fun tuningLabelCells(
+    marks: List<TuningLandmark>,
+    scale: ClosedFloatingPointRange<Float>,
+    width: Int,
+    thumbWidth: Int,
+    gap: Int,
+): List<TuningLabelCell> {
+    val ticks = marks.map { tuningTickX((it.cents - scale.start) / (scale.endInclusive - scale.start), width, thumbWidth) }
+    val indices = marks.indices.toList()
+    val outer = indices.filter { marks[it].name == "19-edo" || marks[it].name == "12-edo" }
+    return ticks.mapIndexed { index, x ->
+        val row = if (index in outer) outer else indices
+        val previous = row.lastOrNull { it < index }
+        val next = row.firstOrNull { it > index }
+        val left = when {
+            previous == null -> 0
+            index !in outer && previous in outer -> ticks[previous] + gap
+            else -> (ticks[previous] + x + gap) / 2
+        }
+        val right = when {
+            next == null -> width
+            index !in outer && next in outer -> ticks[next] - gap
+            else -> (ticks[next] + x - gap) / 2
+        }
+        TuningLabelCell(x, index in outer, left until right)
     }
+}
 
 @Composable
 private fun TuningLabels(marks: List<TuningLandmark>, scale: ClosedFloatingPointRange<Float>, above: Boolean) {
     if (marks.isEmpty()) return
-    val fractions = marks.map { (it.cents - scale.start) / (scale.endInclusive - scale.start) }
     Layout(
         content = {
             marks.forEach { mark ->
                 Text(
-                    mark.name, color = JammerPalette.Rosewood, fontSize = 13.sp, lineHeight = 16.sp,
+                    mark.name, color = JammerPalette.Rosewood, fontSize = 12.sp, lineHeight = 16.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.clearAndSetSemantics {
                         contentDescription = "${mark.name}, ${formatGeneratorCents(mark.cents).removeSuffix("¢")} cents"
                     },
                 )
             }
+            repeat(marks.size) { Box(Modifier.background(JammerPalette.Rosewood)) }
         },
-        modifier = Modifier.fillMaxWidth().drawBehind {
-            val edge = if (above) size.height else 0f
-            val length = 18.dp.toPx() * if (above) 1 else -1
-            fractions.forEach {
-                val x = tuningTickX(it, size.width.roundToInt(), ThumbWidth.roundToPx()).toFloat()
-                drawLine(JammerPalette.Rosewood, Offset(x, edge), Offset(x, edge + length), 2.dp.toPx())
-            }
-        },
+        modifier = Modifier.fillMaxWidth(),
     ) { measurables, constraints ->
         val width = constraints.maxWidth
-        val ticks = fractions.map { tuningTickX(it, width, ThumbWidth.roundToPx()) }
-        val cells = tuningLabelCells(ticks, width, 4.dp.roundToPx())
-        val labels = measurables.mapIndexed { index, measurable ->
-            measurable.measure(Constraints(maxWidth = cells[index].count().coerceAtLeast(1)))
+        val gap = 4.dp.roundToPx()
+        val clearance = if (above) gap else 16.dp.roundToPx()
+        val cells = tuningLabelCells(marks, scale, width, ThumbWidth.roundToPx(), clearance)
+        val labels = cells.mapIndexed { i, cell ->
+            measurables[i].measure(Constraints(maxWidth = cell.span.count().coerceAtLeast(1)))
         }
-        val inset = 3.dp.roundToPx()
-        val height = labels.maxOf { it.height } + inset
+        fun rowHeight(outer: Boolean) = cells.indices.filter { cells[it].outer == outer }
+            .maxOfOrNull { labels[it].height + gap } ?: 0
+        val innerHeight = rowHeight(false)
+        val height = innerHeight + rowHeight(true)
+        val reach = 20.dp.roundToPx()
+        val leaders = cells.mapIndexed { i, cell ->
+            val length = reach + if (cell.outer) innerHeight else 0
+            measurables[marks.size + i].measure(Constraints.fixed(1.dp.roundToPx(), length))
+        }
         layout(width, height) {
-            labels.forEachIndexed { index, label ->
-                val cell = cells[index]
-                val x = (ticks[index] - label.width / 2).coerceIn(cell.first, maxOf(cell.first, cell.last + 1 - label.width))
-                label.place(x, if (above) height - label.height - inset else inset)
+            labels.forEachIndexed { i, label ->
+                val cell = cells[i]
+                val rightmost = maxOf(cell.span.first, cell.span.last + 1 - label.width)
+                val x = (cell.tick - label.width / 2).coerceIn(cell.span.first, rightmost)
+                val leader = leaders[i]
+                val y = if (above) height + reach - leader.height else -reach
+                leader.place(cell.tick - leader.width / 2, y)
+                label.place(x, if (above) y - gap - label.height else gap)
             }
         }
     }
 }
 
 @Composable
-private fun TuningThumb() {
-    Box(Modifier.size(ThumbWidth, 36.dp).background(JammerPalette.Rosewood, RoundedCornerShape(6.dp)))
+private fun TuningThumb(enabled: Boolean) {
+    val color = if (enabled) {
+        JammerPalette.Rosewood
+    } else {
+        JammerPalette.Rosewood.copy(alpha = 0.6f).compositeOver(JammerPalette.BrassBright)
+    }
+    Box(Modifier.size(ThumbWidth, 36.dp).background(color, RoundedCornerShape(6.dp)))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TuningAxisSlider(state: MotionAxisState) {
-    val (edos, ratios) = remember(state) { state.port.notableTuningLandmarks().partition { it.name.endsWith("-edo") } }
+    val (edos, ratios) = remember(state) { state.port.tuningAxisLandmarks().partition { it.name.endsWith("-edo") } }
     val ink = JammerPalette.Rosewood
+    val enabled = state.sliderEnabled
     // The handles correspond to physical left and right tilt in every locale.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         // Inset the endpoints so a drag can start outside the system back gesture area.
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            TuningLabels(edos, state.scale, above = true)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val hasRoom = maxWidth >= 330.dp * LocalDensity.current.fontScale
+                val visible = if (hasRoom) edos else edos.filterNot { it.name == "26-edo" }
+                TuningLabels(visible, state.scale, above = true)
+            }
             RangeSlider(
                 value = state.handles,
-                onValueChange = state::selectRange,
+                enabled = enabled,
+                onValueChange = { if (enabled) state.selectRange(it) },
                 valueRange = state.scale,
-                startThumb = { TuningThumb() },
-                endThumb = { TuningThumb() },
+                startThumb = { TuningThumb(enabled) },
+                endThumb = { TuningThumb(enabled) },
                 colors = SliderDefaults.colors(
-                    thumbColor = ink, activeTrackColor = ink, inactiveTrackColor = ink.copy(alpha = 0.28f),
+                    activeTrackColor = ink,
+                    inactiveTrackColor = ink.copy(alpha = 0.28f),
+                    disabledActiveTrackColor = ink.copy(alpha = 0.42f),
+                    disabledInactiveTrackColor = ink.copy(alpha = 0.18f),
                 ),
                 modifier = Modifier.fillMaxWidth().height(60.dp).testTag("TuningAxisSlider"),
             )
@@ -267,20 +311,42 @@ private fun TuningAxisSlider(state: MotionAxisState) {
 }
 
 /** Keep the last accepted assignment for the lifetime of the audio engine. */
-internal class MotionAxisState(val port: JammerMotionAxisPort) {
+internal class MotionAxisState(
+    val port: JammerMotionAxisPort,
+    saved: TuningRangePreference? = null,
+    private val saveRange: (TuningRangePreference) -> Unit = {},
+) {
     val continuum = port.tuningBendContinuumCents()
     val scale = minOf(continuum.first, continuum.second)..maxOf(continuum.first, continuum.second)
+    private var custom = saved?.takeIf { it.low in scale && it.high in scale && it.low <= it.high }
+    val sliderEnabled get() = config.tuningBendBoundsCents != null
     val handles get() = config.tuningBendBoundsCents?.let { it.first..it.second } ?: scale
+
+    fun selectCustomRange() {
+        selectRange(custom?.let { it.low..it.high } ?: scale)
+    }
 
     fun selectRange(range: ClosedFloatingPointRange<Float>?) {
         select(config.withTuningRange(range, scale))
     }
 
-    var config by mutableStateOf(MotionAxisConfig())
+    var config by mutableStateOf(
+        MotionAxisConfig(tuningBendBoundsCents = custom?.takeIf { it.selected }?.let { it.low to it.high }),
+    )
         private set
 
     fun select(next: MotionAxisConfig) {
-        if (port.setMotionAxisConfig(next)) config = next
+        if (!port.setMotionAxisConfig(next)) return
+        val previous = config.tuningBendBoundsCents
+        config = next
+        val bounds = next.tuningBendBoundsCents
+        if (previous == bounds) return
+        custom = if (bounds == null) {
+            custom?.copy(selected = false)
+        } else {
+            TuningRangePreference(bounds.first, bounds.second, selected = true)
+        }
+        custom?.let(saveRange)
     }
 }
 
@@ -302,7 +368,7 @@ private fun TuningBendRangeChoices(state: MotionAxisState) {
 
 @Composable
 private fun TuningBendOptions(state: MotionAxisState, modifier: Modifier) {
-    val full = state.config.tuningBendBoundsCents == null
+    val full = !state.sliderEnabled
     RadioRow(
         label = "Full continuum",
         selected = full,
@@ -312,7 +378,7 @@ private fun TuningBendOptions(state: MotionAxisState, modifier: Modifier) {
     RadioRow(
         label = "Custom range",
         selected = !full,
-        onClick = { state.selectRange(state.handles) },
+        onClick = state::selectCustomRange,
         modifier = modifier.testTag("TuningBendCustomRangeRadio"),
     )
 }
@@ -329,7 +395,7 @@ internal fun MotionAxisControl(
 
     Column(modifier = modifier) {
         Text("Motion Axis", color = JammerPalette.Rosewood, fontSize = 18.sp)
-        Text("Left and right tilt", color = JammerPalette.Rosewood, fontSize = 14.sp)
+        Text(MotionAxisSubtitle, color = JammerPalette.Rosewood, fontSize = 14.sp)
         MotionAxisModePicker(
             selected = config.mode,
             onSelect = { mode -> state.select(config.copy(mode = mode)) },

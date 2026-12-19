@@ -15,6 +15,9 @@ enum class MotionAxisMode(internal val wireName: String) {
     TuningBend("tuning_bend"),
 }
 
+/** Keep the last custom endpoints even while the full continuum is selected. */
+internal data class TuningRangePreference(val low: Float, val high: Float, val selected: Boolean)
+
 /**
  * The jammist's whole choice of what the Roll motion axis does, shared by
  * Android and iOS. [tuningBendBoundsCents] of `null` sweeps the kernel's

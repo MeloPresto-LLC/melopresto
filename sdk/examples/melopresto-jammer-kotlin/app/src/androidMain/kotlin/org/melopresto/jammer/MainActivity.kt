@@ -9,6 +9,7 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.Paint
 import android.os.Build
@@ -162,6 +163,19 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private fun SharedPreferences.tuningRange() = TuningRangePreference(
+    getFloat("tuning_low_cents", Float.NaN),
+    getFloat("tuning_high_cents", Float.NaN),
+    getBoolean("tuning_custom", false),
+)
+
+private fun SharedPreferences.saveTuningRange(range: TuningRangePreference) {
+    edit().putFloat("tuning_low_cents", range.low)
+        .putFloat("tuning_high_cents", range.high)
+        .putBoolean("tuning_custom", range.selected)
+        .apply()
+}
+
 @Composable
 private fun JammerApp() {
     val context = LocalContext.current
@@ -174,7 +188,14 @@ private fun JammerApp() {
     }
     val motionSample = remember { JammerMotionSampleHolder() }
     val motionAxis = remember(audioEngine) {
-        audioEngine?.let { MotionAxisState(JammerAudioEngineMotionAxisPort(it)) }
+        audioEngine?.let { engine ->
+            val preferences = context.getSharedPreferences("instrument-calibration", Context.MODE_PRIVATE)
+            MotionAxisState(
+                JammerAudioEngineMotionAxisPort(engine),
+                preferences.tuningRange(),
+                preferences::saveTuningRange,
+            )
+        }
     }
     // Blue Axis haptics live entirely here in the UI: the Vibrator is an OS
     // service the kernel must never see. Rust owns the tilt-to-position math,

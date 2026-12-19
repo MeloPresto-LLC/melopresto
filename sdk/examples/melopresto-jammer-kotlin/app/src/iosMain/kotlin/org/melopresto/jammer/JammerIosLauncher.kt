@@ -43,7 +43,18 @@ fun JammerIosViewController(
         mutableStateOf(saved.coerceIn(minimumFingerWidthMm, maximumFingerWidthMm))
     }
     var mirrored by remember { mutableStateOf(preferences.boolForKey("jammer.ios.mirrored")) }
-    val motionAxis = remember(noteSink) { MotionAxisState(IosNoteEventSinkMotionAxisPort(noteSink)) }
+    val motionAxis = remember(noteSink) {
+        val saved = TuningRangePreference(
+            preferences.floatForKey("jammer.ios.tuningLowCents"),
+            preferences.floatForKey("jammer.ios.tuningHighCents"),
+            preferences.boolForKey("jammer.ios.tuningCustom"),
+        )
+        MotionAxisState(IosNoteEventSinkMotionAxisPort(noteSink), saved) { range ->
+            preferences.setFloat(range.low, forKey = "jammer.ios.tuningLowCents")
+            preferences.setFloat(range.high, forKey = "jammer.ios.tuningHighCents")
+            preferences.setBool(range.selected, forKey = "jammer.ios.tuningCustom")
+        }
+    }
     val navigation = remember(noteSink, startInFreePlay) {
         JammerNavigation(
             initialMode = if (startInFreePlay) AppMode.Play else AppMode.Menu,

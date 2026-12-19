@@ -5,6 +5,7 @@ package org.melopresto.jammer
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -16,6 +17,14 @@ class MotionAxisControlTest {
         assertEquals("Tuning Bend", motionAxisModeLabel(MotionAxisMode.TuningBend))
         // Exactly the three modes, each with its own label.
         assertEquals(3, MotionAxisMode.entries.size)
+    }
+
+    @Test
+    fun motionChoicesDescribeTheBendInDisplayOrder() {
+        assertEquals("When playing, tilt left or right to bend...:", MotionAxisSubtitle)
+        assertEquals(listOf("Pitch Bend", "Blue Axis", "Tuning Bend"), motionAxisDisplayOrder.map(::motionAxisModeLabel))
+        assertEquals("Bends the Blue Notes: Me, Te, Fi", motionAxisDescription(MotionAxisMode.BlueAxis))
+        assertEquals(MotionAxisMode.BlueAxis, MotionAxisConfig().mode)
     }
 
     @Test
@@ -52,15 +61,20 @@ class MotionAxisControlTest {
     private val continuum = 685.71f to 720f
     private val bounded = 720f to 694.74f
 
-    private class RecordingPort : JammerMotionAxisPort {
+    private class RecordingPort(val marks: List<TuningLandmark> = emptyList()) : JammerMotionAxisPort {
         val updates = mutableListOf<MotionAxisConfig>()
         override fun setMotionAxisConfig(config: MotionAxisConfig): Boolean {
             updates += config
             return config.mode == MotionAxisMode.TuningBend
         }
         override fun tuningBendContinuumCents() = 720f to 685.71f
-        override fun notableTuningLandmarks() = emptyList<TuningLandmark>()
-        override fun edoGeneratorCents(stepsPerOctave: Int) = error("Unexpected preset request")
+        override fun notableTuningLandmarks() = marks
+        override fun edoGeneratorCents(stepsPerOctave: Int) = when (stepsPerOctave) {
+            26 -> 692.3077f
+            31 -> 696.7742f
+            17 -> 705.8824f
+            else -> error("Unexpected preset request")
+        }
         override fun pitchBendRangePresets() = DefaultPitchBendRangePresets
     }
 
@@ -69,7 +83,7 @@ class MotionAxisControlTest {
         val port = RecordingPort()
         val state = MotionAxisState(port)
         assertEquals(685.71f..720f, state.handles)
-        state.selectRange(state.handles)
+        state.selectCustomRange()
         state.selectRange(694.74f..720f)
         state.selectRange(694.74f..701.955f)
         assertEquals(694.74f..701.955f, state.handles)
@@ -86,6 +100,54 @@ class MotionAxisControlTest {
     }
 
     @Test
+    fun sliderRestoresBothEndpointsAcrossFullContinuumAndRestart() {
+        var saved: TuningRangePreference? = null
+        val port = RecordingPort()
+        fun launch() = MotionAxisState(port, saved) { saved = it }.apply {
+            assertEquals(MotionAxisMode.BlueAxis, config.mode)
+            select(config.copy(mode = MotionAxisMode.TuningBend))
+        }
+        val state = launch()
+        assertFalse(state.sliderEnabled)
+        assertNull(state.config.tuningBendBoundsCents)
+        assertEquals(state.scale, state.handles)
+        state.selectCustomRange()
+        assertTrue(state.sliderEnabled)
+        assertEquals(state.scale, state.handles)
+        val range = 694.74f..701.955f
+        for (drag in listOf(694.74f..720f, range)) {
+            state.selectRange(drag)
+            assertEquals(drag.start to drag.endInclusive, port.updates.last().tuningBendBoundsCents)
+            assertEquals(TuningRangePreference(drag.start, drag.endInclusive, true), saved)
+        }
+        val restarted = launch()
+        assertTrue(restarted.sliderEnabled)
+        assertEquals(range, restarted.handles)
+        restarted.selectRange(null)
+        assertFalse(restarted.sliderEnabled)
+        assertNull(port.updates.last().tuningBendBoundsCents)
+        assertEquals(restarted.scale, restarted.handles)
+        val full = launch()
+        assertFalse(full.sliderEnabled)
+        full.selectCustomRange()
+        assertEquals(range, full.handles)
+        full.selectRange(null)
+        full.selectCustomRange()
+        assertEquals(range, full.handles)
+        assertEquals(range.start to range.endInclusive, port.updates.last().tuningBendBoundsCents)
+    }
+
+    @Test
+    fun invalidSavedBoundsFallBackToTheContinuum() {
+        for (low in listOf(Float.NaN, 600f, 710f)) {
+            val state = MotionAxisState(RecordingPort(), TuningRangePreference(low, 700f, true))
+            assertFalse(state.sliderEnabled)
+            state.selectCustomRange()
+            assertEquals(state.scale, state.handles)
+        }
+    }
+
+    @Test
     fun landmarkLabelsHaveSeparateCellsAtPhoneAndFoldWidths() {
         val json = """
             {"min_cents":685.714286,"max_cents":720,"landmarks":[
@@ -94,21 +156,35 @@ class MotionAxisControlTest {
                 {"name":"Pythagorean","cents":701.955001},{"name":"5-edo","cents":720}
             ]}
         """
-        val (bounds, marks) = parseTuningContinuum(json)
-        assertEquals(listOf("685.7¢", "694.7¢", "696.6¢", "700.0¢", "702.0¢", "720.0¢"),
-            marks.map { formatGeneratorCents(it.cents) })
-        for (width in listOf(240, 280, 320, 640, 812)) {
-            val ticks = marks.map { tuningTickX((it.cents - bounds.first) / (bounds.second - bounds.first), width, 12) }
-            assertEquals(6, ticks.first())
-            assertEquals(width - 6, ticks.last())
-            assertTrue(ticks.zipWithNext().all { (left, right) -> left < right })
-            for (row in listOf(listOf(0, 1, 3, 5), listOf(2, 4))) {
-                val positions = row.map { ticks[it] }
-                val cells = tuningLabelCells(positions, width, 4)
-                assertTrue(cells.zip(positions).all { (cell, x) -> x in cell && cell.first >= 0 && cell.last < width })
-                assertTrue(cells.zipWithNext().all { (left, right) -> left.last + 4 < right.first })
+        val (bounds, named) = parseTuningContinuum(json)
+        val scale = bounds.first..bounds.second
+        val marks = RecordingPort(named).tuningAxisLandmarks()
+        assertEquals(
+            listOf("7-edo", "26-edo", "19-edo", "¼-comma meantone", "31-edo", "12-edo", "Pythagorean", "17-edo", "5-edo"),
+            marks.map { it.name },
+        )
+        assertEquals(
+            listOf("685.7¢", "692.3¢", "694.7¢", "696.6¢", "696.8¢", "700.0¢", "702.0¢", "705.9¢", "720.0¢"),
+            marks.map { formatGeneratorCents(it.cents) },
+        )
+        val (edos, ratios) = marks.partition { it.name.endsWith("-edo") }
+        // The 411 dp cover display has 20 dp of menu padding and 16 dp of slider inset per side.
+        for (width in listOf(240, 280, 320, 411 - 2 * (20 + 16), 640, 812)) {
+            val top = tuningLabelCells(edos, scale, width, 12, 4)
+            val bottom = tuningLabelCells(ratios, scale, width, 12, 16)
+            assertEquals(6, top.first().tick)
+            assertEquals(width - 6, top.last().tick)
+            assertTrue(top.zipWithNext().all { (a, b) -> a.tick < b.tick })
+            val (outer, inner) = top.partition { it.outer }
+            assertTrue(outer.isNotEmpty() && inner.isNotEmpty())
+            for (row in listOf(outer, inner, bottom)) {
+                assertTrue(row.all { it.tick in it.span && it.span.first >= 0 && it.span.last < width })
+                assertTrue(row.zipWithNext().all { (a, b) -> a.span.last + 4 < b.span.first })
             }
+            assertTrue(outer.all { leader -> inner.none { leader.tick in it.span } })
         }
+        val cover = tuningLabelCells(edos, scale, 339, 12, 4)
+        assertEquals(listOf(6, 69, 92, 111, 142, 198, 333), cover.map { it.tick })
     }
 
     @Test
@@ -127,8 +203,7 @@ class MotionAxisControlTest {
         assertEquals(0.5f, reading.fraction)
         assertEquals("Center fifth: 707.4¢", reading.value)
         assertEquals(
-            "Tuning Axis. Center fifth: 707.4 cents. Left: 720.0 cents. Right: 694.7 cents. " +
-                "Tilt left or right to change the tuning.",
+            "Tuning Axis. Center fifth: 707.4 cents. Left: 720.0 cents. Right: 694.7 cents.",
             reading.description,
         )
         assertEquals("Center fifth: 702.9¢", tuningAxisReading(null, continuum, Float.NaN).value)

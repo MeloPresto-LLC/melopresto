@@ -8,6 +8,13 @@ import kotlin.test.assertEquals
 
 class IosTuningContinuumTest {
     @Test
+    fun additionalLandmarksUseTheNativeFifths() {
+        assertEquals(692.3077f, IosAudioOutput.edoGeneratorCents(26), 0.0001f)
+        assertEquals(696.7742f, IosAudioOutput.edoGeneratorCents(31), 0.0001f)
+        assertEquals(705.8824f, IosAudioOutput.edoGeneratorCents(17), 0.0001f)
+    }
+
+    @Test
     fun nativeLandmarksSpanTheContinuumInGeneratorOrder() {
         val marks = IosAudioOutput.notableTuningLandmarks()
         assertEquals(

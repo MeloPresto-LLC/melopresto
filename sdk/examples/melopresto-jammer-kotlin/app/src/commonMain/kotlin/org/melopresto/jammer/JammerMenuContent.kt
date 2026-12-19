@@ -233,11 +233,6 @@ fun JammerMenuContent(
                         fontSize = 18.sp,
                         modifier = Modifier.padding(top = 20.dp),
                     )
-                    Button(onClick = actions.fitHand, modifier = Modifier.padding(top = 8.dp)) {
-                        Text("Fit to your hand")
-                    }
-                    Text(fingerWidthLabel(state.fingerWidthMm), color = JammerPalette.Rosewood, fontSize = 14.sp)
-                    calibrationContent?.invoke()
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
@@ -249,6 +244,11 @@ fun JammerMenuContent(
                         Checkbox(checked = state.mirrored, onCheckedChange = null)
                         Text("Mirror the button field", color = JammerPalette.Rosewood, modifier = Modifier.padding(start = 8.dp))
                     }
+                    Button(onClick = actions.fitHand, modifier = Modifier.padding(top = 8.dp)) {
+                        Text("Fit to your hand")
+                    }
+                    Text(fingerWidthLabel(state.fingerWidthMm), color = JammerPalette.Rosewood, fontSize = 14.sp)
+                    calibrationContent?.invoke()
                 }
                 JammerMenuTab.Motion -> {
                     motionAxisContent?.invoke()
