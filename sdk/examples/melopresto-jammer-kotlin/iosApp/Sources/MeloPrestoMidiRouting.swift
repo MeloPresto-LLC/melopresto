@@ -438,21 +438,23 @@ final class MeloPrestoMidiRouting: ObservableObject {
         let profileName = selection?["profile"] as? String
         var status: String
         if let selected, let routeName {
-            let profileSuffix = profileName.map { " (profile \($0))" } ?? ""
-            switch routeName {
-            case "mpe": status = "\(selected.name) is sent each note with its own pitch\(profileSuffix)."
-            case "midi2_absolute_pitch": status = "\(selected.name) is sent each note with its own MIDI 2.0 pitch\(profileSuffix)."
-            case "key_number_only": status = "\(selected.name) is sent key numbers alone\(profileSuffix). There every note sounds at the nearest key of 12-edo."
-            default: status = "\(selected.name) is sent the notes (\(routeName))."
+            if let reason = selection?["reason"] as? String {
+                NSLog("MeloPresto MIDI route: %@ route=%@ profile=%@ reason=%@",
+                      selected.name, routeName, profileName ?? "", reason)
             }
-            if let reason = selection?["reason"] as? String { status += " Reason: \(reason)." }
+            switch routeName {
+            case "mpe": status = "\(selected.name) receives per-note pitch (MPE)."
+            case "midi2_absolute_pitch": status = "\(selected.name) receives per-note pitch (MIDI 2.0)."
+            case "key_number_only": status = "\(selected.name) receives 12-edo key numbers only."
+            default: status = "\(selected.name) is connected."
+            }
         } else if let selected {
             status = "\(selected.name) is selected but is not sending."
         } else {
             status = "No MIDI destination is chosen."
         }
         var destinations = output.destinations.map {
-            Choice(id: $0.routeID, label: "\($0.name), \($0.transport == .ump ? "MIDI 2.0 (UMP, Universal MIDI Packets)" : "MIDI 1.0")")
+            Choice(id: $0.routeID, label: "\($0.name), \($0.transport == .ump ? "MIDI 2.0" : "MIDI 1.0")")
         }
         if Self.permitsNativeScore {
             destinations.append(Choice(id: Self.scoreDestination, label: ScoreLinkStrings.destinationLabel))

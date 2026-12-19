@@ -164,10 +164,19 @@ fun JammerFieldCanvas(
     }
     val badgeDrawState = remember { BadgeDrawState() }
     Canvas(modifier.fillMaxSize().onSizeChanged { viewport = it }) {
+        var clippedTop = false
+        var clippedBottom = false
+        var clippedLeft = false
+        var clippedRight = false
         for ((index, cell) in cells.withIndex()) {
+            val bounds = cell.path.getBounds()
+            if (bounds.top < 0f) clippedTop = true
+            if (bounds.bottom > size.height) clippedBottom = true
+            if (bounds.left < 0f) clippedLeft = true
+            if (bounds.right > size.width) clippedRight = true
             val active = cell.note2032 in activeNotes
             val fill = when {
-                active -> JammerPalette.Brass
+                active -> JammerPalette.BrassActive
                 cell.note2032 == null -> JammerPalette.Rosewood.copy(alpha = 0.6f)
                 cell.diatonic -> JammerPalette.Bone
                 else -> JammerPalette.Rosewood
@@ -178,7 +187,7 @@ fun JammerFieldCanvas(
             }
             drawPath(cell.shadowPath, Color(0x66000000))
             drawPath(cell.path, fill)
-            drawPath(cell.path, stroke, style = Stroke(width = 1.5f))
+            drawPath(cell.path, stroke, style = Stroke(width = if (active) 2.5f else 1.5f))
             val useDarkInk = active || cell.diatonic
             val prepared = labels[index]
             val noteLabel = if (useDarkInk) prepared.noteDark else prepared.noteLight
@@ -194,6 +203,13 @@ fun JammerFieldCanvas(
                 drawText(pitchLabel, topLeft = Offset(cell.center.x - pitchLabel.size.width / 2f, lowerBaseline - pitchLabel.firstBaseline))
             }
         }
+        // Close the contour of any edge button sliced at the field aperture seam.
+        val edgeStroke = 1.5f
+        val halfEdge = edgeStroke / 2f
+        if (clippedTop) drawLine(JammerPalette.Rosewood, Offset(0f, halfEdge), Offset(size.width, halfEdge), strokeWidth = edgeStroke)
+        if (clippedBottom) drawLine(JammerPalette.Rosewood, Offset(0f, size.height - halfEdge), Offset(size.width, size.height - halfEdge), strokeWidth = edgeStroke)
+        if (clippedLeft) drawLine(JammerPalette.Rosewood, Offset(halfEdge, 0f), Offset(halfEdge, size.height), strokeWidth = edgeStroke)
+        if (clippedRight) drawLine(JammerPalette.Rosewood, Offset(size.width - halfEdge, 0f), Offset(size.width - halfEdge, size.height), strokeWidth = edgeStroke)
         val visible = shiftActive && badge != null
         if (shiftActive && badge != null) {
             drawRoundRect(JammerPalette.Rosewood, badge.bounds.topLeft, badge.bounds.size, CornerRadius(badge.radius))

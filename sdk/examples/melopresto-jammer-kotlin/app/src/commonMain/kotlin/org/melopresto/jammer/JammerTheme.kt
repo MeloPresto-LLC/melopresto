@@ -12,6 +12,7 @@ internal object JammerPalette {
     val Rosewood = Color(0xFF4A2220)
     val Brass = Color(0xFFA8813A)
     val BrassBright = Color(0xFFC9A44C)
+    val BrassActive = Color(0xFFE2C36B)
     val Bone = Color(0xFFF6EFE2)
 }
 

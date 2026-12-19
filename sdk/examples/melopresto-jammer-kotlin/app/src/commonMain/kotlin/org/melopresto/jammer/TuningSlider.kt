@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -89,7 +90,10 @@ private fun TuningTarget(state: MotionAxisState, start: Boolean) {
     Spacer(
         Modifier.semantics {
             contentDescription = if (start) "Range start" else "Range end"
-            if (!state.sliderEnabled) disabled()
+            if (!state.sliderEnabled) {
+                disabled()
+                stateDescription = "Locked to full continuum; choose Custom range to adjust"
+            }
             setProgress { adjust(it) }
         }.progressSemantics(value, bounds).onKeyEvent {
             if (it.type != KeyEventType.KeyDown) return@onKeyEvent false
@@ -145,22 +149,34 @@ internal fun tuningLabelCells(
     var row = 0
     while (cells.size < ticks.size) {
         val pending = ticks.indices.filterNot { it in cells }
-        var left = 0
-        pending.forEachIndexed { index, i ->
-            val right = pending.getOrNull(index + 1)?.let { ticks[it] - gap } ?: width
-            val last = right - widths[i]
-            if (left <= last && left <= ticks[i]) {
-                val x = (ticks[i] - widths[i] / 2).coerceIn(left, last)
-                cells[i] = TuningLabelCell(ticks[i], row, x)
-                left = x + widths[i] + gap
-            } else {
-                left = maxOf(left, ticks[i] + gap)
+        fun pack(requireInset: Boolean) {
+            var left = 0
+            pending.forEachIndexed { index, i ->
+                val right = pending.getOrNull(index + 1)?.let { ticks[it] - gap } ?: width
+                val inset = if (requireInset) {
+                    minOf(widths[i] / 5, ticks[i], (width - ticks[i]).coerceAtLeast(0))
+                } else {
+                    0
+                }
+                val minX = maxOf(left, ticks[i] + inset - widths[i])
+                val maxX = minOf(right - widths[i], ticks[i] - inset)
+                if (minX <= maxX) {
+                    val x = (ticks[i] - widths[i] / 2).coerceIn(minX, maxX)
+                    cells[i] = TuningLabelCell(ticks[i], row, x)
+                    left = x + widths[i] + gap
+                } else {
+                    left = maxOf(left, ticks[i] + gap)
+                }
             }
         }
+        val before = cells.size
+        pack(requireInset = true)
+        if (cells.size == before) pack(requireInset = false)
         // At very large text sizes even the edge labels may span adjacent ticks.
-        if (cells.size == ticks.size - pending.size) {
+        if (cells.size == before) {
             val i = pending.first()
-            cells[i] = TuningLabelCell(ticks[i], row, 0)
+            val x = (ticks[i] - widths[i] / 2).coerceIn(0, (width - widths[i]).coerceAtLeast(0))
+            cells[i] = TuningLabelCell(ticks[i], row, x)
         }
         row++
     }

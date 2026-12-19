@@ -83,4 +83,5 @@ interface IosMidiMenuBridge {
     fun chooseScoreComputer(id: String)
     fun chooseReceivingSynth(profileId: String)
     fun chooseRoute(receiver: String)
+    fun openBluetoothMidi()
 }

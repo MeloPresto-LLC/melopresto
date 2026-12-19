@@ -420,7 +420,12 @@ private fun JammerMenu(
     val context = LocalContext.current
     var calibration by remember(context, displayCalibrationKey()) { mutableStateOf(InstrumentCalibration.load(context)) }
     var calibrating by remember { mutableStateOf(false) }
-    val menu = JammerMenuState(fingerWidthMm = calibration.fingerWidthMm, mirrored = calibration.mirrored)
+    val menu = JammerMenuState(
+        fingerWidthMm = calibration.fingerWidthMm,
+        mirrored = calibration.mirrored,
+        openSourceNotices = JammerAboutNotices.Android,
+        appVersion = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+    )
     JammerMenuContent(
         state = outputs?.let { menu.withMidiChoices(it.midiState) } ?: menu,
         actions = JammerMenuActions(

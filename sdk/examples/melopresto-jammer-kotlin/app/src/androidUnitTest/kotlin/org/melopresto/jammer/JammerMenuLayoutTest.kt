@@ -17,14 +17,30 @@ class JammerMenuLayoutTest {
     }
 
     @Test
-    fun playTabPlacesTheCheckboxBeforeCalibration() {
+    fun playTabPlacesTheMirrorSwitchBeforeCalibration() {
         val play = source("JammerMenuContent").substringAfter("JammerMenuTab.Play ->")
             .substringBefore("JammerMenuTab.Motion ->")
         play.assertOrder(
-            "Button-field layout", "role = Role.Checkbox", "Mirror the button field",
+            "Button-field layout", "role = Role.Switch", "Mirror the button field",
             "Fit to your hand", "fingerWidthLabel(", "calibrationContent?.invoke()",
         )
         assertContains(play, "onValueChange = actions.mirror")
+    }
+
+    @Test
+    fun instrumentScreenExposesFieldAndPerNoteAccessibilitySemantics() {
+        val screen = source("JammerInstrumentScreen")
+        assertContains(screen, "MeloPresto button field;")
+        assertContains(screen, "FieldNoteSemantics(")
+        assertContains(screen, "NoteButtonLabels.description(")
+    }
+
+    @Test
+    fun menuExposesHeadingAndDropdownSemantics() {
+        val menu = source("JammerMenuContent")
+        assertContains(menu, "heading()")
+        assertContains(menu, "role = Role.DropdownList")
+        assertContains(menu, "stateDescription = \"Opens in browser\"")
     }
 
     @Test

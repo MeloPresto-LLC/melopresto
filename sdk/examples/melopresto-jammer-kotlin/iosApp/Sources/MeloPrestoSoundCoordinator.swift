@@ -3,6 +3,7 @@
 
 import Combine
 import AVFAudio
+import CoreAudioKit
 import Foundation
 import MeloPrestoJammerShared
 import UIKit
@@ -18,6 +19,7 @@ final class MeloPrestoSoundCoordinator: NSObject, ObservableObject, @preconcurre
     var showSynthesizerEditor: ((UIViewController, String) -> Void)?
     var hideSynthesizerEditor: (() -> Void)?
     var presentScoreInvitationPaste: ((UIViewController) -> Void)?
+    var presentBluetoothMidi: ((UIViewController) -> Void)?
 
     private(set) var audio: IosAudioOutput?
     let host = MeloPrestoAuV3Host()
@@ -52,6 +54,8 @@ final class MeloPrestoSoundCoordinator: NSObject, ObservableObject, @preconcurre
     #endif
     private var playModeActive = false
     var isPlayModeActive: Bool { playModeActive }
+    private var tuningPreviewActive = false
+    private var latestMotionSample: MeloPrestoMotionHaptics.Sample?
     private var suspended = false
     private var previousAlertInterruptionPreference: Bool?
 
@@ -221,11 +225,16 @@ final class MeloPrestoSoundCoordinator: NSObject, ObservableObject, @preconcurre
         selectedInstrumentID = instrument.id
         preferredInstrumentID = instrument.id
         if let data = description.data(using: .utf8),
-           let route = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-           let mode = route["mode"] as? String, let reason = route["reason"] as? String {
-            status = "\(instrument.name) — \(mode): \(reason)"
+           let info = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            let route = info["route"] as? String
+            let mode = info["mode"] as? String
+            if let mode, let reason = info["reason"] as? String {
+                NSLog("MeloPresto instrument route: %@ route=%@ mode=%@ reason=%@",
+                      instrument.name, route ?? "", mode, reason)
+            }
+            status = Self.synthesizerStatus(name: instrument.name, route: route, mode: mode)
         } else {
-            status = instrument.name
+            status = "\(instrument.name) is ready."
         }
         drain()
         publishSynthState()
@@ -401,9 +410,36 @@ final class MeloPrestoSoundCoordinator: NSObject, ObservableObject, @preconcurre
             if !suspended { startMotion() }
         } else {
             onAllOff()
-            motionHaptics.stop()
             lastMotionTimestampNs = 0
+            if !tuningPreviewActive {
+                motionHaptics.stop()
+                latestMotionSample = nil
+            }
         }
+    }
+
+    func setTuningPreviewActive(active: Bool) {
+        guard tuningPreviewActive != active else { return }
+        tuningPreviewActive = active
+        if active {
+            if !suspended { startMotion() }
+        } else if !playModeActive {
+            motionHaptics.stop()
+            latestMotionSample = nil
+        }
+    }
+
+    func latestTuningPreviewSample() -> IosMotionPreviewSample? {
+        guard let sample = latestMotionSample, sample.valid else { return nil }
+        return IosMotionPreviewSample(
+            timestampNs: sample.timestampNs,
+            valid: sample.valid,
+            qw: sample.qw,
+            qx: sample.qx,
+            qy: sample.qy,
+            qz: sample.qz,
+            screenQuarterTurns: Int32(sample.screenQuarterTurns)
+        )
     }
 
     private func applyPlayAlertPreference() {
@@ -436,7 +472,9 @@ final class MeloPrestoSoundCoordinator: NSObject, ObservableObject, @preconcurre
                     .first(where: { $0.activationState == .foregroundActive })?.interfaceOrientation ?? .unknown
             },
             onSample: { [weak self] sample in
-                guard let self, let audio = self.audio else { return }
+                guard let self else { return }
+                self.latestMotionSample = sample.valid ? sample : nil
+                guard self.playModeActive, let audio = self.audio else { return }
                 self.lastMotionTimestampNs = sample.timestampNs
                 audio.submitMotionSample(
                     timestampNs: sample.timestampNs, valid: sample.valid,
@@ -496,6 +534,7 @@ final class MeloPrestoSoundCoordinator: NSObject, ObservableObject, @preconcurre
         onAllOff()
         suspended = true
         motionHaptics.stop()
+        latestMotionSample = nil
         midiRouting?.suspend()
         host.stop()
         _ = audio?.stop()
@@ -510,7 +549,7 @@ final class MeloPrestoSoundCoordinator: NSObject, ObservableObject, @preconcurre
         _ = audio?.start()
         host.resume()
         midiRouting?.resume()
-        if playModeActive { startMotion() }
+        if playModeActive || tuningPreviewActive { startMotion() }
     }
 
     func refresh() { midiRouting?.refresh() }
@@ -537,6 +576,14 @@ final class MeloPrestoSoundCoordinator: NSObject, ObservableObject, @preconcurre
 
     func chooseRoute(receiver: String) { midiRouting?.chooseRoute(receiver) }
 
+    func openBluetoothMidi() {
+        guard !suspended else { return }
+        let sheet = BluetoothMidiSheet { [weak self] in
+            self?.midiRouting?.refresh()
+        }
+        presentBluetoothMidi?(sheet)
+    }
+
     private func recoverMediaServices(preset: Int?) {
         recoveryPresetNumber = preset
         NSLog("MeloPresto recovering media services for %@", preferredInstrumentID ?? bundledSingerID)
@@ -551,7 +598,7 @@ final class MeloPrestoSoundCoordinator: NSObject, ObservableObject, @preconcurre
         applyPlayAlertPreference()
         configure(libraryJson: library, profilesJson: profiles)
         if wasSuspended { suspend() }
-        else if wasPlayModeActive { startMotion() }
+        else if wasPlayModeActive || tuningPreviewActive { startMotion() }
     }
 
     func choosePreset(id: String) {
@@ -672,10 +719,28 @@ final class MeloPrestoSoundCoordinator: NSObject, ObservableObject, @preconcurre
         return object["error"] as? String
     }
 
+    private static func synthesizerStatus(name: String, route: String?, mode: String?) -> String {
+        switch route ?? mode {
+        case "melopresto_support", "NativeMidi2":
+            return "\(name) is ready — full microtonal pitch and tuning support."
+        case "midi2_absolute_pitch", "LegacyMidi2":
+            return "\(name) is ready — per-note microtonal pitch (MIDI 2.0)."
+        case "mpe", "LegacyMidi1Mpe":
+            return "\(name) is ready — per-note pitch (MPE)."
+        case "key_number_only", "LegacyMidi1Basic":
+            return "\(name) is ready — 12-edo key numbers only."
+        default:
+            return "\(name) is ready."
+        }
+    }
+
     private func publishSynthState() {
+        let nameCounts = Dictionary(grouping: host.instruments, by: \.name).mapValues(\.count)
         let snapshot: [String: Any] = [
-            "synthesizers": host.instruments.map {
-                ["id": $0.id, "name": "\($0.name) \($0.version >> 16).\(($0.version >> 8) & 255).\($0.version & 255)"]
+            "synthesizers": host.instruments.map { instrument in
+                let version = "\(instrument.version >> 16).\((instrument.version >> 8) & 255).\(instrument.version & 255)"
+                let label = (nameCounts[instrument.name] ?? 0) > 1 ? "\(instrument.name) (\(version))" : instrument.name
+                return ["id": instrument.id, "name": label]
             },
             "presets": host.factoryPresets.map { ["id": String($0.number), "name": $0.name] },
             "selectedPreset": host.selectedPresetNumber.map(String.init) as Any? ?? NSNull(),
@@ -687,6 +752,37 @@ final class MeloPrestoSoundCoordinator: NSObject, ObservableObject, @preconcurre
         guard let data = try? JSONSerialization.data(withJSONObject: snapshot),
               let text = String(data: data, encoding: .utf8) else { return }
         synthState.update(snapshotJson: text)
+    }
+}
+
+/// Hosts CoreAudioKit's Bluetooth MIDI peripheral picker in a standard modal sheet
+/// and refreshes discovered Core MIDI endpoints when dismissed.
+@MainActor
+private final class BluetoothMidiSheet: UINavigationController {
+    private let onDismiss: () -> Void
+
+    init(onDismiss: @escaping () -> Void) {
+        self.onDismiss = onDismiss
+        let central = CABTMIDICentralViewController()
+        central.title = "Bluetooth MIDI"
+        super.init(rootViewController: central)
+        central.navigationItem.rightBarButtonItem = UIBarButtonItem(
+            barButtonSystemItem: .done,
+            target: self,
+            action: #selector(closeSheet)
+        )
+        modalPresentationStyle = .pageSheet
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        if isBeingDismissed { onDismiss() }
+    }
+
+    @objc private func closeSheet() {
+        dismiss(animated: true)
     }
 }
 

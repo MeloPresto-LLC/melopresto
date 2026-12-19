@@ -21,9 +21,9 @@ class MotionAxisControlTest {
 
     @Test
     fun motionChoicesDescribeTheBendInDisplayOrder() {
-        assertEquals("When playing, tilt left or right to bend...:", MotionAxisSubtitle)
+        assertEquals("When playing, tilt left or right to bend:", MotionAxisSubtitle)
         assertEquals(listOf("Pitch Bend", "Blue Axis", "Tuning Bend"), motionAxisDisplayOrder.map(::motionAxisModeLabel))
-        assertEquals("Bends the Blue Notes: Me, Te, Fi", motionAxisDescription(MotionAxisMode.BlueAxis))
+        assertEquals("Bends the Blue Notes: Me, Te, Fi.", motionAxisDescription(MotionAxisMode.BlueAxis))
         assertEquals("Tempers the M5, changing the pitches of all other notes.", motionAxisDescription(MotionAxisMode.TuningBend))
         assertEquals(MotionAxisMode.BlueAxis, MotionAxisConfig().mode)
     }
@@ -344,5 +344,64 @@ class MotionAxisControlTest {
         assertEquals("720.0¢", readings.first().right)
         assertEquals(listOf(0f, 0.5f, 1f), readings.map { it.fraction })
         assertEquals(listOf("M5: 685.7¢", "M5: 700.0¢", "M5: 720.0¢"), readings.map { it.value })
+        assertEquals(listOf(685.71f, 700f, 720f), readings.map { it.m5Cents })
+    }
+
+    @Test
+    fun phoneTuningLabelsKeepLeaderLinesInsideGlyphsAndSeparateRatioNames() {
+        val json = """
+            {"min_cents":685.714286,"max_cents":720,"landmarks":[
+                {"name":"7-edo","cents":685.714286},{"name":"19-edo","cents":694.736842},
+                {"name":"¼-comma meantone","cents":696.578428},{"name":"12-edo","cents":700},
+                {"name":"Pythagorean","cents":701.955001},{"name":"5-edo","cents":720}
+            ]}
+        """
+        val (bounds, named) = parseTuningContinuum(json)
+        val scale = bounds.first..bounds.second
+        val marks = RecordingPort(named).tuningAxisLandmarks()
+        val (edos, ratios) = marks.partition { it.name.endsWith("-edo") }
+
+        // iPhone portrait 3x (330 dp = 990 px track container).
+        val width = 990
+        val thumb = 144
+        val edoTicks = edos.map { tuningTickX((it.cents - scale.start) / (scale.endInclusive - scale.start), width, thumb) }
+        val edoWidths = listOf(104, 128, 124, 122, 123, 121, 104)
+        val edoCells = tuningLabelCells(edoTicks, edoWidths, width, gap = 24)
+        edoCells.forEachIndexed { i, cell ->
+            val inset = edoWidths[i] / 5
+            assertTrue(cell.tick >= cell.x + inset, "${edos[i].name} tick ${cell.tick} too close to left ${cell.x}")
+            assertTrue(cell.tick <= cell.x + edoWidths[i] - inset, "${edos[i].name} tick ${cell.tick} too close to right ${cell.x + edoWidths[i]}")
+        }
+
+        val ratioTicks = ratios.map { tuningTickX((it.cents - scale.start) / (scale.endInclusive - scale.start), width, thumb) }
+        val ratioWidths = listOf(367, 224)
+        val ratioCells = tuningLabelCells(ratioTicks, ratioWidths, width, gap = 36)
+        assertTrue(ratioCells[0].row != ratioCells[1].row, "Multi-word ratio labels should stack onto separate rows")
+        ratioCells.forEachIndexed { i, cell ->
+            val inset = ratioWidths[i] / 5
+            assertTrue(cell.tick >= cell.x + inset && cell.tick <= cell.x + ratioWidths[i] - inset)
+        }
+    }
+
+    @Test
+    fun sharedTiltCalculatorFollowsDeadZoneAndLimits() {
+        val calc = TuningTiltCalculator()
+        fun sample(degrees: Double, turns: Int = 0): Float? {
+            val half = degrees * kotlin.math.PI / 360.0
+            return calc.read(
+                valid = true,
+                timestampNs = 10L,
+                qw = kotlin.math.cos(half).toFloat(),
+                qx = 0f,
+                qy = 0f,
+                qz = kotlin.math.sin(half).toFloat(),
+                screenQuarterTurns = turns,
+                nowNs = 10L,
+            )
+        }
+        assertEquals(0f, sample(10.0))
+        assertEquals(0f, sample(11.5))
+        assertEquals(0.5f, sample(40.0)!!, 0.001f)
+        assertEquals(-1f, sample(-70.0))
     }
 }

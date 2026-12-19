@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
@@ -27,12 +29,16 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,6 +56,7 @@ import kotlin.math.roundToInt
 private data class FieldLayout(
     val json: String,
     val size: IntSize,
+    val fit: FieldFit,
     val anchor: String,
     val cells: List<JammerFieldDrawCell>,
     val diameterPx: Float,
@@ -224,8 +231,12 @@ fun JammerInstrumentScreen(
                     changes.noteOffs.forEach { onNoteOff(it, timeNs) }
                     applyShiftEffects(shiftController.onPointerReleased(pointer), timeNs)
                 } else {
-                    val hits = runCatching { prepared.hits(x * size.width, y * size.height) }
-                        .getOrDefault(emptyList())
+                    val hits = runCatching {
+                        prepared.hits(
+                            current.fit.kernelX(x * size.width),
+                            current.fit.kernelY(y * size.height),
+                        )
+                    }.getOrDefault(emptyList())
                     if (shiftPort != null && (shiftController.isShiftActive || shiftController.shouldSuppressOrdinaryTouch(pointer))) {
                         val hit = hits.firstOrNull()
                         val delta = hit?.let { shiftPort.shiftDeltaFromDo0(it.nPer, it.nGen) }
@@ -271,16 +282,23 @@ fun JammerInstrumentScreen(
                 Button(
                     enabled = shiftActive,
                     onClick = { applyShiftEffects(shiftController.onPresetSelection(command.index)) },
-                    modifier = Modifier.padding(horizontal = 4.dp).width(300.dp).height(84.dp),
+                    modifier = Modifier
+                        .padding(horizontal = 4.dp)
+                        .width(300.dp)
+                        .height(84.dp)
+                        .semantics { contentDescription = "Shift preset ${command.index + 1}: ${command.label}. $detail" },
                 ) {
                     val prefix = if (shiftActive && pendingTuningPreset == command.index) "Release Shift: " else "${command.index + 1}. "
                     Text("$prefix${command.label}\n$detail", fontSize = 11.sp)
                 }
             }
         }
+        val currentLayout = layout
         Box(
-            Modifier.weight(1f).fillMaxWidth()
+            Modifier.weight(1f).fillMaxWidth().clipToBounds()
                 .semantics {
+                    contentDescription = currentLayout?.let { "MeloPresto button field; ${it.anchor} at center" }
+                        ?: "MeloPresto button field"
                     customActions = if (shiftActive) listOf(CustomAccessibilityAction("Return to menu from Shift") {
                         applyShiftEffects(ShiftEffects(reconcileAllOff = true, returnHome = true))
                         true
@@ -308,14 +326,16 @@ fun JammerInstrumentScreen(
                     }
                 }),
         ) {
-            val currentLayout = layout
-            if (currentLayout != null) JammerFieldCanvas(
-                cells = currentLayout.cells,
-                activeNotes = activeNotes,
-                pitchNameForCell = pitchNameForCell,
-                shiftActive = shiftActive,
-                onShiftBadgeDrawn = fieldInput.onShiftBadgeDrawn,
-            )
+            if (currentLayout != null) {
+                JammerFieldCanvas(
+                    cells = currentLayout.cells,
+                    activeNotes = activeNotes,
+                    pitchNameForCell = pitchNameForCell,
+                    shiftActive = shiftActive,
+                    onShiftBadgeDrawn = fieldInput.onShiftBadgeDrawn,
+                )
+                FieldNoteSemantics(currentLayout, paneSize, pitchLabels)
+            }
         }
         error?.let {
             Text(
@@ -329,17 +349,80 @@ fun JammerInstrumentScreen(
     }
 }
 
+/**
+ * Exposes each visible Kernel note-button to assistive technologies without
+ * intercepting touches or recomposing when sounding notes change.
+ */
+@Composable
+private fun FieldNoteSemantics(
+    layout: FieldLayout,
+    paneSize: IntSize,
+    pitchLabels: Map<Pair<Int, Int>, String>?,
+) {
+    if (paneSize.width <= 0 || paneSize.height <= 0) return
+    val density = LocalDensity.current
+    val buttonSize = with(density) { layout.diameterPx.toDp() }
+    val halfDiameter = layout.diameterPx / 2f
+    for (cell in layout.cells) {
+        if (cell.center.x >= 0f && cell.center.x < paneSize.width &&
+            cell.center.y >= 0f && cell.center.y < paneSize.height
+        ) {
+            val description = NoteButtonLabels.description(cell.label, pitchLabels?.get(cell.nPer to cell.nGen))
+            Box(
+                Modifier
+                    .offset {
+                        IntOffset(
+                            (cell.center.x - halfDiameter).roundToInt(),
+                            (cell.center.y - halfDiameter).roundToInt(),
+                        )
+                    }
+                    .size(buttonSize)
+                    .semantics { contentDescription = description },
+            )
+        }
+    }
+}
+
+/** Fit the original contours about the anchor without changing note membership or aspect ratio. */
+internal class FieldFit(size: IntSize, contours: List<List<Offset>>) {
+    private val center = Offset(size.width / 2f, size.height / 2f)
+    val scale: Float
+
+    init {
+        // Allow for the 2.3 px shadow offset, active outline and antialiasing.
+        val margin = minOf(3f, center.x / 2, center.y / 2)
+        var halfWidth = center.x - margin
+        var halfHeight = center.y - margin
+        for (contour in contours) for (vertex in contour) {
+            halfWidth = maxOf(halfWidth, kotlin.math.abs(vertex.x - center.x))
+            halfHeight = maxOf(halfHeight, kotlin.math.abs(vertex.y - center.y))
+        }
+        scale = minOf((center.x - margin) / halfWidth, (center.y - margin) / halfHeight)
+    }
+
+    fun display(point: Offset): Offset = center + (point - center) * scale
+
+    // Keep the original pane for hit testing, including slides beyond the display.
+    fun kernelX(x: Double): Double = center.x + (x - center.x) / scale
+    fun kernelY(y: Double): Double = center.y + (y - center.y) / scale
+}
+
 private fun parseLayout(json: String, geometry: KernelGeometry, size: IntSize): FieldLayout {
     val root = Json.parseToJsonElement(json).jsonObject
     val anchor = root.getValue("anchor").jsonObject.getValue("label").jsonPrimitive.content
-    val diameter = root.getValue("active_diameter_px").jsonPrimitive.double.toFloat()
-    val cells = root.getValue("cells").jsonArray.map { element ->
+    val source = root.getValue("cells").jsonArray
+    val contours = source.map { element ->
+        element.jsonObject.getValue("button_vertices").jsonArray.map { it.jsonObject.toOffset() }
+    }
+    val fit = FieldFit(size, contours)
+    val diameter = root.getValue("active_diameter_px").jsonPrimitive.double.toFloat() * fit.scale
+    val cells = source.mapIndexed { index, element ->
         val cell = element.jsonObject
         val point = cell.getValue("lattice_point").jsonObject
         val nPer = point.getValue("nPer").jsonPrimitive.int
         val nGen = point.getValue("nGen").jsonPrimitive.int
-        val center = cell.getValue("center").jsonObject.toOffset()
-        val vertices = cell.getValue("button_vertices").jsonArray.map { it.jsonObject.toOffset() }
+        val center = fit.display(cell.getValue("center").jsonObject.toOffset())
+        val vertices = contours[index].map(fit::display)
         val path = vertices.toPath()
         val shadowPath = vertices.map { Offset(it.x + 1.6f, it.y + 2.3f) }.toPath()
         JammerFieldDrawCell(
@@ -354,7 +437,7 @@ private fun parseLayout(json: String, geometry: KernelGeometry, size: IntSize): 
             diameterPx = diameter,
         )
     }
-    return FieldLayout(json, size, anchor, cells, diameter)
+    return FieldLayout(json, size, fit, anchor, cells, diameter)
 }
 
 private fun List<Offset>.toPath(): Path = Path().also { path ->

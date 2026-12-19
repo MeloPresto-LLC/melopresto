@@ -5,6 +5,7 @@ package org.melopresto.jammer
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -28,8 +29,23 @@ class JammerMenuContentTest {
             assertEquals("No external MIDI devices found.", discovery.status)
             assertEquals("Scan complete. No external MIDI devices found.", MidiDiscovery(menu, manualScan = true).status)
         }
+        assertEquals("External MIDI", MidiTabStrings.heading)
         assertEquals("Scan for MIDI devices", MidiTabStrings.scan)
-        assertEquals("Find synths in Play → Synthesizer.", MidiTabStrings.synthNote)
+        assertEquals("Built-in and installed synthesizers are in Play → Synthesizer.", MidiTabStrings.synthNote)
+        assertTrue(MidiTabStrings.iosEmptyHint.contains("Bluetooth MIDI"))
+    }
+
+    @Test
+    fun iosOpenSourceNoticesOmitAndroidOnlyLibraries() {
+        val ios = JammerAboutNotices.Ios
+        for (androidOnly in listOf("AndroidX", "Jetpack Compose", "Android Open Source Project", "Java Native Access", "AAP", "cmidi2")) {
+            assertFalse(ios.contains(androidOnly), "iOS notice should not mention $androidOnly")
+        }
+        assertTrue(ios.contains("Compose Multiplatform"))
+        assertTrue(ios.contains("Skiko"))
+        assertTrue(ios.contains("Skia"))
+        assertTrue(JammerAboutNotices.SoundAttribution.contains("MeloPresto Singer"))
+        assertTrue(JammerAboutNotices.SoundAttribution.contains("MeloSinger"))
     }
 
     @Test

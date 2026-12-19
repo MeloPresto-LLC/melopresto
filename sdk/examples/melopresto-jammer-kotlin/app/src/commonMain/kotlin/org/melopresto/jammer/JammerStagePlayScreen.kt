@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -21,6 +23,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -33,20 +37,31 @@ fun JammerStagePlayScreen(
     steps: List<StageStep>,
     onHome: () -> Unit,
     onStart: () -> Unit,
+    useSystemSafeAreaInsets: Boolean = true,
     deviceControls: (@Composable () -> Unit)? = null,
 ) {
     Column(
         Modifier.fillMaxSize()
             .background(JammerPalette.BrassBright)
-            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .windowInsetsPadding(if (useSystemSafeAreaInsets) WindowInsets.safeDrawing else WindowInsets.ime)
             .verticalScroll(rememberScrollState())
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(if (finishing) "After Stage Play" else "Stage Play", color = JammerPalette.Rosewood, fontSize = 28.sp)
+        Text(
+            if (finishing) "After Stage Play" else "Stage Play",
+            color = JammerPalette.Rosewood,
+            fontSize = 28.sp,
+            modifier = Modifier.semantics { heading() },
+        )
         for (step in steps) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(step.title, color = JammerPalette.Rosewood, fontSize = 18.sp)
+                Text(
+                    step.title,
+                    color = JammerPalette.Rosewood,
+                    fontSize = 18.sp,
+                    modifier = Modifier.semantics { heading() },
+                )
                 Text(step.instructions, color = JammerPalette.Rosewood)
             }
         }
@@ -55,9 +70,9 @@ fun JammerStagePlayScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (!finishing) Button(onClick = onStart) { Text("Start Stage Play") }
-            if (finishing) Button(onClick = onHome) { Text("Home") }
-            else OutlinedButton(onClick = onHome) { Text("Cancel") }
+            if (!finishing) Button(onClick = onStart, modifier = Modifier.heightIn(min = 44.dp)) { Text("Start Stage Play") }
+            if (finishing) Button(onClick = onHome, modifier = Modifier.heightIn(min = 44.dp)) { Text("Home") }
+            else OutlinedButton(onClick = onHome, modifier = Modifier.heightIn(min = 44.dp)) { Text("Cancel") }
         }
     }
 }
