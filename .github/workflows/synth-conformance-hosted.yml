@@ -692,10 +692,10 @@ jobs:
 
           $javaExe = $null
           $javacExe = $null
-          foreach ( in @($env:JAVA_HOME_21_X64, $env:JAVA_HOME_17_X64, $env:JAVA_HOME)) {
-            if () {
-              $candJava = Join-Path  "bin\java.exe"
-              $candJavac = Join-Path  "bin\javac.exe"
+          foreach ($jdkHome in @($env:JAVA_HOME_21_X64, $env:JAVA_HOME_17_X64, $env:JAVA_HOME)) {
+            if ($jdkHome) {
+              $candJava = Join-Path $jdkHome "bin\java.exe"
+              $candJavac = Join-Path $jdkHome "bin\javac.exe"
               if ((Test-Path $candJava) -and (Test-Path $candJavac)) {
                 $javaExe = $candJava
                 $javacExe = $candJavac
