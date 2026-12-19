@@ -36,6 +36,7 @@ PROFILES_DIR = ROOT / "sdk/realtime-export/profiles"
 RESULTS_DIR = ROOT / "sdk/conformance/realtime-export/results"
 PART1_CLAIMS = ROOT / "sdk/conformance/realtime-export/android-aap/part1-claims.json"
 SCORE_CLAP_E2E = RESULTS_DIR / "score-clap-e2e.json"
+CONFORMANCE_DIR = ROOT / "sdk/conformance/realtime-export"
 OUTPUT = ROOT / "COMPATIBLE_SYNTHS.md"
 
 GENERATE_COMMAND = "python3 tools/generate_compatible_synths.py"
@@ -226,7 +227,14 @@ def profile_and_evidence(profile: dict[str, Any]) -> str:
                 links.append(f"[{path_text}]({path_text})")
             return
         base = path_text.split("#", 1)[0]
-        if base in seen or not (ROOT / base).is_file():
+        if not (ROOT / base).is_file():
+            # A few profiles record evidence relative to the conformance
+            # directory rather than the repository root.
+            relative = CONFORMANCE_DIR / base
+            if not relative.is_file():
+                return
+            base = relative.relative_to(ROOT).as_posix()
+        if base in seen:
             return
         seen.add(base)
         links.append(f"[{Path(base).name}]({base})")
