@@ -93,7 +93,9 @@ final class NativeScoreTests: XCTestCase {
         let end = Date().addingTimeInterval(10)
         var rejected = false
         repeat {
-            rejected = try visibleText("Copy a fresh invitation", in: app) != nil
+            // Vision can split the rejection message across two lines on a phone.
+            let message = try recognizedText(in: app).map { $0.0 }.joined(separator: " ")
+            rejected = message.localizedCaseInsensitiveContains("Copy a fresh invitation")
             if !rejected { Thread.sleep(forTimeInterval: 0.25) }
         } while !rejected && Date() < end
         XCTAssertTrue(rejected, "The pairing UI must reject malformed invitations without using the legacy route.")

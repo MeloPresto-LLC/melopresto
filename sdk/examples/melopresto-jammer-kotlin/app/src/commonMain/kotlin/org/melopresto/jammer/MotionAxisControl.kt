@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,9 +34,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -85,7 +86,7 @@ internal val motionAxisDisplayOrder = listOf(MotionAxisMode.PitchBend, MotionAxi
 internal fun motionAxisDescription(mode: MotionAxisMode): String = when (mode) {
     MotionAxisMode.BlueAxis -> "Bends the Blue Notes: Me, Te, Fi"
     MotionAxisMode.PitchBend -> "Bends all sounding notes together."
-    MotionAxisMode.TuningBend -> "Shifts the fifth across the tuning continuum."
+    MotionAxisMode.TuningBend -> "Tempers the M5, changing the pitches of all other notes."
 }
 
 /**
@@ -152,15 +153,17 @@ internal fun tuningAxisReading(
     bounds: Pair<Float, Float>?,
     continuum: Pair<Float, Float>,
     tilt: Float?,
+    centerFifthCents: Float,
 ): TuningAxisReading {
     val (a, b) = continuum
     val (left, right) = bounds ?: (minOf(a, b) to maxOf(a, b))
-    val live = tilt?.takeIf { it.isFinite() }
-    val fraction = ((live ?: 0f).coerceIn(-1f, 1f) + 1f) / 2f
-    val fifth = formatGeneratorCents(left + fraction * (right - left))
+    val t = tilt?.takeIf { it.isFinite() }?.coerceIn(-1f, 1f) ?: 0f
+    val center = centerFifthCents.coerceIn(minOf(left, right), maxOf(left, right))
+    val target = if (t < 0f) left else right
+    val m5 = center + kotlin.math.abs(t) * (target - center)
     return TuningAxisReading(
-        fraction = fraction,
-        value = if (live == null) "Center fifth: $fifth" else "Fifth: $fifth",
+        fraction = (t + 1f) / 2f,
+        value = "M5: ${formatGeneratorCents(m5)}",
         left = formatGeneratorCents(left),
         right = formatGeneratorCents(right),
     )
@@ -169,7 +172,8 @@ internal fun tuningAxisReading(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TuningAxisReadingText(state: MotionAxisState, liveTilt: @Composable () -> Float?) {
-    val reading = tuningAxisReading(state.config.tuningBendBoundsCents, state.continuum, liveTilt())
+    val config = state.config
+    val reading = tuningAxisReading(config.tuningBendBoundsCents, state.continuum, liveTilt(), config.centerFifthCents)
     val ink = JammerPalette.Rosewood
     FlowRow(
         modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = reading.description },
@@ -177,43 +181,6 @@ private fun TuningAxisReadingText(state: MotionAxisState, liveTilt: @Composable 
     ) {
         Text("Left: ${reading.left}  ·  Right: ${reading.right}", color = ink, fontSize = 16.sp)
         Text(reading.value, color = ink, fontSize = 16.sp)
-    }
-}
-
-private val ThumbWidth = 12.dp
-
-/** The track begins and ends at the thumb centers. */
-internal fun tuningTickX(fraction: Float, width: Int, thumbWidth: Int): Int =
-    (thumbWidth / 2f + fraction.coerceIn(0f, 1f) * (width - thumbWidth)).roundToInt()
-
-internal data class TuningLabelCell(val tick: Int, val outer: Boolean, val span: IntRange)
-
-/** Split adjacent labels at their midpoint and leave a clear lane for each longer tick. */
-internal fun tuningLabelCells(
-    marks: List<TuningLandmark>,
-    scale: ClosedFloatingPointRange<Float>,
-    width: Int,
-    thumbWidth: Int,
-    gap: Int,
-): List<TuningLabelCell> {
-    val ticks = marks.map { tuningTickX((it.cents - scale.start) / (scale.endInclusive - scale.start), width, thumbWidth) }
-    val indices = marks.indices.toList()
-    val outer = indices.filter { marks[it].name == "19-edo" || marks[it].name == "12-edo" }
-    return ticks.mapIndexed { index, x ->
-        val row = if (index in outer) outer else indices
-        val previous = row.lastOrNull { it < index }
-        val next = row.firstOrNull { it > index }
-        val left = when {
-            previous == null -> 0
-            index !in outer && previous in outer -> ticks[previous] + gap
-            else -> (ticks[previous] + x + gap) / 2
-        }
-        val right = when {
-            next == null -> width
-            index !in outer && next in outer -> ticks[next] - gap
-            else -> (ticks[next] + x - gap) / 2
-        }
-        TuningLabelCell(x, index in outer, left until right)
     }
 }
 
@@ -225,7 +192,7 @@ private fun TuningLabels(marks: List<TuningLandmark>, scale: ClosedFloatingPoint
             marks.forEach { mark ->
                 Text(
                     mark.name, color = JammerPalette.Rosewood, fontSize = 12.sp, lineHeight = 16.sp,
-                    textAlign = TextAlign.Center,
+                    textAlign = TextAlign.Center, maxLines = 1, softWrap = false,
                     modifier = Modifier.clearAndSetSemantics {
                         contentDescription = "${mark.name}, ${formatGeneratorCents(mark.cents).removeSuffix("¢")} cents"
                     },
@@ -237,29 +204,33 @@ private fun TuningLabels(marks: List<TuningLandmark>, scale: ClosedFloatingPoint
     ) { measurables, constraints ->
         val width = constraints.maxWidth
         val gap = 4.dp.roundToPx()
-        val clearance = if (above) gap else 16.dp.roundToPx()
-        val cells = tuningLabelCells(marks, scale, width, ThumbWidth.roundToPx(), clearance)
-        val labels = cells.mapIndexed { i, cell ->
-            measurables[i].measure(Constraints(maxWidth = cell.span.count().coerceAtLeast(1)))
+        val ticks = marks.map {
+            val fraction = (it.cents - scale.start) / (scale.endInclusive - scale.start)
+            tuningTickX(fraction, width, TuningThumbSize.roundToPx())
         }
-        fun rowHeight(outer: Boolean) = cells.indices.filter { cells[it].outer == outer }
-            .maxOfOrNull { labels[it].height + gap } ?: 0
-        val innerHeight = rowHeight(false)
-        val height = innerHeight + rowHeight(true)
+        val labels = marks.indices.map { measurables[it].measure(Constraints()) }
+        val cells = tuningLabelCells(ticks, labels.map { it.width }, width, gap)
+        val rowHeight = labels.maxOf { it.height } + gap
+        val height = (cells.maxOf { it.row } + 1) * rowHeight
         val reach = 20.dp.roundToPx()
         val leaders = cells.mapIndexed { i, cell ->
-            val length = reach + if (cell.outer) innerHeight else 0
-            measurables[marks.size + i].measure(Constraints.fixed(1.dp.roundToPx(), length))
+            measurables[marks.size + i].measure(Constraints.fixed(1.dp.roundToPx(), reach + cell.row * rowHeight))
         }
         layout(width, height) {
             labels.forEachIndexed { i, label ->
                 val cell = cells[i]
-                val rightmost = maxOf(cell.span.first, cell.span.last + 1 - label.width)
-                val x = (cell.tick - label.width / 2).coerceIn(cell.span.first, rightmost)
                 val leader = leaders[i]
                 val y = if (above) height + reach - leader.height else -reach
                 leader.place(cell.tick - leader.width / 2, y)
-                label.place(x, if (above) y - gap - label.height else gap)
+                val top = if (above) y - gap - label.height else cell.row * rowHeight + gap
+                if (label.width <= width) {
+                    label.place(cell.x, top)
+                } else {
+                    label.placeWithLayer((width - label.width) / 2, top) {
+                        scaleX = width.toFloat() / label.width
+                        scaleY = scaleX
+                    }
+                }
             }
         }
     }
@@ -272,12 +243,12 @@ private fun TuningThumb(enabled: Boolean) {
     } else {
         JammerPalette.Rosewood.copy(alpha = 0.6f).compositeOver(JammerPalette.BrassBright)
     }
-    Box(Modifier.size(ThumbWidth, 36.dp).background(color, RoundedCornerShape(6.dp)))
+    Box(Modifier.size(12.dp, 36.dp).background(color, RoundedCornerShape(6.dp)))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TuningAxisSlider(state: MotionAxisState) {
+private fun TuningAxisSlider(state: MotionAxisState, sliderModifier: Modifier) {
     val (edos, ratios) = remember(state) { state.port.tuningAxisLandmarks().partition { it.name.endsWith("-edo") } }
     val ink = JammerPalette.Rosewood
     val enabled = state.sliderEnabled
@@ -285,26 +256,30 @@ private fun TuningAxisSlider(state: MotionAxisState) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         // Inset the endpoints so a drag can start outside the system back gesture area.
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val hasRoom = maxWidth >= 330.dp * LocalDensity.current.fontScale
-                val visible = if (hasRoom) edos else edos.filterNot { it.name == "26-edo" }
-                TuningLabels(visible, state.scale, above = true)
-            }
-            RangeSlider(
-                value = state.handles,
-                enabled = enabled,
-                onValueChange = { if (enabled) state.selectRange(it) },
-                valueRange = state.scale,
-                startThumb = { TuningThumb(enabled) },
-                endThumb = { TuningThumb(enabled) },
-                colors = SliderDefaults.colors(
-                    activeTrackColor = ink,
-                    inactiveTrackColor = ink.copy(alpha = 0.28f),
-                    disabledActiveTrackColor = ink.copy(alpha = 0.42f),
-                    disabledInactiveTrackColor = ink.copy(alpha = 0.18f),
-                ),
-                modifier = Modifier.fillMaxWidth().height(60.dp).testTag("TuningAxisSlider"),
+            TuningLabels(edos, state.scale, above = true)
+            val colors = SliderDefaults.colors(
+                activeTrackColor = ink,
+                inactiveTrackColor = ink.copy(alpha = 0.28f),
+                disabledActiveTrackColor = ink.copy(alpha = 0.42f),
+                disabledInactiveTrackColor = ink.copy(alpha = 0.18f),
             )
+            Box(Modifier.fillMaxWidth().height(60.dp).then(if (enabled) sliderModifier else Modifier)) {
+                // Material expands both thumb semantics by 10 dp on each side.
+                // Keep its track and insets, and expose only our two disjoint targets.
+                RangeSlider(
+                    value = state.handles,
+                    enabled = enabled,
+                    onValueChange = { if (enabled) state.selectRange(it) },
+                    valueRange = state.scale,
+                    startThumb = { Spacer(Modifier.size(TuningThumbSize)) },
+                    endThumb = { Spacer(Modifier.size(TuningThumbSize)) },
+                    track = { SliderDefaults.Track(it, enabled = enabled, colors = colors, thumbTrackGapSize = 0.dp) },
+                    modifier = Modifier.fillMaxWidth().align(Alignment.Center).testTag("TuningAxisSlider")
+                        .focusProperties { canFocus = false }.clearAndSetSemantics {},
+                )
+                TuningHandles(state, Modifier.align(Alignment.Center)) { TuningThumb(enabled) }
+                if (enabled) Spacer(Modifier.matchParentSize().tuningDrags(state))
+            }
             TuningLabels(ratios, state.scale, above = false)
         }
     }
@@ -331,20 +306,23 @@ internal class MotionAxisState(
     }
 
     var config by mutableStateOf(
-        MotionAxisConfig(tuningBendBoundsCents = custom?.takeIf { it.selected }?.let { it.low to it.high }),
+        MotionAxisConfig(
+            centerFifthCents = saved?.centerFifthCents?.takeIf { it in scale } ?: DefaultM5Cents,
+        ).withTuningRange(custom?.takeIf { it.selected }?.let { it.low..it.high }, scale)
+            .copy(mode = MotionAxisMode.BlueAxis),
     )
         private set
 
     fun select(next: MotionAxisConfig) {
         if (!port.setMotionAxisConfig(next)) return
-        val previous = config.tuningBendBoundsCents
+        val previous = config
         config = next
         val bounds = next.tuningBendBoundsCents
-        if (previous == bounds) return
+        if (previous.tuningBendBoundsCents == bounds && previous.centerFifthCents == next.centerFifthCents) return
         custom = if (bounds == null) {
-            custom?.copy(selected = false)
+            custom?.copy(selected = false, centerFifthCents = next.centerFifthCents)
         } else {
-            TuningRangePreference(bounds.first, bounds.second, selected = true)
+            TuningRangePreference(bounds.first, bounds.second, selected = true, centerFifthCents = next.centerFifthCents)
         }
         custom?.let(saveRange)
     }
@@ -388,6 +366,7 @@ private fun TuningBendOptions(state: MotionAxisState, modifier: Modifier) {
 internal fun MotionAxisControl(
     state: MotionAxisState,
     modifier: Modifier = Modifier,
+    sliderModifier: Modifier = Modifier,
     liveTilt: @Composable () -> Float? = { null },
 ) {
     val config = state.config
@@ -422,7 +401,7 @@ internal fun MotionAxisControl(
                 )
                 TuningBendRangeChoices(state)
                 Text("Tuning Axis", color = JammerPalette.Rosewood, fontSize = 18.sp)
-                TuningAxisSlider(state)
+                TuningAxisSlider(state, sliderModifier)
                 TuningAxisReadingText(state, liveTilt)
             }
         }

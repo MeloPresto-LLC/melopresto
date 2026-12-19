@@ -1235,6 +1235,7 @@ struct AudioSharedControl {
     /// values above, and corrected on the next tick.
     motion_axis_mode: AtomicU8,
     motion_axis_pitch_bend_range_cents: AtomicU32,
+    motion_axis_center_fifth_cents: AtomicU32,
     motion_axis_tuning_bend_bounds_present: AtomicBool,
     motion_axis_tuning_bend_bounds: [AtomicU32; 2],
     #[cfg(feature = "jammer-debug-param-bridge")]
@@ -1609,6 +1610,7 @@ impl AudioSharedControl {
             lesson_click: LessonClickRequest::new(),
             motion_axis_mode: AtomicU8::new(motion_axis_mode_ordinal(crate::motion_axis_mode::MotionAxisMode::BlueAxis)),
             motion_axis_pitch_bend_range_cents: AtomicU32::new(crate::motion_axis_mode::DEFAULT_PITCH_BEND_RANGE_CENTS.to_bits()),
+            motion_axis_center_fifth_cents: AtomicU32::new(crate::motion_axis_mode::DEFAULT_M5_CENTS.to_bits()),
             motion_axis_tuning_bend_bounds_present: AtomicBool::new(false),
             motion_axis_tuning_bend_bounds: [AtomicU32::new(0), AtomicU32::new(0)],
             #[cfg(feature = "jammer-debug-param-bridge")]
@@ -1783,6 +1785,7 @@ impl AudioSharedControl {
     fn set_motion_axis_config(&self, config: crate::motion_axis_mode::MotionAxisConfig) {
         self.motion_axis_mode.store(motion_axis_mode_ordinal(config.mode), Ordering::Release);
         self.motion_axis_pitch_bend_range_cents.store(config.pitch_bend_range_cents.to_bits(), Ordering::Release);
+        self.motion_axis_center_fifth_cents.store(config.center_fifth_cents.to_bits(), Ordering::Release);
         match config.tuning_bend_bounds {
             Some((at_left, at_right)) => {
                 self.motion_axis_tuning_bend_bounds[0].store(at_left.to_bits(), Ordering::Release);
@@ -1804,8 +1807,11 @@ impl AudioSharedControl {
                 f32::from_bits(self.motion_axis_tuning_bend_bounds[1].load(Ordering::Acquire)),
             )
         });
-        crate::motion_axis_mode::MotionAxisConfig::default()
-            .with_mode(mode)
+        crate::motion_axis_mode::MotionAxisConfig {
+            mode,
+            center_fifth_cents: f32::from_bits(self.motion_axis_center_fifth_cents.load(Ordering::Acquire)),
+            ..Default::default()
+        }
             .with_pitch_bend_range_cents(pitch_bend_range_cents)
             .with_tuning_bend_bounds(tuning_bend_bounds)
     }
@@ -5422,9 +5428,9 @@ mod tests {
     #[test]
     fn setting_the_motion_axis_config_round_trips_through_the_shared_control() {
         let control = AudioSharedControl::new();
-        let config = crate::motion_axis_mode::MotionAxisConfig::default()
-            .with_mode(crate::motion_axis_mode::MotionAxisMode::TuningBend)
-            .with_tuning_bend_bounds(Some((melo_api::edo_generator_cents(5) as f32, melo_api::edo_generator_cents(19) as f32)));
+        let config = crate::motion_axis_mode::parse_motion_axis_config_json(
+            r#"{"mode":"tuning_bend","center_fifth_cents":704,"tuning_bend_bounds_cents":[720,695]}"#,
+        ).unwrap();
         control.set_motion_axis_config(config);
         assert_eq!(control.motion_axis_config(), config);
     }

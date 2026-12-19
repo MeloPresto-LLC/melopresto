@@ -47,7 +47,7 @@ final class ParitySoundTests: XCTestCase {
                 let image = try XCTUnwrap(app.screenshot().image.cgImage)
                 let text = VNRecognizeTextRequest()
                 try VNImageRequestHandler(cgImage: image).perform([text])
-                if let item = text.results?.first(where: { $0.topCandidates(1).first?.string.lowercased() == "play" }) {
+                if let item = text.menuButton("Play") {
                     play = CGPoint(x: item.boundingBox.midX, y: 1 - item.boundingBox.midY)
                     break
                 }

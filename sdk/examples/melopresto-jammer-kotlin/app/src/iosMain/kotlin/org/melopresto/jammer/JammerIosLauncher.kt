@@ -48,11 +48,13 @@ fun JammerIosViewController(
             preferences.floatForKey("jammer.ios.tuningLowCents"),
             preferences.floatForKey("jammer.ios.tuningHighCents"),
             preferences.boolForKey("jammer.ios.tuningCustom"),
+            preferences.floatForKey("jammer.ios.centerFifthCents").takeIf { it > 0f } ?: DefaultM5Cents,
         )
         MotionAxisState(IosNoteEventSinkMotionAxisPort(noteSink), saved) { range ->
             preferences.setFloat(range.low, forKey = "jammer.ios.tuningLowCents")
             preferences.setFloat(range.high, forKey = "jammer.ios.tuningHighCents")
             preferences.setBool(range.selected, forKey = "jammer.ios.tuningCustom")
+            preferences.setFloat(range.centerFifthCents, forKey = "jammer.ios.centerFifthCents")
         }
     }
     val navigation = remember(noteSink, startInFreePlay) {

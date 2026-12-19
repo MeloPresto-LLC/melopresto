@@ -46,6 +46,7 @@ pub(crate) const PITCH_BEND_RANGE_PRESETS_CENTS: &[(&str, f32)] = &[
     ("P8", 1200.0),
 ];
 
+pub(crate) const DEFAULT_M5_CENTS: f32 = 700.0;
 pub(crate) const DEFAULT_PITCH_BEND_RANGE_CENTS: f32 = 200.0;
 
 /// The kernel's diatonic Valid Tuning Range (generator cents), read once:
@@ -82,6 +83,8 @@ pub(crate) struct MotionAxisConfig {
     /// at_right))`: Tuning Bend travels only between these two generator-cents
     /// set-points, `at_left` at Roll `t = -1` and `at_right` at `t = +1`.
     pub tuning_bend_bounds: Option<(f32, f32)>,
+    /// M5 at rest, independent of the distances to the two tilt extremes.
+    pub center_fifth_cents: f32,
 }
 
 impl Default for MotionAxisConfig {
@@ -90,6 +93,7 @@ impl Default for MotionAxisConfig {
             mode: MotionAxisMode::BlueAxis,
             pitch_bend_range_cents: DEFAULT_PITCH_BEND_RANGE_CENTS,
             tuning_bend_bounds: None,
+            center_fifth_cents: DEFAULT_M5_CENTS,
         }
     }
 }
@@ -114,7 +118,15 @@ impl MotionAxisConfig {
     pub(crate) fn with_tuning_bend_bounds(self, bounds: Option<(f32, f32)>) -> Self {
         let (min, max) = full_tuning_continuum_cents();
         let clamp_point = |value: f32| if value.is_finite() { value.clamp(min, max) } else { min };
-        Self { tuning_bend_bounds: bounds.map(|(at_left, at_right)| (clamp_point(at_left), clamp_point(at_right))), ..self }
+        let tuning_bend_bounds = bounds.map(|(left, right)| (clamp_point(left), clamp_point(right)));
+        let (left, right) = tuning_bend_bounds.unwrap_or((min, max));
+        // A caller may assign the wider M5 to left tilt.
+        let center = if self.center_fifth_cents.is_finite() { self.center_fifth_cents } else { DEFAULT_M5_CENTS };
+        Self {
+            tuning_bend_bounds,
+            center_fifth_cents: center.clamp(left.min(right), left.max(right)),
+            ..self
+        }
     }
 
     /// What Roll axis position `axis_t` (clamped to `[-1, +1]`; `0` = rest)
@@ -132,7 +144,8 @@ impl MotionAxisConfig {
             MotionAxisMode::TuningBend => {
                 let (default_at_left, default_at_right) = full_tuning_continuum_cents();
                 let (at_left, at_right) = self.tuning_bend_bounds.unwrap_or((default_at_left, default_at_right));
-                let generator_cents = at_left + (t + 1.0) * 0.5 * (at_right - at_left);
+                let target = if t < 0.0 { at_left } else { at_right };
+                let generator_cents = self.center_fifth_cents + t.abs() * (target - self.center_fifth_cents);
                 (0.0, 0.0, Some(generator_cents))
             }
         }
@@ -165,7 +178,7 @@ pub(crate) fn full_tuning_continuum_cents_json() -> String {
 
 /// Parses a UI control's whole choice from JSON:
 /// `{"mode":"blue_axis"}`, `{"mode":"pitch_bend","pitch_bend_range_cents":200.0}`,
-/// or `{"mode":"tuning_bend","tuning_bend_bounds_cents":[694.74,720.0]}` (the
+/// or `{"mode":"tuning_bend","center_fifth_cents":700,"tuning_bend_bounds_cents":[694.74,720.0]}` (the
 /// bounds array omitted or `null` sweeps the full continuum). Every number is
 /// clamped by [`MotionAxisConfig::with_pitch_bend_range_cents`] /
 /// [`MotionAxisConfig::with_tuning_bend_bounds`]; only a missing or unknown
@@ -189,8 +202,10 @@ pub(crate) fn parse_motion_axis_config_json(json: &str) -> Result<MotionAxisConf
             _ => None,
         }
     });
-    config = config.with_tuning_bend_bounds(bounds);
-    Ok(config)
+    if let Some(center) = value.get("center_fifth_cents").and_then(serde_json::Value::as_f64) {
+        config.center_fifth_cents = center as f32;
+    }
+    Ok(config.with_tuning_bend_bounds(bounds))
 }
 
 #[cfg(test)]
@@ -254,7 +269,37 @@ mod tests {
         let (_, _, override_right) = config.resolve(1.0);
         assert_eq!(override_right, Some(default_at_right));
         let (_, _, override_center) = config.resolve(0.0);
-        assert_eq!(override_center, Some((default_at_left + default_at_right) / 2.0));
+        assert_eq!(override_center, Some(700.0));
+    }
+
+    #[test]
+    fn tuning_bend_keeps_the_last_m5_until_a_handle_crosses_it() {
+        let mut config = MotionAxisConfig::default().with_mode(MotionAxisMode::TuningBend);
+        for (left, right, expected) in [
+            (690.0, 720.0, 700.0),
+            (690.0, 710.0, 700.0),
+            (703.0, 710.0, 703.0),
+            (690.0, 710.0, 703.0),
+            (690.0, 697.0, 697.0),
+            (697.0, 697.0, 697.0),
+        ] {
+            config = config.with_tuning_bend_bounds(Some((left, right)));
+            assert_eq!(config.center_fifth_cents, expected);
+            assert_eq!(config.resolve(0.0).2, Some(expected));
+        }
+        assert_eq!(config.with_tuning_bend_bounds(None).resolve(0.0).2, Some(697.0));
+    }
+
+    #[test]
+    fn tuning_bend_interpolates_each_side_of_the_configured_m5() {
+        let config = parse_motion_axis_config_json(
+            r#"{"mode":"tuning_bend","center_fifth_cents":702,"tuning_bend_bounds_cents":[690,710]}"#,
+        ).unwrap();
+        for (tilt, expected) in [(-1.0, 690.0), (-0.5, 696.0), (0.0, 702.0), (0.5, 706.0), (1.0, 710.0)] {
+            assert_eq!(config.resolve(tilt), (0.0, 0.0, Some(expected)));
+        }
+        let legacy = parse_motion_axis_config_json(r#"{"mode":"tuning_bend","tuning_bend_bounds_cents":[710,703]}"#).unwrap();
+        assert_eq!(legacy.resolve(0.0).2, Some(703.0));
     }
 
     #[test]

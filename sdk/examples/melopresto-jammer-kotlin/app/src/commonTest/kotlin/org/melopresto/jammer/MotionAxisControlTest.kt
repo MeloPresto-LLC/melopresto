@@ -24,6 +24,7 @@ class MotionAxisControlTest {
         assertEquals("When playing, tilt left or right to bend...:", MotionAxisSubtitle)
         assertEquals(listOf("Pitch Bend", "Blue Axis", "Tuning Bend"), motionAxisDisplayOrder.map(::motionAxisModeLabel))
         assertEquals("Bends the Blue Notes: Me, Te, Fi", motionAxisDescription(MotionAxisMode.BlueAxis))
+        assertEquals("Tempers the M5, changing the pitches of all other notes.", motionAxisDescription(MotionAxisMode.TuningBend))
         assertEquals(MotionAxisMode.BlueAxis, MotionAxisConfig().mode)
     }
 
@@ -138,6 +139,113 @@ class MotionAxisControlTest {
     }
 
     @Test
+    fun handlesOnlyPushTheM5WhenTheyCrossItAndWideningDoesNotUndoThePush() {
+        var saved: TuningRangePreference? = null
+        val port = RecordingPort()
+        fun launch() = MotionAxisState(port, saved) { saved = it }
+        val state = launch()
+        assertEquals(700f, state.config.centerFifthCents)
+        fun drag(low: Float, high: Float, expected: Float) {
+            state.selectRange(low..high)
+            assertEquals(expected, state.config.centerFifthCents)
+            assertEquals(expected, port.updates.last().centerFifthCents)
+            assertEquals(expected, launch().config.centerFifthCents)
+        }
+        drag(690f, 720f, 700f)
+        drag(690f, 710f, 700f)
+        drag(700f, 710f, 700f)
+        drag(702.25f, 710f, 702.25f)
+        drag(690f, 710f, 702.25f)
+        drag(690f, 698.5f, 698.5f)
+        drag(690f, 710f, 698.5f)
+        state.selectRange(null)
+        val full = launch()
+        assertFalse(full.sliderEnabled)
+        assertEquals(698.5f, full.config.centerFifthCents)
+        full.selectCustomRange()
+        assertEquals(698.5f, full.config.centerFifthCents)
+    }
+
+    @Test
+    fun oldAndInvalidSavedCentersStartAt12EdoClampedToTheSelectedRange() {
+        val old = TuningRangePreference(703f, 710f, true)
+        assertEquals(703f, MotionAxisState(RecordingPort(), old).config.centerFifthCents)
+        for (invalid in listOf(Float.NaN, Float.POSITIVE_INFINITY, 0f)) {
+            val saved = TuningRangePreference(690f, 710f, true, invalid)
+            assertEquals(700f, MotionAxisState(RecordingPort(), saved).config.centerFifthCents)
+        }
+    }
+
+    @Test
+    fun offCenterGrabsMoveBothWaysAndReverseImmediatelyAtTheLimits() {
+        // Each 10 px of the 300 px track represents one cent.
+        val scale = 690f..720f
+        val range = 692f..718f
+        val right = TuningDrag(scale, range, 348, 48, downX = 284f, direction = 10f)
+        assertEquals(692f..719f, right.move(10f))
+        assertEquals(692f..720f, right.move(50f))
+        assertEquals(692f..719f, right.move(-10f))
+        assertEquals(692f..717f, right.move(-20f))
+        val left = TuningDrag(scale, range, 348, 48, downX = 64f, direction = -10f)
+        assertEquals(691f..718f, left.move(-10f))
+        assertEquals(690f..718f, left.move(-50f))
+        assertEquals(691f..718f, left.move(10f))
+        assertEquals(693f..718f, left.move(20f))
+    }
+
+    @Test
+    fun narrowTargetsShareTheMidpointAndKeepBothPaintedCentersInside() {
+        // The review captured x=244 and 319 on a track container starting at x=95.
+        val width = 890
+        val target = 126 // 48 dp at 2.625 px/dp
+        val left = 244 - 95
+        for (gap in 0..target) {
+            val (start, end) = tuningHandleTargets(left, left + gap, width, target)
+            val mid = (start.center + end.center) / 2f
+            if (gap >= 2) {
+                assertEquals(left, start.center)
+                assertEquals(left + gap, end.center)
+            }
+            assertEquals(mid, start.right)
+            assertEquals(mid, end.left)
+            for (box in listOf(start, end)) {
+                assertTrue(box.left < box.center && box.center < box.right)
+                assertTrue(box.right - box.left >= target)
+            }
+        }
+    }
+
+    @Test
+    fun tuningTargetsAreNormallyCenteredAndClampOnlyAtTheContainerEdges() {
+        val (start, end) = tuningHandleTargets(24, 276, 300, 48)
+        assertEquals(TuningHandleTarget(24, 0f, 48f), start)
+        assertEquals(TuningHandleTarget(276, 252f, 300f), end)
+        val (low, lowNeighbor) = tuningHandleTargets(24, 26, 300, 48)
+        assertEquals(TuningHandleTarget(24, 0f, 25f), low)
+        assertEquals(TuningHandleTarget(26, 25f, 73f), lowNeighbor)
+        val (highNeighbor, high) = tuningHandleTargets(274, 276, 300, 48)
+        assertEquals(TuningHandleTarget(274, 227f, 275f), highNeighbor)
+        assertEquals(TuningHandleTarget(276, 275f, 300f), high)
+    }
+
+    @Test
+    fun dragsInTheShiftedTargetsKeepTheirGrabOffsets() {
+        // Centers at 164 and 184 px give targets of 126..174 and 174..222.
+        fun drag(x: Float, dx: Float) = TuningDrag(690f..720f, 704f..706f, 348, 48, x, dx).move(dx)
+        assertEquals(703f..706f, drag(130f, -10f))
+        assertEquals(704f..707f, drag(218f, 10f))
+    }
+
+    @Test
+    fun coincidentHandlesSeparateInEitherDirectionAndNeverCross() {
+        fun drag(dx: Float) = TuningDrag(690f..720f, 705f..705f, 348, 48, 174f, dx)
+        val right = drag(10f)
+        assertEquals(705f..706f, right.move(10f))
+        assertEquals(705f..705f, right.move(-50f))
+        assertEquals(704f..705f, drag(-10f).move(-10f))
+    }
+
+    @Test
     fun invalidSavedBoundsFallBackToTheContinuum() {
         for (low in listOf(Float.NaN, 600f, 710f)) {
             val state = MotionAxisState(RecordingPort(), TuningRangePreference(low, 700f, true))
@@ -168,23 +276,30 @@ class MotionAxisControlTest {
             marks.map { formatGeneratorCents(it.cents) },
         )
         val (edos, ratios) = marks.partition { it.name.endsWith("-edo") }
-        // The 411 dp cover display has 20 dp of menu padding and 16 dp of slider inset per side.
-        for (width in listOf(240, 280, 320, 411 - 2 * (20 + 16), 640, 812)) {
-            val top = tuningLabelCells(edos, scale, width, 12, 4)
-            val bottom = tuningLabelCells(ratios, scale, width, 12, 16)
-            assertEquals(6, top.first().tick)
-            assertEquals(width - 6, top.last().tick)
-            assertTrue(top.zipWithNext().all { (a, b) -> a.tick < b.tick })
-            val (outer, inner) = top.partition { it.outer }
-            assertTrue(outer.isNotEmpty() && inner.isNotEmpty())
-            for (row in listOf(outer, inner, bottom)) {
-                assertTrue(row.all { it.tick in it.span && it.span.first >= 0 && it.span.last < width })
-                assertTrue(row.zipWithNext().all { (a, b) -> a.span.last + 4 < b.span.first })
+        // Include the 1080 px cover display at 2.625 px/dp after both insets.
+        for (width in listOf(240, 280, 320, 339, 640, 812, 891)) {
+            val density = if (width == 891) 2.625f else 1f
+            val thumb = (48 * density).toInt()
+            val gap = (4 * density).toInt()
+            for (row in listOf(edos, ratios)) {
+                val ticks = row.map { tuningTickX((it.cents - scale.start) / (scale.endInclusive - scale.start), width, thumb) }
+                val widths = row.map { ((if (it.name.endsWith("-edo")) 44 else it.name.length * 7) * density).toInt() }
+                val cells = tuningLabelCells(ticks, widths, width, gap)
+                if (row == edos) {
+                    assertEquals(thumb / 2, cells.first().tick)
+                    assertEquals(width - thumb / 2, cells.last().tick)
+                }
+                cells.forEachIndexed { i, cell ->
+                    val end = cell.x + widths[i]
+                    assertTrue(cell.x >= 0 && end <= width)
+                    assertTrue(cell.tick in cell.x..end)
+                    cells.forEachIndexed { j, other ->
+                        if (other.row == cell.row && j > i) assertTrue(end + gap <= other.x)
+                        if (other.row > cell.row) assertTrue(other.tick !in cell.x..end)
+                    }
+                }
             }
-            assertTrue(outer.all { leader -> inner.none { leader.tick in it.span } })
         }
-        val cover = tuningLabelCells(edos, scale, 339, 12, 4)
-        assertEquals(listOf(6, 69, 92, 111, 142, 198, 333), cover.map { it.tick })
     }
 
     @Test
@@ -199,29 +314,35 @@ class MotionAxisControlTest {
 
     @Test
     fun missingTiltIdentifiesTheCenterAndDescribesBothEndpointsInCents() {
-        val reading = tuningAxisReading(bounded, continuum, null)
+        val reading = tuningAxisReading(bounded, continuum, null, 704f)
         assertEquals(0.5f, reading.fraction)
-        assertEquals("Center fifth: 707.4¢", reading.value)
+        assertEquals("M5: 704.0¢", reading.value)
         assertEquals(
-            "Tuning Axis. Center fifth: 707.4 cents. Left: 720.0 cents. Right: 694.7 cents.",
+            "Tuning Axis. M5: 704.0 cents. Left: 720.0 cents. Right: 694.7 cents.",
             reading.description,
         )
-        assertEquals("Center fifth: 702.9¢", tuningAxisReading(null, continuum, Float.NaN).value)
+        assertEquals("M5: 700.0¢", tuningAxisReading(null, continuum, Float.NaN, 700f).value)
     }
 
     @Test
-    fun boundedTiltMovesRightAsTheFifthDecreases() {
-        val readings = listOf(-1f, 0f, 1f).map { tuningAxisReading(bounded, continuum, it) }
+    fun asymmetricTiltInterpolatesFromTheSavedM5ToEachEndpoint() {
+        val readings = listOf(-1f, -0.5f, 0f, 0.5f, 1f).map { tuningAxisReading(690f to 710f, continuum, it, 702f) }
+        assertEquals(listOf("M5: 690.0¢", "M5: 696.0¢", "M5: 702.0¢", "M5: 706.0¢", "M5: 710.0¢"), readings.map { it.value })
+    }
+
+    @Test
+    fun boundedTiltMovesRightAsTheM5Decreases() {
+        val readings = listOf(-1f, 0f, 1f).map { tuningAxisReading(bounded, continuum, it, 700f) }
         assertEquals(listOf(0f, 0.5f, 1f), readings.map { it.fraction })
-        assertEquals(listOf("Fifth: 720.0¢", "Fifth: 707.4¢", "Fifth: 694.7¢"), readings.map { it.value })
+        assertEquals(listOf("M5: 720.0¢", "M5: 700.0¢", "M5: 694.7¢"), readings.map { it.value })
     }
 
     @Test
     fun fullContinuumAlwaysIncreasesLeftToRightAndClampsExcessTilt() {
-        val readings = listOf(-2f, 0f, 2f).map { tuningAxisReading(null, 720f to 685.71f, it) }
+        val readings = listOf(-2f, 0f, 2f).map { tuningAxisReading(null, 720f to 685.71f, it, 700f) }
         assertEquals("685.7¢", readings.first().left)
         assertEquals("720.0¢", readings.first().right)
         assertEquals(listOf(0f, 0.5f, 1f), readings.map { it.fraction })
-        assertEquals(listOf("Fifth: 685.7¢", "Fifth: 702.9¢", "Fifth: 720.0¢"), readings.map { it.value })
+        assertEquals(listOf("M5: 685.7¢", "M5: 700.0¢", "M5: 720.0¢"), readings.map { it.value })
     }
 }
