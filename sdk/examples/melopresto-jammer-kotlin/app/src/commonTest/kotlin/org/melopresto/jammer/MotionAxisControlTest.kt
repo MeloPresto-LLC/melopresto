@@ -45,4 +45,32 @@ class MotionAxisControlTest {
     fun aCentsValueNotOnTheListSelectsNoOption() {
         assertNull(selectedPitchBendRangeId(DefaultPitchBendRangePresets, 42f))
     }
+
+    @Test
+    fun generatorCentsFormatToOneDecimalPlaceWithTheCentsSign() {
+        assertEquals("720.0¢", formatGeneratorCents(720f))
+        assertEquals("694.7¢", formatGeneratorCents(694.74f))
+        assertEquals("685.7¢", formatGeneratorCents(685.71f))
+    }
+
+    @Test
+    fun theTuningAxisEndpointsNameTheBoundedEdoPresetsWhenTuningBendIsBounded() {
+        val (left, right) = tuningAxisEndpointLabels(720f to 694.74f, 685.71f to 720f)
+        assertEquals("5-edo", left)
+        assertEquals("19-edo", right)
+    }
+
+    @Test
+    fun theTuningAxisEndpointsAreTheContinuumsOwnCentsWhenTuningBendIsUnbounded() {
+        val (low, high) = tuningAxisEndpointLabels(null, 685.71f to 720f)
+        assertEquals("685.7¢", low)
+        assertEquals("720.0¢", high)
+    }
+
+    @Test
+    fun theTuningAxisEndpointsSortTheContinuumRegardlessOfInputOrder() {
+        val (low, high) = tuningAxisEndpointLabels(null, 720f to 685.71f)
+        assertEquals("685.7¢", low)
+        assertEquals("720.0¢", high)
+    }
 }

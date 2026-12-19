@@ -55,6 +55,21 @@ import kotlin.math.roundToInt
 /** One platform-discovered choice. Musical policy is decided by Rust. */
 data class JammerMenuOption(val id: String, val label: String)
 
+/** The Play tab's hand-fit button label, rounded to the nearest tenth of a millimetre. */
+internal fun fitHandLabel(fingerWidthMm: Double): String {
+    val rounded = (fingerWidthMm * 10.0).roundToInt() / 10.0
+    return "Fit to your hand (finger $rounded mm)"
+}
+
+/** Editable user-visible copy for the MIDI tab's destination context (issue #19). */
+internal object MidiTabStrings {
+    const val destinationExplanation =
+        "Choosing a MIDI destination routes Jammer's live MIDI (Musical Instrument Digital Interface) " +
+            "and UMP (Universal MIDI Packet) output to an external MIDI device or app. Installed " +
+            "synthesizers — AAP (Audio Plugins For Android) or AUv3 (Audio Unit version 3) plug-ins — " +
+            "are chosen in the Synthesizer picker on the Play tab, not here."
+}
+
 /** Score's native Network MIDI 2.0 listener defaults to port 5504. */
 internal fun scoreNetworkAddress(input: String): String {
     val host = input.trim()
@@ -178,12 +193,17 @@ fun JammerMenuContent(
                     }
                     if (synthesizerContent != null) synthesizerContent()
                     else DefaultSynthesizerAndScoreChoices(state, actions)
-                }
-                JammerMenuTab.Motion -> {
-                    motionAxisContent?.invoke()
-                    val fingerWidth = (state.fingerWidthMm * 10.0).roundToInt() / 10.0
-                    Button(onClick = actions.fitHand, modifier = Modifier.padding(top = 12.dp)) {
-                        Text("Fit to your hand (finger $fingerWidth mm)")
+                    // Hand-layout controls for the musical button-field itself
+                    // live here, not on Motion, which assigns the Roll axis
+                    // (issue #19).
+                    Text(
+                        "Button-field layout",
+                        color = JammerPalette.Rosewood,
+                        fontSize = 18.sp,
+                        modifier = Modifier.padding(top = 20.dp),
+                    )
+                    Button(onClick = actions.fitHand, modifier = Modifier.padding(top = 8.dp)) {
+                        Text(fitHandLabel(state.fingerWidthMm))
                     }
                     calibrationContent?.invoke()
                     Row(
@@ -194,7 +214,16 @@ fun JammerMenuContent(
                         Text("Mirror the button field", color = JammerPalette.Rosewood)
                     }
                 }
+                JammerMenuTab.Motion -> {
+                    motionAxisContent?.invoke()
+                }
                 JammerMenuTab.Midi -> {
+                    Text(
+                        MidiTabStrings.destinationExplanation,
+                        color = JammerPalette.Rosewood,
+                        fontSize = 14.sp,
+                        modifier = Modifier.padding(bottom = 8.dp).testTag("midi.destinationExplanation"),
+                    )
                     if (midiContent != null) midiContent() else DefaultMidiChoices(state, actions)
                 }
                 JammerMenuTab.About -> AboutChoices()
