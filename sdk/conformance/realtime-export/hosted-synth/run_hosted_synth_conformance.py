@@ -27,6 +27,7 @@ import math
 import os
 import platform
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -140,6 +141,35 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def resolve_executable(name: str) -> str | None:
+    """Resolve an executable name or path without dereferencing proxy symlinks.
+
+    Multicall binaries such as rustup proxies (`cargo` -> `rustup`) dispatch on
+    `argv[0]`, so symlink targets must not be resolved via `Path.resolve()`.
+    """
+    candidate = Path(name)
+    if candidate.is_file():
+        return os.path.abspath(str(candidate))
+    if os.name == "nt" and not candidate.suffix:
+        exe_candidate = candidate.with_suffix(".exe")
+        if exe_candidate.is_file():
+            return os.path.abspath(str(exe_candidate))
+    found = shutil.which(name)
+    if found:
+        return os.path.abspath(found)
+    return None
+
+
+def cargo_toml_path(path: Path) -> str:
+    """Format a filesystem path safely for a Cargo.toml path dependency across OSes."""
+    resolved = str(path.resolve())
+    if os.name == "nt" and resolved.startswith("\\\\?\\") and not resolved.startswith("\\\\?\\UNC\\"):
+        resolved = resolved[4:]
+    if os.name == "nt" and not resolved.startswith("\\\\"):
+        return Path(resolved).as_posix()
+    return resolved
 
 
 def write_command_log(
@@ -364,7 +394,24 @@ def estimate_f0_autocorr(
 def check_fluidsynth_version(fluidsynth_exe: str, logs_dir: Path) -> tuple[bool, str | None, dict[str, Any]]:
     """Run fluidsynth --version and parse the runtime/executable version."""
     cmd = [fluidsynth_exe, "--version"]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+    except OSError as exc:
+        write_command_log(logs_dir / "fluidsynth_version.log", cmd, None, -1, "", str(exc))
+        return False, None, {
+            "passed": False,
+            "returncode": -1,
+            "version": None,
+            "error": str(exc),
+            "log": "logs/fluidsynth_version.log",
+        }
     write_command_log(logs_dir / "fluidsynth_version.log", cmd, None, proc.returncode, proc.stdout, proc.stderr)
 
     combined = f"{proc.stdout}\n{proc.stderr}"
@@ -458,13 +505,18 @@ def run_midi_port_bytes(
     }
     request_json = json.dumps(request)
     melo_dir = repo_root / "Libraries" / "melo"
-    cmd = ["cargo", "run", "-q", "-p", "melo-realtime-session", "--example", "midi_port_bytes"]
+    cargo_exe = resolve_executable("cargo")
+    if not cargo_exe:
+        raise RuntimeError("cargo executable not found on PATH")
+    cmd = [cargo_exe, "run", "-q", "-p", "melo-realtime-session", "--example", "midi_port_bytes"]
     proc = subprocess.run(
         cmd,
-        cwd=melo_dir,
+        cwd=str(melo_dir),
         input=request_json,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         env=cargo_env,
         check=False,
     )
@@ -484,14 +536,19 @@ def encode_mts_single_note_production(
     cargo_env: dict[str, str],
 ) -> bytes:
     """Compile and run a throwaway Rust helper calling melo_midi::MtsSingleNote::encode."""
-    melo_midi_path = (repo_root / "Libraries" / "melo" / "crates" / "melo-midi").resolve()
-    melo_export_path = (repo_root / "Libraries" / "melo" / "crates" / "melo-realtime-export").resolve()
+    cargo_exe = resolve_executable("cargo")
+    if not cargo_exe:
+        raise RuntimeError("cargo executable not found on PATH")
 
-    with tempfile.TemporaryDirectory(prefix="melo-mts-helper-") as tmp:
-        helper_dir = Path(tmp) / "helper"
+    melo_midi_path = cargo_toml_path(repo_root / "Libraries" / "melo" / "crates" / "melo-midi")
+    melo_export_path = cargo_toml_path(repo_root / "Libraries" / "melo" / "crates" / "melo-realtime-export")
+
+    tmp_dir = Path(tempfile.mkdtemp(prefix="melo-mts-helper-"))
+    try:
+        helper_dir = tmp_dir / "helper"
         src_dir = helper_dir / "src"
         src_dir.mkdir(parents=True, exist_ok=True)
-        target_dir = Path(tmp) / "target"
+        target_dir = tmp_dir / "target"
 
         cargo_toml = (
             "# SPDX-FileCopyrightText: 2026 MeloPresto LLC\n"
@@ -502,21 +559,24 @@ def encode_mts_single_note_production(
             'edition = "2021"\n\n'
             "[workspace]\n\n"
             "[dependencies]\n"
-            f"melo-midi = {{ path = {json.dumps(str(melo_midi_path))} }}\n"
-            f"melo-realtime-export = {{ path = {json.dumps(str(melo_export_path))} }}\n"
+            f"melo-midi = {{ path = {json.dumps(melo_midi_path)} }}\n"
+            f"melo-realtime-export = {{ path = {json.dumps(melo_export_path)} }}\n"
         )
         (helper_dir / "Cargo.toml").write_text(cargo_toml, encoding="utf-8")
         (src_dir / "main.rs").write_text(MTS_HELPER_MAIN_RS, encoding="utf-8")
 
         helper_env = dict(cargo_env)
         helper_env["CARGO_TARGET_DIR"] = str(target_dir)
+        helper_env.pop("CARGO_BUILD_TARGET", None)
 
-        build_cmd = ["cargo", "build", "-q", "--manifest-path", str(helper_dir / "Cargo.toml")]
+        build_cmd = [cargo_exe, "build", "-q", "--manifest-path", str(helper_dir / "Cargo.toml")]
         build_proc = subprocess.run(
             build_cmd,
-            cwd=helper_dir,
+            cwd=str(helper_dir),
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             env=helper_env,
             check=False,
         )
@@ -534,18 +594,25 @@ def encode_mts_single_note_production(
             )
 
         exe_suffix = ".exe" if os.name == "nt" else ""
-        exe_path = target_dir / "debug" / f"melo-mts-encode-helper{exe_suffix}"
+        exe_name = f"melo-mts-encode-helper{exe_suffix}"
+        exe_path = target_dir / "debug" / exe_name
         if not exe_path.is_file():
-            raise RuntimeError(f"Expected MTS helper binary not found at {exe_path}")
+            matches = [p for p in target_dir.rglob(exe_name) if p.is_file()]
+            if matches:
+                exe_path = matches[0]
+            else:
+                raise RuntimeError(f"Expected MTS helper binary not found under {target_dir}")
 
         stdin_line = f"{device_id} {tuning_program} {key} {target_hz:.12f}\n"
         run_cmd = [str(exe_path)]
         run_proc = subprocess.run(
             run_cmd,
-            cwd=helper_dir,
+            cwd=str(helper_dir),
             input=stdin_line,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             check=False,
         )
         write_command_log(
@@ -567,6 +634,9 @@ def encode_mts_single_note_production(
         if len(raw_bytes) != 12 or raw_bytes[0] != 0xF0 or raw_bytes[-1] != 0xF7:
             raise RuntimeError(f"Unexpected MTS Single Note byte sequence: {run_proc.stdout.strip()}")
         return raw_bytes
+    finally:
+        # Ignore transient antivirus/indexer file locks on newly built Windows binaries.
+        shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
 def render_with_fluidsynth(
@@ -599,7 +669,14 @@ def render_with_fluidsynth(
         str(soundfont_path),
         str(midi_path),
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    proc = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
     write_command_log(log_path, cmd, None, proc.returncode, proc.stdout, proc.stderr)
     if proc.returncode != 0:
         raise RuntimeError(
@@ -664,6 +741,7 @@ def main() -> int:
         directory.mkdir(parents=True, exist_ok=True)
 
     soundfont_path = Path(args.soundfont).resolve()
+    fluidsynth_exe = resolve_executable(args.fluidsynth) or args.fluidsynth
 
     cargo_env = dict(os.environ)
     cargo_env.setdefault("CARGO_PROFILE_DEV_DEBUG", "0")
@@ -676,7 +754,7 @@ def main() -> int:
     errors: list[str] = []
 
     # 1. FluidSynth version check.
-    fs_ok, fluidsynth_version, fs_check = check_fluidsynth_version(args.fluidsynth, logs_dir)
+    fs_ok, fluidsynth_version, fs_check = check_fluidsynth_version(fluidsynth_exe, logs_dir)
     checks["fluidsynth_version"] = fs_check
     if not fs_ok:
         errors.append("FluidSynth failed to run or did not report a version.")
@@ -800,7 +878,7 @@ def main() -> int:
             chord_wav = wav_dir / "chord.wav"
             chord_mid.write_bytes(build_smf_format0(smf_events, end_tick=seconds_to_ticks(4.50)))
             render_with_fluidsynth(
-                args.fluidsynth, soundfont_path, chord_mid, chord_wav, args.sample_rate, logs_dir / "render_chord.log"
+                fluidsynth_exe, soundfont_path, chord_mid, chord_wav, args.sample_rate, logs_dir / "render_chord.log"
             )
 
             sr, mono = load_wav_mono(chord_wav)
@@ -863,7 +941,7 @@ def main() -> int:
             untuned_wav = wav_dir / "single_untuned_a4.wav"
             untuned_mid.write_bytes(build_smf_format0(smf_events, end_tick=seconds_to_ticks(4.80)))
             render_with_fluidsynth(
-                args.fluidsynth,
+                fluidsynth_exe,
                 soundfont_path,
                 untuned_mid,
                 untuned_wav,
@@ -919,7 +997,7 @@ def main() -> int:
             tuned_wav = wav_dir / "single_mts_plus50c.wav"
             tuned_mid.write_bytes(build_smf_format0(smf_events, end_tick=seconds_to_ticks(4.80)))
             render_with_fluidsynth(
-                args.fluidsynth,
+                fluidsynth_exe,
                 soundfont_path,
                 tuned_mid,
                 tuned_wav,
