@@ -1,0 +1,214 @@
+{
+ "name": "Odin2",
+ "vendor": "TheWaveWarden",
+ "sdk_version": "VST 3.7.2",
+ "has_note_expression_controller": false,
+ "note_expressions": [],
+ "has_midi_mapping": true,
+ "sample_rate": 48000,
+ "plugin_file": "Odin2.vst3",
+ "measured": [
+  {
+   "name": "t8_key69_pitchbend_0p0",
+   "what": "note-on key 69 channel 0, MIDI pitch bend parameter 0.0 from 0.02 s",
+   "peak": 0.444522,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 220.003,
+     "cents_from_key": -1199.98
+    },
+    {
+     "hz": 440.005,
+     "cents_from_key": 0.02
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 220.003,
+     "cents_from_key": -1199.98
+    },
+    {
+     "hz": 440.005,
+     "cents_from_key": 0.02
+    }
+   ]
+  },
+  {
+   "name": "t8_key69_pitchbend_0p125",
+   "what": "note-on key 69 channel 0, MIDI pitch bend parameter 0.125 from 0.02 s",
+   "peak": 0.434207,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 261.629,
+     "cents_from_key": -899.98
+    },
+    {
+     "hz": 523.257,
+     "cents_from_key": 300.02
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 261.629,
+     "cents_from_key": -899.98
+    },
+    {
+     "hz": 523.257,
+     "cents_from_key": 300.02
+    }
+   ]
+  },
+  {
+   "name": "t8_key69_pitchbend_0p25",
+   "what": "note-on key 69 channel 0, MIDI pitch bend parameter 0.25 from 0.02 s",
+   "peak": 0.43321,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 311.129,
+     "cents_from_key": -599.99
+    },
+    {
+     "hz": 622.258,
+     "cents_from_key": 600.01
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 311.129,
+     "cents_from_key": -599.99
+    },
+    {
+     "hz": 622.258,
+     "cents_from_key": 600.01
+    }
+   ]
+  },
+  {
+   "name": "t8_key69_pitchbend_0p375",
+   "what": "note-on key 69 channel 0, MIDI pitch bend parameter 0.375 from 0.02 s",
+   "peak": 0.438867,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 369.996,
+     "cents_from_key": -299.99
+    },
+    {
+     "hz": 739.992,
+     "cents_from_key": 900.01
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 369.996,
+     "cents_from_key": -299.99
+    },
+    {
+     "hz": 739.992,
+     "cents_from_key": 900.01
+    }
+   ]
+  },
+  {
+   "name": "t8_key69_pitchbend_0p5",
+   "what": "note-on key 69 channel 0, MIDI pitch bend parameter 0.5 from 0.02 s",
+   "peak": 0.429467,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 440.001,
+     "cents_from_key": 0.0
+    },
+    {
+     "hz": 880.001,
+     "cents_from_key": 1200.0
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 440.001,
+     "cents_from_key": 0.0
+    },
+    {
+     "hz": 880.001,
+     "cents_from_key": 1200.0
+    }
+   ]
+  },
+  {
+   "name": "t8_key69_pitchbend_0p625",
+   "what": "note-on key 69 channel 0, MIDI pitch bend parameter 0.625 from 0.02 s",
+   "peak": 0.427886,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 523.251,
+     "cents_from_key": 300.0
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 523.251,
+     "cents_from_key": 300.0
+    }
+   ]
+  },
+  {
+   "name": "t8_key69_pitchbend_0p75",
+   "what": "note-on key 69 channel 0, MIDI pitch bend parameter 0.75 from 0.02 s",
+   "peak": 0.430678,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 622.252,
+     "cents_from_key": 599.99
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 622.252,
+     "cents_from_key": 599.99
+    }
+   ]
+  },
+  {
+   "name": "t8_key69_pitchbend_0p875",
+   "what": "note-on key 69 channel 0, MIDI pitch bend parameter 0.875 from 0.02 s",
+   "peak": 0.430018,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 739.982,
+     "cents_from_key": 899.98
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 739.982,
+     "cents_from_key": 899.98
+    }
+   ]
+  },
+  {
+   "name": "t8_key69_pitchbend_1p0",
+   "what": "note-on key 69 channel 0, MIDI pitch bend parameter 1.0 from 0.02 s",
+   "peak": 0.425126,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 879.918,
+     "cents_from_key": 1199.84
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 879.918,
+     "cents_from_key": 1199.84
+    }
+   ]
+  }
+ ]
+}

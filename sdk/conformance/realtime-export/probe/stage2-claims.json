@@ -565,6 +565,22 @@
        "shows": false
       }
      ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "channel_pitch_bend_range_semitones",
+     "value": 12,
+     "evidence": [
+      {
+       "run": "clap-odin2-bend-sweep",
+       "test": "b_key69_pitchbend_12288",
+       "window": "early",
+       "would_show": [
+        600.0
+       ],
+       "shows": true
+      }
+     ]
     }
    ]
   }

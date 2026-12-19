@@ -690,6 +690,26 @@
        "shows": false
       }
      ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "channel_pitch_bend_range_semitones",
+     "value": 12,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage2-probe/clap-odin2-bend-sweep.measured.json#b_key69_pitchbend_12288",
+       "window": "early",
+       "would_show_cents": [
+        600.0
+       ],
+       "observed_cents": [
+        599.99
+       ],
+       "shows": true
+      }
+     ]
     }
    ]
   }

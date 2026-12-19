@@ -11,7 +11,8 @@
     {"domain": "protocols", "key": "vst3_note_events", "value": true, "evidence": "sdk/conformance/realtime-export/results/stage1-probe/odin2.measured.json#t0_key69_plain"},
     {"domain": "microtuning", "key": "vst3_note_on_tuning", "value": false, "evidence": "sdk/conformance/realtime-export/results/stage1-probe/odin2.measured.json#t1_key69_noteon_tuning_plus50"},
     {"domain": "microtuning", "key": "vst3_tuning_expression", "value": false, "evidence": "sdk/conformance/realtime-export/results/stage1-probe/odin2.measured.json#t3_key69_expr_plus50_at_start"},
-    {"domain": "microtuning", "key": "mpe", "value": false, "evidence": "sdk/conformance/realtime-export/results/stage1-probe/odin2_mpe.measured.json#m2_mpe_bend_after_note"}
+    {"domain": "microtuning", "key": "mpe", "value": false, "evidence": "sdk/conformance/realtime-export/results/stage1-probe/odin2_mpe.measured.json#m2_mpe_bend_after_note"},
+    {"domain": "microtuning", "key": "channel_pitch_bend_range_semitones", "value": 12, "evidence": "sdk/conformance/realtime-export/results/stage1-probe/odin2.measured.json#t8_key69_pitchbend_0p75"}
   ],
   "source_evidence": ["sdk/conformance/realtime-export/results/stage1-facts.json#odin2-2"]
 }

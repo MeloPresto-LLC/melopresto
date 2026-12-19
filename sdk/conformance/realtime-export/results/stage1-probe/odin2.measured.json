@@ -159,14 +159,14 @@
    "reference_hz": 440.0,
    "early_0.3_0.9s": [
     {
-     "hz": 503.648,
-     "cents_from_key": 233.89
+     "hz": 622.252,
+     "cents_from_key": 599.99
     }
    ],
    "late_1.2_1.8s": [
     {
-     "hz": 503.595,
-     "cents_from_key": 233.71
+     "hz": 622.252,
+     "cents_from_key": 599.99
     }
    ]
   },
@@ -177,14 +177,14 @@
    "reference_hz": 440.0,
    "early_0.3_0.9s": [
     {
-     "hz": 503.723,
-     "cents_from_key": 234.15
+     "hz": 622.252,
+     "cents_from_key": 599.99
     }
    ],
    "late_1.2_1.8s": [
     {
-     "hz": 503.853,
-     "cents_from_key": 234.6
+     "hz": 622.252,
+     "cents_from_key": 599.99
     }
    ]
   },

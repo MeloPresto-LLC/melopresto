@@ -1323,6 +1323,26 @@
        "shows": false
       }
      ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "channel_pitch_bend_range_semitones",
+     "value": 12,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/odin2.measured.json#t8_key69_pitchbend_0p75",
+       "window": "early",
+       "would_show_cents": [
+        600.0
+       ],
+       "observed_cents": [
+        599.99
+       ],
+       "shows": true
+      }
+     ]
     }
    ]
   },
@@ -1431,6 +1451,188 @@
        ],
        "observed_cents": [
         99.0
+       ],
+       "shows": true
+      }
+     ]
+    }
+   ]
+  },
+  "resonarium-0": {
+   "plugin": {
+    "name": "Resonarium",
+    "version_prefix": "0.1.",
+    "measured_version": "0.1.1",
+    "measured_sound": "one waveguide resonator (Enabled wb0r0) and the impulse exciter (impExciter0 Enabled) switched on before activation; as loaded all resonators and exciters are off"
+   },
+   "measured_on": "2026-12-20",
+   "tolerance_cents": 1.0,
+   "facts": [
+    {
+     "domain": "protocols",
+     "key": "vst3_note_events",
+     "value": true,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/resonarium.measured.json#t0_key69_plain",
+       "window": "early",
+       "would_show_cents": [
+        0.0
+       ],
+       "observed_cents": [
+        0.48
+       ],
+       "shows": true
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "vst3_note_on_tuning",
+     "value": false,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/resonarium.measured.json#t1_key69_noteon_tuning_plus50",
+       "window": "early",
+       "would_show_cents": [
+        50.0
+       ],
+       "observed_cents": [
+        0.48
+       ],
+       "shows": false
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "vst3_tuning_expression",
+     "value": false,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/resonarium.measured.json#t3_key69_expr_plus50_at_start",
+       "window": "early",
+       "would_show_cents": [
+        50.0
+       ],
+       "observed_cents": [
+        0.48
+       ],
+       "shows": false
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "mpe",
+     "value": true,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/resonarium.measured.json#m2_mpe_bend_after_note",
+       "window": "early",
+       "would_show_cents": [
+        50.0,
+        -31.2
+       ],
+       "observed_cents": [
+        -31.16,
+        50.28
+       ],
+       "shows": true
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "mpe_pitch_bend_range_semitones",
+     "value": 48,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/resonarium.measured.json#m0_mpe_no_range_message",
+       "window": "early",
+       "would_show_cents": [
+        50.0,
+        -31.2
+       ],
+       "observed_cents": [
+        -31.16,
+        50.27
+       ],
+       "shows": true
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "mpe_pitch_bend_range_settable",
+     "value": false,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/resonarium.measured.json#m3_mpe_range_set_to_1200",
+       "window": "early",
+       "would_show_cents": [
+        50.0,
+        -31.2
+       ],
+       "observed_cents": [
+        -124.31,
+        200.25
+       ],
+       "shows": false
+      }
+     ]
+    },
+    {
+     "domain": "ordering",
+     "key": "mpe_pitch_bend_follows_note_on",
+     "value": false,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/resonarium.measured.json#m1_mpe_bend_before_note",
+       "window": "early",
+       "would_show_cents": [
+        50.0,
+        -31.2
+       ],
+       "observed_cents": [
+        -31.16,
+        50.27
+       ],
+       "shows": true
+      }
+     ]
+    },
+    {
+     "domain": "ordering",
+     "key": "note_identity",
+     "value": "channel_and_key",
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/resonarium.measured.json#m2_mpe_bend_after_note",
+       "window": "early",
+       "would_show_cents": [
+        50.0,
+        -31.2
+       ],
+       "observed_cents": [
+        -31.16,
+        50.28
        ],
        "shows": true
       }
