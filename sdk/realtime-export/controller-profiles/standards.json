@@ -1,0 +1,47 @@
+{
+  "schema_version": "melo-standards-reference/v1",
+  "standards": [
+    {
+      "standard_id": "midi1",
+      "name": "MIDI 1.0",
+      "summary": "Channel voice messages address a note by MIDI channel (1-16) and key number (0-127). Pitch bend is a single 14-bit value per channel, shared by every note sounding on that channel.",
+      "citation_url": "https://midi.org/midi-1-0-detailed-specification"
+    },
+    {
+      "standard_id": "mpe",
+      "name": "MPE (MIDI Polyphonic Expression)",
+      "summary": "A MIDI 1.0 Recommended Practice (RP-053/RP-054) that assigns each note to its own MIDI channel within a zone, so channel-wide pitch bend, channel pressure and a chosen CC become per-note controls. Still addresses a note by channel and key number; carries no lattice, enharmonic, or 2D coordinate field.",
+      "citation_url": "https://midi.org/mpe-midi-polyphonic-expression"
+    },
+    {
+      "standard_id": "midi2_ump",
+      "name": "MIDI 2.0 (Universal MIDI Packet and MIDI 2.0 Protocol, v1.1.1)",
+      "summary": "Universal MIDI Packets carry a new MIDI 2.0 Protocol alongside backward-compatible MIDI 1.0 Protocol messages. MIDI 2.0 adds a 32-bit Per-Note Pitch Bend message, a Pitch 7.9 note-on attribute (a 32-bit absolute pitch that overrides any pitch implied by Registered Per-Note Controller Pitch 7.25 or by MTS), and Registered/Assignable Per-Note Controllers (256 each). All of these still address a note by group, channel and note number; none defines a standard lattice, enharmonic-spelling, or 2D coordinate field. Manufacturer-specific and profile-specific data is carried by MIDI-CI Property Exchange or SysEx8, outside the channel-voice message set.",
+      "citation_url": "https://amei.or.jp/midistandardcommittee/MIDI2.0/MIDI2.0-DOCS/M2-104-UM_v1-1-1_UMP_and_MIDI_2-0_Protocol_Specification.pdf"
+    },
+    {
+      "standard_id": "osc",
+      "name": "OSC (Open Sound Control) 1.0",
+      "summary": "A transport-independent, message-based protocol with hierarchical string addresses (e.g. /instrument/parameter) and typed arguments (int32, float32, string, blob, OSC-timetag, among others). OSC defines no fixed note-identity or pitch-carrier convention; each sender documents its own address and argument layout.",
+      "citation_url": "https://opensoundcontrol.stanford.edu/publications/2002-Open-Sound-Control-10-Specification.html"
+    },
+    {
+      "standard_id": "mts",
+      "name": "MTS (MIDI Tuning Standard)",
+      "summary": "A MIDI 1.0 System Exclusive specification for retuning MIDI note numbers, in Bulk Dump (whole 128-note table), Single Note Change, and Scale/Octave Tuning (1-byte and 2-byte, with a theoretical resolution of about 0.0061 cent) forms. Tuning is keyed by MIDI note number, optionally per channel; it defines no lattice or enharmonic-spelling field.",
+      "citation_url": "https://midi.org/midi-tuning-updated-specification"
+    },
+    {
+      "standard_id": "mts_esp",
+      "name": "MTS-ESP",
+      "summary": "ODDSound's own C/C++ client/master library for sharing a live tuning table between one master plug-in and any number of client plug-ins in the same host process, independent of MIDI System Exclusive. A client queries a MIDI note number's (and optional MIDI channel's) frequency or retuning on demand, including continuously for a held note. Not an MMA/AMEI standard; it is a de facto plug-in convention documented only by ODDSound.",
+      "citation_url": "https://github.com/ODDSound/MTS-ESP/blob/main/README.md"
+    },
+    {
+      "standard_id": "clap",
+      "name": "CLAP (CLever Audio Plug-in)",
+      "summary": "A host-to-plug-in audio plug-in ABI (not a controller-to-synth wire protocol). Its note events (clap_event_note_t) identify a voice by the tuple (port, channel, key, note_id), each field wildcardable with -1. Its note expressions (clap_event_note_expression_t), including CLAP_NOTE_EXPRESSION_TUNING (relative tuning in semitones, -120 to +120, applied as 100 * value cents), target the same tuple. A CLAP host can turn a controller's MIDI 1.0 or MPE input into these events and expressions for a CLAP plug-in; CLAP itself never travels over a MIDI cable or network link between a controller and a synth.",
+      "citation_url": "https://github.com/free-audio/clap/blob/main/include/clap/events.h"
+    }
+  ]
+}

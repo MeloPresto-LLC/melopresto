@@ -88,6 +88,10 @@ echo "== generated compatible-synths table matches the conformance records =="
 python3 tools/generate_compatible_synths.py --check
 python3 -m pytest tools/tests/test_generate_compatible_synths.py -q
 
+echo "== generated compatible-controllers table matches the controller profiles =="
+python3 tools/generate_compatible_controllers.py --check
+python3 -m pytest tools/tests/test_generate_compatible_controllers.py -q
+
 cd Libraries/melo
 cargo test --workspace --locked
 

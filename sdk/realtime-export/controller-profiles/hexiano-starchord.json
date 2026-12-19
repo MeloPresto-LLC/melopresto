@@ -1,0 +1,29 @@
+{
+  "schema_version": "melo-controller-profile/v1",
+  "profile_id": "hexiano-starchord",
+  "display_name": "Hexiano / StarChord",
+  "maker": "Hexiano: James Haigh and contributors; StarChord (successor): Stephen Larroque and contributors",
+  "platform": "Android app - internal sample playback (SoundPool); no MIDI output in the current codebase",
+  "date_checked": "2026-12-19",
+  "modes": [
+    {
+      "mode_id": "current",
+      "display_name": "Current behavior",
+      "output_route": "none",
+      "default": true,
+      "facts": [
+        {"domain": "protocols", "key": "midi1", "value": false, "evidence_status": "spec-documented", "source": "https://github.com/lrq3000/starchord"}
+      ],
+      "notes": "Hexiano and its maintained successor StarChord are sample-based synthesizers built on Android's SoundPool; neither sends MIDI note data to another device or app. StarChord's CC.java only names Control Change numbers for labeling on-screen modifier keys (ModifierKey.java); no android.media.midi API use was found in the StarChord source tree."
+    }
+  ],
+  "caveats": [
+    "StarChord's own ROADMAP.md lists 'a full midi keyboard and synthesizer' as a longer-term goal, not current functionality, and explicitly places acting as a host for an external MIDI keyboard outside its roadmap.",
+    "A third-party fork (not the Hexiano or StarChord maintainers' own work) claims to add MIDI keyboard output; that claim was not verified here and is not part of this record."
+  ],
+  "source_evidence": [
+    "https://github.com/lrq3000/hexiano",
+    "https://github.com/lrq3000/starchord",
+    "https://github.com/trapicki/hexiano"
+  ]
+}

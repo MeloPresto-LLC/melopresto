@@ -1,0 +1,30 @@
+{
+  "schema_version": "melo-controller-profile/v1",
+  "profile_id": "geoshred",
+  "display_name": "GeoShred",
+  "maker": "moForte",
+  "platform": "iOS app - MIDI output (MPE)",
+  "date_checked": "2026-12-19",
+  "modes": [
+    {
+      "mode_id": "mpe",
+      "display_name": "MPE (per-string)",
+      "output_route": "midi1",
+      "default": true,
+      "facts": [
+        {"domain": "microtuning", "key": "mpe", "value": true, "evidence_status": "spec-documented", "source": "https://www.moforte.com/geoShredAssets7000/help/banksAndPresets/presets/midi-out-mpe-mode-4-pkb.html"},
+        {"domain": "identity", "key": "per_string_note", "value": true, "evidence_status": "spec-documented", "source": "https://www.moforte.com/geoShredAssets7000/help/banksAndPresets/presets/midi-out-mpe-mode-4-pkb.html"},
+        {"domain": "controls", "key": "timbre_cc", "value": 74, "evidence_status": "spec-documented", "source": "https://www.moforte.com/geoShredAssets7000/help/banksAndPresets/presets/midi-out-mpe-mode-4-pkb.html"},
+        {"domain": "controls", "key": "pressure_destination", "value": "channel_pressure", "evidence_status": "spec-documented", "source": "https://www.moforte.com/geoShredAssets7000/help/banksAndPresets/presets/midi-out-mpe-mode-4-pkb.html"},
+        {"domain": "ordering", "key": "note_identity", "value": "channel_and_key", "evidence_status": "spec-documented", "source": "https://www.moforte.com/geoShredAssets7000/help/banksAndPresets/presets/midi-out-mpe-mode-4-pkb.html"}
+      ],
+      "notes": "Each virtual string's notes take their own MPE member channel, carrying CC74 and Channel Pressure for that string. The X/Y fretboard-wide expression values are sent as CC113/CC114 on the MPE manager channel."
+    }
+  ],
+  "caveats": [
+    "No MIDI 2.0 or OSC output is documented."
+  ],
+  "source_evidence": [
+    "https://www.moforte.com/geoShredAssets7000/help/banksAndPresets/presets/midi-out-mpe-mode-4-pkb.html"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://melopresto.com/schemas/realtime-export/controller-profile-v1.json",
+  "title": "MeloPresto real-time controller output profile",
+  "$defs": {
+    "domain": {
+      "enum": ["protocols", "microtuning", "controls", "resolution", "ordering", "identity"]
+    },
+    "evidence_status": {
+      "enum": ["spec-documented", "third-party-documented", "bench-measured", "not-documented"]
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domain", "key", "value", "evidence_status"],
+      "properties": {
+        "domain": {"$ref": "#/$defs/domain"},
+        "key": {"type": "string", "minLength": 1},
+        "value": {"type": ["boolean", "integer", "string"]},
+        "evidence_status": {"$ref": "#/$defs/evidence_status"},
+        "source": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"evidence_status": {"const": "not-documented"}}},
+          "then": {"not": {"required": ["source"]}},
+          "else": {"required": ["source"]}
+        }
+      ]
+    },
+    "mode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode_id", "display_name", "output_route", "facts"],
+      "properties": {
+        "mode_id": {"type": "string", "minLength": 1},
+        "display_name": {"type": "string", "minLength": 1},
+        "output_route": {"type": "string", "minLength": 1},
+        "default": {"type": "boolean"},
+        "facts": {"type": "array", "items": {"$ref": "#/$defs/fact"}},
+        "notes": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile_id", "display_name", "maker", "platform", "date_checked", "modes", "source_evidence"],
+  "properties": {
+    "schema_version": {"const": "melo-controller-profile/v1"},
+    "profile_id": {"type": "string", "minLength": 1},
+    "display_name": {"type": "string", "minLength": 1},
+    "maker": {"type": "string", "minLength": 1},
+    "platform": {"type": "string", "minLength": 1},
+    "date_checked": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "modes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/mode"}},
+    "caveats": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "source_evidence": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "melo-controller-profile/v1",
+  "profile_id": "marcodi-harpejji",
+  "display_name": "Marcodi Harpejji (K24, G16, D1, M5)",
+  "maker": "Marcodi Musical Products",
+  "platform": "Hardware string instrument - piezo pickup, analog output; no documented built-in MIDI",
+  "date_checked": "2026-12-19",
+  "modes": [
+    {
+      "mode_id": "undocumented",
+      "display_name": "No documented MIDI output",
+      "output_route": "analog_only",
+      "default": true,
+      "facts": [],
+      "notes": "Marcodi's own site (model comparison, FAQ, product pages) describes the Harpejji line as a piezo-pickup string instrument with analog TRS output, and contrasts it with MIDI rather than describing a MIDI mode: 'The harpejji gives you what MIDI can't: authentic string feel and timeless sound.' No Marcodi manual, spec sheet, or support page naming a built-in MIDI output (DIN or USB), an MPE mode, or per-column MIDI channel assignment was found."
+    }
+  ],
+  "caveats": [
+    "Claims of an MPE mode or per-column MIDI channels for the Harpejji trace only to a KVR Audio forum thread, not to any Marcodi documentation; this record does not repeat that claim as fact.",
+    "D1 was the first Harpejji model (2008-2010) and is no longer part of Marcodi's current lineup (K24, G16, M5, and the Bass Harpejji MSF); no MIDI information was found for it either."
+  ],
+  "source_evidence": [
+    "https://www.marcodi.com/pages/harpejji-model-comparison",
+    "https://www.marcodi.com/pages/learn-more-copy",
+    "https://en.wikipedia.org/wiki/Harpejji"
+  ]
+}

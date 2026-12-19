@@ -1,0 +1,38 @@
+{
+  "schema_version": "melo-controller-profile/v1",
+  "profile_id": "hpi-tonal-plexus",
+  "display_name": "H-Pi Instruments Tonal Plexus",
+  "maker": "H-Pi Instruments",
+  "platform": "Hardware keyboard (multiple key-count models) - MIDI output",
+  "date_checked": "2026-12-19",
+  "modes": [
+    {
+      "mode_id": "tuned",
+      "display_name": "Tuned output",
+      "output_route": "midi1",
+      "default": true,
+      "facts": [
+        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "spec-documented", "source": "https://hpi.zentral.zone/usermanuals/tpx2s4s6-usermanual.pdf"},
+        {"domain": "resolution", "key": "voice_count", "value": 16, "evidence_status": "spec-documented", "source": "https://hpi.zentral.zone/usermanuals/tpx2s4s6-usermanual.pdf"},
+        {"domain": "ordering", "key": "note_identity", "value": "channel_and_key", "evidence_status": "spec-documented", "source": "https://hpi.zentral.zone/usermanuals/tpx2s4s6-usermanual.pdf"}
+      ],
+      "notes": "Each sounding voice is dynamically allocated a MIDI channel and note, with pitch bend MSB/LSB carrying the fine microtonal offset; up to 16 simultaneous voices."
+    },
+    {
+      "mode_id": "untuned",
+      "display_name": "Untuned output",
+      "output_route": "midi1",
+      "default": false,
+      "facts": [
+        {"domain": "identity", "key": "channel_note_pair", "value": true, "evidence_status": "spec-documented", "source": "https://hpi.zentral.zone/usermanuals/tpx2s4s6-usermanual.pdf"}
+      ],
+      "notes": "Each octave uses two fixed MIDI channels (CHANNEL A and CHANNEL B), the same channel-and-note pairing the keyboard would otherwise read on MIDI IN for that octave; the manual states this is 'the raw MIDI Note and Channel data' with no tuning-table lookup and no Pitch Bend, unlike the tuned output's dynamically allocated channel plus Pitch Bend MSB/LSB."
+    }
+  ],
+  "caveats": [
+    "No MPE, MIDI 2.0, or OSC output is documented."
+  ],
+  "source_evidence": [
+    "https://hpi.zentral.zone/usermanuals/tpx2s4s6-usermanual.pdf"
+  ]
+}

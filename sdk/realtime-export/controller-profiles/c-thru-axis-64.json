@@ -1,0 +1,49 @@
+{
+  "schema_version": "melo-controller-profile/v1",
+  "profile_id": "c-thru-axis-64",
+  "display_name": "C-Thru Music AXiS-64",
+  "maker": "C-Thru Music",
+  "platform": "Hardware isomorphic keyboard (harmonic table layout) - DIN MIDI OUT",
+  "date_checked": "2026-12-19",
+  "modes": [
+    {
+      "mode_id": "single",
+      "display_name": "Single mode",
+      "output_route": "midi1_din",
+      "default": true,
+      "facts": [
+        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "spec-documented", "source": "https://www.c-thru-music.com/docs/pdf/AXiS-64_User_Manual.pdf"},
+        {"domain": "controls", "key": "pitch_wheel", "value": true, "evidence_status": "spec-documented", "source": "https://www.c-thru-music.com/docs/pdf/AXiS-64_User_Manual.pdf"},
+        {"domain": "controls", "key": "aftertouch", "value": true, "evidence_status": "spec-documented", "source": "https://www.c-thru-music.com/docs/pdf/AXiS-64_User_Manual.pdf"},
+        {"domain": "ordering", "key": "note_identity", "value": "key", "evidence_status": "spec-documented", "source": "https://www.c-thru-music.com/docs/pdf/AXiS-64_User_Manual.pdf"}
+      ],
+      "notes": "The whole keyboard plays and transmits on a single MIDI channel, with a performance pitch wheel and aftertouch."
+    },
+    {
+      "mode_id": "split",
+      "display_name": "Split mode",
+      "output_route": "midi1_din",
+      "default": false,
+      "facts": [
+        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "spec-documented", "source": "https://www.c-thru-music.com/docs/pdf/AXiS-64_User_Manual.pdf"}
+      ],
+      "notes": "Divides the keyboard into three zones of seven columns each, each zone independently assignable to its own MIDI channel and transposition; this splits performance areas, it does not encode 2D pad coordinates."
+    },
+    {
+      "mode_id": "layer",
+      "display_name": "Layer mode",
+      "output_route": "midi1_din",
+      "default": false,
+      "facts": [
+        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "spec-documented", "source": "https://www.c-thru-music.com/docs/pdf/AXiS-64_User_Manual.pdf"}
+      ],
+      "notes": "Sends the same key presses on more than one MIDI channel simultaneously, for layered sounds."
+    }
+  ],
+  "caveats": [
+    "The official user manual documents only MIDI 1.0 output (channel, key, pitch wheel, aftertouch); it does not describe MPE, MIDI 2.0, OSC, or any 2D coordinate message."
+  ],
+  "source_evidence": [
+    "https://www.c-thru-music.com/docs/pdf/AXiS-64_User_Manual.pdf"
+  ]
+}

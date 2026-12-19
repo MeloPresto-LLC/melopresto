@@ -1,0 +1,56 @@
+{
+  "schema_version": "melo-controller-profile/v1",
+  "profile_id": "striso-board",
+  "display_name": "Striso Board",
+  "maker": "Striso",
+  "platform": "Hardware isomorphic keyboard - USB MIDI",
+  "date_checked": "2026-12-19",
+  "modes": [
+    {
+      "mode_id": "midi1",
+      "display_name": "MIDI 1.0 (single-channel polyphonic + mono glissando)",
+      "output_route": "midi1_usb",
+      "default": false,
+      "facts": [
+        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "spec-documented", "source": "https://github.com/striso/striso-control-firmware/raw/main/doc/quick_start_guide.pdf"},
+        {"domain": "ordering", "key": "note_identity", "value": "key", "evidence_status": "spec-documented", "source": "https://github.com/striso/striso-control-firmware/raw/main/doc/quick_start_guide.pdf"}
+      ]
+    },
+    {
+      "mode_id": "mpe",
+      "display_name": "MPE",
+      "output_route": "midi1_usb",
+      "default": true,
+      "facts": [
+        {"domain": "microtuning", "key": "mpe", "value": true, "evidence_status": "spec-documented", "source": "https://www.striso.org/"},
+        {"domain": "microtuning", "key": "mpe_pitch_bend_range_semitones", "value": 48, "evidence_status": "spec-documented", "source": "https://github.com/striso/striso-control-firmware/blob/main/config.h"},
+        {"domain": "ordering", "key": "note_identity", "value": "channel_and_key", "evidence_status": "spec-documented", "source": "https://www.striso.org/"},
+        {"domain": "resolution", "key": "voice_count", "value": 6, "evidence_status": "spec-documented", "source": "https://github.com/striso/striso-control-firmware/blob/main/config.h"},
+        {"domain": "controls", "key": "pressure_destination", "value": "channel_pressure_poly_at_or_cc", "evidence_status": "spec-documented", "source": "https://github.com/striso/striso-control-firmware/blob/main/config.h"},
+        {"domain": "controls", "key": "timbre_cc", "value": 74, "evidence_status": "spec-documented", "source": "https://github.com/striso/striso-control-firmware/blob/main/config.h"}
+      ],
+      "notes": "The firmware's default preset (config.h) ships with 6 voices (adjustable 1-15) and a 48-semitone pitch-bend range (selectable among 12, 24, 48 or 96). Pressure maps to Channel Pressure by default, selectable to Polyphonic Aftertouch or a CC. Left-right motion sends Pitch Bend; front-back motion sends CC74 by default, with optional continuous velocity on CC73 and release velocity on CC72."
+    },
+    {
+      "mode_id": "button",
+      "display_name": "Button note mode (invertible lattice encoding)",
+      "output_route": "midi1_usb",
+      "default": false,
+      "facts": [
+        {"domain": "identity", "key": "invertible_note_encoding", "value": true, "evidence_status": "spec-documented", "source": "https://github.com/striso/striso-control-firmware"},
+        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "spec-documented", "source": "https://github.com/striso/striso-control-firmware"}
+      ],
+      "notes": "The Striso Board's internal 2D lattice position is the pair (coord0, coord1), and its pitch is offset + notegen0*coord0 + notegen1*coord1. In button note mode the MIDI note number is midinote = 17*coord0 + 10*coord1 + 30, an affine encoding from which both source coordinates can be recovered algebraically; in the standard MIDI 1.0 and MPE modes above, the Board instead sends the rounded MIDI note plus a fractional pitch bend."
+    }
+  ],
+  "caveats": [
+    "No MIDI 2.0 or OSC output is documented.",
+    "striso.org states only the MPE-protocol-limited maximum polyphony of 15 notes (one per MPE member channel, channels 2-16); the 6-voice default above, and the pitch-bend-range, pressure, and CC74 defaults, come from the firmware's own default preset in config.h, which also allows 1-15 voices."
+  ],
+  "source_evidence": [
+    "https://www.striso.org/",
+    "https://github.com/striso/striso-control-firmware",
+    "https://github.com/striso/striso-control-firmware/blob/main/config.h",
+    "https://github.com/striso/striso-control-firmware/raw/main/doc/quick_start_guide.pdf"
+  ]
+}

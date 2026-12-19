@@ -349,6 +349,10 @@ def render(profiles: list[dict[str, Any]], measured_on: dict[str, str], score_cl
         "A row's absence is not a claim that a synthesizer fails; it means no",
         "measurement of it is recorded yet. See \"How to test and add a synth\" below.",
         "",
+        "See [`COMPATIBLE_CONTROLLERS.md`](COMPATIBLE_CONTROLLERS.md) for the other",
+        "side of this coin: what real-time controllers send, rather than what",
+        "synthesizers accept.",
+        "",
     ]
     lines += build_table(profiles, measured_on, score_clap)
     lines += ["", HOW_TO_TEST.rstrip("\n")]
