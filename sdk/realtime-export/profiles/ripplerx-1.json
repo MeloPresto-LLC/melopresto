@@ -1,0 +1,18 @@
+{
+  "schema_version": "melo-receiver-profile/v2",
+  "profile_id": "ripplerx-1",
+  "display_name": "RipplerX 1",
+  "profile_kind": "built_in",
+  "category": "legacy",
+  "voice_allocation_policy": "omit_new_note",
+  "basic_midi_policy": "polyphonic_quantized",
+  "endpoint_match": {"stable_id_prefix": "RipplerX", "firmware_prefix": "1.", "route_prefix": "vst3"},
+  "facts": [
+    {"domain": "protocols", "key": "vst3_note_events", "value": true, "evidence": "sdk/conformance/realtime-export/results/stage1-probe/ripplerx.measured.json#t0_key69_plain"},
+    {"domain": "microtuning", "key": "vst3_note_on_tuning", "value": false, "evidence": "sdk/conformance/realtime-export/results/stage1-probe/ripplerx.measured.json#t1_key69_noteon_tuning_plus50"},
+    {"domain": "microtuning", "key": "vst3_tuning_expression", "value": false, "evidence": "sdk/conformance/realtime-export/results/stage1-probe/ripplerx.measured.json#t3_key69_expr_plus50_at_start"},
+    {"domain": "microtuning", "key": "mpe", "value": false, "evidence": "sdk/conformance/realtime-export/results/stage1-probe/ripplerx_mpe.measured.json#m2_mpe_bend_after_note"},
+    {"domain": "microtuning", "key": "channel_pitch_bend_range_semitones", "value": 2, "evidence": "sdk/conformance/realtime-export/results/stage1-probe/ripplerx.measured.json#t8_key69_pitchbend_0p75"}
+  ],
+  "source_evidence": ["sdk/conformance/realtime-export/results/stage1-facts.json#ripplerx-1"]
+}

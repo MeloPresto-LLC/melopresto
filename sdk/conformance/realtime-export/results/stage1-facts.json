@@ -1233,6 +1233,210 @@
      ]
     }
    ]
+  },
+  "odin2-2": {
+   "plugin": {
+    "name": "Odin2",
+    "version_prefix": "2.",
+    "measured_version": "2.4.1"
+   },
+   "measured_on": "2026-12-20",
+   "tolerance_cents": 1.0,
+   "facts": [
+    {
+     "domain": "protocols",
+     "key": "vst3_note_events",
+     "value": true,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/odin2.measured.json#t0_key69_plain",
+       "window": "early",
+       "would_show_cents": [
+        0.0
+       ],
+       "observed_cents": [
+        0.0
+       ],
+       "shows": true
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "vst3_note_on_tuning",
+     "value": false,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/odin2.measured.json#t1_key69_noteon_tuning_plus50",
+       "window": "early",
+       "would_show_cents": [
+        50.0
+       ],
+       "observed_cents": [
+        0.0
+       ],
+       "shows": false
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "vst3_tuning_expression",
+     "value": false,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/odin2.measured.json#t3_key69_expr_plus50_at_start",
+       "window": "early",
+       "would_show_cents": [
+        50.0
+       ],
+       "observed_cents": [
+        0.0
+       ],
+       "shows": false
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "mpe",
+     "value": false,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/odin2_mpe.measured.json#m2_mpe_bend_after_note",
+       "window": "early",
+       "would_show_cents": [
+        50.0,
+        -31.2
+       ],
+       "observed_cents": [
+        -7.91
+       ],
+       "shows": false
+      }
+     ]
+    }
+   ]
+  },
+  "ripplerx-1": {
+   "plugin": {
+    "name": "RipplerX",
+    "version_prefix": "1.",
+    "measured_version": "1.5.18"
+   },
+   "measured_on": "2026-12-20",
+   "tolerance_cents": 1.0,
+   "facts": [
+    {
+     "domain": "protocols",
+     "key": "vst3_note_events",
+     "value": true,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/ripplerx.measured.json#t0_key69_plain",
+       "window": "early",
+       "would_show_cents": [
+        0.0
+       ],
+       "observed_cents": [
+        -0.0
+       ],
+       "shows": true
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "vst3_note_on_tuning",
+     "value": false,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/ripplerx.measured.json#t1_key69_noteon_tuning_plus50",
+       "window": "early",
+       "would_show_cents": [
+        50.0
+       ],
+       "observed_cents": [
+        -0.0
+       ],
+       "shows": false
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "vst3_tuning_expression",
+     "value": false,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/ripplerx.measured.json#t3_key69_expr_plus50_at_start",
+       "window": "early",
+       "would_show_cents": [
+        50.0
+       ],
+       "observed_cents": [
+        -0.0
+       ],
+       "shows": false
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "mpe",
+     "value": false,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/ripplerx_mpe.measured.json#m2_mpe_bend_after_note",
+       "window": "early",
+       "would_show_cents": [
+        50.0,
+        -31.2
+       ],
+       "observed_cents": [
+        -1.29
+       ],
+       "shows": false
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "channel_pitch_bend_range_semitones",
+     "value": 2,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage1-probe/ripplerx.measured.json#t8_key69_pitchbend_0p75",
+       "window": "early",
+       "would_show_cents": [
+        100.0
+       ],
+       "observed_cents": [
+        99.0
+       ],
+       "shows": true
+      }
+     ]
+    }
+   ]
   }
  }
 }

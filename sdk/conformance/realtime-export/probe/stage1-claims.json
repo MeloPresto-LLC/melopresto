@@ -1002,6 +1002,176 @@
      ]
     }
    ]
+  },
+  {
+   "profile_id": "odin2-2",
+   "display_name": "Odin 2 (2.4.1)",
+   "plugin": {
+    "name": "Odin2",
+    "version_prefix": "2.",
+    "measured_version": "2.4.1"
+   },
+   "measured_on": "2026-12-20",
+   "facts": [
+    {
+     "domain": "protocols",
+     "key": "vst3_note_events",
+     "value": true,
+     "evidence": [
+      {
+       "run": "odin2",
+       "test": "t0_key69_plain",
+       "window": "early",
+       "would_show": [
+        0.0
+       ],
+       "shows": true
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "vst3_note_on_tuning",
+     "value": false,
+     "evidence": [
+      {
+       "run": "odin2",
+       "test": "t1_key69_noteon_tuning_plus50",
+       "window": "early",
+       "would_show": [
+        50.0
+       ],
+       "shows": false
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "vst3_tuning_expression",
+     "value": false,
+     "evidence": [
+      {
+       "run": "odin2",
+       "test": "t3_key69_expr_plus50_at_start",
+       "window": "early",
+       "would_show": [
+        50.0
+       ],
+       "shows": false
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "mpe",
+     "value": false,
+     "evidence": [
+      {
+       "run": "odin2_mpe",
+       "test": "m2_mpe_bend_after_note",
+       "window": "early",
+       "would_show": [
+        50.0,
+        -31.2
+       ],
+       "shows": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "profile_id": "ripplerx-1",
+   "display_name": "RipplerX 1",
+   "plugin": {
+    "name": "RipplerX",
+    "version_prefix": "1.",
+    "measured_version": "1.5.18"
+   },
+   "measured_on": "2026-12-20",
+   "facts": [
+    {
+     "domain": "protocols",
+     "key": "vst3_note_events",
+     "value": true,
+     "evidence": [
+      {
+       "run": "ripplerx",
+       "test": "t0_key69_plain",
+       "window": "early",
+       "would_show": [
+        0.0
+       ],
+       "shows": true
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "vst3_note_on_tuning",
+     "value": false,
+     "evidence": [
+      {
+       "run": "ripplerx",
+       "test": "t1_key69_noteon_tuning_plus50",
+       "window": "early",
+       "would_show": [
+        50.0
+       ],
+       "shows": false
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "vst3_tuning_expression",
+     "value": false,
+     "evidence": [
+      {
+       "run": "ripplerx",
+       "test": "t3_key69_expr_plus50_at_start",
+       "window": "early",
+       "would_show": [
+        50.0
+       ],
+       "shows": false
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "mpe",
+     "value": false,
+     "evidence": [
+      {
+       "run": "ripplerx_mpe",
+       "test": "m2_mpe_bend_after_note",
+       "window": "early",
+       "would_show": [
+        50.0,
+        -31.2
+       ],
+       "shows": false
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "channel_pitch_bend_range_semitones",
+     "value": 2,
+     "evidence": [
+      {
+       "run": "ripplerx",
+       "test": "t8_key69_pitchbend_0p75",
+       "window": "early",
+       "would_show": [
+        100.0
+       ],
+       "shows": true
+      }
+     ]
+    }
+   ]
   }
  ]
 }

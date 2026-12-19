@@ -629,6 +629,69 @@
      ]
     }
    ]
+  },
+  "odin2-2-clap": {
+   "plugin": {
+    "name": "Odin2",
+    "version_prefix": "2.",
+    "measured_version": "2.4.1"
+   },
+   "measured_on": "2026-12-20",
+   "tolerance_cents": 1.0,
+   "facts": [
+    {
+     "domain": "microtuning",
+     "key": "clap_tuning_expression",
+     "value": false,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage2-probe/clap-odin2.measured.json#c1_key69_expr_plus50_at_start",
+       "window": "early",
+       "would_show_cents": [
+        50.0
+       ],
+       "observed_cents": [
+        0.0
+       ],
+       "shows": false
+      },
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage2-probe/clap-odin2.measured.json#c3_key69_expr_plus50_at_1s",
+       "window": "late",
+       "would_show_cents": [
+        50.0
+       ],
+       "observed_cents": [
+        0.0
+       ],
+       "shows": false
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "mpe",
+     "value": false,
+     "provenance": "probe_observed",
+     "evidence_class": "local-only",
+     "evidence": [
+      {
+       "reference": "sdk/conformance/realtime-export/results/stage2-probe/clap-odin2-mpe.measured.json#k2_midi_mpe_bend_after",
+       "window": "early",
+       "would_show_cents": [
+        50.0,
+        -31.2
+       ],
+       "observed_cents": [
+        -7.76
+       ],
+       "shows": false
+      }
+     ]
+    }
+   ]
   }
  }
 }
