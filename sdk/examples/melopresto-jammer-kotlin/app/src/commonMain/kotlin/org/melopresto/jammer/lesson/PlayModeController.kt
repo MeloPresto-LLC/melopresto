@@ -44,6 +44,13 @@ class PlayModeController(
         return true
     }
 
+    /** Leaves Play Mode on a deliberate return request that does not require SHIFT (e.g. a VoiceOver custom action). */
+    fun exit(): Boolean {
+        if (!isActive) return false
+        leave()
+        return true
+    }
+
     /** Also release platform state when the app's field is destroyed. */
     fun close() {
         if (isActive) leave()

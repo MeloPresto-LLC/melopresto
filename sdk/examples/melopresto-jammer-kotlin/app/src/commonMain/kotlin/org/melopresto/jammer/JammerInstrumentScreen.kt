@@ -299,10 +299,9 @@ fun JammerInstrumentScreen(
                 .semantics {
                     contentDescription = currentLayout?.let { "MeloPresto button field; ${it.anchor} at center" }
                         ?: "MeloPresto button field"
-                    customActions = if (shiftActive) listOf(CustomAccessibilityAction("Return to menu from Shift") {
+                    customActions = fieldReturnToMenuActions(shiftActive) {
                         applyShiftEffects(ShiftEffects(reconcileAllOff = true, returnHome = true))
-                        true
-                    }) else emptyList()
+                    }
                 },
         ) {
         Box(
@@ -348,6 +347,19 @@ fun JammerInstrumentScreen(
         }
     }
 }
+
+/**
+ * The keyboard field's VoiceOver "return to menu" custom action: always offered, with
+ * SHIFT's own wording kept while SHIFT is active so the deliberate SHIFT gesture that
+ * normally performs this return is still named correctly.
+ */
+internal fun fieldReturnToMenuActions(shiftActive: Boolean, returnToMenu: () -> Unit): List<CustomAccessibilityAction> =
+    listOf(
+        CustomAccessibilityAction(if (shiftActive) "Return to menu from Shift" else "Return to menu") {
+            returnToMenu()
+            true
+        },
+    )
 
 /**
  * Exposes each visible Kernel note-button to assistive technologies without

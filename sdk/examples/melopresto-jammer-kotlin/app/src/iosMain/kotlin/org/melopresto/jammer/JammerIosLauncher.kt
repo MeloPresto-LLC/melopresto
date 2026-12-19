@@ -93,7 +93,7 @@ fun JammerIosViewController(
                 onNoteOff = noteSink::onNoteOff,
                 onShiftModeChanged = navigation::onShiftModeChanged,
                 onClose = {
-                    navigation.returnToMenuFromShift()
+                    navigation.returnToMenu()
                     appMode = navigation.mode
                     if (appMode == AppMode.Menu && synthState.editorOpen) synthBridge.closeSynthesizerScreen()
                 },
