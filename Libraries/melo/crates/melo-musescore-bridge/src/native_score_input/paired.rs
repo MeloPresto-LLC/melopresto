@@ -9,7 +9,7 @@
 //! Confirm only after comparing the snapshot with the selected staff. The
 //! development-only arming result contains a secret and must never be logged.
 
-use super::{confirm_session, development_session, handle, Session, NEXT_HANDLE};
+use super::{confirm_session, development_session, handle, Session, MAX_COMMAND_BYTES, NEXT_HANDLE};
 use crate::BridgeError;
 use melo_realtime_session::score_host::{ScoreHost, ScoreHostEvent};
 use serde_json::{json, Value};
@@ -89,7 +89,7 @@ pub(crate) fn poll(request: &Value) -> Result<Value, BridgeError> {
             // notes and stop capture. Return no network or peer details.
             Ok(ScoreHostEvent::Closed) | Err(_) => Ok(json!({ "closed": true })),
             Ok(ScoreHostEvent::Frame(frame)) => {
-                if frame.len() > 256 {
+                if frame.len() > MAX_COMMAND_BYTES {
                     return Err(BridgeError::from(
                         "paired Score input command exceeds 256 bytes",
                     ));
