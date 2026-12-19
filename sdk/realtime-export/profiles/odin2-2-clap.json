@@ -9,7 +9,8 @@
   "endpoint_match": {"stable_id_prefix": "Odin2", "firmware_prefix": "2.", "route_prefix": "clap"},
   "facts": [
     {"domain": "microtuning", "key": "clap_tuning_expression", "value": false, "evidence": "sdk/conformance/realtime-export/results/stage2-probe/clap-odin2.measured.json#c1_key69_expr_plus50_at_start; sdk/conformance/realtime-export/results/stage2-probe/clap-odin2.measured.json#c3_key69_expr_plus50_at_1s"},
-    {"domain": "microtuning", "key": "mpe", "value": false, "evidence": "sdk/conformance/realtime-export/results/stage2-probe/clap-odin2-mpe.measured.json#k2_midi_mpe_bend_after"}
+    {"domain": "microtuning", "key": "mpe", "value": false, "evidence": "sdk/conformance/realtime-export/results/stage2-probe/clap-odin2-mpe.measured.json#k2_midi_mpe_bend_after"},
+    {"domain": "microtuning", "key": "channel_pitch_bend_range_semitones", "value": 12, "evidence": "sdk/conformance/realtime-export/results/stage2-probe/clap-odin2-bend-sweep.measured.json#b_key69_pitchbend_12288"}
   ],
   "source_evidence": ["sdk/conformance/realtime-export/results/stage2-facts.json#odin2-2-clap"]
 }

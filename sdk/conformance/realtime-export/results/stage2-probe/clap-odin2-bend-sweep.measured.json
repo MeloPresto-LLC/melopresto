@@ -1,0 +1,284 @@
+{
+ "format": "CLAP",
+ "name": "Odin2",
+ "vendor": "TheWaveWarden",
+ "version": "2.4.1",
+ "note_dialects_supported": 2,
+ "note_dialect_preferred": 2,
+ "sample_rate": 48000,
+ "plugin_file": "Odin2.clap",
+ "measured": [
+  {
+   "name": "b_key69_plain",
+   "what": "MIDI 1.0 bytes mode: note-on key 69 channel 0 at 0.05 s, no pitch bend",
+   "peak": 0.421025,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 440.001,
+     "cents_from_key": 0.0
+    },
+    {
+     "hz": 880.001,
+     "cents_from_key": 1200.0
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 440.001,
+     "cents_from_key": 0.0
+    },
+    {
+     "hz": 880.001,
+     "cents_from_key": 1200.0
+    }
+   ]
+  },
+  {
+   "name": "b_key69_pitchbend_0",
+   "what": "MIDI 1.0 bytes mode: channel 0 pitch bend 0 (offset -8192, E0 00 00) at 0.02 s, note-on key 69 at 0.05 s",
+   "peak": 0.423778,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 220.003,
+     "cents_from_key": -1199.98
+    },
+    {
+     "hz": 440.005,
+     "cents_from_key": 0.02
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 220.003,
+     "cents_from_key": -1199.98
+    },
+    {
+     "hz": 440.005,
+     "cents_from_key": 0.02
+    }
+   ]
+  },
+  {
+   "name": "b_key69_pitchbend_1",
+   "what": "MIDI 1.0 bytes mode: channel 0 pitch bend 1 (offset -8191, E0 01 00) at 0.02 s, note-on key 69 at 0.05 s",
+   "peak": 0.420478,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 220.021,
+     "cents_from_key": -1199.83
+    },
+    {
+     "hz": 440.043,
+     "cents_from_key": 0.17
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 220.021,
+     "cents_from_key": -1199.83
+    },
+    {
+     "hz": 440.043,
+     "cents_from_key": 0.17
+    }
+   ]
+  },
+  {
+   "name": "b_key69_pitchbend_2048",
+   "what": "MIDI 1.0 bytes mode: channel 0 pitch bend 2048 (offset -6144, E0 00 10) at 0.02 s, note-on key 69 at 0.05 s",
+   "peak": 0.435914,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 261.629,
+     "cents_from_key": -899.98
+    },
+    {
+     "hz": 523.257,
+     "cents_from_key": 300.02
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 261.629,
+     "cents_from_key": -899.98
+    },
+    {
+     "hz": 523.257,
+     "cents_from_key": 300.02
+    }
+   ]
+  },
+  {
+   "name": "b_key69_pitchbend_4096",
+   "what": "MIDI 1.0 bytes mode: channel 0 pitch bend 4096 (offset -4096, E0 00 20) at 0.02 s, note-on key 69 at 0.05 s",
+   "peak": 0.430962,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 311.129,
+     "cents_from_key": -599.99
+    },
+    {
+     "hz": 622.258,
+     "cents_from_key": 600.01
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 311.129,
+     "cents_from_key": -599.99
+    },
+    {
+     "hz": 622.258,
+     "cents_from_key": 600.01
+    }
+   ]
+  },
+  {
+   "name": "b_key69_pitchbend_6144",
+   "what": "MIDI 1.0 bytes mode: channel 0 pitch bend 6144 (offset -2048, E0 00 30) at 0.02 s, note-on key 69 at 0.05 s",
+   "peak": 0.438008,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 369.996,
+     "cents_from_key": -299.99
+    },
+    {
+     "hz": 739.992,
+     "cents_from_key": 900.01
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 369.996,
+     "cents_from_key": -299.99
+    },
+    {
+     "hz": 739.992,
+     "cents_from_key": 900.01
+    }
+   ]
+  },
+  {
+   "name": "b_key69_pitchbend_8192",
+   "what": "MIDI 1.0 bytes mode: channel 0 pitch bend 8192 (offset 0, E0 00 40) at 0.02 s, note-on key 69 at 0.05 s",
+   "peak": 0.421025,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 440.001,
+     "cents_from_key": 0.0
+    },
+    {
+     "hz": 880.001,
+     "cents_from_key": 1200.0
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 440.001,
+     "cents_from_key": 0.0
+    },
+    {
+     "hz": 880.001,
+     "cents_from_key": 1200.0
+    }
+   ]
+  },
+  {
+   "name": "b_key69_pitchbend_10240",
+   "what": "MIDI 1.0 bytes mode: channel 0 pitch bend 10240 (offset +2048, E0 00 50) at 0.02 s, note-on key 69 at 0.05 s",
+   "peak": 0.422389,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 523.251,
+     "cents_from_key": 300.0
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 523.251,
+     "cents_from_key": 300.0
+    }
+   ]
+  },
+  {
+   "name": "b_key69_pitchbend_12287",
+   "what": "MIDI 1.0 bytes mode: channel 0 pitch bend 12287 (offset +4095, E0 7F 5F) at 0.02 s, note-on key 69 at 0.05 s",
+   "peak": 0.433179,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 622.199,
+     "cents_from_key": 599.85
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 622.199,
+     "cents_from_key": 599.85
+    }
+   ]
+  },
+  {
+   "name": "b_key69_pitchbend_12288",
+   "what": "MIDI 1.0 bytes mode: channel 0 pitch bend 12288 (offset +4096, E0 00 60) at 0.02 s, note-on key 69 at 0.05 s",
+   "peak": 0.43411,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 622.252,
+     "cents_from_key": 599.99
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 622.252,
+     "cents_from_key": 599.99
+    }
+   ]
+  },
+  {
+   "name": "b_key69_pitchbend_14336",
+   "what": "MIDI 1.0 bytes mode: channel 0 pitch bend 14336 (offset +6144, E0 00 70) at 0.02 s, note-on key 69 at 0.05 s",
+   "peak": 0.422604,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 739.982,
+     "cents_from_key": 899.98
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 739.982,
+     "cents_from_key": 899.98
+    }
+   ]
+  },
+  {
+   "name": "b_key69_pitchbend_16383",
+   "what": "MIDI 1.0 bytes mode: channel 0 pitch bend 16383 (offset +8191, E0 7F 7F) at 0.02 s, note-on key 69 at 0.05 s",
+   "peak": 0.423637,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 879.918,
+     "cents_from_key": 1199.84
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 879.918,
+     "cents_from_key": 1199.84
+    }
+   ]
+  }
+ ]
+}
