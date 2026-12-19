@@ -191,11 +191,12 @@ fn run(i: &Instance, words: &[u32], blocks: usize) -> Vec<f32> {
     out
 }
 
-/// Hand the stated state over in one block and wait for the native worker
-/// to prepare the singer and install the port.
+/// Hand the stated state over in one block and wait (up to ten seconds, generous for a loaded
+/// runner) for the native worker to prepare the singer and install the port.
 fn connect(i: &Instance, state: &[u32]) {
     block(i, state);
-    for _ in 0..1000 {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while std::time::Instant::now() < deadline {
         if i.with_audio(|a| a.native_ready()) {
             return;
         }
@@ -319,12 +320,7 @@ fn a_state_that_cannot_be_read_is_refused_whole_and_nothing_sounds_until_a_whole
     let mut first = unreadable.clone();
     first.extend(s.note_on(1, -2, 0.7, 1));
     let mut x = run(&i, &first, 1);
-    for _ in 0..1000 {
-        if i.native().refused_states.load(Ordering::Relaxed) >= 1 {
-            break;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(2));
-    }
+    assert!(wait_for_refusals(&i, 1), "the unreadable state was not refused");
     assert_eq!(i.native().refused_states.load(Ordering::Relaxed), 1);
     x.extend(run(&i, &s.note_on(0, 2, 0.7, 2), 20));
     assert!(x.iter().all(|v| *v == 0.0), "a note sounded under no stated state");
@@ -344,12 +340,7 @@ fn a_state_that_cannot_be_read_is_refused_whole_and_nothing_sounds_until_a_whole
     if let Ok(state) = melo_support_state_words(&other, NATIVE_GROUP) {
         std::thread::sleep(std::time::Duration::from_millis(60));
         run(&i, &state, 1);
-        for _ in 0..1000 {
-            if i.native().refused_states.load(Ordering::Relaxed) > before {
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(2));
-        }
+        assert!(wait_for_refusals(&i, before + 1), "a state of another definition was not refused");
         assert_eq!(i.native().refused_states.load(Ordering::Relaxed), before + 1, "a state of another definition was taken");
     }
 }
@@ -564,8 +555,11 @@ fn the_metadata_lists_melopresto_singer_beside_melopresto_synth() {
     assert_eq!(melopresto_synth_aap::metadata::singer_params().len(), 1);
 }
 
+/// Waits (at most ten seconds, generous for a loaded runner) until the worker has refused `count`
+/// states.
 fn wait_for_refusals(i: &Instance, count: u64) -> bool {
-    for _ in 0..1000 {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while std::time::Instant::now() < deadline {
         if i.native().refused_states.load(Ordering::Relaxed) >= count {
             return true;
         }
@@ -574,8 +568,11 @@ fn wait_for_refusals(i: &Instance, count: u64) -> bool {
     false
 }
 
+/// Waits (rendering nothing, at most ten seconds, generous for a loaded runner) until the
+/// installed port states `revision`.
 fn wait_for_state(i: &Instance, revision: u64) -> bool {
-    for _ in 0..1000 {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while std::time::Instant::now() < deadline {
         if i.with_audio(|a| a.native_state().map(|s| s.revision)) == Some(revision) {
             return true;
         }

@@ -208,9 +208,12 @@ fn block(i: &Instance, words: &[u32]) -> (Vec<f32>, Vec<f32>) {
     (l, r)
 }
 
+/// Hand the stated state over and wait (up to ten seconds, generous for a loaded runner) for the
+/// native worker to prepare the synthesizer and install the port.
 fn connect(i: &Instance, state: &[u32]) {
     block(i, state);
-    for _ in 0..1000 {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while std::time::Instant::now() < deadline {
         if i.with_audio(|a| a.native_ready()) {
             return;
         }
