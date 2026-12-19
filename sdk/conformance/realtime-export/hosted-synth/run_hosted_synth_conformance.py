@@ -4,13 +4,15 @@
 """Hosted external software-synthesizer conformance harness.
 
 Exercises MeloPresto's production Rust MIDI 1.0 and MIDI Tuning Standard (MTS)
-encoders against a real FluidSynth binary rendering offline to WAV, verifying:
-  1. FluidSynth executable runs and reports its version.
-  2. Receiver profile `fluidsynth-2` declares microtuning MTS support and
-     `melo-realtime-session` selects `fluidsynth-2` / `LegacyMidi1Basic`.
-  3. Three-note chord lifecycle (audible active chord, clean decay tail).
-  4. Single-note lifecycle (audible note, silent release tail).
-  5. MTS Single Note Tuning Change (+50 cents on key 69 / A4) encoded by
+encoders against unmodified external software synthesizers rendering offline to
+WAV (FluidSynth, TiMidity++, or OpenJDK Gervill), verifying:
+  1. Target synthesizer runs and reports its version.
+  2. SoundFont (and/or synthesizer patch configuration) validates cleanly.
+  3. Reference receiver profile `fluidsynth-2` declares microtuning MTS support
+     and `melo-realtime-session` selects `fluidsynth-2` / `LegacyMidi1Basic`.
+  4. Three-note chord lifecycle (audible active chord, clean decay tail).
+  5. Single-note lifecycle (audible note, silent release tail).
+  6. MTS Single Note Tuning Change (+50 cents on key 69 / A4) encoded by
      `melo_midi::MtsSingleNote::encode` shifts rendered pitch by +50 +/- 5 cents
      from an untuned A4 within +/- 10 cents of 440 Hz.
 
@@ -53,6 +55,149 @@ REFERENCE_A4_HZ = 440.0
 
 # Chord frequencies: D4, F#4, A4 (MIDI keys 62, 66, 69).
 CHORD_FREQUENCIES_HZ = (293.66, 369.99, 440.0)
+
+SUPPORTED_RENDERERS = ("fluidsynth", "timidity", "gervill")
+
+
+GERVILL_HELPER_JAVA = """\
+// SPDX-FileCopyrightText: 2026 MeloPresto LLC
+// SPDX-License-Identifier: Apache-2.0
+
+import com.sun.media.sound.SoftSynthesizer;
+import java.io.File;
+import java.util.HashMap;
+import java.util.Map;
+import javax.sound.midi.MetaMessage;
+import javax.sound.midi.MidiDevice;
+import javax.sound.midi.MidiEvent;
+import javax.sound.midi.MidiMessage;
+import javax.sound.midi.MidiSystem;
+import javax.sound.midi.Receiver;
+import javax.sound.midi.Sequence;
+import javax.sound.midi.Soundbank;
+import javax.sound.midi.Track;
+import javax.sound.sampled.AudioFileFormat;
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
+
+public final class MeloGervillRender {
+    private static long sendSequence(Sequence seq, Receiver recv) {
+        float divType = seq.getDivisionType();
+        Track[] tracks = seq.getTracks();
+        int[] trackPos = new int[tracks.length];
+        int mpq = 500_000;
+        int resolution = seq.getResolution();
+        long lastTick = 0;
+        long curTimeUs = 0;
+
+        while (true) {
+            MidiEvent nextEvent = null;
+            int nextTrack = -1;
+            for (int i = 0; i < tracks.length; i++) {
+                int pos = trackPos[i];
+                Track track = tracks[i];
+                if (pos < track.size()) {
+                    MidiEvent ev = track.get(pos);
+                    if (nextEvent == null || ev.getTick() < nextEvent.getTick()) {
+                        nextEvent = ev;
+                        nextTrack = i;
+                    }
+                }
+            }
+            if (nextTrack == -1) {
+                break;
+            }
+            trackPos[nextTrack]++;
+
+            long tick = nextEvent.getTick();
+            if (divType == Sequence.PPQ) {
+                curTimeUs += ((tick - lastTick) * mpq) / resolution;
+            } else {
+                curTimeUs = (long) ((tick * 1_000_000.0 * divType) / resolution);
+            }
+            lastTick = tick;
+
+            MidiMessage msg = nextEvent.getMessage();
+            if (msg instanceof MetaMessage) {
+                MetaMessage meta = (MetaMessage) msg;
+                if (divType == Sequence.PPQ && meta.getType() == 0x51) {
+                    byte[] data = meta.getData();
+                    if (data.length >= 3) {
+                        mpq = ((data[0] & 0xFF) << 16)
+                                | ((data[1] & 0xFF) << 8)
+                                | (data[2] & 0xFF);
+                    }
+                }
+            } else {
+                recv.send(msg, curTimeUs);
+            }
+        }
+        return curTimeUs;
+    }
+
+    public static void main(String[] args) throws Exception {
+        if (args.length < 1) {
+            System.err.println("Usage: MeloGervillRender info | render <sf2> <mid> <wav> <sample_rate>");
+            System.exit(2);
+        }
+        if ("info".equals(args[0])) {
+            SoftSynthesizer synth = new SoftSynthesizer();
+            MidiDevice.Info di = synth.getDeviceInfo();
+            System.out.println("synthesizer=" + di.getName());
+            System.out.println("vendor=" + di.getVendor());
+            System.out.println("version=" + di.getVersion());
+            System.out.println("java_version=" + System.getProperty("java.version", "unknown"));
+            System.out.println("java_vendor=" + System.getProperty("java.vendor", "unknown"));
+            return;
+        }
+        if ("render".equals(args[0])) {
+            if (args.length != 5) {
+                System.err.println("Usage: MeloGervillRender render <sf2> <mid> <wav> <sample_rate>");
+                System.exit(2);
+            }
+            File sf2File = new File(args[1]);
+            File midiFile = new File(args[2]);
+            File wavFile = new File(args[3]);
+            int sampleRate = Integer.parseInt(args[4]);
+
+            AudioFormat format = new AudioFormat(sampleRate, 16, 2, true, false);
+            Map<String, Object> props = new HashMap<>();
+            props.put("reverb", Boolean.FALSE);
+            props.put("chorus", Boolean.FALSE);
+            props.put("auto gain control", Boolean.FALSE);
+            props.put("large mode", Boolean.TRUE);
+            props.put("jitter correction", Boolean.FALSE);
+            props.put("load default soundbank", Boolean.FALSE);
+
+            SoftSynthesizer synth = new SoftSynthesizer();
+            Receiver recv = null;
+            try (AudioInputStream synthStream = synth.openStream(format, props)) {
+                Soundbank soundbank = MidiSystem.getSoundbank(sf2File);
+                if (!synth.loadAllInstruments(soundbank)) {
+                    throw new IllegalStateException("SoftSynthesizer failed to load SoundFont: " + sf2File);
+                }
+                Sequence seq = MidiSystem.getSequence(midiFile);
+                recv = synth.getReceiver();
+                long curTimeUs = sendSequence(seq, recv);
+                long totalUs = Math.max(curTimeUs, seq.getMicrosecondLength());
+                long totalFrames = (long) Math.ceil((totalUs / 1_000_000.0) * sampleRate);
+                try (AudioInputStream bounded = new AudioInputStream(synthStream, format, totalFrames)) {
+                    AudioSystem.write(bounded, AudioFileFormat.Type.WAVE, wavFile);
+                }
+            } finally {
+                if (recv != null) {
+                    recv.close();
+                }
+                synth.close();
+            }
+            return;
+        }
+        System.err.println("Unknown command: " + args[0]);
+        System.exit(2);
+    }
+}
+"""
 
 
 MTS_HELPER_MAIN_RS = """\
@@ -391,6 +536,14 @@ def estimate_f0_autocorr(
     }
 
 
+def strip_win_extended_prefix(path: Path) -> str:
+    """Return an OS path string without a Windows \\\\?\\ extended-length prefix."""
+    text = str(path.resolve())
+    if os.name == "nt" and text.startswith("\\\\?\\") and not text.startswith("\\\\?\\UNC\\"):
+        return text[4:]
+    return text
+
+
 def check_fluidsynth_version(fluidsynth_exe: str, logs_dir: Path) -> tuple[bool, str | None, dict[str, Any]]:
     """Run fluidsynth --version and parse the runtime/executable version."""
     cmd = [fluidsynth_exe, "--version"]
@@ -407,6 +560,7 @@ def check_fluidsynth_version(fluidsynth_exe: str, logs_dir: Path) -> tuple[bool,
         write_command_log(logs_dir / "fluidsynth_version.log", cmd, None, -1, "", str(exc))
         return False, None, {
             "passed": False,
+            "synthesizer": "fluidsynth",
             "returncode": -1,
             "version": None,
             "error": str(exc),
@@ -429,9 +583,56 @@ def check_fluidsynth_version(fluidsynth_exe: str, logs_dir: Path) -> tuple[bool,
     passed = proc.returncode == 0 and version is not None
     return passed, version, {
         "passed": passed,
+        "synthesizer": "fluidsynth",
         "returncode": proc.returncode,
         "version": version,
         "log": "logs/fluidsynth_version.log",
+    }
+
+
+def check_timidity_version(timidity_exe: str, logs_dir: Path) -> tuple[bool, str | None, dict[str, Any]]:
+    """Run timidity --version and parse the TiMidity++ version string."""
+    cmd = [timidity_exe, "--version"]
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+    except OSError as exc:
+        write_command_log(logs_dir / "timidity_version.log", cmd, None, -1, "", str(exc))
+        return False, None, {
+            "passed": False,
+            "synthesizer": "timidity",
+            "returncode": -1,
+            "version": None,
+            "error": str(exc),
+            "log": "logs/timidity_version.log",
+        }
+    write_command_log(logs_dir / "timidity_version.log", cmd, None, proc.returncode, proc.stdout, proc.stderr)
+
+    combined = f"{proc.stdout}\n{proc.stderr}"
+    version = None
+    for pattern in (
+        r"TiMidity\+\+\s+version\s+([0-9][^\s]*)",
+        r"TiMidity\+\+\s+([0-9]+\.[0-9]+[^\s]*)",
+        r"TiMidity\+\+\s+(current)\b",
+    ):
+        match = re.search(pattern, combined)
+        if match:
+            version = match.group(1).strip()
+            break
+
+    passed = proc.returncode == 0 and version is not None
+    return passed, version, {
+        "passed": passed,
+        "synthesizer": "timidity",
+        "returncode": proc.returncode,
+        "version": version,
+        "log": "logs/timidity_version.log",
     }
 
 
@@ -456,6 +657,27 @@ def check_soundfont(soundfont_path: Path) -> tuple[bool, dict[str, Any]]:
         "size_bytes": size_bytes,
         "sha256": digest,
         "riff_sfbk_header_valid": riff_ok,
+        "passed": passed,
+    }
+
+
+def check_timidity_config(config_path: Path) -> tuple[bool, dict[str, Any]]:
+    """Verify a user-supplied TiMidity++ configuration file exists and compute SHA-256."""
+    if not config_path.is_file():
+        return False, {
+            "path": str(config_path),
+            "exists": False,
+            "passed": False,
+            "error": "TiMidity++ config file not found",
+        }
+    size_bytes = config_path.stat().st_size
+    digest = sha256_file(config_path)
+    passed = size_bytes > 0
+    return passed, {
+        "path": str(config_path),
+        "exists": True,
+        "size_bytes": size_bytes,
+        "sha256": digest,
         "passed": passed,
     }
 
@@ -686,6 +908,334 @@ def render_with_fluidsynth(
         raise RuntimeError(f"FluidSynth did not produce a valid WAV file at {wav_path}")
 
 
+class SynthRenderer:
+    """Abstract offline MIDI-to-WAV synthesizer renderer."""
+
+    renderer_id: str = ""
+    display_name: str = ""
+    version_check_key: str = "synthesizer_version"
+    allows_early_eof_after_silence: bool = False
+
+    def check_version(self, logs_dir: Path) -> tuple[bool, str | None, dict[str, Any]]:
+        raise NotImplementedError
+
+    def prepare_assets(self, out_dir: Path, logs_dir: Path) -> tuple[bool, dict[str, Any]]:
+        raise NotImplementedError
+
+    def render(self, midi_path: Path, wav_path: Path, sample_rate: int, log_path: Path) -> None:
+        raise NotImplementedError
+
+    def midi_port_version_hint(self, synth_version: str) -> str:
+        return "2.0"
+
+    def cleanup(self) -> None:
+        return None
+
+
+class FluidSynthRenderer(SynthRenderer):
+    renderer_id = "fluidsynth"
+    display_name = "FluidSynth"
+    version_check_key = "fluidsynth_version"
+    allows_early_eof_after_silence = False
+
+    def __init__(self, fluidsynth_exe: str, soundfont_path: Path) -> None:
+        self.fluidsynth_exe = fluidsynth_exe
+        self.soundfont_path = soundfont_path
+
+    def check_version(self, logs_dir: Path) -> tuple[bool, str | None, dict[str, Any]]:
+        return check_fluidsynth_version(self.fluidsynth_exe, logs_dir)
+
+    def prepare_assets(self, out_dir: Path, logs_dir: Path) -> tuple[bool, dict[str, Any]]:
+        return check_soundfont(self.soundfont_path)
+
+    def render(self, midi_path: Path, wav_path: Path, sample_rate: int, log_path: Path) -> None:
+        render_with_fluidsynth(
+            self.fluidsynth_exe,
+            self.soundfont_path,
+            midi_path,
+            wav_path,
+            sample_rate,
+            log_path,
+        )
+
+    def midi_port_version_hint(self, synth_version: str) -> str:
+        return synth_version
+
+
+class TimidityRenderer(SynthRenderer):
+    renderer_id = "timidity"
+    display_name = "TiMidity++"
+    version_check_key = "timidity_version"
+    # TiMidity++ stops rendering once all active voices decay to zero plus its
+    # 1.0 s PLAY_INTERLEAVE_SEC silence tail, rather than padding out to the
+    # SMF End-of-Track delta tick.
+    allows_early_eof_after_silence = True
+
+    def __init__(
+        self,
+        timidity_exe: str,
+        soundfont_path: Path | None,
+        config_path: Path | None,
+    ) -> None:
+        self.timidity_exe = timidity_exe
+        self.soundfont_path = soundfont_path
+        self.user_config_path = config_path
+        self.effective_config_path: Path | None = None
+
+    def check_version(self, logs_dir: Path) -> tuple[bool, str | None, dict[str, Any]]:
+        return check_timidity_version(self.timidity_exe, logs_dir)
+
+    def prepare_assets(self, out_dir: Path, logs_dir: Path) -> tuple[bool, dict[str, Any]]:
+        if self.user_config_path is not None:
+            cfg_ok, cfg_info = check_timidity_config(self.user_config_path)
+            if self.soundfont_path is not None:
+                sf_ok, sf_info = check_soundfont(self.soundfont_path)
+                cfg_info["soundfont"] = sf_info
+                cfg_ok = cfg_ok and sf_ok
+                cfg_info["passed"] = cfg_ok
+            if cfg_ok:
+                self.effective_config_path = self.user_config_path
+            return cfg_ok, cfg_info
+
+        if self.soundfont_path is None:
+            return False, {
+                "passed": False,
+                "error": "Either --soundfont or --timidity-config is required for TiMidity++.",
+            }
+
+        sf_ok, sf_info = check_soundfont(self.soundfont_path)
+        if sf_ok:
+            generated_cfg = out_dir / "timidity.cfg"
+            sf_cfg_path = strip_win_extended_prefix(self.soundfont_path)
+            generated_cfg.write_text(
+                "# Generated by run_hosted_synth_conformance.py\n"
+                f'soundfont "{sf_cfg_path}" order=0\n',
+                encoding="utf-8",
+            )
+            self.effective_config_path = generated_cfg
+            sf_info["timidity_config"] = str(generated_cfg)
+        return sf_ok, sf_info
+
+    def render(self, midi_path: Path, wav_path: Path, sample_rate: int, log_path: Path) -> None:
+        if self.effective_config_path is None:
+            raise RuntimeError("TiMidity++ configuration was not prepared before rendering.")
+        # -id selects the non-interactive dumb interface; -Ow1sS writes 16-bit
+        # signed linear stereo PCM WAV; --reverb=0 and --chorus=0 disable
+        # effects; --temper-control=yes ensures MIDI Tuning Standard SysEx
+        # handling is enabled; --preserve-silence preserves leading silence so
+        # event timestamps align with the SMF timeline.
+        cmd = [
+            self.timidity_exe,
+            "-id",
+            "-c",
+            strip_win_extended_prefix(self.effective_config_path),
+            "-Ow1sS",
+            "-s",
+            str(sample_rate),
+            "--reverb=0",
+            "--chorus=0",
+            "--temper-control=yes",
+            "--preserve-silence",
+            "-o",
+            strip_win_extended_prefix(wav_path),
+            strip_win_extended_prefix(midi_path),
+        ]
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        write_command_log(log_path, cmd, None, proc.returncode, proc.stdout, proc.stderr)
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"TiMidity++ render failed for {midi_path.name} (exit {proc.returncode}): {proc.stderr.strip()}"
+            )
+        if not wav_path.is_file() or wav_path.stat().st_size < 44:
+            raise RuntimeError(f"TiMidity++ did not produce a valid WAV file at {wav_path}")
+
+
+class GervillRenderer(SynthRenderer):
+    renderer_id = "gervill"
+    display_name = "OpenJDK Gervill"
+    version_check_key = "gervill_version"
+    allows_early_eof_after_silence = False
+
+    def __init__(self, java_exe: str, javac_exe: str | None, soundfont_path: Path) -> None:
+        self.java_exe = java_exe
+        self.javac_exe = javac_exe
+        self.soundfont_path = soundfont_path
+        self._build_dir: Path | None = None
+
+    def _ensure_helper_compiled(self, logs_dir: Path) -> Path:
+        if self._build_dir is not None:
+            return self._build_dir
+        if not self.javac_exe:
+            raise RuntimeError("javac executable not found (pass --javac or ensure JDK bin is on PATH)")
+        build_dir = Path(tempfile.mkdtemp(prefix="melo-gervill-helper-"))
+        src_path = build_dir / "MeloGervillRender.java"
+        src_path.write_text(GERVILL_HELPER_JAVA, encoding="utf-8")
+        cmd = [
+            self.javac_exe,
+            "--add-exports=java.desktop/com.sun.media.sound=ALL-UNNAMED",
+            "-d",
+            str(build_dir),
+            str(src_path),
+        ]
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        write_command_log(logs_dir / "gervill_helper_build.log", cmd, build_dir, proc.returncode, proc.stdout, proc.stderr)
+        if proc.returncode != 0:
+            shutil.rmtree(build_dir, ignore_errors=True)
+            raise RuntimeError(f"Gervill helper compilation failed (exit {proc.returncode}): {proc.stderr.strip()}")
+        self._build_dir = build_dir
+        return build_dir
+
+    def _java_cmd(self, build_dir: Path, *args: str) -> list[str]:
+        return [
+            self.java_exe,
+            "-Djava.awt.headless=true",
+            "--add-exports=java.desktop/com.sun.media.sound=ALL-UNNAMED",
+            "-cp",
+            str(build_dir),
+            "MeloGervillRender",
+            *args,
+        ]
+
+    def check_version(self, logs_dir: Path) -> tuple[bool, str | None, dict[str, Any]]:
+        try:
+            build_dir = self._ensure_helper_compiled(logs_dir)
+        except Exception as exc:
+            return False, None, {
+                "passed": False,
+                "synthesizer": "gervill",
+                "returncode": -1,
+                "version": None,
+                "error": str(exc),
+                "log": "logs/gervill_helper_build.log",
+            }
+        cmd = self._java_cmd(build_dir, "info")
+        try:
+            proc = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+            )
+        except OSError as exc:
+            write_command_log(logs_dir / "gervill_version.log", cmd, None, -1, "", str(exc))
+            return False, None, {
+                "passed": False,
+                "synthesizer": "gervill",
+                "returncode": -1,
+                "version": None,
+                "error": str(exc),
+                "log": "logs/gervill_version.log",
+            }
+        write_command_log(logs_dir / "gervill_version.log", cmd, None, proc.returncode, proc.stdout, proc.stderr)
+
+        parsed: dict[str, str] = {}
+        for line in proc.stdout.splitlines():
+            if "=" in line:
+                k, v = line.split("=", 1)
+                parsed[k.strip()] = v.strip()
+
+        synth_name = parsed.get("synthesizer")
+        synth_ver = parsed.get("version")
+        java_ver = parsed.get("java_version")
+        version_str = f"{synth_ver} (Java {java_ver})" if synth_ver and java_ver else synth_ver
+        passed = proc.returncode == 0 and synth_name == "Gervill" and version_str is not None
+        return passed, version_str, {
+            "passed": passed,
+            "synthesizer": "gervill",
+            "returncode": proc.returncode,
+            "device_name": synth_name,
+            "device_vendor": parsed.get("vendor"),
+            "device_version": synth_ver,
+            "java_version": java_ver,
+            "java_vendor": parsed.get("java_vendor"),
+            "version": version_str,
+            "log": "logs/gervill_version.log",
+        }
+
+    def prepare_assets(self, out_dir: Path, logs_dir: Path) -> tuple[bool, dict[str, Any]]:
+        return check_soundfont(self.soundfont_path)
+
+    def render(self, midi_path: Path, wav_path: Path, sample_rate: int, log_path: Path) -> None:
+        build_dir = self._ensure_helper_compiled(log_path.parent)
+        cmd = self._java_cmd(
+            build_dir,
+            "render",
+            strip_win_extended_prefix(self.soundfont_path),
+            strip_win_extended_prefix(midi_path),
+            strip_win_extended_prefix(wav_path),
+            str(sample_rate),
+        )
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        write_command_log(log_path, cmd, None, proc.returncode, proc.stdout, proc.stderr)
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"OpenJDK Gervill render failed for {midi_path.name} (exit {proc.returncode}): {proc.stderr.strip()}"
+            )
+        if not wav_path.is_file() or wav_path.stat().st_size < 44:
+            raise RuntimeError(f"OpenJDK Gervill did not produce a valid WAV file at {wav_path}")
+
+    def cleanup(self) -> None:
+        if self._build_dir is not None:
+            shutil.rmtree(self._build_dir, ignore_errors=True)
+            self._build_dir = None
+
+
+def measure_release_tail(
+    mono: list[float],
+    sample_rate: int,
+    release_s: float,
+    nominal_start_s: float,
+    nominal_end_s: float,
+    allows_early_eof: bool,
+) -> dict[str, Any]:
+    """Measure post-release tail levels.
+
+    When the rendered WAV covers [nominal_start_s, nominal_end_s] (FluidSynth,
+    Gervill, or long-tail renders), measure that exact window. For synthesizers
+    such as TiMidity++ that stop writing once all voices have decayed plus an
+    interleave silence tail, verify that at least 0.70 s of audio follows
+    release_s and measure the final 0.50 s window before EOF.
+    """
+    duration_s = len(mono) / sample_rate
+    if duration_s >= nominal_end_s or not allows_early_eof:
+        return window_levels_dbfs(mono, sample_rate, nominal_start_s, nominal_end_s)
+
+    min_duration_s = release_s + 0.70
+    if duration_s < min_duration_s:
+        raise ValueError(
+            f"Rendered audio ended too early ({duration_s:.3f}s < {min_duration_s:.3f}s) "
+            f"to evaluate release tail after {release_s:.2f}s"
+        )
+    tail_end_s = round(duration_s - 0.05, 3)
+    tail_start_s = round(max(release_s + 0.50, tail_end_s - 0.50), 3)
+    result = window_levels_dbfs(mono, sample_rate, tail_start_s, tail_end_s)
+    result["early_eof_adapted"] = True
+    return result
+
+
 def evaluate_lifecycle(
     active: dict[str, Any],
     tail: dict[str, Any],
@@ -721,16 +1271,93 @@ def collect_packets(response: dict[str, Any], op_name: str) -> list[bytes]:
     return packets
 
 
+def resolve_javac_for_java(java_exe: str, explicit_javac: str | None) -> str | None:
+    """Resolve javac from --javac, alongside --java, or on PATH."""
+    if explicit_javac:
+        return resolve_executable(explicit_javac) or explicit_javac
+    java_path = Path(java_exe)
+    javac_name = "javac.exe" if os.name == "nt" else "javac"
+    sibling = java_path.parent / javac_name
+    if sibling.is_file():
+        return os.path.abspath(str(sibling))
+    return resolve_executable("javac")
+
+
+def build_renderer(args: argparse.Namespace) -> SynthRenderer:
+    """Instantiate the selected synthesizer renderer from CLI arguments."""
+    if args.renderer == "fluidsynth":
+        if not args.fluidsynth:
+            raise ValueError("--fluidsynth is required when --renderer=fluidsynth")
+        if not args.soundfont:
+            raise ValueError("--soundfont is required when --renderer=fluidsynth")
+        fluidsynth_exe = resolve_executable(args.fluidsynth) or args.fluidsynth
+        return FluidSynthRenderer(fluidsynth_exe, Path(args.soundfont).resolve())
+
+    if args.renderer == "timidity":
+        timidity_arg = args.timidity or "timidity"
+        timidity_exe = resolve_executable(timidity_arg) or timidity_arg
+        if not args.soundfont and not args.timidity_config:
+            raise ValueError("Either --soundfont or --timidity-config is required when --renderer=timidity")
+        sf_path = Path(args.soundfont).resolve() if args.soundfont else None
+        cfg_path = Path(args.timidity_config).resolve() if args.timidity_config else None
+        return TimidityRenderer(timidity_exe, sf_path, cfg_path)
+
+    if args.renderer == "gervill":
+        if not args.soundfont:
+            raise ValueError("--soundfont is required when --renderer=gervill")
+        java_arg = args.java or "java"
+        java_exe = resolve_executable(java_arg) or java_arg
+        javac_exe = resolve_javac_for_java(java_exe, args.javac)
+        return GervillRenderer(java_exe, javac_exe, Path(args.soundfont).resolve())
+
+    raise ValueError(f"Unsupported renderer: {args.renderer}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Run hosted external synthesizer conformance checks with FluidSynth."
+        description="Run hosted external synthesizer conformance checks."
     )
-    parser.add_argument("--fluidsynth", required=True, help="Path or name of the fluidsynth executable.")
-    parser.add_argument("--soundfont", required=True, help="Path to a General MIDI .sf2 SoundFont.")
+    parser.add_argument(
+        "--renderer",
+        choices=SUPPORTED_RENDERERS,
+        default="fluidsynth",
+        help="Offline synthesizer renderer to test (default: fluidsynth).",
+    )
+    parser.add_argument(
+        "--fluidsynth",
+        help="Path or name of the fluidsynth executable (required when --renderer=fluidsynth).",
+    )
+    parser.add_argument(
+        "--timidity",
+        default="timidity",
+        help="Path or name of the timidity executable (default: timidity).",
+    )
+    parser.add_argument(
+        "--timidity-config",
+        help="Optional TiMidity++ .cfg file (otherwise a temporary config loading --soundfont is generated).",
+    )
+    parser.add_argument(
+        "--java",
+        default="java",
+        help="Path or name of the java executable for OpenJDK Gervill (default: java).",
+    )
+    parser.add_argument(
+        "--javac",
+        help="Optional path or name of the javac executable for OpenJDK Gervill (auto-detected beside --java or on PATH).",
+    )
+    parser.add_argument(
+        "--soundfont",
+        help="Path to a General MIDI .sf2 SoundFont (required for fluidsynth/gervill, and for timidity without --timidity-config).",
+    )
     parser.add_argument("--out", required=True, help="Output directory for conformance.json, logs, MIDI, and WAVs.")
     parser.add_argument("--program", type=int, default=0, help="GM program number on channel 0 (default: 0).")
     parser.add_argument("--sample-rate", type=int, default=44100, help="Audio render sample rate in Hz (default: 44100).")
     args = parser.parse_args()
+
+    try:
+        renderer = build_renderer(args)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     repo_root = find_repo_root()
     out_dir = Path(args.out).resolve()
@@ -740,9 +1367,6 @@ def main() -> int:
     for directory in (out_dir, logs_dir, midi_dir, wav_dir):
         directory.mkdir(parents=True, exist_ok=True)
 
-    soundfont_path = Path(args.soundfont).resolve()
-    fluidsynth_exe = resolve_executable(args.fluidsynth) or args.fluidsynth
-
     cargo_env = dict(os.environ)
     cargo_env.setdefault("CARGO_PROFILE_DEV_DEBUG", "0")
     cargo_env.setdefault("CARGO_INCREMENTAL", "0")
@@ -750,345 +1374,378 @@ def main() -> int:
     checks: dict[str, Any] = {}
     profile_check: dict[str, Any] = {}
     mts_message_record: dict[str, Any] = {}
-    fluidsynth_version: str | None = None
+    synth_version: str | None = None
+    asset_info: dict[str, Any] = {}
     errors: list[str] = []
 
-    # 1. FluidSynth version check.
-    fs_ok, fluidsynth_version, fs_check = check_fluidsynth_version(fluidsynth_exe, logs_dir)
-    checks["fluidsynth_version"] = fs_check
-    if not fs_ok:
-        errors.append("FluidSynth failed to run or did not report a version.")
+    try:
+        # 1. Synthesizer version check.
+        synth_ok, synth_version, version_check = renderer.check_version(logs_dir)
+        checks[renderer.version_check_key] = version_check
+        if not synth_ok:
+            errors.append(f"{renderer.display_name} failed to run or did not report a version.")
 
-    # 2. SoundFont integrity check.
-    sf_ok, sf_info = check_soundfont(soundfont_path)
-    checks["soundfont"] = sf_info
-    if not sf_ok:
-        errors.append(f"SoundFont validation failed for {soundfont_path}.")
+        # 2. SoundFont / patch asset integrity check.
+        asset_ok, asset_info = renderer.prepare_assets(out_dir, logs_dir)
+        checks["soundfont"] = asset_info
+        if not asset_ok:
+            errors.append(f"SoundFont/config validation failed for {renderer.display_name}.")
 
-    # 3. Profile check + production MIDI 1.0 route via midi_port_bytes.
-    profile_file_info = inspect_fluidsynth_profile(repo_root)
-    chord_response: dict[str, Any] | None = None
-    single_response: dict[str, Any] | None = None
+        # 3. Profile check + production MIDI 1.0 route via midi_port_bytes.
+        profile_file_info = inspect_fluidsynth_profile(repo_root)
+        chord_response: dict[str, Any] | None = None
+        single_response: dict[str, Any] | None = None
 
-    if fs_ok and fluidsynth_version:
-        try:
-            chord_events = [
-                {"op": "setup"},
-                {"op": "note_start", "voice": 1, "frequency_hz": CHORD_FREQUENCIES_HZ[0], "strength": 0.9},
-                {"op": "note_start", "voice": 2, "frequency_hz": CHORD_FREQUENCIES_HZ[1], "strength": 0.9},
-                {"op": "note_start", "voice": 3, "frequency_hz": CHORD_FREQUENCIES_HZ[2], "strength": 0.9},
-                {"op": "note_end", "voice": 1},
-                {"op": "note_end", "voice": 2},
-                {"op": "note_end", "voice": 3},
-                {"op": "reset"},
-            ]
-            chord_response = run_midi_port_bytes(
-                repo_root, fluidsynth_version, chord_events, logs_dir / "midi_port_bytes_chord.log", cargo_env
-            )
+        if synth_ok and synth_version:
+            try:
+                port_version = renderer.midi_port_version_hint(synth_version)
+                chord_events = [
+                    {"op": "setup"},
+                    {"op": "note_start", "voice": 1, "frequency_hz": CHORD_FREQUENCIES_HZ[0], "strength": 0.9},
+                    {"op": "note_start", "voice": 2, "frequency_hz": CHORD_FREQUENCIES_HZ[1], "strength": 0.9},
+                    {"op": "note_start", "voice": 3, "frequency_hz": CHORD_FREQUENCIES_HZ[2], "strength": 0.9},
+                    {"op": "note_end", "voice": 1},
+                    {"op": "note_end", "voice": 2},
+                    {"op": "note_end", "voice": 3},
+                    {"op": "reset"},
+                ]
+                chord_response = run_midi_port_bytes(
+                    repo_root, port_version, chord_events, logs_dir / "midi_port_bytes_chord.log", cargo_env
+                )
 
-            single_events = [
-                {"op": "setup"},
-                {"op": "note_start", "voice": 1, "frequency_hz": REFERENCE_A4_HZ, "strength": 0.9},
-                {"op": "note_end", "voice": 1},
-                {"op": "reset"},
-            ]
-            single_response = run_midi_port_bytes(
-                repo_root, fluidsynth_version, single_events, logs_dir / "midi_port_bytes_single.log", cargo_env
-            )
+                single_events = [
+                    {"op": "setup"},
+                    {"op": "note_start", "voice": 1, "frequency_hz": REFERENCE_A4_HZ, "strength": 0.9},
+                    {"op": "note_end", "voice": 1},
+                    {"op": "reset"},
+                ]
+                single_response = run_midi_port_bytes(
+                    repo_root, port_version, single_events, logs_dir / "midi_port_bytes_single.log", cargo_env
+                )
 
-            chord_route_ok = (
-                chord_response.get("profile") == "fluidsynth-2"
-                and chord_response.get("mode") == "LegacyMidi1Basic"
-                and all(ev.get("refused") is None for ev in chord_response.get("events", []))
-            )
-            single_route_ok = (
-                single_response.get("profile") == "fluidsynth-2"
-                and single_response.get("mode") == "LegacyMidi1Basic"
-                and all(ev.get("refused") is None for ev in single_response.get("events", []))
-            )
-            profile_check = {
-                **profile_file_info,
-                "selected_profile": chord_response.get("profile"),
-                "selected_mode": chord_response.get("mode"),
-                "chord_route_ok": chord_route_ok,
-                "single_route_ok": single_route_ok,
-                "passed": bool(profile_file_info["passed"] and chord_route_ok and single_route_ok),
-            }
-        except Exception as exc:
-            errors.append(f"midi_port_bytes route check failed: {exc}")
+                chord_route_ok = (
+                    chord_response.get("profile") == "fluidsynth-2"
+                    and chord_response.get("mode") == "LegacyMidi1Basic"
+                    and all(ev.get("refused") is None for ev in chord_response.get("events", []))
+                )
+                single_route_ok = (
+                    single_response.get("profile") == "fluidsynth-2"
+                    and single_response.get("mode") == "LegacyMidi1Basic"
+                    and all(ev.get("refused") is None for ev in single_response.get("events", []))
+                )
+                profile_check = {
+                    **profile_file_info,
+                    "selected_profile": chord_response.get("profile"),
+                    "selected_mode": chord_response.get("mode"),
+                    "chord_route_ok": chord_route_ok,
+                    "single_route_ok": single_route_ok,
+                    "passed": bool(profile_file_info["passed"] and chord_route_ok and single_route_ok),
+                }
+            except Exception as exc:
+                errors.append(f"midi_port_bytes route check failed: {exc}")
+                profile_check = {
+                    **profile_file_info,
+                    "passed": False,
+                    "error": str(exc),
+                }
+        else:
             profile_check = {
                 **profile_file_info,
                 "passed": False,
-                "error": str(exc),
+                "error": f"Skipped due to {renderer.display_name} check failure.",
             }
-    else:
-        profile_check = {**profile_file_info, "passed": False, "error": "Skipped due to FluidSynth check failure."}
 
-    checks["profile_and_midi1_route"] = profile_check
+        checks["profile_and_midi1_route"] = profile_check
 
-    # 4. Production MTS Single Note Tuning Change encoding (+50 cents on key 69).
-    target_tuned_hz = REFERENCE_A4_HZ * (2.0 ** (MTS_TARGET_SHIFT_CENTS / 1200.0))
-    mts_bytes: bytes | None = None
-    try:
-        mts_bytes = encode_mts_single_note_production(
-            repo_root=repo_root,
-            device_id=0x7F,
-            tuning_program=0,
-            key=69,
-            target_hz=target_tuned_hz,
-            logs_dir=logs_dir,
-            cargo_env=cargo_env,
-        )
-        mts_message_record = {
-            "device_id": 0x7F,
-            "tuning_program": 0,
-            "key": 69,
-            "requested_shift_cents": MTS_TARGET_SHIFT_CENTS,
-            "target_hz": round(target_tuned_hz, 6),
-            "bytes": list(mts_bytes),
-            "hex": " ".join(f"{b:02X}" for b in mts_bytes),
-            "passed": True,
-        }
-    except Exception as exc:
-        errors.append(f"MTS encoder helper failed: {exc}")
-        mts_message_record = {"passed": False, "error": str(exc)}
-
-    checks["mts_encoder"] = mts_message_record
-
-    program_change = bytes([0xC0, args.program & 0x7F])
-
-    # 5. Chord lifecycle render & check.
-    if fs_ok and sf_ok and chord_response is not None:
+        # 4. Production MTS Single Note Tuning Change encoding (+50 cents on key 69).
+        target_tuned_hz = REFERENCE_A4_HZ * (2.0 ** (MTS_TARGET_SHIFT_CENTS / 1200.0))
+        mts_bytes: bytes | None = None
         try:
-            chord_setup = collect_packets(chord_response, "setup")
-            chord_on = collect_packets(chord_response, "note_start")
-            chord_off = collect_packets(chord_response, "note_end")
-            chord_reset = collect_packets(chord_response, "reset")
-
-            if len(chord_on) != 3 or len(chord_off) != 3:
-                raise RuntimeError(f"Expected 3 note_start and 3 note_end packets, got {len(chord_on)}/{len(chord_off)}")
-
-            smf_events: list[tuple[int, bytes]] = [(0, program_change)]
-            smf_events.extend((0, pkt) for pkt in chord_setup)
-            smf_events.extend((seconds_to_ticks(0.10), pkt) for pkt in chord_on)
-            smf_events.extend((seconds_to_ticks(1.30), pkt) for pkt in chord_off)
-            smf_events.extend((seconds_to_ticks(1.35), pkt) for pkt in chord_reset)
-
-            chord_mid = midi_dir / "chord.mid"
-            chord_wav = wav_dir / "chord.wav"
-            chord_mid.write_bytes(build_smf_format0(smf_events, end_tick=seconds_to_ticks(4.50)))
-            render_with_fluidsynth(
-                fluidsynth_exe, soundfont_path, chord_mid, chord_wav, args.sample_rate, logs_dir / "render_chord.log"
+            mts_bytes = encode_mts_single_note_production(
+                repo_root=repo_root,
+                device_id=0x7F,
+                tuning_program=0,
+                key=69,
+                target_hz=target_tuned_hz,
+                logs_dir=logs_dir,
+                cargo_env=cargo_env,
             )
-
-            sr, mono = load_wav_mono(chord_wav)
-            active = window_levels_dbfs(mono, sr, 0.20, 1.25)
-            tail = window_levels_dbfs(mono, sr, 3.50, 4.40)
-            passed, attenuation_db = evaluate_lifecycle(active, tail)
-            checks["chord_lifecycle"] = {
-                "passed": passed,
-                "frequencies_hz": list(CHORD_FREQUENCIES_HZ),
-                "note_on_packets": [list(p) for p in chord_on],
-                "note_off_packets": [list(p) for p in chord_off],
-                "duration_s": round(len(mono) / sr, 3),
-                "active": active,
-                "release_tail": tail,
-                "attenuation_db": attenuation_db,
-                "tolerances": {
-                    "min_active_rms_dbfs": MIN_ACTIVE_RMS_DBFS,
-                    "silence_threshold_dbfs": SILENCE_THRESHOLD_DBFS,
-                    "min_tail_attenuation_db": MIN_TAIL_ATTENUATION_DB,
-                },
-                "artifacts": {
-                    "midi": "midi/chord.mid",
-                    "wav": "wav/chord.wav",
-                    "log": "logs/render_chord.log",
-                },
+            mts_message_record = {
+                "device_id": 0x7F,
+                "tuning_program": 0,
+                "key": 69,
+                "requested_shift_cents": MTS_TARGET_SHIFT_CENTS,
+                "target_hz": round(target_tuned_hz, 6),
+                "bytes": list(mts_bytes),
+                "hex": " ".join(f"{b:02X}" for b in mts_bytes),
+                "passed": True,
             }
         except Exception as exc:
-            errors.append(f"Chord lifecycle check failed: {exc}")
-            checks["chord_lifecycle"] = {"passed": False, "error": str(exc)}
-    else:
-        checks["chord_lifecycle"] = {"passed": False, "error": "Skipped due to prerequisite failure."}
+            errors.append(f"MTS encoder helper failed: {exc}")
+            mts_message_record = {"passed": False, "error": str(exc)}
 
-    # 6. Single-note untuned render & release tail check.
-    untuned_mono: list[float] | None = None
-    untuned_sr = args.sample_rate
-    single_setup: list[bytes] = []
-    single_on: list[bytes] = []
-    single_off: list[bytes] = []
-    single_reset: list[bytes] = []
+        checks["mts_encoder"] = mts_message_record
 
-    if fs_ok and sf_ok and single_response is not None:
-        try:
-            single_setup = collect_packets(single_response, "setup")
-            single_on = collect_packets(single_response, "note_start")
-            single_off = collect_packets(single_response, "note_end")
-            single_reset = collect_packets(single_response, "reset")
+        program_change = bytes([0xC0, args.program & 0x7F])
 
-            if len(single_on) != 1 or len(single_off) != 1:
-                raise RuntimeError(
-                    f"Expected 1 note_start and 1 note_end packet, got {len(single_on)}/{len(single_off)}"
+        # 5. Chord lifecycle render & check.
+        if synth_ok and asset_ok and chord_response is not None:
+            try:
+                chord_setup = collect_packets(chord_response, "setup")
+                chord_on = collect_packets(chord_response, "note_start")
+                chord_off = collect_packets(chord_response, "note_end")
+                chord_reset = collect_packets(chord_response, "reset")
+
+                if len(chord_on) != 3 or len(chord_off) != 3:
+                    raise RuntimeError(
+                        f"Expected 3 note_start and 3 note_end packets, got {len(chord_on)}/{len(chord_off)}"
+                    )
+
+                smf_events: list[tuple[int, bytes]] = [(0, program_change)]
+                smf_events.extend((0, pkt) for pkt in chord_setup)
+                smf_events.extend((seconds_to_ticks(0.10), pkt) for pkt in chord_on)
+                smf_events.extend((seconds_to_ticks(1.30), pkt) for pkt in chord_off)
+                smf_events.extend((seconds_to_ticks(1.35), pkt) for pkt in chord_reset)
+
+                chord_mid = midi_dir / "chord.mid"
+                chord_wav = wav_dir / "chord.wav"
+                chord_mid.write_bytes(build_smf_format0(smf_events, end_tick=seconds_to_ticks(4.50)))
+                renderer.render(chord_mid, chord_wav, args.sample_rate, logs_dir / "render_chord.log")
+
+                sr, mono = load_wav_mono(chord_wav)
+                active = window_levels_dbfs(mono, sr, 0.20, 1.25)
+                tail = measure_release_tail(
+                    mono,
+                    sr,
+                    release_s=1.30,
+                    nominal_start_s=3.50,
+                    nominal_end_s=4.40,
+                    allows_early_eof=renderer.allows_early_eof_after_silence,
+                )
+                passed, attenuation_db = evaluate_lifecycle(active, tail)
+                checks["chord_lifecycle"] = {
+                    "passed": passed,
+                    "frequencies_hz": list(CHORD_FREQUENCIES_HZ),
+                    "note_on_packets": [list(p) for p in chord_on],
+                    "note_off_packets": [list(p) for p in chord_off],
+                    "duration_s": round(len(mono) / sr, 3),
+                    "active": active,
+                    "release_tail": tail,
+                    "attenuation_db": attenuation_db,
+                    "tolerances": {
+                        "min_active_rms_dbfs": MIN_ACTIVE_RMS_DBFS,
+                        "silence_threshold_dbfs": SILENCE_THRESHOLD_DBFS,
+                        "min_tail_attenuation_db": MIN_TAIL_ATTENUATION_DB,
+                    },
+                    "artifacts": {
+                        "midi": "midi/chord.mid",
+                        "wav": "wav/chord.wav",
+                        "log": "logs/render_chord.log",
+                    },
+                }
+            except Exception as exc:
+                errors.append(f"Chord lifecycle check failed: {exc}")
+                checks["chord_lifecycle"] = {"passed": False, "error": str(exc)}
+        else:
+            checks["chord_lifecycle"] = {"passed": False, "error": "Skipped due to prerequisite failure."}
+
+        # 6. Single-note untuned render & release tail check.
+        untuned_mono: list[float] | None = None
+        untuned_sr = args.sample_rate
+        single_setup: list[bytes] = []
+        single_on: list[bytes] = []
+        single_off: list[bytes] = []
+        single_reset: list[bytes] = []
+
+        if synth_ok and asset_ok and single_response is not None:
+            try:
+                single_setup = collect_packets(single_response, "setup")
+                single_on = collect_packets(single_response, "note_start")
+                single_off = collect_packets(single_response, "note_end")
+                single_reset = collect_packets(single_response, "reset")
+
+                if len(single_on) != 1 or len(single_off) != 1:
+                    raise RuntimeError(
+                        f"Expected 1 note_start and 1 note_end packet, got {len(single_on)}/{len(single_off)}"
+                    )
+
+                smf_events = [(0, program_change)]
+                smf_events.extend((0, pkt) for pkt in single_setup)
+                smf_events.extend((seconds_to_ticks(0.10), pkt) for pkt in single_on)
+                smf_events.extend((seconds_to_ticks(1.60), pkt) for pkt in single_off)
+                smf_events.extend((seconds_to_ticks(1.65), pkt) for pkt in single_reset)
+
+                untuned_mid = midi_dir / "single_untuned_a4.mid"
+                untuned_wav = wav_dir / "single_untuned_a4.wav"
+                untuned_mid.write_bytes(build_smf_format0(smf_events, end_tick=seconds_to_ticks(4.80)))
+                renderer.render(
+                    untuned_mid,
+                    untuned_wav,
+                    args.sample_rate,
+                    logs_dir / "render_single_untuned.log",
                 )
 
-            smf_events = [(0, program_change)]
-            smf_events.extend((0, pkt) for pkt in single_setup)
-            smf_events.extend((seconds_to_ticks(0.10), pkt) for pkt in single_on)
-            smf_events.extend((seconds_to_ticks(1.60), pkt) for pkt in single_off)
-            smf_events.extend((seconds_to_ticks(1.65), pkt) for pkt in single_reset)
+                untuned_sr, untuned_mono = load_wav_mono(untuned_wav)
+                active = window_levels_dbfs(untuned_mono, untuned_sr, 0.20, 1.50)
+                tail = measure_release_tail(
+                    untuned_mono,
+                    untuned_sr,
+                    release_s=1.60,
+                    nominal_start_s=3.80,
+                    nominal_end_s=4.70,
+                    allows_early_eof=renderer.allows_early_eof_after_silence,
+                )
+                passed, attenuation_db = evaluate_lifecycle(active, tail)
+                checks["single_note_release"] = {
+                    "passed": passed,
+                    "frequency_hz": REFERENCE_A4_HZ,
+                    "note_on_packets": [list(p) for p in single_on],
+                    "note_off_packets": [list(p) for p in single_off],
+                    "duration_s": round(len(untuned_mono) / untuned_sr, 3),
+                    "active": active,
+                    "release_tail": tail,
+                    "attenuation_db": attenuation_db,
+                    "tolerances": {
+                        "min_active_rms_dbfs": MIN_ACTIVE_RMS_DBFS,
+                        "silence_threshold_dbfs": SILENCE_THRESHOLD_DBFS,
+                        "min_tail_attenuation_db": MIN_TAIL_ATTENUATION_DB,
+                    },
+                    "artifacts": {
+                        "midi": "midi/single_untuned_a4.mid",
+                        "wav": "wav/single_untuned_a4.wav",
+                        "log": "logs/render_single_untuned.log",
+                    },
+                }
+            except Exception as exc:
+                errors.append(f"Single-note release check failed: {exc}")
+                checks["single_note_release"] = {"passed": False, "error": str(exc)}
+        else:
+            checks["single_note_release"] = {"passed": False, "error": "Skipped due to prerequisite failure."}
 
-            untuned_mid = midi_dir / "single_untuned_a4.mid"
-            untuned_wav = wav_dir / "single_untuned_a4.wav"
-            untuned_mid.write_bytes(build_smf_format0(smf_events, end_tick=seconds_to_ticks(4.80)))
-            render_with_fluidsynth(
-                fluidsynth_exe,
-                soundfont_path,
-                untuned_mid,
-                untuned_wav,
-                args.sample_rate,
-                logs_dir / "render_single_untuned.log",
-            )
+        # 7. MTS Single Note Tuning (+50 cents on key 69) render & pitch check.
+        if synth_ok and asset_ok and untuned_mono is not None and mts_bytes is not None and single_on and single_off:
+            try:
+                smf_events = [(0, program_change)]
+                smf_events.extend((0, pkt) for pkt in single_setup)
+                # Activate tuning bank 0 / program 0 on channel 0 via standard MTS RPNs.
+                for idx, rpn_msg in enumerate(rpn_select_tuning_bank_program(channel=0, bank=0, program=0)):
+                    smf_events.append((20 + idx * 2, rpn_msg))
+                # Send production-encoded MTS Single Note Tuning Change before Note On.
+                smf_events.append((seconds_to_ticks(0.05), mts_bytes))
+                smf_events.extend((seconds_to_ticks(0.10), pkt) for pkt in single_on)
+                smf_events.extend((seconds_to_ticks(1.60), pkt) for pkt in single_off)
+                smf_events.extend((seconds_to_ticks(1.65), pkt) for pkt in single_reset)
 
-            untuned_sr, untuned_mono = load_wav_mono(untuned_wav)
-            active = window_levels_dbfs(untuned_mono, untuned_sr, 0.20, 1.50)
-            tail = window_levels_dbfs(untuned_mono, untuned_sr, 3.80, 4.70)
-            passed, attenuation_db = evaluate_lifecycle(active, tail)
-            checks["single_note_release"] = {
-                "passed": passed,
-                "frequency_hz": REFERENCE_A4_HZ,
-                "note_on_packets": [list(p) for p in single_on],
-                "note_off_packets": [list(p) for p in single_off],
-                "duration_s": round(len(untuned_mono) / untuned_sr, 3),
-                "active": active,
-                "release_tail": tail,
-                "attenuation_db": attenuation_db,
-                "tolerances": {
-                    "min_active_rms_dbfs": MIN_ACTIVE_RMS_DBFS,
-                    "silence_threshold_dbfs": SILENCE_THRESHOLD_DBFS,
-                    "min_tail_attenuation_db": MIN_TAIL_ATTENUATION_DB,
-                },
-                "artifacts": {
-                    "midi": "midi/single_untuned_a4.mid",
-                    "wav": "wav/single_untuned_a4.wav",
-                    "log": "logs/render_single_untuned.log",
-                },
-            }
-        except Exception as exc:
-            errors.append(f"Single-note release check failed: {exc}")
-            checks["single_note_release"] = {"passed": False, "error": str(exc)}
-    else:
-        checks["single_note_release"] = {"passed": False, "error": "Skipped due to prerequisite failure."}
+                tuned_mid = midi_dir / "single_mts_plus50c.mid"
+                tuned_wav = wav_dir / "single_mts_plus50c.wav"
+                tuned_mid.write_bytes(build_smf_format0(smf_events, end_tick=seconds_to_ticks(4.80)))
+                renderer.render(
+                    tuned_mid,
+                    tuned_wav,
+                    args.sample_rate,
+                    logs_dir / "render_single_mts.log",
+                )
 
-    # 7. MTS Single Note Tuning (+50 cents on key 69) render & pitch check.
-    if fs_ok and sf_ok and untuned_mono is not None and mts_bytes is not None and single_on and single_off:
-        try:
-            smf_events = [(0, program_change)]
-            smf_events.extend((0, pkt) for pkt in single_setup)
-            # Activate tuning bank 0 / program 0 on channel 0 via standard MTS RPNs.
-            for idx, rpn_msg in enumerate(rpn_select_tuning_bank_program(channel=0, bank=0, program=0)):
-                smf_events.append((20 + idx * 2, rpn_msg))
-            # Send production-encoded MTS Single Note Tuning Change before Note On.
-            smf_events.append((seconds_to_ticks(0.05), mts_bytes))
-            smf_events.extend((seconds_to_ticks(0.10), pkt) for pkt in single_on)
-            smf_events.extend((seconds_to_ticks(1.60), pkt) for pkt in single_off)
-            smf_events.extend((seconds_to_ticks(1.65), pkt) for pkt in single_reset)
+                tuned_sr, tuned_mono = load_wav_mono(tuned_wav)
+                tuned_active = window_levels_dbfs(tuned_mono, tuned_sr, 0.20, 1.50)
+                tuned_tail = measure_release_tail(
+                    tuned_mono,
+                    tuned_sr,
+                    release_s=1.60,
+                    nominal_start_s=3.80,
+                    nominal_end_s=4.70,
+                    allows_early_eof=renderer.allows_early_eof_after_silence,
+                )
+                tuned_lifecycle_ok, tuned_attenuation_db = evaluate_lifecycle(tuned_active, tuned_tail)
 
-            tuned_mid = midi_dir / "single_mts_plus50c.mid"
-            tuned_wav = wav_dir / "single_mts_plus50c.wav"
-            tuned_mid.write_bytes(build_smf_format0(smf_events, end_tick=seconds_to_ticks(4.80)))
-            render_with_fluidsynth(
-                fluidsynth_exe,
-                soundfont_path,
-                tuned_mid,
-                tuned_wav,
-                args.sample_rate,
-                logs_dir / "render_single_mts.log",
-            )
+                untuned_f0 = estimate_f0_autocorr(untuned_mono, untuned_sr, start_s=0.25, end_s=1.45)
+                tuned_f0 = estimate_f0_autocorr(tuned_mono, tuned_sr, start_s=0.25, end_s=1.45)
 
-            tuned_sr, tuned_mono = load_wav_mono(tuned_wav)
-            tuned_active = window_levels_dbfs(tuned_mono, tuned_sr, 0.20, 1.50)
-            tuned_tail = window_levels_dbfs(tuned_mono, tuned_sr, 3.80, 4.70)
-            tuned_lifecycle_ok, tuned_attenuation_db = evaluate_lifecycle(tuned_active, tuned_tail)
+                untuned_hz = untuned_f0["frequency_hz"]
+                tuned_hz = tuned_f0["frequency_hz"]
+                untuned_error_cents = 1200.0 * math.log2(untuned_hz / REFERENCE_A4_HZ)
+                measured_shift_cents = 1200.0 * math.log2(tuned_hz / untuned_hz)
+                shift_error_cents = measured_shift_cents - MTS_TARGET_SHIFT_CENTS
 
-            untuned_f0 = estimate_f0_autocorr(untuned_mono, untuned_sr, start_s=0.25, end_s=1.45)
-            tuned_f0 = estimate_f0_autocorr(tuned_mono, tuned_sr, start_s=0.25, end_s=1.45)
+                untuned_ok = abs(untuned_error_cents) <= UNTUNED_A4_TOLERANCE_CENTS
+                shift_ok = abs(shift_error_cents) <= MTS_SHIFT_TOLERANCE_CENTS
+                passed = bool(tuned_lifecycle_ok and untuned_ok and shift_ok)
 
-            untuned_hz = untuned_f0["frequency_hz"]
-            tuned_hz = tuned_f0["frequency_hz"]
-            untuned_error_cents = 1200.0 * math.log2(untuned_hz / REFERENCE_A4_HZ)
-            measured_shift_cents = 1200.0 * math.log2(tuned_hz / untuned_hz)
-            shift_error_cents = measured_shift_cents - MTS_TARGET_SHIFT_CENTS
-
-            untuned_ok = abs(untuned_error_cents) <= UNTUNED_A4_TOLERANCE_CENTS
-            shift_ok = abs(shift_error_cents) <= MTS_SHIFT_TOLERANCE_CENTS
-            passed = bool(tuned_lifecycle_ok and untuned_ok and shift_ok)
-
-            checks["mts_tuning"] = {
-                "passed": passed,
-                "requested_shift_cents": MTS_TARGET_SHIFT_CENTS,
-                "reference_a4_hz": REFERENCE_A4_HZ,
-                "target_tuned_hz": round(target_tuned_hz, 4),
-                "untuned_estimation": untuned_f0,
-                "tuned_estimation": tuned_f0,
-                "untuned_error_cents": round(untuned_error_cents, 3),
-                "measured_shift_cents": round(measured_shift_cents, 3),
-                "shift_error_cents": round(shift_error_cents, 3),
-                "untuned_within_tolerance": untuned_ok,
-                "shift_within_tolerance": shift_ok,
-                "tuned_lifecycle_passed": tuned_lifecycle_ok,
-                "tuned_active": tuned_active,
-                "tuned_release_tail": tuned_tail,
-                "tuned_attenuation_db": tuned_attenuation_db,
-                "tolerances": {
-                    "untuned_a4_cents": UNTUNED_A4_TOLERANCE_CENTS,
-                    "shift_cents": MTS_SHIFT_TOLERANCE_CENTS,
-                },
-                "artifacts": {
-                    "midi": "midi/single_mts_plus50c.mid",
-                    "wav": "wav/single_mts_plus50c.wav",
-                    "log": "logs/render_single_mts.log",
-                },
-            }
-        except Exception as exc:
-            errors.append(f"MTS tuning check failed: {exc}")
-            checks["mts_tuning"] = {"passed": False, "error": str(exc)}
-    else:
-        checks["mts_tuning"] = {"passed": False, "error": "Skipped due to prerequisite failure."}
+                checks["mts_tuning"] = {
+                    "passed": passed,
+                    "requested_shift_cents": MTS_TARGET_SHIFT_CENTS,
+                    "reference_a4_hz": REFERENCE_A4_HZ,
+                    "target_tuned_hz": round(target_tuned_hz, 4),
+                    "untuned_estimation": untuned_f0,
+                    "tuned_estimation": tuned_f0,
+                    "untuned_error_cents": round(untuned_error_cents, 3),
+                    "measured_shift_cents": round(measured_shift_cents, 3),
+                    "shift_error_cents": round(shift_error_cents, 3),
+                    "untuned_within_tolerance": untuned_ok,
+                    "shift_within_tolerance": shift_ok,
+                    "tuned_lifecycle_passed": tuned_lifecycle_ok,
+                    "tuned_active": tuned_active,
+                    "tuned_release_tail": tuned_tail,
+                    "tuned_attenuation_db": tuned_attenuation_db,
+                    "tolerances": {
+                        "untuned_a4_cents": UNTUNED_A4_TOLERANCE_CENTS,
+                        "shift_cents": MTS_SHIFT_TOLERANCE_CENTS,
+                    },
+                    "artifacts": {
+                        "midi": "midi/single_mts_plus50c.mid",
+                        "wav": "wav/single_mts_plus50c.wav",
+                        "log": "logs/render_single_mts.log",
+                    },
+                }
+            except Exception as exc:
+                errors.append(f"MTS tuning check failed: {exc}")
+                checks["mts_tuning"] = {"passed": False, "error": str(exc)}
+        else:
+            checks["mts_tuning"] = {"passed": False, "error": "Skipped due to prerequisite failure."}
+    finally:
+        renderer.cleanup()
 
     overall_pass = all(bool(item.get("passed")) for item in checks.values()) and not errors
 
-    report = {
-        "schema_version": "1.0.0",
+    report: dict[str, Any] = {
+        "schema_version": "1.1.0",
         "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "runner_os": os.environ.get("RUNNER_OS") or platform.system(),
         "platform": platform.platform(),
         "python_version": platform.python_version(),
-        "fluidsynth_version": fluidsynth_version,
+        "synthesizer": renderer.renderer_id,
+        "synthesizer_display_name": renderer.display_name,
+        "synthesizer_version": synth_version,
         "gm_program": args.program,
         "sample_rate_hz": args.sample_rate,
-        "soundfont": sf_info,
+        "soundfont": asset_info,
         "profile_check": profile_check,
         "mts_message": mts_message_record,
         "checks": checks,
         "errors": errors,
         "overall_pass": overall_pass,
     }
+    if renderer.renderer_id == "fluidsynth":
+        report["fluidsynth_version"] = synth_version
 
     report_path = out_dir / "conformance.json"
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
     # Print concise human-readable summary.
-    print(f"Hosted synthesizer conformance: {'PASS' if overall_pass else 'FAIL'}")
+    print(f"Hosted synthesizer conformance ({renderer.display_name}): {'PASS' if overall_pass else 'FAIL'}")
     print(f"  Runner OS / Platform: {report['runner_os']} / {report['platform']}")
-    print(f"  FluidSynth version:   {fluidsynth_version or 'unknown'}")
-    print(f"  SoundFont SHA-256:    {sf_info.get('sha256', 'n/a')}")
+    print(f"  Synthesizer:          {renderer.display_name} {synth_version or 'unknown'}")
+    print(f"  SoundFont SHA-256:    {asset_info.get('sha256', 'n/a')}")
     for name, result in checks.items():
         status = "PASS" if result.get("passed") else "FAIL"
         detail = ""
-        if name == "fluidsynth_version":
+        if name == renderer.version_check_key:
             detail = f"version={result.get('version')}"
         elif name == "soundfont":
-            detail = f"size={result.get('size_bytes')} bytes, riff_sfbk={result.get('riff_sfbk_header_valid')}"
+            if "riff_sfbk_header_valid" in result:
+                detail = f"size={result.get('size_bytes')} bytes, riff_sfbk={result.get('riff_sfbk_header_valid')}"
+            else:
+                detail = f"path={result.get('path')}, size={result.get('size_bytes')} bytes"
         elif name == "profile_and_midi1_route":
             detail = (
                 f"profile={result.get('selected_profile')}, mode={result.get('selected_mode')}, "

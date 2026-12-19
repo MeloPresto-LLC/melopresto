@@ -341,3 +341,412 @@ jobs:
           name: synth-conformance-windows-2025
           path: ${{ runner.temp }}/synth-conformance
           if-no-files-found: warn
+
+  timidity-linux:
+    name: TiMidity++ conformance (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+
+      - name: Ensure stable Rust toolchain
+        run: |
+          set -euo pipefail
+          if ! command -v cargo >/dev/null 2>&1; then
+            if command -v rustup >/dev/null 2>&1; then
+              rustup toolchain install stable --profile minimal
+              rustup default stable
+            else
+              curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+              echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+              export PATH="$HOME/.cargo/bin:$PATH"
+            fi
+          fi
+          rustc --version
+          cargo --version
+
+      - name: Install TiMidity++ and General MIDI SoundFont
+        id: synth
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y timidity fluid-soundfont-gm
+
+          tim_bin="$(command -v timidity)"
+          "$tim_bin" --version
+
+          sf2="/usr/share/sounds/sf2/FluidR3_GM.sf2"
+          if [ ! -f "$sf2" ]; then
+            sf2="$(find /usr/share/sounds -type f -name '*.sf2' | head -n 1 || true)"
+          fi
+          if [ -z "$sf2" ] || [ ! -f "$sf2" ]; then
+            echo "Error: no SoundFont (.sf2) found under /usr/share/sounds" >&2
+            exit 1
+          fi
+          ls -lh "$sf2"
+          echo "timidity=$tim_bin" >> "$GITHUB_OUTPUT"
+          echo "soundfont=$sf2" >> "$GITHUB_OUTPUT"
+
+      - name: Run hosted synthesizer conformance harness
+        run: |
+          set -euo pipefail
+          out_dir="$RUNNER_TEMP/synth-conformance-timidity"
+          mkdir -p "$out_dir"
+          python sdk/conformance/realtime-export/hosted-synth/run_hosted_synth_conformance.py \
+            --renderer timidity \
+            --timidity "${{ steps.synth.outputs.timidity }}" \
+            --soundfont "${{ steps.synth.outputs.soundfont }}" \
+            --out "$out_dir"
+
+      - name: Upload conformance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: synth-conformance-timidity-ubuntu-24.04
+          path: ${{ runner.temp }}/synth-conformance-timidity
+          if-no-files-found: warn
+
+  timidity-windows:
+    name: TiMidity++ conformance (windows-2025)
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+
+      - name: Ensure stable Rust toolchain
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            $cargoBin = Join-Path $env:USERPROFILE ".cargo\bin"
+            if (Test-Path (Join-Path $cargoBin "cargo.exe")) {
+              $env:PATH = "$cargoBin;$env:PATH"
+              Add-Content -Path $env:GITHUB_PATH -Value $cargoBin
+            } elseif (Get-Command rustup -ErrorAction SilentlyContinue) {
+              & rustup toolchain install stable --profile minimal
+              if ($LASTEXITCODE -ne 0) { throw "rustup toolchain install failed ($LASTEXITCODE)" }
+              & rustup default stable
+              if ($LASTEXITCODE -ne 0) { throw "rustup default failed ($LASTEXITCODE)" }
+            } else {
+              $rustupInit = Join-Path $env:RUNNER_TEMP "rustup-init.exe"
+              & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $rustupInit "https://win.rustup.rs/x86_64"
+              if ($LASTEXITCODE -ne 0) { throw "Failed to download rustup-init.exe ($LASTEXITCODE)" }
+              & $rustupInit -y --profile minimal --default-toolchain stable
+              if ($LASTEXITCODE -ne 0) { throw "rustup-init failed ($LASTEXITCODE)" }
+              $env:PATH = "$cargoBin;$env:PATH"
+              Add-Content -Path $env:GITHUB_PATH -Value $cargoBin
+            }
+          }
+          & rustc --version
+          if ($LASTEXITCODE -ne 0) { throw "rustc --version failed ($LASTEXITCODE)" }
+          & cargo --version
+          if ($LASTEXITCODE -ne 0) { throw "cargo --version failed ($LASTEXITCODE)" }
+
+      - name: Install TiMidity++ and General MIDI SoundFont
+        id: synth
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+
+          # 1. Download and SHA-256 verify pinned official TiMidity++ 2.15.0 Win32 release.
+          $timZipName = "TiMidity++-2.15.0-w32.zip"
+          $timExpectedSha256 = "6c1e373dd123509e7b753baf91d67cc3131ee12cd6847b27c1b9fe073a8a0d00"
+          $timSources = @(
+            "https://downloads.sourceforge.net/project/timidity/TiMidity%2B%2B/TiMidity%2B%2B-2.15.0/TiMidity%2B%2B-2.15.0-w32.zip",
+            "https://sourceforge.net/projects/timidity/files/TiMidity%2B%2B/TiMidity%2B%2B-2.15.0/TiMidity%2B%2B-2.15.0-w32.zip/download",
+            "https://master.dl.sourceforge.net/project/timidity/TiMidity%2B%2B/TiMidity%2B%2B-2.15.0/TiMidity%2B%2B-2.15.0-w32.zip?viasf=1",
+            "https://downloads.sourceforge.net/project/timidity/TiMidity%2B%2B/TiMidity%2B%2B-2.15.0/TiMidity%2B%2B-2.15.0-w32.zip?use_mirror=gigenet"
+          )
+
+          $timWork = Join-Path $env:RUNNER_TEMP "timidity-dist"
+          $timZip = Join-Path $env:RUNNER_TEMP $timZipName
+          New-Item -ItemType Directory -Force -Path $timWork | Out-Null
+
+          $downloaded = $false
+          foreach ($url in $timSources) {
+            if (Test-Path $timZip) { Remove-Item -Force $timZip }
+            Write-Host "Downloading $timZipName from $url..."
+            & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $timZip $url
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path $timZip)) {
+              Write-Host "Download failed from $url (exit $LASTEXITCODE); trying next mirror..."
+              continue
+            }
+            $magic = New-Object byte[] 2
+            $fs = [System.IO.File]::OpenRead($timZip)
+            try { $read = $fs.Read($magic, 0, 2) } finally { $fs.Dispose() }
+            if ($read -ne 2 -or $magic[0] -ne 0x50 -or $magic[1] -ne 0x4B) {
+              Write-Host "Mirror $url did not return a ZIP archive; trying next mirror..."
+              continue
+            }
+            $actualSha256 = (Get-FileHash -Path $timZip -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actualSha256 -ne $timExpectedSha256) {
+              throw "TiMidity++ zip SHA-256 mismatch from $($url): expected $timExpectedSha256, got $actualSha256"
+            }
+            Write-Host "Verified $timZipName SHA-256: $actualSha256"
+            $downloaded = $true
+            break
+          }
+          if (-not $downloaded) {
+            throw "Failed to download $timZipName from all configured SourceForge mirrors"
+          }
+
+          Expand-Archive -Path $timZip -DestinationPath $timWork -Force
+          $timExeItem = Get-ChildItem -Path $timWork -Recurse -Filter "timidity.exe" | Select-Object -First 1
+          if (-not $timExeItem) {
+            throw "timidity.exe not found after extracting $timZip"
+          }
+          $timExe = $timExeItem.FullName
+          & $timExe --version
+          if ($LASTEXITCODE -ne 0) { throw "timidity.exe --version failed ($LASTEXITCODE)" }
+
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "timidity=$timExe"
+
+          # 2. Download and verify pinned FluidR3_GM.sf2.
+          & sdk/conformance/realtime-export/hosted-synth/fetch_fluid_soundfont.ps1 `
+            -WorkDir (Join-Path $env:RUNNER_TEMP "soundfont-dist") `
+            -GitHubOutput
+
+      - name: Run hosted synthesizer conformance harness
+        env:
+          TIMIDITY_BIN: ${{ steps.synth.outputs.timidity }}
+          SOUNDFONT_PATH: ${{ steps.synth.outputs.soundfont }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $outDir = Join-Path $env:RUNNER_TEMP "synth-conformance-timidity"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          & python sdk/conformance/realtime-export/hosted-synth/run_hosted_synth_conformance.py `
+            --renderer timidity `
+            --timidity "$env:TIMIDITY_BIN" `
+            --soundfont "$env:SOUNDFONT_PATH" `
+            --out "$outDir"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload conformance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: synth-conformance-timidity-windows-2025
+          path: ${{ runner.temp }}/synth-conformance-timidity
+          if-no-files-found: warn
+
+  gervill-linux:
+    name: OpenJDK Gervill conformance (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+
+      - name: Ensure stable Rust toolchain
+        run: |
+          set -euo pipefail
+          if ! command -v cargo >/dev/null 2>&1; then
+            if command -v rustup >/dev/null 2>&1; then
+              rustup toolchain install stable --profile minimal
+              rustup default stable
+            else
+              curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+              echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+              export PATH="$HOME/.cargo/bin:$PATH"
+            fi
+          fi
+          rustc --version
+          cargo --version
+
+      - name: Ensure OpenJDK and General MIDI SoundFont
+        id: synth
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y fluid-soundfont-gm
+
+          java_bin=""
+          javac_bin=""
+          for home in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_17_X64:-}" "${JAVA_HOME:-}"; do
+            if [ -n "$home" ] && [ -x "$home/bin/java" ] && [ -x "$home/bin/javac" ]; then
+              java_bin="$home/bin/java"
+              javac_bin="$home/bin/javac"
+              break
+            fi
+          done
+          if [ -z "$java_bin" ] && command -v java >/dev/null 2>&1 && command -v javac >/dev/null 2>&1; then
+            java_bin="$(command -v java)"
+            javac_bin="$(command -v javac)"
+          fi
+          if [ -z "$java_bin" ]; then
+            sudo apt-get install -y openjdk-21-jdk-headless
+            java_bin="$(command -v java)"
+            javac_bin="$(command -v javac)"
+          fi
+
+          "$java_bin" -version
+          "$javac_bin" -version
+
+          sf2="/usr/share/sounds/sf2/FluidR3_GM.sf2"
+          if [ ! -f "$sf2" ]; then
+            sf2="$(find /usr/share/sounds -type f -name '*.sf2' | head -n 1 || true)"
+          fi
+          if [ -z "$sf2" ] || [ ! -f "$sf2" ]; then
+            echo "Error: no SoundFont (.sf2) found under /usr/share/sounds" >&2
+            exit 1
+          fi
+          ls -lh "$sf2"
+          echo "java=$java_bin" >> "$GITHUB_OUTPUT"
+          echo "javac=$javac_bin" >> "$GITHUB_OUTPUT"
+          echo "soundfont=$sf2" >> "$GITHUB_OUTPUT"
+
+      - name: Run hosted synthesizer conformance harness
+        run: |
+          set -euo pipefail
+          out_dir="$RUNNER_TEMP/synth-conformance-gervill"
+          mkdir -p "$out_dir"
+          python sdk/conformance/realtime-export/hosted-synth/run_hosted_synth_conformance.py \
+            --renderer gervill \
+            --java "${{ steps.synth.outputs.java }}" \
+            --javac "${{ steps.synth.outputs.javac }}" \
+            --soundfont "${{ steps.synth.outputs.soundfont }}" \
+            --out "$out_dir"
+
+      - name: Upload conformance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: synth-conformance-gervill-ubuntu-24.04
+          path: ${{ runner.temp }}/synth-conformance-gervill
+          if-no-files-found: warn
+
+  gervill-windows:
+    name: OpenJDK Gervill conformance (windows-2025)
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+
+      - name: Ensure stable Rust toolchain
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            $cargoBin = Join-Path $env:USERPROFILE ".cargo\bin"
+            if (Test-Path (Join-Path $cargoBin "cargo.exe")) {
+              $env:PATH = "$cargoBin;$env:PATH"
+              Add-Content -Path $env:GITHUB_PATH -Value $cargoBin
+            } elseif (Get-Command rustup -ErrorAction SilentlyContinue) {
+              & rustup toolchain install stable --profile minimal
+              if ($LASTEXITCODE -ne 0) { throw "rustup toolchain install failed ($LASTEXITCODE)" }
+              & rustup default stable
+              if ($LASTEXITCODE -ne 0) { throw "rustup default failed ($LASTEXITCODE)" }
+            } else {
+              $rustupInit = Join-Path $env:RUNNER_TEMP "rustup-init.exe"
+              & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $rustupInit "https://win.rustup.rs/x86_64"
+              if ($LASTEXITCODE -ne 0) { throw "Failed to download rustup-init.exe ($LASTEXITCODE)" }
+              & $rustupInit -y --profile minimal --default-toolchain stable
+              if ($LASTEXITCODE -ne 0) { throw "rustup-init failed ($LASTEXITCODE)" }
+              $env:PATH = "$cargoBin;$env:PATH"
+              Add-Content -Path $env:GITHUB_PATH -Value $cargoBin
+            }
+          }
+          & rustc --version
+          if ($LASTEXITCODE -ne 0) { throw "rustc --version failed ($LASTEXITCODE)" }
+          & cargo --version
+          if ($LASTEXITCODE -ne 0) { throw "cargo --version failed ($LASTEXITCODE)" }
+
+      - name: Locate OpenJDK and install General MIDI SoundFont
+        id: synth
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+
+          $javaExe = $null
+          $javacExe = $null
+          foreach ($jdkHome in @($env:JAVA_HOME_21_X64, $env:JAVA_HOME_17_X64, $env:JAVA_HOME)) {
+            if ($jdkHome) {
+              $candJava = Join-Path $jdkHome "bin\java.exe"
+              $candJavac = Join-Path $jdkHome "bin\javac.exe"
+              if ((Test-Path $candJava) -and (Test-Path $candJavac)) {
+                $javaExe = $candJava
+                $javacExe = $candJavac
+                break
+              }
+            }
+          }
+          if (-not $javaExe) {
+            $javaCmd = Get-Command java -ErrorAction SilentlyContinue | Select-Object -First 1
+            $javacCmd = Get-Command javac -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($javaCmd -and $javacCmd) {
+              $javaExe = $javaCmd.Source
+              $javacExe = $javacCmd.Source
+            }
+          }
+          if (-not $javaExe -or -not $javacExe) {
+            throw "OpenJDK (java.exe and javac.exe) not found on runner"
+          }
+          & $javaExe -version
+          if ($LASTEXITCODE -ne 0) { throw "java.exe -version failed ($LASTEXITCODE)" }
+          & $javacExe -version
+          if ($LASTEXITCODE -ne 0) { throw "javac.exe -version failed ($LASTEXITCODE)" }
+
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "java=$javaExe"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "javac=$javacExe"
+
+          & sdk/conformance/realtime-export/hosted-synth/fetch_fluid_soundfont.ps1 `
+            -WorkDir (Join-Path $env:RUNNER_TEMP "soundfont-dist") `
+            -GitHubOutput
+
+      - name: Run hosted synthesizer conformance harness
+        env:
+          JAVA_BIN: ${{ steps.synth.outputs.java }}
+          JAVAC_BIN: ${{ steps.synth.outputs.javac }}
+          SOUNDFONT_PATH: ${{ steps.synth.outputs.soundfont }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $outDir = Join-Path $env:RUNNER_TEMP "synth-conformance-gervill"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          & python sdk/conformance/realtime-export/hosted-synth/run_hosted_synth_conformance.py `
+            --renderer gervill `
+            --java "$env:JAVA_BIN" `
+            --javac "$env:JAVAC_BIN" `
+            --soundfont "$env:SOUNDFONT_PATH" `
+            --out "$outDir"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload conformance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: synth-conformance-gervill-windows-2025
+          path: ${{ runner.temp }}/synth-conformance-gervill
+          if-no-files-found: warn
