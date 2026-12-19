@@ -21,10 +21,12 @@ class JammerMenuContentTest {
         val none = JammerMenuOption("", "None")
         val score = JammerMenuOption("score", "Score")
         for (options in listOf(emptyList(), listOf(none), listOf(none, score))) {
-            val discovery = MidiDiscovery(JammerMenuState(18.0, false, midiDestinations = options, scoreDestinationId = score.id))
+            val menu = JammerMenuState(18.0, false, midiDestinations = options, scoreDestinationId = score.id)
+            val discovery = MidiDiscovery(menu)
             assertTrue(discovery.options.isEmpty())
             assertNull(discovery.selected)
             assertEquals("No external MIDI devices found.", discovery.status)
+            assertEquals("Scan complete. No external MIDI devices found.", MidiDiscovery(menu, manualScan = true).status)
         }
         assertEquals("Scan for MIDI devices", MidiTabStrings.scan)
         assertEquals("Find synths in Play → Synthesizer.", MidiTabStrings.synthNote)
@@ -37,6 +39,7 @@ class JammerMenuContentTest {
         val discovery = MidiDiscovery(menu)
         assertEquals(listOf(JammerMenuOption("", "None"), keys), discovery.options)
         assertEquals("1 MIDI destination found.", discovery.status)
+        assertEquals(discovery.status, MidiDiscovery(menu, manualScan = true).status)
         assertNull(discovery.selected)
         assertEquals(keys.id, MidiDiscovery(menu.copy(selectedMidiDestination = keys.id)).selected)
         assertNull(MidiDiscovery(menu.copy(selectedMidiDestination = "removed")).selected)

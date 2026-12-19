@@ -44,18 +44,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
@@ -186,7 +191,8 @@ fun JammerMenuContent(
                 )
             },
             divider = { HorizontalDivider(color = JammerPalette.Rosewood.copy(alpha = 0.25f)) },
-            modifier = Modifier.padding(top = 12.dp).testTag("menu.tabs"),
+            // Keep the tabs above touch targets that Compose expands past the scroll bounds.
+            modifier = Modifier.zIndex(1f).padding(top = 12.dp).testTag("menu.tabs"),
         ) {
             JammerMenuTab.entries.forEach { tab ->
                 val selected = selectedTab == tab
@@ -202,6 +208,7 @@ fun JammerMenuContent(
         Column(
             Modifier.fillMaxWidth()
                 .weight(1f)
+                .clipToBounds()
                 .verticalScroll(tabScroll)
                 .padding(20.dp),
         ) {
@@ -368,12 +375,12 @@ private fun DefaultSynthesizerAndScoreChoices(state: JammerMenuState, actions: J
 }
 
 /** A saved Score connection and the None action are not discovered ports. */
-internal class MidiDiscovery(state: JammerMenuState) {
+internal class MidiDiscovery(state: JammerMenuState, manualScan: Boolean = false) {
     private val ports = state.midiDestinations.filter { it.id.isNotEmpty() && it.id != state.scoreDestinationId }
     val options = if (ports.isEmpty()) emptyList() else listOf(JammerMenuOption("", "None")) + ports
     val selected = ports.firstOrNull { it.id == state.selectedMidiDestination }?.id
     val status = when (ports.size) {
-        0 -> "No external MIDI devices found."
+        0 -> if (manualScan) "Scan complete. No external MIDI devices found." else "No external MIDI devices found."
         1 -> "1 MIDI destination found."
         else -> "${ports.size} MIDI destinations found."
     }
@@ -381,21 +388,26 @@ internal class MidiDiscovery(state: JammerMenuState) {
 
 @Composable
 private fun MidiChoices(state: JammerMenuState, actions: JammerMenuActions) {
-    val discovery = MidiDiscovery(state)
+    var manualScans by remember { mutableStateOf(0) }
+    val discovery = MidiDiscovery(state, manualScan = manualScans > 0)
     LaunchedEffect(Unit) { actions.scanMidiDevices() }
-    var scanComplete by remember { mutableStateOf(false) }
-    LaunchedEffect(scanComplete) {
+    var scanComplete by remember(manualScans) { mutableStateOf(manualScans > 0) }
+    LaunchedEffect(manualScans) {
         if (scanComplete) {
             delay(1200)
             scanComplete = false
         }
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(discovery.status, color = JammerPalette.Rosewood, modifier = Modifier.testTag("midi.discovery"))
+        Text(
+            discovery.status,
+            color = JammerPalette.Rosewood,
+            modifier = Modifier.testTag("midi.discovery").semantics { liveRegion = LiveRegionMode.Polite },
+        )
         Button(
             onClick = {
                 actions.scanMidiDevices()
-                scanComplete = true
+                manualScans++
             },
             modifier = Modifier.fillMaxWidth().testTag("midi.scan"),
         ) {

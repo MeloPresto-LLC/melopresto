@@ -5,8 +5,12 @@ package org.melopresto.jammer
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,6 +41,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
@@ -61,13 +66,14 @@ private fun RadioRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) { contentDescription = label }
             .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
             .heightIn(min = 48.dp)
             .padding(vertical = 4.dp),
     ) {
         RadioButton(selected = selected, onClick = null)
         Column(Modifier.padding(start = 8.dp)) {
-            Text(label, color = JammerPalette.Rosewood)
+            Text(label, color = JammerPalette.Rosewood, modifier = Modifier.clearAndSetSemantics {})
             if (description != null) Text(description, color = JammerPalette.Rosewood, fontSize = 14.sp)
         }
     }
@@ -157,11 +163,15 @@ internal fun tuningAxisReading(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TuningAxisReadingText(state: MotionAxisState, liveTilt: @Composable () -> Float?) {
     val reading = tuningAxisReading(state.config.tuningBendBoundsCents, state.continuum, liveTilt())
     val ink = JammerPalette.Rosewood
-    Column(Modifier.clearAndSetSemantics { contentDescription = reading.description }) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = reading.description },
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         Text("Left: ${reading.left}  ·  Right: ${reading.right}", color = ink, fontSize = 16.sp)
         Text(reading.value, color = ink, fontSize = 16.sp)
         Text(TiltInstruction, color = ink, fontSize = 14.sp)
@@ -274,6 +284,39 @@ internal class MotionAxisState(val port: JammerMotionAxisPort) {
     }
 }
 
+@Composable
+private fun TuningBendRangeChoices(state: MotionAxisState) {
+    BoxWithConstraints(
+        Modifier.padding(start = 20.dp, top = 4.dp, bottom = 4.dp)
+            .fillMaxWidth()
+            .border(1.dp, JammerPalette.Rosewood.copy(alpha = 0.7f), RoundedCornerShape(8.dp))
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+    ) {
+        if (maxWidth >= 360.dp) {
+            Row(Modifier.selectableGroup()) { TuningBendOptions(state, Modifier.weight(1f)) }
+        } else {
+            Column(Modifier.selectableGroup()) { TuningBendOptions(state, Modifier.fillMaxWidth()) }
+        }
+    }
+}
+
+@Composable
+private fun TuningBendOptions(state: MotionAxisState, modifier: Modifier) {
+    val full = state.config.tuningBendBoundsCents == null
+    RadioRow(
+        label = "Full continuum",
+        selected = full,
+        onClick = { state.selectRange(null) },
+        modifier = modifier.testTag("TuningBendFullContinuumRadio"),
+    )
+    RadioRow(
+        label = "Custom range",
+        selected = !full,
+        onClick = { state.selectRange(state.handles) },
+        modifier = modifier.testTag("TuningBendCustomRangeRadio"),
+    )
+}
+
 /** The silent preview reads tilt only while the Tuning Bend meter is visible. */
 @Composable
 internal fun MotionAxisControl(
@@ -311,27 +354,7 @@ internal fun MotionAxisControl(
                     fontSize = 14.sp,
                     modifier = Modifier.padding(top = 4.dp),
                 )
-                Column(
-                    modifier = Modifier
-                        .padding(start = 20.dp, top = 4.dp, bottom = 4.dp)
-                        .fillMaxWidth()
-                        .border(1.dp, JammerPalette.Rosewood.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
-                        .padding(horizontal = 12.dp, vertical = 4.dp)
-                        .selectableGroup(),
-                ) {
-                    RadioRow(
-                        label = "Full continuum",
-                        selected = config.tuningBendBoundsCents == null,
-                        onClick = { state.selectRange(null) },
-                        modifier = Modifier.testTag("TuningBendFullContinuumRadio"),
-                    )
-                    RadioRow(
-                        label = "Custom range",
-                        selected = config.tuningBendBoundsCents != null,
-                        onClick = { state.selectRange(state.handles) },
-                        modifier = Modifier.testTag("TuningBendCustomRangeRadio"),
-                    )
-                }
+                TuningBendRangeChoices(state)
                 Text("Tuning Axis", color = JammerPalette.Rosewood, fontSize = 18.sp)
                 TuningAxisSlider(state)
                 TuningAxisReadingText(state, liveTilt)
