@@ -4,6 +4,14 @@
 import XCTest
 import Vision
 
+extension VNRecognizeTextRequest {
+    /// Vision uses a bottom-left origin. The Play button sits below the identically named tab.
+    func menuButton(_ title: String) -> VNRecognizedTextObservation? {
+        results?.filter { $0.topCandidates(1).first?.string.caseInsensitiveCompare(title) == .orderedSame }
+            .min { $0.boundingBox.midY < $1.boundingBox.midY }
+    }
+}
+
 final class PlaySoundTests: XCTestCase {
     func testHomeExitLeavesJammerAndReopensOnHome() throws {
         let app = launchJammer()
@@ -255,7 +263,7 @@ final class PlaySoundTests: XCTestCase {
         let image = try XCTUnwrap(screenshot.image.cgImage)
         let request = VNRecognizeTextRequest()
         try VNImageRequestHandler(cgImage: image).perform([request])
-        guard let button = request.results?.first(where: { $0.topCandidates(1).first?.string.caseInsensitiveCompare(title) == .orderedSame }) else { return nil }
+        guard let button = request.menuButton(title) else { return nil }
         if let capture {
             save(XCTAttachment(screenshot: screenshot), as: capture)
         }
