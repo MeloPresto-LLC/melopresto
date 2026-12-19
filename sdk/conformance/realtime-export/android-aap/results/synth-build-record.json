@@ -1,10 +1,10 @@
 {
- "apk": "sdk/examples/melopresto-jammer-kotlin/build/synth-claim/jammer-debug-32baeb8a6699.apk",
- "apk_sha256": "32baeb8a6699a30d197c4f42b72ac00ca9d46915f1b8fee084e14b38aa7d82d1",
- "source_digest": "64e5f6b4748f8cd55e1cef0baf93ce44bcf84462bc09e9a7712f756e10f753cf",
+ "apk": "sdk/examples/melopresto-jammer-kotlin/build/synth-claim/jammer-debug-df7542226f22.apk",
+ "apk_sha256": "df7542226f22ea58084a4b43537261b688721a2023a04a37fb9ba01bb08ac0ea",
+ "source_digest": "8c3ec1d1073b8db8c31bc87312e142d74d28984171ba0a2454813f8f4ff372e7",
  "parts_sha256": {
-  "lib/arm64-v8a/libmelopresto_synth_aap.so": "dd1148537a4bb2f3cce4cce715148a9bcc5b15e71bb71930f066dc19af72d499",
-  "lib/armeabi-v7a/libmelopresto_synth_aap.so": "4d5eb7547796dc39d332856f53598d0847440b5deab6b3f8fa45008f57c3c1e1",
+  "lib/arm64-v8a/libmelopresto_synth_aap.so": "af3fa4e21f4f11f10689fbc0b68bceea0f26a9065846d8ea0d6a941298694693",
+  "lib/armeabi-v7a/libmelopresto_synth_aap.so": "19d3d358e6cc10723ad5618a844712688b13ffd11972228979a4d849d699d72b",
   "assets/melo_sound_library.json": "e96906ebf1a345c54c838c0b7d108fa23de75483b6b8b1f9d66136f0d181d944",
   "aap_metadata.xml": "e2db20e1686860c3423395f4621f4250d830a18ad8278c2f7174d819dbcee344"
  },
@@ -23,7 +23,7 @@
   }
  },
  "target_directory": "emptied before the build: Libraries/melo/target/melopresto-synth-claim",
- "built_on": "2026-12-18",
- "built_at_commit": "71359465ca85d016b16b0c2aa5acee4d6a3e8f52",
- "working_tree_had_changes": false
+ "built_on": "2026-12-19",
+ "built_at_commit": "2422eebc3bccba40200894bf148ab850ee582717",
+ "working_tree_had_changes": true
 }
