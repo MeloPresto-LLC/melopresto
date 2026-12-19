@@ -100,7 +100,11 @@ class SynthChooserTest {
         // An abandoned instance is closed at once, on the test's thread, so that a test can look at it; one test below uses the real thread.
         inBackground = { work -> work() },
         nowMs = { now },
+        diagnostics = { logged += it },
     ).apply { refresh() }
+
+    /** What the chooser sent to the log, which the screen never shows. */
+    private val logged = mutableListOf<String>()
 
     /** A chooser with MeloPresto Singer playing, as after a first start of the app: `pending[0]` is its opening. */
     private fun playingMeloPrestoSinger(): JammerSynthChooser {
@@ -267,7 +271,7 @@ class SynthChooserTest {
         chooser.choose(MeloPrestoSynthId)
         assertEquals(MeloPrestoSynthId, OutputChoiceStore(keyValue).synth().identity)
         connector.complete(0)
-        assertTrue(chooser.state.status.startsWith("MeloPresto Synth plays."))
+        assertTrue(chooser.state.status.startsWith("MeloPresto Synth is ready"))
         // Its process stops (the one process both plug-ins of the package run in): one start by itself.
         chooser.ended(chooser.generation)
         assertEquals(listOf(MeloPrestoSynthPlugin, MeloPrestoSynthPlugin), connector.pending.map { it.first })
@@ -283,7 +287,7 @@ class SynthChooserTest {
         chooser.retry()
         assertEquals(MeloPrestoSynthPlugin, connector.pending[2].first)
         connector.complete(2)
-        assertTrue(chooser.state.status.startsWith("MeloPresto Synth plays."))
+        assertTrue(chooser.state.status.startsWith("MeloPresto Synth is ready"))
         assertNull(chooser.state.notice)
     }
 
@@ -332,7 +336,7 @@ class SynthChooserTest {
         assertEquals(MeloPrestoSingerPlugin to "[profiles]", engine.opened)
         assertEquals(1, started, "its audio starts")
         assertEquals(
-            "MeloPresto Singer plays. It is sent each note's lattice position, the tuning and the motion values (MeloPresto Support) (profile melopresto-singer-in-jammer-0-1).",
+            "MeloPresto Singer is ready — full microtonal pitch and tuning support.",
             chooser.state.status,
         )
         assertNull(chooser.state.notice)
@@ -351,7 +355,7 @@ class SynthChooserTest {
         assertEquals(DexedPlugin to "[profiles]", engine.opened)
         assertEquals(1, started, "its audio starts")
         assertEquals(
-            "Dexed AAP plays. Each note is sent its own pitch, as this build was measured to follow (profile dexed-aap-0-9).",
+            "Dexed AAP is ready — per-note pitch (MPE).",
             chooser.state.status,
         )
         assertEquals(listOf("INIT", "BRASS 1"), chooser.state.presetNames)
@@ -404,24 +408,41 @@ class SynthChooserTest {
     }
 
     @Test
+    fun theStatusNamesTheCapabilityInPlainWordsForEveryRoute() {
+        val cases = mapOf(
+            "melopresto_support" to "X is ready — full microtonal pitch and tuning support.",
+            "midi2_absolute_pitch" to "X is ready — per-note microtonal pitch (MIDI 2.0).",
+            "mpe" to "X is ready — per-note pitch (MPE).",
+            "key_number_only" to "X is ready — 12-edo key numbers only.",
+            "something_new" to "X is ready.",
+        )
+        for ((route, words) in cases) assertEquals(words, HostedSynthNotice.ready("X", route))
+        for (words in cases.values) {
+            for (internal in listOf("profile", "lattice", "Support)", "plays")) assertFalse(internal in words, words)
+        }
+    }
+
+    @Test
+    fun theProfileIsLoggedAndNeverShownInTheStatus() {
+        engine.openReply = MeloPrestoSupportReply
+        val chooser = chooser()
+        chooser.resume()
+        connector.complete(0)
+        assertFalse("melopresto-singer-in-jammer-0-1" in chooser.state.status)
+        assertTrue(logged.single().contains("profile=melopresto-singer-in-jammer-0-1"), logged.toString())
+    }
+
+    @Test
     fun aSynthesizerSentKeyNumbersAloneSaysSoInPlainWords() {
         engine.openReply = KeyNumbersReply
         val chooser = chooser()
         chooser.choose(OdinPlugin.identity)
         connector.complete(0)
-        assertEquals(
-            "Odin2 AAP plays. It is sent key numbers alone, because this build was measured to have no way to be sent each note's pitch " +
-                "(profile odin2-aap-0-9). Every note sounds at the nearest key of 12-edo (the octave in 12 equal steps).",
-            chooser.state.status,
-        )
+        assertEquals("Odin2 AAP is ready — 12-edo key numbers only.", chooser.state.status)
         engine.openReply = KeyNumbersReply.replace("\"odin2-aap-0-9\"", "null")
         chooser.choose(DexedPlugin.identity)
         connector.complete(1)
-        assertEquals(
-            "Dexed AAP plays. It is sent key numbers alone, because this build has not been measured. " +
-                "Every note sounds at the nearest key of 12-edo (the octave in 12 equal steps).",
-            chooser.state.status,
-        )
+        assertEquals("Dexed AAP is ready — 12-edo key numbers only.", chooser.state.status)
     }
 
     @Test
@@ -471,7 +492,7 @@ class SynthChooserTest {
         assertEquals(MeloPrestoSingerPlugin, connector.pending[1].first, "MeloPresto Singer is started in its place")
         assertEquals("Starting MeloPresto Singer. Notes are silent until it is ready.", chooser.state.status)
         connector.complete(1)
-        assertTrue(chooser.state.status.startsWith("MeloPresto Singer plays."))
+        assertTrue(chooser.state.status.startsWith("MeloPresto Singer is ready"))
         assertEquals("Dexed AAP is no longer installed. MeloPresto Jammer went to MeloPresto Singer.", chooser.state.notice, "the notice stays until the next choice")
         assertFalse(chooser.state.canRetry)
     }
@@ -629,7 +650,7 @@ class SynthChooserTest {
         assertEquals(OdinPlugin.identity, chooser.state.chosen)
         assertNull(chooser.state.notice)
         assertFalse(odin.closed, "the synthesizer that plays is not closed for another one's ending")
-        assertTrue(chooser.state.status.startsWith("Odin2 AAP plays."))
+        assertTrue(chooser.state.status.startsWith("Odin2 AAP is ready"))
     }
 
     @Test
@@ -677,7 +698,7 @@ class SynthChooserTest {
         assertFalse(chooser.state.canRetry)
         connector.complete(1)
         assertEquals("MeloPresto Singer stopped, and MeloPresto Jammer started it again.", chooser.state.notice)
-        assertTrue(chooser.state.status.startsWith("MeloPresto Singer plays."))
+        assertTrue(chooser.state.status.startsWith("MeloPresto Singer is ready"))
 
         // It stops a second time: nothing more is started by itself.
         chooser.ended(chooser.generation)
@@ -695,7 +716,7 @@ class SynthChooserTest {
         assertNull(chooser.state.notice)
         assertFalse(chooser.state.canRetry)
         connector.complete(2)
-        assertTrue(chooser.state.status.startsWith("MeloPresto Singer plays."))
+        assertTrue(chooser.state.status.startsWith("MeloPresto Singer is ready"))
         chooser.ended(chooser.generation)
         assertEquals(4, connector.pending.size, "one start by itself after the jammist's Retry")
     }
@@ -748,7 +769,7 @@ class SynthChooserTest {
         chooser.resume()
         connector.fail(0, "the plug-in's process stopped")
         connector.complete(1)
-        assertTrue(chooser.state.status.startsWith("MeloPresto Singer plays."))
+        assertTrue(chooser.state.status.startsWith("MeloPresto Singer is ready"))
         assertEquals("MeloPresto Singer could not be started at first (the plug-in's process stopped), and MeloPresto Jammer started it again.", chooser.state.notice)
         assertFalse(chooser.state.canRetry)
         // The one start by itself is spent: when its process then stops, nothing more is started by itself.
@@ -1019,7 +1040,7 @@ class SynthChooserTest {
         assertEquals("Starting MeloPresto Singer. Notes are silent until it is ready.", chooser.state.status)
         assertNull(chooser.state.notice, "it is being started: nothing says that none can sound")
         connector.complete(2)
-        assertTrue(chooser.state.status.startsWith("MeloPresto Singer plays."))
+        assertTrue(chooser.state.status.startsWith("MeloPresto Singer is ready"))
         assertNull(chooser.state.notice, "it plays: no notice says that none can sound or names Retry")
         assertFalse(chooser.state.canRetry)
     }
@@ -1037,7 +1058,7 @@ class SynthChooserTest {
         chooser.suspend()
         chooser.resume()
         connector.complete(connector.pending.lastIndex)
-        assertTrue(chooser.state.status.startsWith("MeloPresto Singer plays."))
+        assertTrue(chooser.state.status.startsWith("MeloPresto Singer is ready"))
         assertNull(chooser.state.notice)
         assertFalse(chooser.state.canRetry)
     }
@@ -1052,7 +1073,7 @@ class SynthChooserTest {
         assertFalse(chooser.waitingForStream, "nothing waits in the background")
         chooser.resume()
         connector.complete(1)
-        assertTrue(chooser.state.status.startsWith("MeloPresto Singer plays."), chooser.state.status)
+        assertTrue(chooser.state.status.startsWith("MeloPresto Singer is ready"), chooser.state.status)
         assertNull(chooser.state.notice)
     }
 
@@ -1131,11 +1152,11 @@ class SynthChooserTest {
         assertEquals(4, connector.pending.size, "Retry's start and its one start by itself")
         assertEquals("Starting MeloPresto Singer. Notes are silent until it is ready.", chooser.state.status)
         connector.complete(3)
-        assertTrue(chooser.state.status.startsWith("MeloPresto Singer plays."))
+        assertTrue(chooser.state.status.startsWith("MeloPresto Singer is ready"))
         assertEquals(1, started)
         // A deadline that passes after the start answered changes nothing.
         chooser.startDeadlinePassed(deadlines[3])
-        assertTrue(chooser.state.status.startsWith("MeloPresto Singer plays."))
+        assertTrue(chooser.state.status.startsWith("MeloPresto Singer is ready"))
         assertEquals(4, connector.pending.size)
     }
 
@@ -1149,7 +1170,7 @@ class SynthChooserTest {
         assertEquals(listOf(DexedPlugin, MeloPrestoSingerPlugin), connector.pending.map { it.first })
         assertTrue(connector.complete(0).closed, "Dexed's instance, when its stuck start returns, is closed")
         connector.complete(1)
-        assertTrue(chooser.state.status.startsWith("MeloPresto Singer plays."))
+        assertTrue(chooser.state.status.startsWith("MeloPresto Singer is ready"))
     }
 
     @Test
@@ -1312,7 +1333,7 @@ class SynthChooserTest {
         assertTrue(late.closedBy!!.isDaemon)
         assertEquals("Starting MeloPresto Singer. Notes are silent until it is ready.", chooser.state.status, "the start by itself goes on meanwhile")
         connector.complete(1)
-        assertTrue(chooser.state.status.startsWith("MeloPresto Singer plays."))
+        assertTrue(chooser.state.status.startsWith("MeloPresto Singer is ready"))
         late.release.countDown()
     }
 
@@ -1454,7 +1475,7 @@ class SynthChooserTest {
                 val nothing = state.status == HostedSynthNotice.NoSynthesizerPlays
                 val starting = state.status.startsWith("Starting ") || state.status.startsWith("Opening ")
                 val waiting = state.status.startsWith("The sound output has not started.")
-                val plays = !nothing && state.status.contains(" plays")
+                val plays = !nothing && !starting && !waiting && state.status.contains(" is ready")
                 assertEquals(1, listOf(nothing, starting, waiting, plays).count { it }, "one status\n$told")
                 val saysNoneCanSound = state.notice?.contains("No synthesizer can sound") == true
                 val namesRetry = state.notice?.contains("Retry") == true
@@ -1739,7 +1760,7 @@ class MidiDestinationChooserTest {
         outputs.single().pump()
         assertEquals(listOf(listOf(145, 69, 102) to false, listOf(225, 22, 63) to true), sink.sent.drop(1))
         assertEquals(
-            "Synth A, port 0, MIDI 1.0 is sent each note with its own pitch (profile mpe-port). The destination's name decided the receiver: MPE port. Reason: MIDI 1 and MPE are confirmed.",
+            "Sends each note with its own pitch (MPE).",
             chooser.state.status,
         )
         assertEquals(StoredMidiDestination(connector.present[0].identity, "Synth A, port 0, MIDI 1.0"), OutputChoiceStore(keyValue).midiDestination())
@@ -1894,7 +1915,26 @@ class MidiReceiverChooserTest {
         store = OutputChoiceStore(keyValue),
         profilesJson = { "[profiles]" },
         startOutput = { _, _ -> },
+        diagnostics = { logged += it },
     ).apply { refresh() }
+
+    /** What the chooser sent to the log, which the screen never shows. */
+    private val logged = mutableListOf<String>()
+
+    @Test
+    fun theProfileAndReasonAreLoggedAndNeverShown() {
+        engine.reply = { openReply(route = "key_number_only", profile = "surge-xt-1-midi-port", reason = "the user chose MIDI 1.0 key numbers", inEffect = KeyNumbersText) }
+        val chooser = chooser()
+        chooser.choose(connector.present[0].identity)
+        connector.pending[0].second(Result.success(MarkedSinkFake()))
+        val shown = chooser.state.status
+        assertEquals("Sends key numbers only. Every note sounds at the nearest key of 12-edo.", shown)
+        for (internal in listOf("profile", "Reason", "surge-xt-1-midi-port", "the user chose", "MIDI 1 ")) {
+            assertFalse(internal in shown, "the status must not show \"$internal\"")
+        }
+        val log = logged.single()
+        assertTrue("surge-xt-1-midi-port" in log && "the user chose MIDI 1.0 key numbers" in log, log)
+    }
 
     private val listed = listOf(
         MidiRouteOption(NothingText, "The destination's name decides"),
@@ -1991,11 +2031,7 @@ class MidiReceiverChooserTest {
         assertEquals(listOf(""), engine.receivers, "nothing is stated")
         assertEquals(KeyNumbersText, chooser.state.receiverInEffect)
         assertEquals(NothingText, chooser.state.routeSelected, "the menu marks the entry that states nothing")
-        assertEquals(
-            "Synth A, port 0, MIDI 1.0 is sent key numbers alone. There every note sounds at the nearest key of 12-edo (the octave in 12 equal steps). " +
-                "The destination's name decided the receiver: Key numbers alone. Reason: MIDI 1 is confirmed; no richer tuning facility is confirmed.",
-            chooser.state.status,
-        )
+        assertEquals("Sends key numbers only. Every note sounds at the nearest key of 12-edo.", chooser.state.status)
     }
 
     @Test
@@ -2015,7 +2051,7 @@ class MidiReceiverChooserTest {
         assertEquals(listOf("", MpeText), engine.receivers)
         assertEquals(MpeText, chooser.state.receiverInEffect)
         assertEquals(
-            "Synth A, port 0, MIDI 1.0 is sent each note with its own pitch. Reason: the user states that the receiver is a conforming MPE synthesizer; MIDI 1 and MPE are confirmed.",
+            "Sends each note with its own pitch (MPE).",
             chooser.state.status,
         )
         assertEquals(MpeText, OutputChoiceStore(keyValue).midiReceiver(connector.present[0].identity))
@@ -2042,7 +2078,7 @@ class MidiReceiverChooserTest {
         assertEquals(NothingText, chooser.state.routeSelected)
         assertEquals(MpePortText, chooser.state.receiverInEffect, "the receiver the name matched is in effect")
         assertEquals(
-            "Synth A, port 0, MIDI 1.0 is sent each note with its own pitch (profile mpe-port). The destination's name decided the receiver: MPE port. Reason: MIDI 1 and MPE are confirmed.",
+            "Sends each note with its own pitch (MPE).",
             chooser.state.status,
         )
         // Choosing it again while it plays opens nothing again.

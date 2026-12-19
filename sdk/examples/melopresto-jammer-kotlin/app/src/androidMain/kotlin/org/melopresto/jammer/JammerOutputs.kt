@@ -103,6 +103,7 @@ internal class JammerOutputs(
             if (synths.waitingForStream) watchStream()
         },
         heldNotesEnded = audioEngine::hostedHeldNotesEnded,
+        diagnostics = { Log.i(OutputsLogTag, it) },
     )
 
     private var watchingStream = false
@@ -146,6 +147,7 @@ internal class JammerOutputs(
         profilesJson = { profiles },
         startOutput = { output, lost -> output.start { main.post { if (!closed) lost() } } },
         changed = { midiState = midi.state.also { announce(it.notice, midiState.notice) } },
+        diagnostics = { Log.i(OutputsLogTag, it) },
     )
 
     var synthState by mutableStateOf(synths.state)

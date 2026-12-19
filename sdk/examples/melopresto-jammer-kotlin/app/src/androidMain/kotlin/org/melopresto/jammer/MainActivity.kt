@@ -862,11 +862,21 @@ internal fun JammerScaffoldField(
     }
 }
 
-private data class JammerLayout(
+internal data class JammerLayout(
     val cells: List<JammerCell> = emptyList(),
     val layoutJson: String = "",
     val error: String? = null,
+    /**
+     * How the Kernel's contours are fitted inside the pane. Cells are drawn
+     * fitted, so a touch is mapped back to the Kernel's own pane before it is
+     * hit tested.
+     */
+    val fit: FieldFit? = null,
 ) {
+    private fun kernelX(position: Offset): Double = fit?.kernelX(position.x.toDouble()) ?: position.x.toDouble()
+
+    private fun kernelY(position: Offset): Double = fit?.kernelY(position.y.toDouble()) ?: position.y.toDouble()
+
     fun hitNotes(position: Offset): Set<Int> {
         if (layoutJson.isEmpty()) {
             return emptySet()
@@ -874,8 +884,8 @@ private data class JammerLayout(
         return try {
             val hitsJson = whobawiTouchHitsJson(
                 layoutJson = layoutJson,
-                x = position.x.toDouble(),
-                y = position.y.toDouble(),
+                x = kernelX(position),
+                y = kernelY(position),
             )
             parseHitNotes(JSONArray(hitsJson))
         } catch (_: Throwable) {
@@ -890,8 +900,8 @@ private data class JammerLayout(
         return try {
             val hitsJson = whobawiTouchHitsJson(
                 layoutJson = layoutJson,
-                x = position.x.toDouble(),
-                y = position.y.toDouble(),
+                x = kernelX(position),
+                y = kernelY(position),
             )
             parseHitButtons(JSONArray(hitsJson)).firstOrNull()
         } catch (_: Throwable) {
@@ -910,7 +920,7 @@ data class JammerButton(
 
 private val inputEventClock by lazy {InputEventClock(System::nanoTime,android.os.SystemClock::uptimeMillis)}
 
-private data class JammerCell(
+internal data class JammerCell(
     val nPer: Int,
     val nGen: Int,
     val center: Offset,
@@ -933,7 +943,7 @@ private const val ButtonShadowOffsetY = 2.3f
 
 private val PlateBackgroundColor = JammerPalette.BrassBright
 
-private fun buildJammerLayout(paneSize: IntSize, calibration: InstrumentCalibration,viewportNGen:Int,viewportOctave:Int): JammerLayout {
+internal fun buildJammerLayout(paneSize: IntSize, calibration: InstrumentCalibration,viewportNGen:Int,viewportOctave:Int): JammerLayout {
     if (paneSize.width <= 0 || paneSize.height <= 0) {
         return JammerLayout()
     }
@@ -949,9 +959,15 @@ private fun buildJammerLayout(paneSize: IntSize, calibration: InstrumentCalibrat
             anchorOctave=viewportOctave,
         )
         val pane = JSONObject(layoutJson)
-        val activeButtonDiameterPx = pane.getDouble("active_diameter_px").toFloat()
-        val cells = parseCells(pane.getJSONArray("cells"), activeButtonDiameterPx)
-        JammerLayout(cells = cells, layoutJson = layoutJson)
+        val source = pane.getJSONArray("cells")
+        // The Kernel lays out rows up to and past the pane's edges. Fit the
+        // contours inside the pane, as the shared field does, so that the
+        // outermost buttons are drawn whole.
+        val contours = List(source.length()) { source.getJSONObject(it).getJSONArray("button_vertices").toOffsets() }
+        val fit = FieldFit(paneSize, contours)
+        val activeButtonDiameterPx = pane.getDouble("active_diameter_px").toFloat() * fit.scale
+        val cells = parseCells(source, contours, fit, activeButtonDiameterPx)
+        JammerLayout(cells = cells, layoutJson = layoutJson, fit = fit)
     } catch (error: Throwable) {
         // A Kernel refusal shows its message alone, without the binding's
         // field names (`MeloApiException.Api.text`).
@@ -993,22 +1009,28 @@ private fun JSONObject.latticeButton(): JammerButton {
     )
 }
 
-private fun parseCells(cellsJson: JSONArray, activeButtonDiameterPx: Float): List<JammerCell> {
+private fun parseCells(
+    cellsJson: JSONArray,
+    contours: List<List<Offset>>,
+    fit: FieldFit,
+    activeButtonDiameterPx: Float,
+): List<JammerCell> {
     val cells = ArrayList<JammerCell>(cellsJson.length())
     for (index in 0 until cellsJson.length()) {
         val cellJson = cellsJson.getJSONObject(index)
         val latticePoint = cellJson.getJSONObject("lattice_point")
         val nPer = latticePoint.getInt("nPer")
         val nGen = latticePoint.getInt("nGen")
-        val center = cellJson.getJSONObject("center").toOffset()
+        val center = fit.display(cellJson.getJSONObject("center").toOffset())
+        val vertices = contours[index].map(fit::display)
         val label = noteNameDisplayLabel(nPer, nGen, NotePack)
         cells += JammerCell(
             nPer = nPer,
             nGen = nGen,
             center = center,
             buttonDiameterPx = activeButtonDiameterPx,
-            buttonPath = cellJson.getJSONArray("button_vertices").toPath(),
-            buttonShadowPath = cellJson.getJSONArray("button_vertices").toPath().apply {
+            buttonPath = vertices.toPath(),
+            buttonShadowPath = vertices.toPath().apply {
                 translate(Offset(ButtonShadowOffsetX, ButtonShadowOffsetY))
             },
             label = label,
@@ -1019,10 +1041,11 @@ private fun parseCells(cellsJson: JSONArray, activeButtonDiameterPx: Float): Lis
     return cells
 }
 
-private fun JSONArray.toPath(): Path {
+private fun JSONArray.toOffsets(): List<Offset> = List(length()) { getJSONObject(it).toOffset() }
+
+private fun List<Offset>.toPath(): Path {
     val path = Path()
-    for (index in 0 until length()) {
-        val point = getJSONObject(index).toOffset()
+    for ((index, point) in withIndex()) {
         if (index == 0) {
             path.moveTo(point.x, point.y)
         } else {
