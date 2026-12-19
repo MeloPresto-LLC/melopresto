@@ -1,0 +1,84 @@
+{
+ "format": "CLAP",
+ "name": "Odin2",
+ "vendor": "TheWaveWarden",
+ "version": "2.4.1",
+ "note_dialects_supported": 2,
+ "note_dialect_preferred": 2,
+ "sample_rate": 48000,
+ "plugin_file": "Odin2.clap",
+ "measured": [
+  {
+   "name": "k0_midi_mpe_as_loaded_2400",
+   "what": "no MPE configuration message; bends one sample after the note-ons, sized for 2400 cents (+50 and -31.2 if MPE is on as loaded with that range; +100 and -62.4 if the range is 4800)",
+   "peak": 0.875963,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 436.072,
+     "cents_from_key": -15.52
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 436.072,
+     "cents_from_key": -15.52
+    }
+   ]
+  },
+  {
+   "name": "k1_midi_mpe_bend_before",
+   "what": "MPE configuration message sent; bends 5 ms before the note-ons, sized for 4800 cents",
+   "peak": 0.864071,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 438.032,
+     "cents_from_key": -7.76
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 438.032,
+     "cents_from_key": -7.76
+    }
+   ]
+  },
+  {
+   "name": "k2_midi_mpe_bend_after",
+   "what": "MPE on; bends one sample after the note-ons, sized for 4800 cents",
+   "peak": 0.868811,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 438.032,
+     "cents_from_key": -7.76
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 438.032,
+     "cents_from_key": -7.76
+    }
+   ]
+  },
+  {
+   "name": "k3_midi_mpe_range_1200",
+   "what": "MPE on; bend range set to 1200 cents by message on both member channels; bends one sample after the note-ons, sized for 1200 cents",
+   "peak": 0.891189,
+   "reference_hz": 440.0,
+   "early_0.3_0.9s": [
+    {
+     "hz": 432.142,
+     "cents_from_key": -31.2
+    }
+   ],
+   "late_1.2_1.8s": [
+    {
+     "hz": 432.142,
+     "cents_from_key": -31.2
+    }
+   ]
+  }
+ ]
+}

@@ -512,6 +512,61 @@
      ]
     }
    ]
+  },
+  {
+   "profile_id": "odin2-2-clap",
+   "display_name": "Odin 2 (2.4.1, CLAP)",
+   "route": "clap",
+   "plugin": {
+    "name": "Odin2",
+    "version_prefix": "2.",
+    "measured_version": "2.4.1"
+   },
+   "measured_on": "2026-12-20",
+   "facts": [
+    {
+     "domain": "microtuning",
+     "key": "clap_tuning_expression",
+     "value": false,
+     "evidence": [
+      {
+       "run": "clap-odin2",
+       "test": "c1_key69_expr_plus50_at_start",
+       "window": "early",
+       "would_show": [
+        50.0
+       ],
+       "shows": false
+      },
+      {
+       "run": "clap-odin2",
+       "test": "c3_key69_expr_plus50_at_1s",
+       "window": "late",
+       "would_show": [
+        50.0
+       ],
+       "shows": false
+      }
+     ]
+    },
+    {
+     "domain": "microtuning",
+     "key": "mpe",
+     "value": false,
+     "evidence": [
+      {
+       "run": "clap-odin2-mpe",
+       "test": "k2_midi_mpe_bend_after",
+       "window": "early",
+       "would_show": [
+        50.0,
+        -31.2
+       ],
+       "shows": false
+      }
+     ]
+    }
+   ]
   }
  ]
 }
