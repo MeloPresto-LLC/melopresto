@@ -1,19 +1,18 @@
 #![allow(non_snake_case)]
-//! Banded-frame contract (MeloStaff Milestone 8 — octave-band elision,
-//! "hollow stacks"; owner-approved plan 2026-08-18). The Kernel alone
-//! decides which periods survive, each band's bounds, each band's label
+//! Banded-frame contract (octave-band elision, "hollow stacks"). The Kernel
+//! alone decides which periods survive, each band's bounds, each band's label
 //! input, and how many periods were omitted; the fork only slices the
 //! melody per system and draws. The option is ADDITIVE: with
 //! `elide_empty_periods` false (or omitted at the JSON seam) the result is
-//! today's frame, byte for byte, wrapped as exactly one band.
+//! the unbanded frame, byte for byte, wrapped as exactly one band.
 //!
-//! Elision rule (owner rulings 2026-08-17/18, plan §3.2): a period of the
-//! derived frame is elidable only when no note of the melody lies in it
-//! (a note exactly on a shared Do line occupies BOTH neighbours) and it is
-//! not needed to keep some band at least `min_band_periods` (default 1)
-//! whole periods tall; only INTERIOR runs of empty periods are elided —
-//! the outer edges keep today's partial-cut / ±100¢ (EPS 1e-6) promotion
-//! behaviour untouched — and every gap edge is a whole-period boundary.
+//! Elision rule: a period of the derived frame is elidable only when no note
+//! of the melody lies in it (a note exactly on a shared Do line occupies BOTH
+//! neighbours) and it is not needed to keep some band at least
+//! `min_band_periods` (default 1) whole periods tall; only INTERIOR runs of
+//! empty periods are elided — the outer edges keep their partial-cut / ±100¢
+//! (EPS 1e-6) promotion behaviour untouched — and every gap edge is a
+//! whole-period boundary.
 
 use melo_staff::*;
 mod support;
@@ -302,10 +301,9 @@ fn min_band_periods_grows_bands_and_zero_is_rejected() {
 #[test]
 fn empty_legacy_octave_default_is_centred_on_its_octave_middle() {
     // An older saved default carries a whole-octave extent (Do4..Do5) and
-    // no notes: it keeps that extent's centre without its height (owner
-    // 2026-09-06), and like every empty default is range-centred and
-    // ratio-expanded (owner 2026-09-15, 1a): half a period on the octave's
-    // middle, Re (9/8) to La (5/3), with no Do row inside.
+    // no notes: it keeps that extent's centre without its height, and like
+    // every empty default is range-centred and ratio-expanded: half a period
+    // on the octave's middle, Re (9/8) to La (5/3), with no Do row inside.
     let s = state();
     let b = s
         .frame_for_melody_banded(&melody(&[]), TonicAmbitV1::TonicBounded, elide())

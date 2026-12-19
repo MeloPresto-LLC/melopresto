@@ -177,8 +177,8 @@ fn snapshot_dto_recomputes_definition_identity_before_acceptance() {
 }
 
 /// Each refusal of the real-time export has its own code, with the values
-/// that differ as fields (owner's rule, 2026-11-19: two refusals share a code
-/// only when an app would write the same sentence for both).
+/// that differ as fields (two refusals share a code only when an app would
+/// write the same sentence for both).
 #[test]
 fn each_real_time_export_refusal_has_its_own_code() {
     let definition = DtDefinitionDto {

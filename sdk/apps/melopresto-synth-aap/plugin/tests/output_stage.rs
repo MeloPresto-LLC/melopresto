@@ -4,8 +4,7 @@
 //! copy into the host's buffers, a limiter that cannot pass its ceiling, for
 //! whichever engine the instance holds.
 //!
-//! The five passages are those of the level options the owner listened to
-//! (`Temp/jammer-aap-evidence/one-apk/level-options/`, option F): the
+//! The five passages match the listening-test level comparison (option F): the
 //! plug-in's own path, the sound Pipes, prepared from the free-play state by
 //! MeloPresto Support words, neutral expression, 48 kHz, blocks of 240
 //! frames, each passage starting with half a second of silence.

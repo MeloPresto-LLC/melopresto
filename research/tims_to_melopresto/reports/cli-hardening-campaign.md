@@ -2,9 +2,9 @@
 
 ## Status
 
-This is the execution record for `CLI_Incremental_Debug_Refactor_FINAL.md`; it records measured behavior and does not make the source corpus or scratch output authoritative.
+This is the execution record for the Chord CLI hardening campaign; it records measured behavior and does not make the source corpus or scratch output authoritative.
 
-Workstream: `JiMS_Chord_CLI_Hardening_20260818`.
+Campaign: `JiMS_Chord_CLI_Hardening_20260818`.
 
 Final manual acceptance: pending.
 
@@ -23,7 +23,7 @@ Six-round continuation: I-19 through I-24 merged and re-verified from fresh merg
 | I-07 — Unified dispatch diagnostics | Merged | Predictable selector order, errors, exit codes, stderr, and supported program names | Two exact-head checks passed |
 | I-08 — Cross-tool composition contract | Merged | Documents and tests JSONL data, report, file-handoff, and TiMS-adapter boundaries | Two exact-head checks passed; one transient `ETXTBSY` failure passed on rerun |
 | I-09 — Measured maintainability refactor | Merged | Separates pure-normalizer stream execution and ownership policies without behavior changes | Two exact-head checks passed |
-| I-10 — Campaign hardening and closure | Merged | Makes every legacy converter module name its exact unified replacement | Two exact-head checks passed after the owner corrected repository billing |
+| I-10 — Campaign hardening and closure | Merged | Makes every legacy converter module name its exact unified replacement | Two exact-head checks passed after repository billing was restored |
 | I-11 — Midstream operating-system write failures | Merged | Converts disk-full and equivalent stream write failures into deterministic exit-1 diagnostics | Two exact-head checks passed after one unrelated transient `ETXTBSY` failure passed on targeted rerun |
 | I-12 — Unambiguous converter format selection | Merged | Rejects repeated selectors and undocumented selector abbreviations instead of silently choosing a corpus parser | Two exact-head checks passed |
 | I-13 — Invalid UTF-8 input containment | Merged | Converts undecodable normalizer input bytes into a deterministic exit-1 diagnostic | Two exact-head checks passed |

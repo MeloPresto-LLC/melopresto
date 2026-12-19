@@ -213,8 +213,8 @@ class MeiBuilder:
                 pn = _sid(_el(rs, "persName", role="melo-reviewer"), f"resp-r{i}")
                 pn.text = r
             if agent:
-                # the register plan's responsible review agent: the agent
-                # every audit-history change entry names in @resp
+                # the review register's responsible reviewer referenced by
+                # @resp on audit-history change entries
                 _sid(_el(rs, "name", role="melo-review-agent"), "resp-agent").text = agent
         pub = _el(fd, "pubStmt")
         _el(pub, "unpub")
@@ -545,7 +545,7 @@ class MeiBuilder:
                     a.set("tstamp", fmt_tstamp(st["off"], meter))
                     # the state record links back with jm:state/@annot; the
                     # annot carries no @corresp because MEI's own linking check
-                    # can only see MEI-namespace targets (audit 2026-09-14)
+                    # can only see MEI-namespace targets
             for ak, t, off in adj_by_measure.get(midx, []):
                 a = _sid(_el(meas, "annot", type="melo-adjudication"), f"adj-{ak}")
                 a.set("class", f"#melo.outcome.{t['final_outcome']}")

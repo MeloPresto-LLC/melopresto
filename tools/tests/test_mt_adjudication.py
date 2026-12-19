@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -26,8 +27,13 @@ from tools.musicxml_to_melo.mt_challenger import validate_decisions
 from tools.musicxml_to_melo.decision_contract import PACKET_SCHEMA, packet_digest, response_from_review, validate_response
 
 
-PROJECT = Path("~/Developer/MeloPresto")
-BENCHMARK = PROJECT / "GitHub/key_modulation_dataset"
+_EXTERNAL_ROOT = os.environ.get("MELO_EXTERNAL_CORPUS_ROOT")
+_BENCHMARK_ENV = os.environ.get("MELO_KEY_MODULATION_DATASET")
+BENCHMARK = (
+    Path(_BENCHMARK_ENV)
+    if _BENCHMARK_ENV
+    else (Path(_EXTERNAL_ROOT) / "key_modulation_dataset" if _EXTERNAL_ROOT else None)
+)
 DECISION_FIXTURES = Path(__file__).parent / "fixtures" / "mt_decision_contract"
 INVALID_RESPONSE_CASES = json.loads((DECISION_FIXTURES / "invalid-response-cases.json").read_text(encoding="utf-8"))["cases"]
 
@@ -69,7 +75,7 @@ def test_unresolved_decision_is_auditable_and_defaults_to_no_state_change() -> N
     assert decision.defaulted_to_tonicization
 
 
-@pytest.mark.skipif(not BENCHMARK.exists(), reason="external benchmark is not installed")
+@pytest.mark.skipif(BENCHMARK is None or not BENCHMARK.exists(), reason="external benchmark is not installed")
 def test_released_key_modulation_dataset_is_fully_accounted_for() -> None:
     records = parse_key_modulation_dataset(BENCHMARK)
     summary = summarize_benchmark(records)
@@ -88,7 +94,7 @@ def test_released_key_modulation_dataset_is_fully_accounted_for() -> None:
     assert summary["by_source_family"]["tchaikovsky"]["key_declarations"] == 85
 
 
-@pytest.mark.skipif(not BENCHMARK.exists(), reason="external benchmark is not installed")
+@pytest.mark.skipif(BENCHMARK is None or not BENCHMARK.exists(), reason="external benchmark is not installed")
 def test_benchmark_uses_exact_offsets_and_separate_reference_keys() -> None:
     records = parse_key_modulation_dataset(BENCHMARK)
     example = next(
@@ -118,7 +124,7 @@ def test_transition_examples_separate_local_key_changes_from_applied_spans() -> 
     assert examples[1].boundary_on_tonic
 
 
-@pytest.mark.skipif(not BENCHMARK.exists(), reason="external benchmark is not installed")
+@pytest.mark.skipif(BENCHMARK is None or not BENCHMARK.exists(), reason="external benchmark is not installed")
 def test_leave_one_family_out_baselines_have_disjoint_partitions() -> None:
     examples = build_transition_examples(parse_key_modulation_dataset(BENCHMARK))
     results = evaluate_leave_one_family_out(examples)

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Build Lessons/introducing/Introducing_MeloPresto.html: the first page of the introduction, "Introducing MeloPresto".
 
-A narrated animatic of four steps, one for each sentence of the owner's script in captions.txt:
+A narrated animatic of four steps, one for each sentence of the script in captions.txt:
 
 1. [intro.suite]       the logo, front and centre, as the sentence begins; then, each as its phrase is said, the
                        MeloPresto Jammer app on a phone held sideways ("new instruments"), a MeloPresto Staff ("new staff
@@ -31,7 +31,7 @@ Sources of everything the page shows and sounds:
 - The slider: the tunings and their widths of the M5 from Lessons/crescent_clef_satb/music.json (`tuning_bars`), and
   each tuning's cultures from Lessons/other_tunings/captions.txt, as Lessons/other_tunings/ shows them.
 - The narration: narration-script.json (written from captions.txt by
-  Lessons/introduction_narration/make_narration_scripts.py) and its recordings in the owner's cloned voice in
+  Lessons/introduction_narration/make_narration_scripts.py) and its recordings in the narration voice in
   narration/, read and checked by Lessons/crescent_clef_satb/narration.py. The moment each image comes in is the moment
   the voice begins its phrase, measured by Lessons/jammer_first_lessons/narrate_beats.py --cues into
   narration/report.json; the build stops if a phrase's time is not measured.

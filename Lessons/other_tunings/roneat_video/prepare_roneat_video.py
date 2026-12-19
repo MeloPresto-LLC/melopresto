@@ -6,7 +6,7 @@
 The video (YouTube, https://www.youtube.com/watch?v=jm_agjAY0Ro, 132.6 s) shows one player on the roneat ek, the Khmer
 xylophone. It is third-party media, so it never enters this repository: it lives in other_tunings/roneat/ in the
 third-party media folder, which this script is told about by --media or by the environment variable MELO_INTRO_MEDIA.
-The full copy was downloaded once, with Jim's authorisation, by
+The full copy is downloaded locally by
 
     yt-dlp -f "299+140" --merge-output-format mp4 --write-info-json \
         -o "<media>/other_tunings/roneat/roneat_ek_full.%(ext)s" "https://www.youtube.com/watch?v=jm_agjAY0Ro"
@@ -41,9 +41,9 @@ import numpy
 
 SOURCE_NAME = "roneat_ek_full.mp4"
 SOURCE_URL = "https://www.youtube.com/watch?v=jm_agjAY0Ro"
-EXCERPT_START = 15.0          # 0:15, Jim's start
-FADE_OUT_START = 50.0         # 0:50, Jim's start of the fade-out
-FADE_OUT_SECONDS = 2.5        # our choice, inside Jim's "about 2 to 3 s"
+EXCERPT_START = 15.0          # 0:15, excerpt start
+FADE_OUT_START = 50.0         # 0:50, fade-out start
+FADE_OUT_SECONDS = 2.5        # fade-out duration (2 to 3 s)
 EXCERPT_SECONDS = FADE_OUT_START + FADE_OUT_SECONDS - EXCERPT_START
 PAGE_FADE_IN_SECONDS = 0.4    # the fade-in the page needs unless the music starts cleanly
 SILENCE_LEVEL = 1e-4          # a sample below this (−80 dBFS) counts as silence

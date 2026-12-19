@@ -107,14 +107,15 @@ pub const MEASURE_PERIODS: f64 = 4.0;
 pub const CROSSFADE_SECONDS: f64 = 0.020;
 /// The lowest pitch MeloSinger sings: Do₋₃ at MeloPresto Jammer's default
 /// Reference Pitch, the lowest note-button of its default button-field.
-/// Below the bank, key 60 is read slower, at the rate the pitch asks. The
-/// owner has heard this only down to Do₋₁ (130.8 Hz); change this one
-/// constant to change the limit.
+/// Below the bank, key 60 is read slower, at the rate the pitch asks.
+/// Listening comparisons so far cover down to Do₋₁ (130.8 Hz); change this
+/// one constant to change the limit.
 pub const LOWEST_HZ: f64 = 32.7;
 /// The highest pitch MeloSinger sings: Mi₃ at MeloPresto Jammer's default
 /// Reference Pitch, the highest note-button of its default button-field.
-/// Above the bank, key 79 is read faster. The owner has heard this only up
-/// to Do₂ (1046.5 Hz); change this one constant to change the limit.
+/// Above the bank, key 79 is read faster. Listening comparisons so far
+/// cover up to Do₂ (1046.5 Hz); change this one constant to change the
+/// limit.
 pub const HIGHEST_HZ: f64 = 2637.0;
 /// Where the plain reading ends: `CROSSOVER_CENTS` (50) outside the recorded
 /// range (keys 60 to 79, Do₀ to So₁), at 5950 and 7950 cents. Between them a
@@ -137,8 +138,8 @@ fn plainly_read(cents: f64) -> bool {
 /// pitch at its start lies more than 50 cents below key 60 or above key 79
 /// sings its consonant at the recorded length and at the note's pitch, and
 /// its vowel follows at once (`Onset`). Off: the consonant stretches in time
-/// with everything else read from the recording, as the owner heard on
-/// 2026-11-25 between Do₋₁ and Do₂. A note that starts within the plain
+/// with everything else read from the recording, matching the 2026-11-25
+/// audition between Do₋₁ and Do₂. A note that starts within the plain
 /// reading is sung the same either way. Change this one constant to change
 /// it back.
 pub const CONSONANTS_AT_RECORDED_LENGTH: bool = true;

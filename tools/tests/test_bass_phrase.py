@@ -139,7 +139,7 @@ def test_failed_import_keeps_diagnostic_artifacts(tmp_path,monkeypatch):
 def test_modified_decoder_refused_before_model_loading(tmp_path):
     from tools.musicxml_to_melo.bass_phrase_worker import run
     decoder=tmp_path/'changed.py';decoder.write_text('changed')
-    with pytest.raises(ValueError,match='owner-frozen'):run('absent','absent',decoder,'absent',tmp_path/'out.json')
+    with pytest.raises(ValueError,match='pinned'):run('absent','absent',decoder,'absent',tmp_path/'out.json')
 
 
 def test_triplet_groups_have_one_ratio_and_exact_attack_durations(tmp_path):

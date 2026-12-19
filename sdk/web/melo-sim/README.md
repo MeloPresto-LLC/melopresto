@@ -13,8 +13,9 @@ MeloPresto Simulator is a **generated, self-contained SDK demo deliverable**: a 
 
 ## Rebuild
 
+From the repository root:
+
 ```sh
-cd GitHub/melopresto
 python3 sdk/web/melo-sound/build_library.py
 python3 sdk/web/melo-sound/build_prototype.py
 ```

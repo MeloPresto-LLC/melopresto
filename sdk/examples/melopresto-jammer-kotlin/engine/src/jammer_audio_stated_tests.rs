@@ -1033,8 +1033,7 @@ fn a_blue_note_taken_while_the_blue_axis_is_off_centre_ends_as_the_components_di
 /// their revision and their numbering go on, the pitch names on the
 /// note-buttons stay, and a hosted synthesizer is told nothing new. What was
 /// held ends, as all notes off ends it. The reference is the source
-/// that never stopped, told what the stop tells (owner may overturn: the
-/// coordinator's ruling of 2026-11-25).
+/// that never stopped, told what the stop tells.
 #[test]
 fn a_restart_keeps_the_tuning_the_performance_was_at() {
     use Step::*;
@@ -1225,7 +1224,7 @@ fn the_stated_expression_is_the_expression_the_component_reports() {
     assert!(differences.is_empty(), "{} of {compared} differ, first {:?}", differences.len(), differences.first());
 }
 
-/// The one place the two differ, kept for the owner: the component keeps
+/// One documented place where the two differ: the component keeps
 /// its arousal when it is told to move it by less than 0.001 (the Kernel's
 /// own dead band in `melo_sound::ModalEngine::set_arousal`), and the engine
 /// states the arousal it took up. Making the record equal would copy that

@@ -656,7 +656,7 @@ impl MotionExpressionRouter {
             },
             blue_axis,
             // Tremolo and vibrato intensity moved off Roll onto Yaw
-            // (recorded-default handedness, owner-flippable by ear): rightward
+            // (default handedness, configurable by sign): rightward
             // Yaw drives vibrato, leftward Yaw drives tremolo. Yaw's drift is
             // acceptable here because intensity is not pitch-critical.
             motion_vibrato_intensity: if axes.vibrato {
@@ -1892,7 +1892,7 @@ impl AudioSharedControl {
         };
         // The Kernel refuses a live control set outside its range, so the
         // bridge limits each number it received to the Kernel's own range,
-        // as it does for a single parameter (owner decision 2026-11-19).
+        // as it does for a single parameter.
         let limit = |id: &str, value: f32| match bridge_param_f32_bounds(id) {
             Some((_, min, max)) => value.clamp(min, max),
             None => value,
@@ -4665,7 +4665,7 @@ mod tests {
 
     #[test]
     fn jammer_motion_full_range_is_sixty_degrees_to_each_side() {
-        // Owner decision 2026-11-20: a control saturates at 60 degrees per side,
+        // A control saturates at 60 degrees per side,
         // for pitch, roll and yaw alike. The literal degrees pin the number itself.
         for (degrees_tilted, expected) in [(20.0, 1.0 / 3.0), (40.0, 2.0 / 3.0), (60.0, 1.0), (75.0, 1.0)] {
             let mut tracker = MotionExpressionTracker::new();
@@ -5460,7 +5460,7 @@ mod tests {
         );
         control.submit_motion_sample(roll_sample(2, 60.0));
         core.render_frames(&control, &mut [(0.0, 0.0); BLOCK_SIZE]);
-        assert_close(core.motion_controls.pitch_bend_cents, 200.0, 1.0); // owner-confirmed default ±M2
+        assert_close(core.motion_controls.pitch_bend_cents, 200.0, 1.0); // default ±M2
         assert_eq!(core.motion_controls.blue_axis, 0.0, "Pitch Bend must not also bend the Blue Axis");
         let bent_up = control.continuous.read().unwrap();
         for ((_, voice), (rest_pitch, bent_pitch)) in
@@ -6217,7 +6217,7 @@ mod midi_port_feed_tests {
 
     #[test]
     fn the_callback_is_a_whole_number_of_bursts_near_192_frames() {
-        assert_eq!(callback_frames_for_burst(96), 192, "the owner's phone");
+        assert_eq!(callback_frames_for_burst(96), 192, "two 96-frame bursts");
         assert_eq!(callback_frames_for_burst(192), 192);
         assert_eq!(callback_frames_for_burst(128), 128, "between one burst and two, the fewer");
         assert_eq!(callback_frames_for_burst(144), 144);

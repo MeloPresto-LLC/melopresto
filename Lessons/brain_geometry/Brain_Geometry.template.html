@@ -132,7 +132,7 @@ const credit = document.getElementById("credit");
 // the Re[Even] note-buttons joined by M5, M3 and m3 edges, each triangle tinted by the diatonic collection of its triad
 // and named with the Kernel's name for it, and a legend of the edges and the collections.
 // The legend names the collections in the order the tonnetz shows them, from left to right: the Parallel Minor Notes,
-// the White Notes, then the Parallel Major Notes (owner, 2026-11-27).
+// the White Notes, then the Parallel Major Notes.
 const LEGEND_ORDER = ["Parallel Minor Notes", "White Notes", "Parallel Major Notes"];
 const inLegendOrder = collections => { for (const c of collections) if (!LEGEND_ORDER.includes(c.name)) throw new Error(`the legend has no place for ${c.name}`); return [...collections].sort((a, b) => LEGEND_ORDER.indexOf(a.name) - LEGEND_ORDER.indexOf(b.name)); };
 const TINT = { "White Notes": "#FBF6EC", "Parallel Minor Notes": "#9DB9DF", "Parallel Major Notes": "#E7A27F" };
@@ -168,7 +168,7 @@ const EDGE_COLOUR = { M5: "#c62a26", M3: "#2456c0", m3: "#21823f" };
 
 // ==== Steps =============================================================================================================
 // Each step draws a moment `t` seconds into it. Play runs the whole page by itself, spoken: on entering a
-// step its caption shows and its narration (the owner's voice, cloned) starts; the step lasts as long as its narration
+// step its caption shows and its narration (the narration voice) starts; the step lasts as long as its narration
 // and 0.6 s, or as long as its motion, whichever is longer. At [why.ipanema] the narration is spoken over the playing
 // video, whose sound dips under it and comes back when it ends; [why.tonnetz] is spoken during the cross-fade, the
 // video's sound dipped under it as it fades; [why.so] is spoken with the tonnetz whole. A step whose recording is

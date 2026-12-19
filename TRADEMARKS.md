@@ -8,7 +8,7 @@ A **jammer** is the instrument, and a **jammist** is its player. These generic t
 
 No software, content, prose, data, schema, fixture, or documentation license in this project grants rights to use the project's marks, logos, badges, certification phrases, compatibility claims, registry status, or official endorsement. Permission to make such claims comes from the applicable trademark, certification, registry, or product contract. The MeloPresto naming revision does not change third-party licenses, attribution, or existing rights-holder records.
 
-Plain names here omit trademark symbols and do not assert completed registration. The owner's single-brand naming decision does not itself approve a new certification scheme or establish every descriptor as a separate application.
+Plain names here omit trademark symbols and do not assert completed registration. The single-brand naming convention does not itself approve a new certification scheme or establish every descriptor as a separate application.
 
 ## Historical record
 

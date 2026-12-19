@@ -25,7 +25,7 @@ clip is measured.
 Usage, from the repository root:
     python3 Lessons/staff_cross_field/build_staff_across_field.py
 
-The page's sentences are read from captions.txt; the owner's recordings of them from narration/ (checked by
+The page's sentences are read from captions.txt; the recorded narration of them from narration/ (checked by
 Lessons/crescent_clef_satb/narration.py).
     NODE_PATH=$(npm root -g) python3 Lessons/staff_cross_field/build_staff_across_field.py --verify --shots <directory>
 """
@@ -231,7 +231,7 @@ def main() -> None:
     }
     with tempfile.TemporaryDirectory() as work:
         clips = sung_clips(kernel, pathlib.Path(work), args.verify)
-        # The narration: the owner's recordings of the page's sentences, by the name the page knows each by.
+        # The narration: the recorded narration of the page's sentences, by the name the page knows each by.
         found = narration(HERE, "narration-script.json", list(SENTENCES), pathlib.Path(work) / "narration", args.narration_from)
         cut = [f"[{key}] {entry['recording']}.flac ends at {share:.2f} of its peak" for key, entry in found.items() for share in [end_loudness((args.narration_from or HERE / "narration") / f"{entry['recording']}.flac")] if share >= CUT_END_SHARE]
         if cut:

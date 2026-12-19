@@ -55,18 +55,16 @@ pub const MELO_STAFF_CONTRACT_VERSION: &str = "melostaff-request-v3";
 /// alpha*p/q < beta < alpha*r/s with p/q, r/s adjacent in the Farey
 /// sequence of order c-1. For the diatonic scale (c = 7): 4/7 and 3/5,
 /// i.e. exactly 1200*4/7 (~685.714, the 7-TET endpoint) to 1200*3/5
-/// (720, the 5-TET endpoint), both exclusive (owner ruling 2026-08-15:
-/// Farey-exact values, never a rounded approximation). The Kernel-owned
-/// fact every tuning control's bounds derive from; VTR gating uses the
-/// same interval.
+/// (720, the 5-TET endpoint), both exclusive (Farey-exact values, never a
+/// rounded approximation). The Kernel-owned fact every tuning control's
+/// bounds derive from; VTR gating uses the same interval.
 pub const DIATONIC_GENERATOR_RANGE_V1: (f64, f64) = (1200.0 * 4.0 / 7.0, 1200.0 * 3.0 / 5.0);
 
 /// Version-1 fixed period. `dt-geometry` stays fully generic; the 1200-cent
 /// constraint is a MeloPresto Staff v1 policy enforced here, not in geometry.
 pub const PERIOD_CENTS_V1: f64 = 1200.0;
-/// Owner correction 2026-09-08: an empty default's window edge that lies
-/// within this many cents of a visible ratio line counts as on that line, so
-/// tempering (So at 700 cents against its 702-cent line, Re at 200 against
+/// An empty default's window edge that lies within this many cents of a
+/// visible ratio line counts as on that line, so tempering (So at 700 cents against its 702-cent line, Re at 200 against
 /// 204, La at 900 against 884) never pushes the staff a whole row past the
 /// ratio line the range puts it on. Above the largest 5-limit discrepancy
 /// at a 700-cent generator (16 cents) and under half the smallest gap
@@ -212,10 +210,9 @@ pub struct MeloStaffStateV2 {
     pub embedding: MosEmbeddingV1,
     /// Finite displayed extent with explicit lattice endpoints.
     pub extent: StaffExtentV1,
-    /// The DECLARED tonic-ambit analysis (owner Q4 rider: derived at
-    /// authoring and saved; `None` means not yet declared — an absence,
-    /// not a third analysis state). First-class on the V2 contract,
-    /// superseding the Milestone-1 side DTO.
+    /// The DECLARED tonic-ambit analysis (derived at authoring and saved;
+    /// `None` means not yet declared — an absence, not a third analysis
+    /// state). First-class on the V2 contract.
     /// The song-wide tonic ambit repeated in per-staff carriers for transport.
     /// It has one spelling and no alias, so that it has one authority.
     pub tonic_ambit: Option<TonicAmbitV1>,
@@ -276,8 +273,7 @@ pub struct ScaleDotOccurrenceV1 {
 #[serde(rename_all = "kebab-case")]
 pub enum NoteheadClassV1 {
     /// Natural set: no MeloPresto glyph — renderers use their platform-default
-    /// notehead (owner ruling 2026-08-13). JiMS defines head shapes only
-    /// for the non-natural sets.
+    /// notehead. JiMS defines head shapes only for the non-natural sets.
     Conventional,
     /// Sharp set: triangle, vertex up.
     TriangleVertexUp,
@@ -451,10 +447,9 @@ impl MeloStaffStateV2 {
         )
     }
 
-    /// The one frequency calculation (owner ruling 2026-11-14): the note at
-    /// `(nPer, nGen)` under this state's tuning and the temperament's
-    /// just-intonation pitches `ji_map`, by `dt_tuning::lattice_frequency`,
-    /// the function sound production uses.
+    /// The one frequency calculation: the note at `(nPer, nGen)` under this
+    /// state's tuning and the temperament's just-intonation pitches `ji_map`,
+    /// by `dt_tuning::lattice_frequency`, the function sound production uses.
     fn lattice_frequency(
         &self,
         nPer: i32,
@@ -583,23 +578,22 @@ impl MeloStaffStateV2 {
 
     /// The current tonic member: `mode_rotation` steps up the placed
     /// collection in staff order. The tonic indicator marks the mode's
-    /// tonic — Do-mode puts it on Do, Re-mode on Re, La-mode on La (owner
-    /// ruling 2026-08-13: JiMS is movable-tonic; a tonic fixed at Do would
-    /// make the indicator redundant). Index 0 is the member on or nearest
-    /// above the lower Do boundary, so the default state (mode_rotation 0,
-    /// White collection) is Do-mode. In the parallel-minor case
-    /// (collection_rotation shifted, mode_rotation unchanged) the tonic
-    /// stays over Do while the dots rotate behind it — the Parallel Minor
-    /// Notes invariant falls out of the derivation rather than being pinned.
+    /// tonic — Do-mode puts it on Do, Re-mode on Re, La-mode on La (JiMS is
+    /// movable-tonic; a tonic fixed at Do would make the indicator
+    /// redundant). Index 0 is the member on or nearest above the lower Do
+    /// boundary, so the default state (mode_rotation 0, White collection) is
+    /// Do-mode. In the parallel-minor case (collection_rotation shifted,
+    /// mode_rotation unchanged) the tonic stays over Do while the dots rotate
+    /// behind it — the Parallel Minor Notes invariant falls out of the
+    /// derivation rather than being pinned.
     pub fn tonic_member(&self) -> Result<(f64, i32), MeloStaffError> {
-        // Owner finding 2026-08-16: the tonic is an IDENTITY, not a cents
-        // rank. Counting `mode_rotation` members up the CURRENT-tuning
-        // staff order slips at the range edges — at exactly 720 cents Ti
-        // wraps onto Do and sorts before Re, so La-mode's index 5 landed
-        // on So. The positional-from-Do rule stays (it is what makes the
-        // Parallel Minor Notes invariant fall out), but the ORDER is
-        // taken at the canonical 12-TET generator, strictly inside the
-        // range where the diatonic degree order is unambiguous; the
+        // The tonic is an IDENTITY, not a cents rank. Counting `mode_rotation`
+        // members up the CURRENT-tuning staff order slips at the range edges —
+        // at exactly 720 cents Ti wraps onto Do and sorts before Re, so La-mode's
+        // index 5 would land on So. The positional-from-Do rule stays (it is
+        // what makes the Parallel Minor Notes invariant fall out), but the
+        // ORDER is taken at the canonical 12-TET generator, strictly inside
+        // the range where the diatonic degree order is unambiguous; the
         // member's ordinate is then reported at the current generator.
         self.validate()?;
         let order = self.members_in_degree_order()?;
@@ -616,8 +610,8 @@ impl MeloStaffStateV2 {
     }
 
     /// The tonic indicator's position in cents above Do — Kernel-owned for
-    /// every mode (movable tonic, owner ruling 2026-08-13): Do-mode is 0,
-    /// La-mode is La's ordinate, never a renderer-side index guess.
+    /// every mode (movable tonic): Do-mode is 0, La-mode is La's ordinate,
+    /// never a renderer-side index guess.
     pub fn tonic_cents_above_do(&self) -> Result<f64, MeloStaffError> {
         Ok(self.tonic_ordinate()? * self.period_cents)
     }
@@ -651,9 +645,8 @@ impl MeloStaffStateV2 {
     }
 
     /// The Just Intonation staff-line scaffold with Valid Tuning Range
-    /// (VTR) gating — owner rulings 1a/2a, 2026-08-14. Every line is a
-    /// tuning-independent ratio fact drawn at its exact just cents; the
-    /// `visible` flag applies the order-consistency criterion of Milne,
+    /// (VTR) gating. Every line is a tuning-independent ratio fact drawn at
+    /// its exact just cents; the `visible` flag applies the order-consistency criterion of Milne,
     /// Sethares & Plamondon, "Tuning continua and keyboard layouts" §3:
     /// a 7- or 11-limit line shows only while its syntonic mapping
     /// (primes 7 -> +10 and 11 -> -13 generators, Example 2.5) stays
@@ -675,10 +668,9 @@ impl MeloStaffStateV2 {
                 // Exact-tuning point: the generator at which the mapping
                 // renders the ratio exactly. Octave aliases can place
                 // several candidates in the search window; prefer the one
-                // inside the diatonic VTR (Milestone-2 fix: the previous
-                // first-hit selection could pick an alias outside it,
-                // inverting the bracket and silently hiding every
-                // 11-limit line).
+                // inside the diatonic VTR (selecting an alias outside it
+                // would invert the bracket and silently hide every 11-limit
+                // line).
                 let mut exact = f64::NAN;
                 for k in -30..=30 {
                     let candidate = (cents + 1200.0 * f64::from(k)) / f64::from(mapping);
@@ -731,9 +723,8 @@ impl MeloStaffStateV2 {
     }
 
     /// The nearest realizable lattice pitch to a target height in cents
-    /// above the stored extent lower (owner rulings 2026-08-14: a drag quantizes to
-    /// an actual note of the current tuning — there is no location
-    /// grid). At an exact midpoint the current identity is retained when
+    /// above the stored extent lower (a drag quantizes to an actual note of
+    /// the current tuning — there is no location grid). At an exact midpoint the current identity is retained when
     /// it is among the tied candidates; otherwise the established
     /// front-order rule (ascending shape complexity) decides.
     pub fn nearest_lattice_pitch(
@@ -809,12 +800,12 @@ impl MeloStaffStateV2 {
         })
     }
 
-    /// Owner correction 2026-09-08 (NAM-001), reaffirmed 2026-09-15 (1a):
-    /// start with at least half P8 centred on written pitch extremes, or on
-    /// an empty staff's range-centre anchor, then expand each edge to the
-    /// nearest currently visible ratio-line; an empty tonic-bounded staff's
-    /// tonic row bounds it when that row is the nearest line to the window's
-    /// lower edge, or when no performer range was declared at all.
+    /// Automatic staff framing (`NAM-001`): start with at least half P8
+    /// centred on written pitch extremes, or on an empty staff's range-centre
+    /// anchor, then expand each edge to the nearest currently visible
+    /// ratio-line; an empty tonic-bounded staff's tonic row bounds it when
+    /// that row is the nearest line to the window's lower edge, or when no
+    /// performer range was declared at all.
     /// Current lattice projections determine coverage; fixed ratios determine
     /// the final cuts. Segmenting crescents at Do preserves those outer bounds.
     pub fn frame_for_melody(
@@ -899,17 +890,14 @@ impl MeloStaffStateV2 {
                     .map(|line| line.cents),
             )
             .collect();
-        // Owner rulings 2026-09-08 and 2026-09-15 on empty defaults. An
-        // empty staff is centred on its declared range and each edge is
-        // expanded outward to the nearest visible ratio line (2026-09-15,
-        // option 1a), like every other automatic frame. The 2026-09-08
-        // correction ("a tonic-bounded empty staff starts on its tonic
-        // ratio, So 3/2 and Re 9/8") arose because the tempered tonic sits a
-        // few cents off its just ratio line, which pushed the edge a whole
-        // row past the line: a window edge within EMPTY_EDGE_SNAP_CENTS_V1
-        // of a ratio line therefore counts as ON that line, at either edge,
-        // instead of expanding to the next one. A staff with no declared
-        // performer range at all (the Re0 sentinel of
+        // Empty-default framing rule: an empty staff is centred on its
+        // declared range and each edge is expanded outward to the nearest
+        // visible ratio line, like every other automatic frame. Because a
+        // tempered tonic sits a few cents off its just ratio line (e.g. So at
+        // 700 cents vs 3/2 at 702 cents, Re at 200 vs 9/8 at 204), a window
+        // edge within EMPTY_EDGE_SNAP_CENTS_V1 of a ratio line counts as ON
+        // that line, at either edge, instead of expanding to the next one. A
+        // staff with no declared performer range at all (the Re0 sentinel of
         // default_extent_for_instrument_range) has no range to centre on and
         // starts on its tonic row when tonic-bounded. Written extents keep
         // their grow-only coverage contract; explicit ratio extents bypass
@@ -1092,17 +1080,16 @@ impl MeloStaffStateV2 {
         })
     }
 
-    /// Milestone 8 (octave-band elision, owner-approved plan 2026-08-18):
-    /// the frame for a melody as ORDERED BANDS, bottom to top. The frame
-    /// itself is exactly [`Self::frame_for_melody`] — outer bounds, partial
-    /// cuts and half-period minimum all reused, with no
+    /// Octave-band elision: the frame for a melody as ORDERED BANDS, bottom to
+    /// top. The frame itself is exactly [`Self::frame_for_melody`] — outer
+    /// bounds, partial cuts and half-period minimum all reused, with no
     /// duplicated constants; with `elide_empty_periods` false the result is
     /// that frame wrapped as one band. With it true, every INTERIOR run of
     /// frame periods that holds no note (a note exactly on a shared Do line
     /// occupies both neighbours) is omitted, except periods needed to keep
     /// some band at least `min_band_periods` whole periods tall (a short
     /// outer band absorbs its interior neighbour(s), so a band never falls
-    /// below the owner's non-empty half-period minimum). Gap edges are therefore
+    /// below the non-empty half-period minimum). Gap edges are therefore
     /// always whole-period boundaries; the outer edges are untouched. Each
     /// band carries its segments, bounds, period indices, and the label for
     /// its lowest tonic row (the octave numbers are the only printed trace
@@ -1329,7 +1316,7 @@ impl MeloStaffStateV2 {
     /// projection as singers, with the lower choice for an equidistant centre.
     /// `range` is the instrument's (low, high) conventional key numbers; with
     /// no range stated there is no performer centre, and Re0, the lattice
-    /// origin, is the centre (owner clarification 2026-09-06, NAM-001).
+    /// origin, is the centre (`NAM-001`).
     pub fn default_extent_for_instrument_range(
         &self,
         range: Option<(i32, i32)>,
@@ -1540,10 +1527,8 @@ impl MeloStaffStateV2 {
             }));
         }
         // 12-TET interop arithmetic, widened to i64 so an extreme register
-        // surfaces as an error instead of wrapping or panicking (the
-        // key-number sibling of the octave-overflow family, adversarial
-        // review 2026-08-25). The domain gate is the key number itself;
-        // intermediates may leave i32.
+        // surfaces as an error instead of wrapping or panicking. The domain
+        // gate is the key number itself; intermediates may leave i32.
         let key_number =
             i64::from(self.reference_key_number()) + 12 * i64::from(nPer) + 7 * i64::from(nGen);
         if i32::try_from(key_number).is_err() {
@@ -1560,10 +1545,10 @@ impl MeloStaffStateV2 {
 }
 
 /// The staff's current-key label — the tonic's sounding pitch name and
-/// conventional octave (owner spec 2026-08-17: "[PitchN]:" left of the tonic
-/// indicator, C4 = key number 60). Spelled from the lattice relative to the pinned
-/// Re0 (owner decision 2a); an unpinned staff uses the Kernel default
-/// Re0 = 62 (owner decision 3) and reports the anchor as inferred.
+/// conventional octave ("[PitchN]:" left of the tonic indicator, C4 = key
+/// number 60). Spelled from the lattice relative to the pinned Re0; an
+/// unpinned staff uses the Kernel default Re0 = 62 and reports the anchor as
+/// inferred.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TonicPitchLabelV1 {
     pub schema: String,
@@ -1674,12 +1659,10 @@ impl MeloStaffStateV2 {
         Ok((key as i32, (key_continuous - key) * 100.0))
     }
 
-    /// Milestone 7 (playback): a note's SOUNDING pitch from its lattice
-    /// identity and this state's tuning + reference (owner rulings
-    /// 2026-08-17: the reference is a Kernel fact per staff/section; an
-    /// unpinned staff uses the Kernel default Re0 = 62). Frequency =
     /// Sounding pitch change of the same structural note between two states.
-    /// The difference includes each state's independently resolved reference.
+    /// The difference includes each state's independently resolved reference
+    /// (a Kernel fact per staff/section; an unpinned staff uses the Kernel
+    /// default Re0 = 62).
     pub fn note_retuning_cents(
         &self,
         from: &Self,
@@ -2003,9 +1986,8 @@ pub fn notehead_class_for_nGen(nGen: i32) -> Result<NoteheadClassV1, MeloStaffEr
 }
 
 /// One stave segment of a derived frame: a whole 1200-cent stave or a
-/// partial stave cut just beyond the outermost note it supports (the
-/// owner's partial-staves ruling, 2026-08-14 — JiMS has no ledger
-/// lines). Cents are relative to the frame origin (the extent's lower
+/// partial stave cut just beyond the outermost note it supports (JiMS has no
+/// ledger lines). Cents are relative to the frame origin (the extent's lower
 /// Do). For a partial bottom segment the clef slice sits at
 /// `lower_cents`; for a partial top segment, at `upper_cents`.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -2037,14 +2019,13 @@ pub struct FrameOptionsV1 {
     /// Omit interior frame periods that hold no note of the melody.
     #[serde(default)]
     pub elide_empty_periods: bool,
-    /// Every band keeps at least this many whole periods (>= 1; the owner's
-    /// one-period minimum, 2026-08-17).
+    /// Every band keeps at least this many whole periods (>= 1; the
+    /// one-period minimum).
     #[serde(default = "default_min_band_periods")]
     pub min_band_periods: u32,
     /// Cents (relative to the extent's lower endpoint) the frame must also
-    /// cover — owner rule 2026-08-19 (7b): a change indicator no Do-line
-    /// keeps on the staff extends the staff. Empty by default; covered
-    /// periods count as occupied for elision.
+    /// cover: a change indicator no Do-line keeps on the staff extends the
+    /// staff. Empty by default; covered periods count as occupied for elision.
     #[serde(default)]
     pub extra_cents: Vec<f64>,
     /// The caller states that the extent's bounds were written by a person.
@@ -2092,7 +2073,7 @@ pub struct FrameBandV1 {
     pub tonic_label: TonicPitchLabelV1,
 }
 
-/// The banded frame (Milestone 8): ordered bands, bottom to top, plus the
+/// The banded frame: ordered bands, bottom to top, plus the
 /// Kernel-authoritative count of omitted periods.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MeloStaffFrameBandsV1 {
@@ -2131,11 +2112,10 @@ impl MeloStaffStateV2 {
     ) -> Result<AlignedFrameV1, MeloStaffError> {
         self.validate()?;
         const EPS: f64 = 1e-9;
-        // Owner ruling 2026-09-12: the Do row keeps its vertical position and
-        // the pitch on it is fixed by the key change alone (Do0 to Do0, the Do
-        // a major second below each state's reference pitch). No section is
-        // ever moved by a period to make the staff shorter; that would depict
-        // a different key change.
+        // The Do row keeps its vertical position and the pitch on it is fixed
+        // by the key change alone (Do0 to Do0, the Do a major second below
+        // each state's reference pitch). No section is ever moved by a period
+        // to make the staff shorter; that would depict a different key change.
         let mut ranges = Vec::new();
         for section in sections {
             section.state.validate()?;
@@ -2237,7 +2217,7 @@ fn runs(flags: &[bool]) -> Vec<(usize, usize)> {
 
 /// A drag-quantization hit: the nearest realizable lattice pitch by
 /// cents, with the Kernel-derived compatibility pitch so no renderer
-/// re-derives stock pitch fields (Milestone 2 Phase 3).
+/// re-derives stock pitch fields.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LatticePitchHitV1 {
     pub nPer: i32,
@@ -2358,20 +2338,19 @@ pub struct JiLineV1 {
 }
 
 /// One note-class landmark of the render model: the identity is fixed
-/// across all tunings; only the cents value moves (owner ruling
-/// 2026-08-14 — the 35 classes are the tuning-invariant vocabulary).
+/// across all tunings; only the cents value moves (the 35 classes are the
+/// tuning-invariant vocabulary).
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct ClassCentsV1 {
     pub nGen: i32,
     pub cents_above_do: f64,
 }
 
-/// The coherent per-state render model (Milestone 2, Phase 1): every
-/// geometry fact a renderer needs in ONE response — class landmarks, the
-/// VTR-gated JI lines, and the tonic position — so separately-timed
-/// queries can never drift apart after an edit. The staff is a
-/// continuous cents axis: nothing here is, or implies, a location count.
-/// Phase 2 extends this with frame data; extend, don't replace.
+/// The coherent per-state render model: every geometry fact a renderer needs
+/// in ONE response — class landmarks, the VTR-gated JI lines, and the tonic
+/// position — so separately-timed queries can never drift apart after an edit.
+/// The staff is a continuous cents axis: nothing here is, or implies, a
+/// location count.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MeloStaffRenderModelV1 {
     /// Envelope identity: `melo.render-model.v1`.
@@ -2494,7 +2473,7 @@ impl GeneratorTuningTrajectoryV1 {
 }
 
 // ---------------------------------------------------------------------------
-// Milestone 5 — change indicators (owner notation rulings 2026-08-16).
+// Change indicators.
 //
 // The Kernel derives the COMPLETE change-indicator model from an old and a
 // new `MeloStaffStateV2`: which kinds of change occurred (key / mode /
@@ -2584,9 +2563,9 @@ pub struct KeyChangeV1 {
 pub struct ScaleChangeV1 {
     pub new_stack: Vec<IndicatorStackV1>,
     pub tonic: IndicatorPointV1,
-    /// The two states' own collection rotations (MusicXML V3 change events,
-    /// 2026-08-16): transported facts populated by the Kernel from each
-    /// state, so no XML-layer reader ever diffs states to recover them.
+    /// The two states' own collection rotations (transported facts populated
+    /// by the Kernel from each state, so no XML-layer reader ever diffs states
+    /// to recover them).
     #[serde(default)]
     pub old_collection_rotation: i32,
     #[serde(default)]
@@ -2594,7 +2573,7 @@ pub struct ScaleChangeV1 {
 }
 
 /// One arrow to paint. `trumps` names the atomic arrow this one replaced
-/// (owner rule: the key arrow trumps the mode arrow on shared endpoints).
+/// (the key arrow trumps the mode arrow on shared endpoints).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct IndicatorArrowV1 {
     pub kind: ChangeKind,
@@ -2680,9 +2659,8 @@ impl MeloStaffStateV2 {
             (0, extra_periods)
         } else {
             match direction {
-                // Owner Do-line rule: when the arrow must cross the period
-                // boundary the DO endpoint moves to the other Do-line — for
-                // an upward arrow the NEW endpoint goes one period up (La ->
+                // Do-line rule: when the arrow must cross the period boundary
+                // the DO endpoint moves to the other Do-line — for an upward arrow the NEW endpoint goes one period up (La ->
                 // Do reaches the upper Do-line); for a downward arrow the OLD
                 // endpoint goes one period up (Do on the upper line, down).
                 ArrowDirection::Up => {

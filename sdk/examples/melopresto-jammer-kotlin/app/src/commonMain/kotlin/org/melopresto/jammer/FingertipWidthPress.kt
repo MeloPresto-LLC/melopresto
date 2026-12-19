@@ -43,7 +43,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import kotlin.time.TimeSource
 
-/** The caption of the press box, as the owner worded it. */
+/** The caption of the fingertip-width press box. */
 internal const val FingertipPressCaption = "Hold one hand's index and middle fingers together, side-by-side, and press this box with both fingers together"
 
 /** Measures one hand with the same gesture, three-press average, and drawing on Android and iOS. */

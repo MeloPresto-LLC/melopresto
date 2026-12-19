@@ -11,5 +11,5 @@
     {"domain": "protocols", "key": "midi1", "value": true}
   ],
   "control_maps": [],
-  "source_evidence": ["https://github.com/JimPlamondon/MuseScore/tree/c80253ec97f7fb59a340c002ad62a0daff01b323", "sdk/conformance/realtime-export/evidence/phase-0-preflight.md#melo-enabled-musescore"]
+  "source_evidence": ["https://github.com/MeloPresto-LLC/melopresto-score/tree/c80253ec97f7fb59a340c002ad62a0daff01b323", "sdk/conformance/realtime-export/evidence/phase-0-preflight.md#melo-enabled-musescore"]
 }

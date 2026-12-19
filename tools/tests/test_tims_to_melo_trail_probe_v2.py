@@ -227,7 +227,7 @@ def test_point_set_station_leaves_the_surrounding_trail_unchanged() -> None:
 
 
 # --------------------------------------------------------------------------
-# Ruling 16a: the 4-27 variant, both published extension styles
+# The 4-27 variant, both published extension styles
 # --------------------------------------------------------------------------
 
 

@@ -14,8 +14,8 @@ PASS=0; FAIL=0; FAILED=()
 
 # The pristine upstream schema predates every MeloPresto edit on this branch.
 PRISTINE_COMMIT=c760f3e6b3cd2c5e8ac3c8b7713dfa01730b2436
-# The V2 extension (urn:jims:musicxml:2) as merged: the V3 -> V2 test-only
-# projection must validate under it unchanged (owner decision 2a).
+# The V2 extension (urn:jims:musicxml:2): the V3 -> V2 test-only
+# projection must validate under it unchanged.
 V2_COMMIT=ee010533643d205d6a0d7f63f4b5a12a5818e916
 # The last V3 revision before the V4 chord-name carrier.
 V3_COMMIT=a1007cc63aac90acc9379cba5a0968cb01578457
@@ -122,7 +122,7 @@ case_collision_note_identity() {
 }
 
 case_earlier_namespace_unknown() {
-  # Pre-alpha rule (owner decision 2026-11-19): the project's earlier namespace
+  # The project's earlier namespace
   # urn:jims:musicxml:4 is not read. A document written in it is treated exactly as a
   # document in any unknown namespace: the schema refuses its elements, the projection
   # keeps them as foreign content and records no MeloPresto projection, and the
@@ -149,7 +149,7 @@ case_multi_staff_state() {
 }
 
 case_tonic_ambit_v2() {
-  # V2 (owner ruling 2026-08-14): tonic-ambit is first-class in the
+  # V2: tonic-ambit is first-class in the
   # staff-state; evidence vectors declare it explicitly and it must
   # validate, round-trip semantically, and strip cleanly in fallback.
   expect pass xsd xsd_ok files/melo-mid-score-state-change.musicxml || return 1
@@ -166,7 +166,7 @@ case_tonic_ambit_invalid() {
 }
 
 case_mode_change_v2() {
-  # M2 mode-change convention: a second staff-state at a measure
+  # V2 mode-change convention: a second staff-state at a measure
   # boundary changing only mode-rotation, per-span tonic ambits
   # explicit, everything else preserved through the fallback transform.
   expect pass xsd xsd_ok files/melo-mode-change-v2.musicxml || return 1
@@ -307,12 +307,12 @@ case_musescore_handoff() {
   for f in $(extension_fixtures); do
     grep -q "$(basename "$f")" "$doc" || { echo "  handoff does not map $(basename "$f")"; missing=1; }
   done
-  grep -q "12-edo" "$doc" && grep -qi "non-12-edo" "$doc" && grep -qi "continuous-tuning" "$doc" || { echo "  three visual milestones not all named"; missing=1; }
+  grep -q "12-edo" "$doc" && grep -qi "non-12-edo" "$doc" && grep -qi "continuous-tuning" "$doc" || { echo "  three rendering stages not all named"; missing=1; }
   return $missing
 }
 
 # ---------------------------------------------------------------------------
-# Multi-part documents (owner rule 2026-08-19): several MeloPresto parts allowed,
+# Multi-part documents: several MeloPresto parts allowed,
 # mixed MeloPresto + stock parts allowed, every MeloPresto part shares one state timeline.
 # Every fixture now carries its DOCTYPE, so these cases also prove the
 # harness resolves the MusicXML DTD offline through schema/catalog.xml
@@ -361,7 +361,7 @@ case_multi_part_divergent() {
   echo "$out" | grep -q "shares one melo:staff-state timeline" || { echo "  failure does not name the shared-timeline rule"; return 1; }
 }
 case_multi_part_perstaff_differs() {
-  # Milestone 10: parts are compared on the Kernel's shared projection, which
+  # Parts are compared on the Kernel's shared projection, which
   # omits only per-staff extent. Four SATB voices may carry distinct bounds but
   # must carry one shared tonic ambit.
   local f=files/melo-multi-part-perstaff-differs.musicxml
@@ -488,7 +488,7 @@ case_doctype_resolution() {
 }
 
 # ---------------------------------------------------------------------------
-# V3 change events (owner decisions 1a/2a/3a/4a, 2026-08-16).
+# V3 change events.
 # ---------------------------------------------------------------------------
 
 V3_FIXTURES="files/melo-v3-m5-mode.musicxml files/melo-v3-m5-key-up.musicxml files/melo-v3-m5-key-down.musicxml files/melo-v3-m5-scale.musicxml files/melo-v3-m5-key-mode.musicxml files/melo-v3-m5-syshead.musicxml"
@@ -509,7 +509,7 @@ case_reference_explicit_none() {
 }
 
 case_change_events_v3() {
-  # The six Milestone-5 pieces as Kernel-enriched V3: every state carries a
+  # The six V3 change-event fixtures as Kernel-enriched V3: every state carries a
   # reference, every later state is followed IMMEDIATELY by its melo:change
   # in the same attributes, and each (previous state, own state, change)
   # tuple is a Kernel-pinned vector (tests/melo_change_events.py — the only
@@ -525,7 +525,7 @@ case_change_events_v3() {
     grep -qiE 'terrain|dot_stacks|period_offset|ordinate|trumps' "$f" && { echo "  $f: indicator terrain leaked into MusicXML"; return 1; }
   done
   ./melo_change_events.py vectors/melo_change_events_v3.json $V3_FIXTURES || { echo "  tuple oracle rejected a valid fixture"; return 1; }
-  # Owner's worked example, in plain elements: key then mode, key vector -1:3 up, Do -> La.
+  # Combined key + mode change, in plain elements: key then mode, key vector -1:3 up, Do -> La.
   local f=files/melo-v3-m5-key-mode.musicxml
   [ "$(xmllint --xpath 'string(//*[local-name()="change"]/*[local-name()="kind"][1])' "$f")" = "key" ] || return 1
   [ "$(xmllint --xpath 'string(//*[local-name()="change"]/*[local-name()="kind"][2])' "$f")" = "mode" ] || return 1
@@ -536,7 +536,7 @@ case_change_events_v3() {
 }
 
 case_change_events_invalid() {
-  # Each corruption fails FOR THE INTENDED LAYER (owner decision 1a: the
+  # Each corruption fails FOR THE INTENDED LAYER (the
   # tuple oracle catches a flipped summary AND a state corrupted while its
   # summary is left stale; schematron catches kind order/uniqueness and
   # kind/child presence; the XSD catches placement and terrain).
@@ -557,7 +557,7 @@ case_change_events_invalid() {
 }
 
 case_v2_projection() {
-  # Test-only V3 -> V2 projection (owner decision 2a; not a public
+  # Test-only V3 -> V2 projection (not a public
   # conversion contract): drop melo:change and the V3-only melo:none form,
   # rewrite the namespace, validate under the V2 schema as merged.
   local t; t=$(mktemp -d); trap "rm -rf $t" RETURN
@@ -575,8 +575,8 @@ s = re.sub(
     lambda m: f'<melo:extent lower-do-register="{int(m.group(1)) + 3}" period-count="{int(m.group(2)) - int(m.group(1))}"/>',
     s,
 )
-s = s.replace('melo:tonic-ambit', 'melo:tonic-extent')   # V2 (frozen) spelled the element tonic-extent; renamed tonic-ambit 2026-08-19
-# The frozen V2 schema predates the 2026-09-11 namespace rename: project back to its retired stem and prefix.
+s = s.replace('melo:tonic-ambit', 'melo:tonic-extent')   # Frozen V2 spelled the element tonic-extent.
+# Frozen V2 uses the retired namespace stem and prefix.
 s = s.replace('urn:melopresto:musicxml:4', 'urn:jims:musicxml:2').replace('xmlns:melo=', 'xmlns:jims=').replace('<melo:', '<jims:').replace('</melo:', '</jims:')
 open(sys.argv[2], 'w').write(s)
 PY

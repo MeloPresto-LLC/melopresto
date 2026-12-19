@@ -2,12 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 //! MeloPresto Score's editing behaviour (`KERN-012`): keyboard stepping
 //! (`step_pitch`), the change panel's option list (`state_change_options`)
-//! and applying one panel choice (`apply_state_change`). These facts were
-//! asserted against the Kernel's own editing functions until 2026-11-14,
-//! when the behaviour moved into this crate; each assertion below drives the
-//! bridge operation exactly as the Score does. The sweeps at the end cover
-//! more tunings, mode rotations, collection rotations and key changes than
-//! the original tests.
+//! and applying one panel choice (`apply_state_change`). Each assertion
+//! below drives the bridge operation exactly as the Score does, covering a
+//! range of tunings, mode rotations, collection rotations and key changes.
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::ffi::{CStr, CString};
@@ -328,8 +325,8 @@ fn tonic_options_are_labelled_by_chain_class() {
     }
 }
 
-// Owner ruling 2026-08-17 (1a): the JiMS Double Harmonic Minor is the
-// two-A2 scale centred on Re - Re Me Fi So La Te Di.
+// The JiMS Double Harmonic Minor is the two-A2 scale centred on Re - Re Me Fi
+// So La Te Di.
 #[test]
 fn double_harmonic_minor_is_in_the_catalogue_centred_on_re() {
     let s = base();

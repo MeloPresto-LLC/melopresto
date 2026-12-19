@@ -28,4 +28,4 @@ The three shared starter songs now use canonical version-3 `.melosong` documents
 
 This browser reference retains its existing local demonstration scoring and limited staff. It supports a single musical state and tempo at its fixed diatonic tuning, without recorded backing; unsupported content fails visibly. The native Mac game owns the production phone connection, full staff, shared Rust game rules and performance records. Existing browser demonstration policy is not a second authority for those production rules. The playable keyboard voice and backing notes use the Rust modal engine; the count-in click remains the reference example's short noise buffer.
 
-The imported source was `~/Developer/MeloPresto/JimmyShujaa_Prototype.html`, SHA-256 `fa6cee9a3fb69003994f0ee71f03f4b00738ce18a59e66fdc54a8f1a1f0723f8`. It remains outside the repository; this example is the repo-local migrated copy.
+The imported source was the original standalone Jammer Shujaa prototype HTML file, SHA-256 `fa6cee9a3fb69003994f0ee71f03f4b00738ce18a59e66fdc54a8f1a1f0723f8`. It remains outside the repository; this example is the repo-local migrated copy.

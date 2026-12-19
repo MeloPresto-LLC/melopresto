@@ -15,7 +15,7 @@ own drawing for the tuning. The check measures the moved dots against Score's at
 Usage, from the repository root:
     python3 Lessons/crescent_clef_satb/build_tuning_page.py <directory of exports> [--sound <working directory>]
 
-With --sound the page carries the held chord and the owner's narration (narration/, checked by narration.py).
+With --sound the page carries the held chord and the recorded narration (narration/, checked by narration.py).
 """
 import argparse
 import base64
@@ -91,7 +91,7 @@ NARRATED = ["sus.tuning", "sus.bar-one", "sus.bar-two", "sus.bar-three", "sus.ba
 NARRATION_TAIL = TAIL_SECONDS
 STRIKE_SECONDS = SFORZANDO_DB[2][0]
 # Under the voice the chord stands at least this far below it (in loudness units, EBU R 128), so that every word is
-# heard over the held chord while the chord is still heard under it (my choice, 2026-11-27, to be confirmed by ear).
+# heard over the held chord while the chord is still heard under it.
 # Where it does not, the chord is lowered under every sentence by one fixed amount, measured from the recordings;
 # DUCK_RAMP is how long the gain takes to turn.
 UNDER_VOICE_LU, DUCK_RAMP = 12.0, 0.3
@@ -323,7 +323,7 @@ def main() -> None:
     facts["replay"] = {"from_bar": REPLAY_FROM, "offset": shift, "end": replay["end"]}
     audio, receipt, spoken, voice = {}, "none", {}, {}
     if args.sound:
-        # The narration: the owner's recordings of the page's sentences (narration.py). The first play of the four
+        # The narration: the recorded narration of the page's sentences (narration.py). The first play of the four
         # bars is narrated, bar by bar, on its own timeline; the replays keep the plain one.
         found = narration(HERE, NARRATION_SCRIPT, NARRATED, args.sound / "narration", args.narration_from)
         voice, spoken = page_part(found)

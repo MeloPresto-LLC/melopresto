@@ -6,7 +6,7 @@ version.workspace = true
 edition.workspace = true
 authors.workspace = true
 license = "Apache-2.0"
-description = "C ABI binding crate over melo-api for the MuseScore fork (MeloPresto Staff, delivered as MeloStaff Milestone 1); the GPL/Apache license seam."
+description = "C ABI binding crate over melo-api for the MuseScore fork (MeloPresto Staff); the GPL/Apache license seam."
 
 [lib]
 path = "src/lib.rs"

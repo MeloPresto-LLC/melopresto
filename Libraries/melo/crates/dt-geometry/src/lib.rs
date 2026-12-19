@@ -620,12 +620,12 @@ pub struct HexFieldPaneLayout {
 const HIT_EPSILON: f64 = 1.0e-9;
 
 /// The most rows, and the most columns, a hex-field range may span. A larger
-/// range is refused before any cell is computed (decision 1a of 2026-11-20).
+/// range is refused before any cell is computed.
 pub const HEX_FIELD_MAX_CELLS_PER_AXIS: i64 = 4096;
 
 /// The largest magnitude of a row or a column of a note layout position. A
 /// larger one is refused, because the layout's integer arithmetic would
-/// overflow (decision 1a of 2026-11-20).
+/// overflow.
 pub const NOTE_LAYOUT_MAX_POSITION_MAGNITUDE: u32 = 65_536;
 
 /// Circle sides joined by four tangent segments and circular tip fillets.

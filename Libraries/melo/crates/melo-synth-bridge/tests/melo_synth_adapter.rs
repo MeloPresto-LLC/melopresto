@@ -788,10 +788,10 @@ fn process_does_not_allocate_after_prepare() {
     let _ = EVENT_NOTE_ON;
 }
 
-/// Owner instruction (Jim, 2026-08-20): MeloSynth's instrument list carries
-/// only MeloPresto Sounds whose `tuning.temperament` is "syntonic"; every other
-/// temperament (magic, hanson, mavila, srutal, dbl_meantone, ...) is filtered
-/// out of the catalog, the registry list parameter, and state validation.
+/// MeloSynth's instrument list carries only MeloPresto Sounds whose
+/// `tuning.temperament` is "syntonic"; every other temperament (magic, hanson,
+/// mavila, srutal, dbl_meantone, ...) is filtered out of the catalog, the
+/// registry list parameter, and state validation.
 #[test]
 fn catalog_lists_only_syntonic_melo_sounds() {
     let s = new_synth();

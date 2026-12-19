@@ -2,10 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests for the disposition-parity measurement.
 
-The measurement exists because the disposition tool was found on 2026-08-08 to
-be missing four rules the converter applies, and reported chords as unnameable
-that the corpus had named. These tests pin that the measurement notices each
-way the two front ends can disagree.
+The measurement verifies that the disposition tool and the converter stay in
+parity across every naming rule. These tests pin that the measurement notices
+each way the two front ends can disagree.
 """
 
 from __future__ import annotations
@@ -46,7 +45,7 @@ def test_an_agreeing_tool_scores_full_marks():
 
 
 def test_a_tool_that_refuses_a_named_chord_is_counted_and_explained():
-    """The exact failure of 2026-08-08: a confident wrong answer."""
+    """A tool refusal on a corpus-named chord is counted and explained."""
     result = compare(
         [_record(TOK_A, None, failing_condition="off_field_member")],
         {TOK_A: "De:So7"},
@@ -109,12 +108,10 @@ def test_the_gate_passes_at_or_above_the_required_agreement(tmp_path):
 
 
 def test_two_rows_sharing_a_location_are_compared_separately():
-    """The measurement bug found on 2026-08-08 by a random corpus-wide probe.
+    """Rows sharing a source location are compared by token identifier.
 
-    Mahler's Kindertotenlieder I, m. 67 onset 0, carries two harmony rows. The
-    tool named one of them and the measurement compared that name against the
-    other row's, reporting the only disagreement in an 800-chord sample. It was
-    an artefact of the measurement, not a divergence in the pipeline.
+    Mahler's Kindertotenlieder I, m. 67 onset 0, carries two harmony rows;
+    keying comparison by token id prevents cross-row mismatches.
     """
     result = compare(
         [

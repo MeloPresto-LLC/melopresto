@@ -5,7 +5,7 @@ use std::str::FromStr;
 
 pub const MIN_NGEN: i32 = -17;
 pub const MAX_NGEN: i32 = 17;
-/// Owner-selected identifier for the 35-member canonical naming contract.
+/// Canonical identifier for the 35-member canonical naming contract.
 pub const NOTE_CLASS_NAMES_CONTRACT: &str = "31NoteClassNames";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

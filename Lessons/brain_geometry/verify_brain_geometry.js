@@ -127,7 +127,7 @@ const inside = tab => hostedFrame(tab, "brain");
       for (const c of tonnetz.collections) for (const triad of c.triads) if (!seen.some(s => s.name === triad && s.collection === c.name && s.w > 0)) missing.push(`${c.name}: ${triad}`);
       expect(missing.length === 0, `why.so: triads without their Kernel name: ${missing.join("; ")}`);
       expect(seen.every(s => s.name === s.kernel) && seen.length === tonnetz.triangles.length, "why.so: a triangle is named otherwise than the Kernel names it");
-      // The legend names the three collections from left to right in the order the tonnetz shows them (owner, 2026-11-27).
+      // The legend names the three collections from left to right in the order the tonnetz shows them.
       const legend = await page.evaluate(() => ({ names: [...document.querySelectorAll(".legend-collection")].sort((a, b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x).map(r => r.dataset.collection), order: [...new Set([...document.querySelectorAll("polygon.triangle")].map(p => p.dataset.collection))].map(name => { const xs = [...document.querySelectorAll(`polygon.triangle[data-collection="${name}"]`)].map(p => { const r = p.getBoundingClientRect(); return r.x + r.width / 2; }); return { name, x: xs.reduce((a, b) => a + b, 0) / xs.length }; }).sort((a, b) => a.x - b.x).map(t => t.name) }));
       expect(JSON.stringify([...legend.names].sort()) === JSON.stringify(tonnetz.collections.map(c => c.name).sort()) && JSON.stringify(legend.names) === JSON.stringify(legend.order), `why.so: the legend reads ${legend.names.join(", ")} from left to right, not the three collections in the tonnetz's order ${legend.order.join(", ")}`);
       const counts = await page.evaluate(() => ({ edges: document.querySelectorAll("#edges line").length, triangles: document.querySelectorAll("#triangles polygon").length }));
@@ -210,5 +210,5 @@ const inside = tab => hostedFrame(tab, "brain");
   expect(problems.length === 0, "page errors: " + problems.join("; "));
   await browser.close();
   if (failures.length) { for (const failure of [...new Set(failures)].slice(0, 25)) console.log("FAIL: " + failure); process.exit(1); }
-  console.log(`PASS: ${keys.length} steps, each with captions.txt's sentence and its picture, each spoken in the owner's cloned voice from its start to its end; the video only at [why.ipanema] and the cross-fade, its sound dipped under the narration and silent as the tonnetz is whole; no overlapping sounds or dead time; every triad named by the Kernel; no scrolling on a phone`);
+  console.log(`PASS: ${keys.length} steps, each with captions.txt's sentence and its picture, each spoken in the narration voice from its start to its end; the video only at [why.ipanema] and the cross-fade, its sound dipped under the narration and silent as the tonnetz is whole; no overlapping sounds or dead time; every triad named by the Kernel; no scrolling on a phone`);
 })();

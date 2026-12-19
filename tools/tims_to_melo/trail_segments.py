@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tonal-bookend segmentation: functional bookends, trail interior, seams.
 
-Owner refinement of 2026-08-06. Pieces highly explained by the
+Pieces highly explained by the
 neo-Riemannian journey reading usually START — and sometimes END — with
 fully tonal sections. When that bookend pattern is observed, the piece must
 NOT be notated entirely in trail notation: the tonal bookends get ordinary
@@ -38,30 +38,26 @@ Mechanism, in plain English:
   (row, measure number, and onset when known) and the frame handoff — the
   home center left behind at the departure, the home center returned to at
   the return.
-- CHORD-EXACT SEAM REFINEMENT (ruling 21a with the owner's rider of
-  2026-08-06: seams are about to be published measure-exact by naming all
-  chords near them, so they must be exact to the chord): the window rule
-  above resolves a seam only to the window stride, so a second per-chord
-  pass walks the bracket between the last frame-side window and the first
-  journey-side window (and its mirror at the return) chord by chord. For
-  each candidate split point, the cost of [bookend up to the split] plus
-  [trail from the split] is computed with the same description-length
-  machinery, and the seam goes at the split minimizing total cost; ties
-  resolve toward the bookend so no chord is claimed for the journey
-  without positive evidence. The refined seam records its exact row,
-  measure, and onset, plus the stride-resolved position it moved from and
-  the per-candidate costs as evidence.
-- ANCHOR GLOSSES (ruling 20a of 2026-08-06): wherever a bookend's home
-  center is reported or emitted, a gloss of the notated global/local key
-  from the corpus labels appears beside it (for example
-  `[home Mi:La5 — notated key: E minor]`); the data-driven anchor itself
-  is unchanged.
+- CHORD-EXACT SEAM REFINEMENT (seams are exact to the chord, not merely to
+  the window stride): the window rule above resolves a seam only to the
+  window stride, so a second per-chord pass walks the bracket between the
+  last frame-side window and the first journey-side window (and its mirror at
+  the return) chord by chord. For each candidate split point, the cost of
+  [bookend up to the split] plus [trail from the split] is computed with the
+  same description-length machinery, and the seam goes at the split
+  minimizing total cost; ties resolve toward the bookend so no chord is
+  claimed for the journey without positive evidence. The refined seam records
+  its exact row, measure, and onset, plus the stride-resolved position it
+  moved from and the per-candidate costs as evidence.
+- ANCHOR GLOSSES: wherever a bookend's home center is reported or emitted, a
+  gloss of the notated global/local key from the corpus labels appears beside
+  it (for example `[home Mi:La5 — notated key: E minor]`); the data-driven
+  anchor itself is unchanged.
 
-Per the standing ruling 18b this segmentation is report-and-tooling level
-only: no canon text is touched, and the segmented serialization (the
-`[home ...]`, `[trail]`, and `[seam ...]` markers) is a report-level
-wrapper around canonical station names and trail tokens, not an extension
-of the canonical grammar.
+This segmentation is report-and-tooling level only: no canon text is touched,
+and the segmented serialization (the `[home ...]`, `[trail]`, and `[seam ...]`
+markers) is a report-level wrapper around canonical station names and trail
+tokens, not an extension of the canonical grammar.
 """
 
 from __future__ import annotations
@@ -108,7 +104,7 @@ STRIDE_DEFAULT = 5
 
 
 # --------------------------------------------------------------------------
-# Anchor glosses (ruling 20a): spell the notated corpus key labels
+# Anchor glosses: spell the notated corpus key labels
 # --------------------------------------------------------------------------
 
 #: Stack-of-fifths positions of the plain letter names (C = 0).
@@ -300,7 +296,7 @@ def detect_bookends(
 
 
 # --------------------------------------------------------------------------
-# Chord-exact seam refinement (ruling 21a with the owner's rider)
+# Chord-exact seam refinement
 # --------------------------------------------------------------------------
 
 
@@ -533,9 +529,9 @@ def _bookend_segment(
 ) -> dict:
     """One tonal bookend: ordinary MeloPresto chord names measured from the
     segment's single best home center. No flip operators, no journey
-    claims, no move tokens — the frame stands still by construction. Per
-    ruling 20a the notated corpus key is glossed beside the home center;
-    the data-driven anchor itself is unchanged."""
+    claims, no move tokens — the frame stands still by construction. The
+    notated corpus key is glossed beside the home center; the data-driven
+    anchor itself is unchanged."""
     span = observations[interval[0] : interval[1] + 1]
     frame = best_static_frame(span, params)
     center = frame["center"]
@@ -605,8 +601,8 @@ def _seam(
     refinement: Optional[dict] = None,
 ) -> dict:
     """An explicit seam marker: the exact crossing location (row, measure,
-    onset), the frame handoff glossed with the notated key (ruling 20a),
-    and the chord-exact refinement evidence (ruling 21a rider)."""
+    onset), the frame handoff glossed with the notated key, and the
+    chord-exact refinement evidence."""
     in_range = 0 <= row_index < len(observations)
     mn = observations[row_index].mn if in_range else None
     onset = (getattr(observations[row_index], "onset", "") or None) if in_range else None
@@ -682,11 +678,10 @@ def segment_passage(
     """Segment one passage into tonal bookends and a trail interior.
 
     Returns the windowed profile, the segments in passage order, the
-    chord-exact seam markers between them (ruling 21a rider: the
-    stride-resolved seams are refined chord by chord before any segment is
-    emitted), and the full segmented token string with notated-key glosses
-    beside every home center when `globalkey` carries the corpus label
-    (ruling 20a).
+    chord-exact seam markers between them (the stride-resolved seams are
+    refined chord by chord before any segment is emitted), and the full
+    segmented token string with notated-key glosses beside every home center
+    when `globalkey` carries the corpus label.
     """
     if not observations:
         raise ValueError("no observations to segment")
@@ -781,8 +776,8 @@ def segmented_naming_candidates(
     refusal, exactly per the fleet's candidate policy — segmentation must
     not promote a station the fleet deliberately refused to claim a map
     role for. A residue chord inside the trail interior keeps a
-    trail-derived candidate. Candidates only, exactly as in the fleet — no
-    adjudication records; the owner rules later. Imported lazily from the
+    trail-derived candidate. Candidates only, exactly as in the fleet — this
+    module never writes adjudication records. Imported lazily from the
     fleet module to avoid an import cycle at module load."""
     from tools.tims_to_melo.trail_fleet import naming_candidate
 

@@ -1,4 +1,4 @@
-<!-- Renamed from Specs/JiMS_MIDI_Decisions.md on 2026-09-11 (owner decision 7a); body unchanged, historical, superseded by Specs/MeloPresto_RealTime_Export_Spec.md. -->
+<!-- Renamed from Specs/JiMS_MIDI_Decisions.md on 2026-09-11; body unchanged, historical, superseded by Specs/MeloPresto_RealTime_Export_Spec.md. -->
 # JiMS MIDI / Dynamic-Tonality Interface — Design Decisions
 
 Status: decision record, created 2026-07-11; re-pointed 2026-07-25. D1–D10 remain **binding**. The current normative specification is `JiMS_RealTime_Export_Spec.md` (v1), which supersedes `JiMS_MIDI_Spec.md` (now a historical DRAFT) and adds the OSC projection as a co-equal third dialect. The spec states *what* the contract is; this file records *why*, and what was rejected, so the calls aren't relitigated later. This file is informative. Section references below of the form "§N" point at the historical DRAFT; the corresponding current sections are indexed in `JiMS_RealTime_Export_Spec.md` §10.

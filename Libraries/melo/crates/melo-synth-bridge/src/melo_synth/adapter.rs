@@ -358,10 +358,10 @@ impl MeloSynth {
     pub fn new(library_json: &str, with_worker: bool) -> Result<Self, String> {
         let mut engine = ModalEngine::from_library_text(library_json)?;
         let mut catalog = engine.instrument_catalog();
-        // Owner instruction (Jim, 2026-08-20): MeloSynth ships only the
-        // syntonic-temperament MeloPresto Sounds. The filter reads each sound's own
-        // `tuning.temperament` (a Kernel fact), so a new syntonic preset in
-        // the library appears automatically and non-syntonic ones never do.
+        // MeloSynth ships only the syntonic-temperament MeloPresto Sounds. The
+        // filter reads each sound's own `tuning.temperament` (a Kernel fact),
+        // so a new syntonic preset in the library appears automatically and
+        // non-syntonic ones never do.
         // Everything downstream — the registry list parameter, instrument
         // switching, and state validation — follows this catalog.
         catalog.retain_temperament("syntonic");

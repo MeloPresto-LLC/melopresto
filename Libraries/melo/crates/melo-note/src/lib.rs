@@ -77,8 +77,7 @@ mod tests {
     #[test]
     fn from_class_and_octave_survives_extreme_octave() {
         // `octave − offset` leaves i32 range near the boundary; that must
-        // surface as an error, never a wrap or panic (adversarial review
-        // 2026-08-25, octave-overflow family).
+        // surface as an error, never a wrap or panic.
         let ti_double_sharp = NoteClass::from_nGen(17).unwrap();
         assert_eq!(
             Note::from_class_and_octave(ti_double_sharp, OctaveNumber::new(i32::MIN)),
@@ -90,7 +89,7 @@ mod tests {
     fn octave_number_survives_extreme_nPer() {
         // `from_lattice` accepts any nPer by documented contract, so the
         // octave query on an extreme-nPer note must report overflow rather
-        // than wrap or panic (adversarial review 2026-08-25).
+        // than wrap or panic.
         let note = Note::from_lattice(i32::MAX, 17).unwrap();
         assert_eq!(note.octave_number(), Err(OctaveOverflow));
     }

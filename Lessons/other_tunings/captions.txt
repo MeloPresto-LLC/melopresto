@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # build_other_tunings.py reads this file: change a word here and build again. No word of the page is written anywhere
-# else. Each step's sentence is said in the owner's recorded voice: Lessons/introduction_narration/make_narration_scripts.py
+# else. Each step's sentence is said in the recorded narration voice: Lessons/introduction_narration/make_narration_scripts.py
 # writes narration-script.json from this file, and the builder refuses a step whose recording is missing or stale.
 # A caption may not hold the word that sounds like "two" in the sense of "also"; the build refuses it.
 # A tuning's label is either words ("label:") or one or more sets, each on its own "cite:" line:
@@ -17,8 +17,8 @@ title: MeloPresto™: other tunings
 [lesson.tunings]
 title: Other tunings
 
-# The owner's script, 2026-11-27. Each sentence is a step. Words in brackets in the owner's script are what the page
-# shows or does, and are not spoken; the two M5 widths are shown and not spoken.
+# Each sentence is a step. Stage directions describe what the page shows or does, and are not spoken;
+# the two M5 widths are shown and not spoken.
 # Shows: the tuning slider, each tuning's name at its left and its music at its right.
 [tunings.slider]
 caption: MeloPresto embraces the music of other cultures and eras.
@@ -49,9 +49,7 @@ caption: For example, 5-edo slendro tuning spread — with variations over time 
 [tunings.buganda]
 caption: Likewise, 5-edo amadinda ensembles spread across Africa's Great Lakes region with the Kingdom of Buganda, as did the 5-edo gyil ensembles with the Birifor of the Volta.
 
-# Shows: the knob moves down to 7-edo. Then plays Martin Neil's video "Roneat Ek" (youtube.com/watch?v=jm_agjAY0Ro)
-# from 0:15, fading out from 0:50, with the notation of its music in 7-edo in MeloPresto's solfa names.
-# The owner chose another recording for this step on 2026-11-27: "Venancio Mbande - Chopi Timbila" (HiMLBLOZEN /
+# Shows: the knob moves down to 7-edo. Then plays "Venancio Mbande - Chopi Timbila" (HiMLBLOZEN /
 # Fragile Cultures), 36 s from 109.5 s of the source, its sound fading in and out, with the notation of its music in
 # 7-edo in MeloPresto's solfa names, playing in step and silent.
 [tunings.seven]
@@ -68,18 +66,17 @@ label: Modern fixed-pitch
 label: Meantone Era
 
 [tuning.7-edo]
-# Sam: the owner's ProQuest link to the 1988 dissertation answered HTTP 500 in a browser on 2026-11-27, so the link
-# goes to Sam's own later book, which says the Khmer scale is tempered heptatonic. Tracey: the owner's link opened a
-# 1992 call for conference papers, and no Tracey work of the title given was found; the Chopi measurements are Hugh
-# Tracey's, so the link goes to his "Measuring African Scales". Jessup: WorldCat, as the owner said.
+# Sam: links to Sam's 2002 book, which documents the Khmer scale as tempered heptatonic.
+# Tracey: links to Hugh Tracey's "Measuring African Scales", which documents the Chopi measurements.
+# Jessup: WorldCat record.
 cite: Khmer | Roneat | Sam | https://doi.org/10.15021/00002033 | Sam-Ang Sam (2002), Musical Instruments of Cambodia, Senri Ethnological Reports 29, National Museum of Ethnology, Osaka
 cite: Mandinka | Balafon | Jessup | https://search.worldcat.org/title/11469267 | Lynne Jessup (1983), The Mandinka Balafon: An Introduction with Notation for Teaching, Xylo Publications
 cite: Chopi | Timbila | Tracey | https://doi.org/10.21504/amj.v4i3.1438 | Hugh Tracey (1969), "Measuring African Scales", African Music 4(3): 73-77
 
 [tuning.5-edo]
-# Cooke (owner's decision 1c, 2026-11-27): his 1992 report measures Ganda tunings against equal 240-cent steps and the
-# departures from them. Godsey (owner's decision 2a): his 1980 averaged kogyil tuning has steps of 213 to 257 cents,
-# mean 237.6; his dissertation is not online, so the link goes to the chapter of Hogan's book that shows the table.
+# Cooke: his 1992 report measures Ganda tunings against equal 240-cent steps and the
+# departures from them. Godsey: his 1980 averaged kogyil tuning has steps of 213 to 257 cents,
+# mean 237.6; the link goes to the chapter of Hogan's book that reproduces the table.
 cite: Javanese | Gamelan | Surjodiningrat | https://books.google.com/books?id=pgv1rQEACAAJ | Wasisto Surjodiningrat, P. J. Sudarjana and Adhi Susanto (1972), Tone Measurements of Outstanding Javanese Gamelans in Jogjakarta and Surakarta, Gadjah Mada University Press
 cite: Ganda | Amadinda | Cooke | https://doi.org/10.21504/amj.v7i2.1948 | Peter Cooke (1992), "Report on Pitch Perception Experiments Carried Out in Buganda and Busoga (Uganda)", African Music 7(2): 119-125
 cite: Birifor | Gyil | Godsey | https://www.birifor.org/enemy_music/chapter-2/ | Larry Godsey (1980), averaged tuning of the Birifor kogyil (13 steps, mean 237.6 cents), reproduced as Figure 2-11 of Brian Hogan (2015), Enemy Music: Blind Birifor Xylophonists of Northwest Ghana

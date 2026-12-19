@@ -19,9 +19,9 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-/// Frozen host parameter identifiers (owner decision 2026-08-19). This list
-/// is their one Rust authority (`KERN-013`); the C header repeats it and
-/// `tests/melo_synth_abi_contract.rs` holds the two together.
+/// Frozen host parameter identifiers. This list is their one Rust authority
+/// (`KERN-013`); the C header repeats it and `tests/melo_synth_abi_contract.rs`
+/// holds the two together.
 pub const PARAM_OUTPUT_VOLUME: u32 = 0x4A53_0001;
 pub const PARAM_AROUSAL: u32 = 0x4A53_0010;
 pub const PARAM_BLUE_AXIS: u32 = 0x4A53_0011;

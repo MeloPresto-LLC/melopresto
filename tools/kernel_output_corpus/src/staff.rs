@@ -397,8 +397,8 @@ pub fn run(r: &mut Report, states: &States) {
     tone_diamond(r, states);
 }
 
-/// A score that states a Tone Diamond point beside its generator and period
-/// (owner decision 2026-11-17): the point travels with the configuration and
+/// A score that states a Tone Diamond point beside its generator and period:
+/// the point travels with the configuration and
 /// the request, and its notes sound at the pulled frequencies sound
 /// production gives them.
 fn tone_diamond(r: &mut Report, states: &States) {

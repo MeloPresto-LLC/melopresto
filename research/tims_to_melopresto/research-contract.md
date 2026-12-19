@@ -17,4 +17,4 @@ Published human analyses are primary compression truth. Automatically generated 
 
 Linear status is an evidence category, not a Boolean inference. A token is tagged only when the source analyst's marking supports a named category; absence of a marking remains `unknown`, not `none`.
 
-Incremental validation permits zero records while enforcing every present record. Final validation requires nonempty sources, works, regions, and chord tokens plus final authority status. Final research acceptance additionally requires deterministic report regeneration, rights review, source-hash verification, leakage checks, and Jim's manual review.
+Incremental validation permits zero records while enforcing every present record. Final validation requires nonempty sources, works, regions, and chord tokens plus final authority status. Final research acceptance additionally requires deterministic report regeneration, rights review, source-hash verification, leakage checks, and manual review.

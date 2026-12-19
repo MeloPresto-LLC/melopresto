@@ -132,7 +132,7 @@ def tuning_bars_xml(bars: list, chord: list, reference: dict, style: str, title:
     state to that bar's width of the M5. The last bar's chord carries a fermata."""
     lower, upper = lattice(chord[0]), (lattice(chord[0])[0] + 1, lattice(chord[0])[1])   # the octave above the chord's lowest note
     # The chord is held from bar to bar: each note is tied to the same note of the next bar. A tie joins two noteheads
-    # of one note, and the note's pitch changes under the tie when the tuning changes (owner decision 2026-11-26).
+    # of one note, and the note's pitch changes under the tie when the tuning changes.
     TIE_START = '<Spanner type="Tie"><Tie></Tie><next><location><measures>1</measures></location></next></Spanner>'
     TIE_END = '<Spanner type="Tie"><prev><location><measures>-1</measures></location></prev></Spanner>'
     def held(index: int) -> str:

@@ -3,11 +3,11 @@
 
 # NRT-Applicability Calibration: Empirical Thresholds from the Amenable Passages
 
-**Date:** 2026-08-06. **Workstream:** `TiMS_to_JiMS`. **Authority:** project rulings 14/15/16 of 2026-08-06 ("derive from compositions within the corpus KNOWN amenable to NRT analysis"). Compute-only study; no corpus data was changed. NRT (Neo-Riemannian Theory) is the branch of transformational music theory that treats the moves between triads — the P/L/R edge-flips — as first-class analytical objects; this study derives the numeric thresholds that decide when the JiMS trail machinery should even attempt an NRT-style reading of a passage.
+**Scope:** empirical calibration derived from compositions within the corpus known to be amenable to NRT analysis. Compute-only study; no corpus data was changed. NRT (Neo-Riemannian Theory) is the branch of transformational music theory that treats the moves between triads — the P/L/R edge-flips — as first-class analytical objects; this study derives the numeric thresholds that decide when the JiMS trail machinery should even attempt an NRT-style reading of a passage.
 
 ## What was computed, and how
 
-The amenable set is the eight literature-attested NRT passages already cited in the project record, drawn from our own distant-listening corpus (the DCML — Digital and Cognitive Musicology Lab — harmony/note TSV (Tab-Separated Values) tables under `Sources/TiMS_to_JiMS/distant_listening_corpus/`). Each passage was reduced to its per-row member sets with the existing `tools/tims_to_jims` machinery, read-only and exactly as the earlier trail probes did: `passage_observations` in `tools/tims_to_jims/trail_probe.py`, which applies `recover_missing_chord_structures`, the adopted score-surface adjudications in `research/tims_to_jims/adjudications.json`, and `interpret_harmony_row`, all in the piece's global-key frame with zero context rows outside the stated measure spans. The study script and full JSON results live at `./Temp/nrt-calibration/` (`compute_calibration.py`, `calibration_results.json`).
+The amenable set is the eight literature-attested NRT passages drawn from the Distant Listening Corpus (the DCML — Digital and Cognitive Musicology Lab — harmony/note TSV (Tab-Separated Values) tables). Each passage was reduced to its per-row member sets with `passage_observations` in `tools/tims_to_melo/trail_probe.py`, which applies `recover_missing_chord_structures`, the adopted score-surface adjudications in `research/tims_to_melopresto/adjudications.json`, and `interpret_harmony_row`, all in the piece's global-key frame with zero context rows outside the stated measure spans.
 
 Three quantities per passage, all over stack-of-fifths (nGen) member sets, so spelling is respected and no enharmonic identification occurs:
 
@@ -57,9 +57,8 @@ The honest result: **the triadic-share gate does not separate these controls in 
 
 ## Provenance and companion changes
 
-- This report lands in the same pull request as the trail-notation mirror fix to `research/tims_to_jims/downstream-interpretation-contract.md` (flip slot is a word over {P, L, R}, per the owner correction of 2026-08-06).
+- This report accompanies the trail-notation update in `research/tims_to_melopresto/downstream-interpretation-contract.md` (flip slot is a word over {P, L, R}).
 - The canonical flip-word amendment to `JiMS_Chord_Naming.md` section 9 merged in commit `e0fd85913c6567abde56a75e8af7e1d2b5659400`.
-- This pull request's own merge SHA (Git commit identifier) is recorded post-merge in the workstream final report and in the study copy at `./Temp/nrt-calibration/`.
 
 ## Honest caveats
 
@@ -67,5 +66,5 @@ The honest result: **the triadic-share gate does not separate these controls in 
 - **Span-boundary sensitivity.** The op54n05 mm 160-167 span contains only 2 harmony rows, and same-progression rows sit just outside both stated spans (mn 159 and 168); at these sizes moving a span edge by one bar changes n and the shares materially. The Dante spans likewise differ from each other (strict 0.486 vs 0.368), so pooled values depend on which attested spans the literature happens to delimit.
 - **Surface basis.** Member sets are the harmony-table chord surfaces (DCML `chord_tones` interpreted in the global-key frame, with the adopted score-surface adjudications applied — 5 rows per Grieg op68n06 span, 1 per op54n05 span); the note-table fallback never triggered in these spans. These are analyst-labeled verticals, not raw simultaneities, which is also why the solo-violin Bach control shows complete triads at all.
 - **Repeat detection is label-exact.** The repeated-unit detector requires exact DCML label equality, so patterned sequences whose labels all differ (planing, sequences by step) register only through the constant-root-step chain detector; the unit lengths are therefore a lower bound.
-- **Window recommendation is max-driven.** The window of 10 comes entirely from one passage (Ravel's 8-chord planing chain); if the owner prefers a typical-case window, 6 covers seven of eight passages and the distribution median is 2.5.
+- **Window recommendation is max-driven.** The window of 10 comes entirely from one passage (Ravel's 8-chord planing chain); for a typical-case window, 6 covers seven of eight passages and the distribution median is 2.5.
 - **Controls are n=2.** Two 16-row diatonic openings demonstrate the floor's non-rejection honestly but cannot establish a distribution for non-amenable music.

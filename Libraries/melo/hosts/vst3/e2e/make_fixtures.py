@@ -7,9 +7,9 @@ JiMS MuseScore fork.
 Each fixture is a one-part MeloStaff score whose track is routed to the
 MeloPresto Synth VST3 instrument (``audiosettings.json`` inside the package), so
 ``mscore -o out.wav fixture.mscz`` renders it through the installed
-MeloPresto Synth.vst3 offline — the machine-checkable half of the Phase 7 evidence
-(``melo_synth_e2e.py`` analyses the renders). The scores are also Jim's
-labelled by-ear acceptance scores.
+MeloPresto Synth.vst3 offline — the machine-checkable half of the end-to-end
+verification (``melo_synth_e2e.py`` analyses the renders). The scores also serve
+as labelled by-ear acceptance scores.
 
 Fixtures (tempo 120, quarter = 0.5 s; MeloStaff generator 705.8824 cents =
 17-TET fifth, reference Re0 = key 62):

@@ -31,10 +31,9 @@ Do not hand-edit this generated deliverable; edit the sources or generators.
 """
 
 def find_node():
-    """Find system Node, then the Codex-bundled Node runtime if it is not on PATH."""
+    """Find the system Node runtime on PATH or in standard Homebrew/local locations."""
     candidates = [
         shutil.which("node"),
-        os.path.expanduser("~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node"),
         "/opt/homebrew/bin/node",
         "/usr/local/bin/node",
     ]

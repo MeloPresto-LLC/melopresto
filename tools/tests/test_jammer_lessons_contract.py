@@ -91,7 +91,7 @@ def test_a_voice_reads_each_solfa_name_as_it_is_sung(scenes):
     assert any("Fah minus one" in line["speak"] for line in script.values())
     assert any("Dye-atonic Doh-mode" in line["speak"] for line in script.values())
     assert build.speakable("Tap Fi₀, then Te₋₁.") == "Tap Fee zero, then Tay minus one."
-    # MeloPresto's own words are spelled as the owner's voice stresses them.
+    # MeloPresto's own words are spelled as spoken in narration.
     assert build.speakable("MeloPresto™ and MeloSinger use solfa.") == "Mellow Presto and Mellow Singer use sol-fah."
     assert not any(word in line["speak"] for line in script.values() for word in ("MeloPresto", "MeloSinger", "solfa", "iatonic"))
     # The ordinary English words do, so and la are not respelled.
@@ -218,7 +218,7 @@ def test_each_mode_starts_the_one_interval_cycle_on_its_own_note(kernel, contrac
 
 
 def test_the_traversal_goes_up_one_stack_of_fifths(kernel, contracts):
-    """The goal in the owner's words: start on Fa and go up to Ti along a single stack-of-fifths line."""
+    """Start on Fa and go up to Ti along a single stack-of-fifths line."""
     tonics = [mode["tonic"] for mode in kernel["traversal"]]
     m5 = kernel["intervals"]["M5"]
     assert [t["label"][:2] for t in tonics] == ["Fa", "Do", "So", "Re", "La", "Mi", "Ti"]
@@ -232,7 +232,7 @@ def test_the_traversal_goes_up_one_stack_of_fifths(kernel, contracts):
 
 
 def test_a_contract_whose_tonics_are_folded_into_one_octave_is_refused(kernel, contracts, scenes):
-    """The mistake of 2026-11-23: tonics written Fa, Do, So, ... inside one octave, up an M5 and down an M4 by turns."""
+    """Refuse tonics folded into one octave (alternating up an M5 and down an M4)."""
     folded = copy.deepcopy(contracts)
     folded["animatics"][MODES]["fans"][1]["tonic"] = ["Do", 0]
     errors = build.scene_errors(kernel, scenes, folded)
@@ -394,7 +394,7 @@ def test_the_circles_come_from_the_kernel_with_re_at_the_top(kernel, contracts):
 
 
 def test_no_caption_of_the_two_circles_states_a_width_in_cents(scenes):
-    """Owner rule of 2026-11-26: an arc shows its interval's name, which holds in every tuning; a cents-width does not."""
+    """An arc shows its interval's name, which holds in every tuning; a cents-width does not."""
     for beat in scenes["animatics"][CIRCLES]["beats"]:
         assert "cents" not in (beat["say"] + " " + (beat.get("caption") or "")).lower(), beat["id"]
         assert not any(a["do"] == "detail" and a.get("html") and "cents" in a["html"].lower() for a in beat["actions"]), beat["id"]
@@ -635,7 +635,7 @@ def test_the_shortest_stack_of_thirds_that_belongs_to_one_mode_alone(kernel, con
 
 
 def test_a_lesson_never_says_too_for_also():
-    """Owner rule of 2026-11-26: write "also". A listener cannot tell "too" from "two"."""
+    """Write "also" rather than "too": a listener cannot tell "too" from "two"."""
     for field in ("caption", "spoken"):
         with pytest.raises(build.TextError, match="write “also”"):
             build.read_lesson_text(lines=["[a.b]", f"{field}: In So-mode the seventh is minor too."])
@@ -775,7 +775,7 @@ def test_broken_scenes_are_refused(kernel, contracts, scenes, breakage, message)
 
 def test_every_spoken_beat_has_a_checked_recording(scenes):
     """Each recording is named by the sentence it speaks; its words were heard as written, and
-    its median pitch lies in the band of the owner's own voice."""
+    its median pitch lies in the narrator's expected pitch band."""
     script = json.loads((HERE / "narration-script.json").read_text(encoding="utf-8"))["beats"]
     report = json.loads((HERE / "narration" / "report.json").read_text(encoding="utf-8"))
     # Every page holds the recordings of its own beats.
@@ -794,7 +794,7 @@ def test_every_spoken_beat_has_a_checked_recording(scenes):
 
 
 # ---------------------------------------------------------------------------
-# lesson-text.txt: the words of every beat, edited by the owner.
+# lesson-text.txt: the canonical words of every beat.
 # ---------------------------------------------------------------------------
 @pytest.fixture()
 def text():
@@ -818,7 +818,7 @@ def test_the_text_file_holds_every_caption_and_every_title(kernel, text, scenes)
 
 
 def test_an_edit_to_one_sentence_asks_for_one_new_recording_and_changes_one_caption(kernel, text):
-    """The owner's rule: an edit to one lesson's text regenerates only the relevant voice section
+    """An edit to one lesson's text regenerates only the relevant voice section
     of that lesson, and any related on-screen text."""
     before = _recordings(kernel, text)
     edited = copy.deepcopy(text)
@@ -856,7 +856,7 @@ def test_a_lesson_title_and_a_line_under_a_caption_come_from_the_file(kernel, te
 
 
 def test_the_pronunciation_list_respells_a_word_wherever_it_is_spoken(kernel, text):
-    """The owner's rule of 2026-11-26: diatonic is always said dye-atonic."""
+    """Diatonic is always spoken as dye-atonic."""
     words = build.pronunciations(text)
     assert words["diatonic"] == "dye-atonic" and words["MeloPresto"] == "Mellow Presto"
     assert build.speakable("That was Diatonic Do-mode, of the diatonic scale.", words) == "That was Dye-atonic Doh-mode, of the dye-atonic scale."

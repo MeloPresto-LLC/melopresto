@@ -27,8 +27,8 @@ canonical records; `dispose` runs it over one chord and reports which rule
 answered. `parity` exists to prove that claim rather than assert it.
 
 Each subcommand delegates to the module that owns its stage, so this file adds a
-front door and no behaviour. The module entry points still work, because the
-reports and the progress ledger cite them by name and the record has to stay
+front door and no behaviour. The module entry points still work because
+published reports cite them by name and recorded commands must remain
 reproducible; they say they are deprecated and name the subcommand to use.
 """
 

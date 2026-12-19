@@ -17,7 +17,7 @@ def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def run(audio,bass,decoder,checkpoint,output):
     from .bass_phrase import atomic_json,digest
     audio,bass,decoder,checkpoint,output=map(Path,(audio,bass,decoder,checkpoint,output))
-    if sha(decoder)!=FROZEN_DECODER_SHA256:raise ValueError('Decoder differs from the owner-frozen version')
+    if sha(decoder)!=FROZEN_DECODER_SHA256:raise ValueError('Decoder differs from the pinned version')
     for k in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','VECLIB_MAXIMUM_THREADS'):os.environ[k]='4'
     import torch
     import soundfile as sf

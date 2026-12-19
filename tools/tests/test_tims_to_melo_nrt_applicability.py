@@ -1,15 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Red-first tests for the NRT-applicability heuristic wiring (rulings 14a/15a).
+"""Red-first tests for the NRT-applicability heuristic wiring.
 
 NRT is neo-Riemannian theory, the transformational analysis of triads via
 P/L/R edge-flips. The heuristic scores 10-chord windows (50 percent overlap,
 per the calibration study's window = max unit 8 + 2 rule) with the
 triadic-surface gate at the empirical minima (strict 0.143, lenient 0.333)
 acting as a non-triadic-surface SCREEN only, plus the eight weighted
-indicators and three contra-indicators of the derived heuristic
-(Temp/literature/nrt/applicability-heuristic.md section 5). The indicators,
-not the gate, must separate amenable from control passages.
+indicators and three contra-indicators of the derived heuristic. The
+indicators, not the gate, must separate amenable from control passages.
 """
 
 import pytest

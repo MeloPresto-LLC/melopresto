@@ -23,7 +23,7 @@ This folder holds a measuring tool for AAP (Audio Plugins For Android, `https://
 
 ## Third-party files
 
-The AAP host library and the plug-in apps are third-party files. They are never committed and never changed. Keep them outside the repository and pass their paths as arguments. The owner must name each third-party file before it is fetched or run.
+The AAP host library and the plug-in apps are third-party files. They are never committed and never changed. Keep them outside the repository and pass their paths as arguments. The operator must specify each third-party file explicitly before it is fetched or run.
 
 ## Build and run
 

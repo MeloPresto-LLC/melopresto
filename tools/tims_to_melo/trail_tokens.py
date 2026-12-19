@@ -46,9 +46,9 @@ from tools.tims_to_melo.trail_probe_v2 import (
 
 SEPARATOR = " · "
 
-#: Canon 9.3: a flip word is UPPERCASE, always (owner correction 2026-08-11).
+#: Canon 9.3: a flip word is UPPERCASE, always.
 #: At a seventh boundary (canon 9.3a) the word is measured between the
-#: ruling-16a stand-in triads, and the seventh-shaped station name is itself
+#: 4-27 stand-in triads, and the seventh-shaped station name is itself
 #: the visible signal of that. Between two sevenths (canon 9.3b) the slot
 #: carries a Childs 1998 operation, spelled letter-dot-heldpair-movingpair in
 #: the kernel's interval names: F.m3M3, T.m5M5. The dot is load-bearing — a
@@ -73,9 +73,9 @@ def _crossing_text(respellings: list) -> str:
 #: traditional perfect fifth is M5 in MeloPresto, and no perfect-quality name
 #: exists outside unison and octave. Held pair first, moving pair second.
 #: F = Flip (quality-changing inversion, self-inverse); T = Transposition
-#: (quality-preserving). Owner rulings of 2026-08-11: the kind letters replace
-#: Childs's S/C direction letters, and localize per edition like every verbal
-#: element (the German edition renders W/T).
+#: (quality-preserving). The kind letters replace Childs's S/C direction
+#: letters, and localize per edition like every verbal element (the German
+#: edition renders W/T).
 CHILDS_TOKEN_SPELLING = {
     "S23": "F.m7m3", "S32": "F.m3m7", "S34": "F.m3M3", "S43": "F.M3m3",
     "S56": "F.M5m5", "S65": "F.m5M5",
@@ -185,8 +185,8 @@ def _derived_flip(previous: StateV2, state: StateV2) -> str:
             return words[0]
         return ""
     # Canon 9.3a: exactly one seventh station -> the unique route between the
-    # ruling-16a stand-ins, uppercase like every flip (owner correction,
-    # 2026-08-11); the seventh station name is itself the stand-in signal.
+    # 4-27 stand-ins, uppercase like every flip; the seventh station name is
+    # itself the stand-in signal.
     if sorted(kinds) == ["cell", "seventh"]:
         if previous.cells[0] == state.cells[0]:
             return ""

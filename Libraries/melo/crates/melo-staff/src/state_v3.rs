@@ -28,8 +28,7 @@ pub struct StaffConfigurationV3 {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tonic_ambit: Option<TonicAmbitV1>,
     /// The Tone Diamond point in effect from this configuration on, beside
-    /// the generator and the period (owner decision 2026-11-17). Absent
-    /// means no point is stated (`KERN-020`).
+    /// the generator and the period. Absent means no point is stated (`KERN-020`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tone_diamond: Option<ToneDiamondPointV1>,
 }

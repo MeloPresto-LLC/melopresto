@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Red-first tests for the cusp metric (owner ruling replacing gate 3).
+"""Red-first tests for the cusp metric (replacing pre-registration gate 3).
 
 The cusp metric compares two description lengths for one passage under the
 existing v2 machinery: the FREE TRAIL reading (journeys allowed, probe v2 as
@@ -11,7 +11,7 @@ minus free-trail description length) per chord: positive means the journey
 model genuinely explains the music better; zero is the exact cusp; negative
 means a single key frame suffices.
 
-Pre-registered synthetic oracles (from the task order): a planing chain must
+Pre-registered synthetic oracles: a planing chain must
 come out strongly positive; a diatonic I-IV-V-I loop must come out at or
 below zero.
 """

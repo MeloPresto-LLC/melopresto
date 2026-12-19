@@ -1,12 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""One command-line tool for the TiMS-to-JiMS pipeline.
+"""One command-line tool for the TiMS-to-MeloPresto pipeline.
 
-Owner instruction of 2026-08-09: the converter and the disposition tool were two
-front ends onto one pipeline, and consolidating the implementation left them
-still two commands. There is now one, `python3 -m tools.tims_to_melo`, with a
-subcommand per stage of the work, and the separate module entry points are
-deprecated in favour of it.
+The converter and the disposition tool share one unified entry point,
+`python3 -m tools.tims_to_melo`, with a subcommand per stage of the pipeline,
+while legacy module entry points remain deprecated in favour of it.
 """
 
 from __future__ import annotations
@@ -246,7 +244,7 @@ def test_hooktheory_is_a_registered_conversion_front_end() -> None:
 def test_the_module_entry_points_still_run_but_say_they_are_deprecated() -> None:
     """Every recorded reproduction command keeps working.
 
-    The reports and the progress ledger cite `python3 -m
+    Published reports cite `python3 -m
     tools.tims_to_melo.convert_dcml` by name. Breaking those would make the
     record unreproducible, so the old entry points stay and point at the new one.
     """

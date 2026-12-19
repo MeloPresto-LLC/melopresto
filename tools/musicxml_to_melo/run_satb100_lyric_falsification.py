@@ -320,7 +320,7 @@ def falsify(result_root: Path) -> dict[str, Any]:
     }
     (result_root / "FALSIFICATION.json").write_text(json.dumps(summary, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     lines = [
-        "# SATB-100 lyric restoration — falsification pass (Claude Fable 5)",
+        "# SATB-100 lyric restoration — falsification pass",
         "",
         f"{summary['restored_passed']} of {summary['restored_count']} restored works survive every independent check; unconfirmed: {summary['restored_unconfirmed'] or 'none'}. {summary['focused_location_count']} locations are kept as focused-review flags (melismas and text lines that run on without a rest).",
         "",

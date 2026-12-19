@@ -2,10 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Red-first tests for the research-aggregate guard.
 
-Each test reconstructs a failure that actually happened and that nothing caught:
-the canonical conversion aggregate going stale for 35 pull requests while the
-other two aggregates kept being refreshed. The ledger-fork tests moved to the
-melopresto-tracking repository with the ledger on 2026-09-02.
+Each test exercises an aggregate-drift scenario such as the canonical conversion
+aggregate going stale while the other aggregates are refreshed.
 """
 
 from __future__ import annotations

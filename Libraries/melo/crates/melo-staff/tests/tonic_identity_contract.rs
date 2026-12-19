@@ -1,7 +1,6 @@
-//! Tonic identity is tuning-invariant (owner finding 2026-08-16, second
-//! raising): the La-mode tonic is the note-class La at EVERY generator in
-//! the closed diatonic range, including exactly 720 cents where Ti's
-//! ordinate wraps onto Do's and a cents-rank would slip to So.
+//! Tonic identity is tuning-invariant: the La-mode tonic is the note-class La
+//! at EVERY generator in the closed diatonic range, including exactly 720
+//! cents where Ti's ordinate wraps onto Do's and a cents-rank would slip to So.
 use melo_staff::*;
 mod support;
 

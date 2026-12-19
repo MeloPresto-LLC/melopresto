@@ -55,4 +55,4 @@ The next serialized task is the TORUS trail-schema validator repair, but it must
 
 ## Complete changed-record inventory
 
-The complete stable-token inventory is stored in the independently generated audit at `./Temp/extended-field-backup.cyFd7c/audit_extended_field.py`. It contains all 54 stable token IDs, source locations, before/after structures, and route classifications. The population by source is: ABC 1; Bartók 12; Beethoven 1; Chopin 1; C. P. E. Bach 1; Grieg 13; Liszt 15; Medtner 2; Rachmaninoff 1; Ravel 3; Schulhoff 4. The five documented-nonfunctional records are Liszt Tarantella rows 472, 476, 485, 498, and 510; every other changed record is extended-functional.
+The complete stable-token inventory is stored in the local restricted audit archive. It contains all 54 stable token IDs, source locations, before/after structures, and route classifications. The population by source is: ABC 1; Bartók 12; Beethoven 1; Chopin 1; C. P. E. Bach 1; Grieg 13; Liszt 15; Medtner 2; Rachmaninoff 1; Ravel 3; Schulhoff 4. The five documented-nonfunctional records are Liszt Tarantella rows 472, 476, 485, 498, and 510; every other changed record is extended-functional.

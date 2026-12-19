@@ -1,11 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Corpus-level gates for the SATB-100 lyric restoration (SATB_100_LYRIC_RESTORATION_FINAL.md Phase 0.4 and exit gate)."""
+"""Corpus-level gates for the SATB-100 lyric restoration."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
 from lxml import etree
@@ -14,7 +15,12 @@ import pytest
 from tools.musicxml_to_melo.preanalyzed_satb import MELO, _semantic_fingerprint, convert_preanalyzed_satb
 from tools.musicxml_to_melo.run_satb100_lyric_validation import _created_layout_elements, _release_metadata_elements
 
-EXECUTION = Path("~/Developer/MeloPresto/Music-XML-to-MeloPresto/Choral/Option3/MT-Adjudicator/Execution")
+_EXTERNAL_ROOT = os.environ.get("MELO_EXTERNAL_CORPUS_ROOT")
+if not _EXTERNAL_ROOT:
+    pytest.skip("MELO_EXTERNAL_CORPUS_ROOT is not set", allow_module_level=True)
+EXECUTION = Path(_EXTERNAL_ROOT) / "Music-XML-to-MeloPresto/Choral/Option3/MT-Adjudicator/Execution"
+if not (EXECUTION / "PRODUCTION_100_SET_V3.json").exists():
+    pytest.skip("External SATB-100 corpus fixtures are absent", allow_module_level=True)
 V3 = EXECUTION / "production-100-v3"
 V4 = EXECUTION / "production-100-v4-lyrics"
 V4_FINALIZED_MANIFEST = EXECUTION / "production-100-v5-release-inputs" / "lyric-source-manifest-v4-finalized.json"

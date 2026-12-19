@@ -18,12 +18,12 @@ Fallback metadata fields with existing `jims-` names remain unchanged in the sty
 
 Schematron pattern IDs are stable diagnostic references. Schema element/type names and all namespace-qualified score fields retain their existing meanings. The only schema-resource lookup change is the current `musicxml.xsd` import from `jims.xsd` to `melo.xsd`; historical schemas keep their original lookup paths. Any future saved-data identifier transition requires a separately specified versioned conversion and recovery proof.
 
-Dated revision and milestone paragraphs retained in current documents are historical reports, not new claims of implementation status. Current tool entry points are `tests/melo-test.sh`, the `tests/melo_*.py` oracles, and the `schema/melo-*` resources. Regenerate `tests/validations/melo.xsl` from `tests/validations/melo.sch`; generated validation code is never edited directly.
+Historical revision paragraphs retained in current documents describe earlier schema versions, not current implementation status. Current tool entry points are `tests/melo-test.sh`, the `tests/melo_*.py` oracles, and the `schema/melo-*` resources. Regenerate `tests/validations/melo.xsl` from `tests/validations/melo.sch`; generated validation code is never edited directly.
 
-## Superseded on 2026-09-11
+## Namespace migration to `melo:`
 
-Owner decision 2026-09-11 (2a) supersedes the prefix-retention statement above: the extension namespace is now `urn:melopresto:musicxml:N` and the element prefix `melo`, in every writer across the Kernel, the fork, the converter tools, and this schema. The retired `urn:jims:musicxml:N` spelling is a read-only compatibility generation: `schema/melo-to-standard.xsl` strips it, the harness readers normalize it, and `tests/files/jims-namespace-retired-generation.musicxml` pins it against the schema generation that defined it. Schema element and type local names, Schematron pattern ids, and all persisted score fields keep their existing meanings.
+The namespace migration superseded the prefix-retention rule above: the extension namespace is `urn:melopresto:musicxml:N` and the element prefix is `melo` in every writer across the Kernel, the fork, the converter tools, and this schema. Schema element and type local names, Schematron pattern ids, and all persisted score fields keep their existing meanings.
 
-## Superseded on 2026-11-19
+## Retired `urn:jims:musicxml:N` namespace rejection
 
-Owner decision 2026-11-19 supersedes the 2026-09-11 statement that the earlier `urn:jims:musicxml:N` spelling is still read: every identifier that carried the project's earlier name now carries `melo` (fixture files `tests/files/melo-*.musicxml`, `melostaff-*` contract names, `MeloStaff` labels), and no reader accepts the earlier spellings. A document in `urn:jims:musicxml:N` is treated exactly as a document in any unknown namespace (case `earlier-namespace-unknown` in `tests/melo-test.sh`). The frozen V2 and V3 checks still read their original schema and fixture paths from the commits that defined them.
+Every identifier that carried the project's earlier name now carries `melo` (fixture files `tests/files/melo-*.musicxml`, `melostaff-*` contract names, `MeloStaff` labels), and no reader accepts the earlier spellings. A document in `urn:jims:musicxml:N` is treated exactly as a document in any unknown namespace (case `earlier-namespace-unknown` in `tests/melo-test.sh`). The frozen V2 and V3 checks validate against their pinned baseline schemas under `tests/baselines/`.

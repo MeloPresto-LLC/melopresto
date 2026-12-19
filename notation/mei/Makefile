@@ -1,5 +1,5 @@
 # mei-melo — MeloPresto MEI customization, validators, and direct reference path.
-# Stable commands (the plan's contract); internal tools may change.
+# Stable public targets; internal tools may change.
 #
 # Requires: python3 with lxml and saxonche (the MeloPresto venv), and xmllint.
 PYTHON ?= python3
@@ -35,8 +35,8 @@ test: schemas
 parity-fixtures: schemas
 	$(PYTHON) tools/parity.py --fixtures
 
-# Direct semantic parity over the fixed 100 works. Until the conversion
-# plan's release manifest lands, the default CORPUS_MANIFEST above is
-# PROVISIONAL and results are labelled provisional.
+# Direct semantic parity over the fixed 100 works. Without an explicit
+# release manifest, the default CORPUS_MANIFEST above is PROVISIONAL and
+# results are labelled provisional.
 parity-corpus: schemas
 	$(PYTHON) tools/parity.py --corpus "$(CORPUS_MANIFEST)" --review-root "$(REVIEW_ROOT)" --provisional

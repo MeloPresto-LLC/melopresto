@@ -46,8 +46,8 @@ fn relative_interval_editor_previews_the_authored_source_context() {
             assert_eq!(stacks.len(), 1, "coincident endpoints need one label row and one dot stack");
             assert_eq!(stacks[0]["members"].as_array().unwrap().len(), 2, "both authored identities survive");
         }
-        // A key change has no default interval (owner decision 2026-11-17):
-        // where no key change exists and none is stated, the reply states none.
+        // A key change has no default interval: where no key change exists and
+        // none is stated, the reply states none.
         let unstated: Value = serde_json::from_str(&melo_api::melo_staff_relative_key_editor_v3_json(
             removed["source_state"].as_str().unwrap(), removed["destination_state"].as_str().unwrap(), &at, None, "melo-canonical-solfa").unwrap()).unwrap();
         assert_eq!(unstated["exists"], false);

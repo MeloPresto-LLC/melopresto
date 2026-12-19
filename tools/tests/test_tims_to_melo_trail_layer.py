@@ -2,10 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Red-first tests for the trails layer of the canonical authority.
 
-Owner instruction of 2026-08-06: trails must become first-class corpus data
-alongside chord names, not merely report files. This module tests the
-generator that turns fitted trail artifacts into `data/trails.json` records
-of schema `melo-trails/v1`.
+Trails are first-class corpus data alongside chord names, not merely report
+files. This module tests the generator that turns fitted trail artifacts into
+`data/trails.json` records of schema `melo-trails/v1`.
 
 Pre-registered oracles:
 

@@ -118,7 +118,7 @@ The closed `ExportDiagnosticCode` set is generated in `Specs/RealTimeExport/data
 
 Pure encoders and reference decoders are tested with positive, boundary, malformed, loss, duplicate, reorder, reconnect, pacing, and lifecycle vectors. Native private-payload meaning is reference self-consistency; standard packet envelopes and OSC types are checked by independent FOSS implementations.
 
-Known-good local receiver coverage includes the MeloPresto-modified MuseScore checkout at `~/Developer/MeloPresto/GitHub/melopresto-score`, FluidSynth, Surge XT, JS80P, SuperCollider, libossia or ossia score, MTS-ESP, UAPMD, midicci, and the independent C99 midi2 library. Standard MuseScore from `/Applications` is not a test target and must not be substituted for the MeloPresto-modified build.
+Known-good local receiver coverage includes the MeloPresto-modified MuseScore checkout at `MeloPresto-LLC/melopresto-score`, FluidSynth, Surge XT, JS80P, SuperCollider, libossia or ossia score, MTS-ESP, UAPMD, midicci, and the independent C99 midi2 library. Standard MuseScore from `/Applications` is not a test target and must not be substituted for the MeloPresto-modified build.
 
 Each compatibility claim records whether it was proven by pure unit tests, an independent decoder, an audible local synthesizer, or a hardware or remote black-box result. ReSYP and Play-a-Synth may provide optional MIDI 1 audible evidence only; they do not prove MIDI 2, MIDI-CI, OSC, packet order, receiver bytes, or certification.
 """

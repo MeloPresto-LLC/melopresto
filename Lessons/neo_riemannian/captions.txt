@@ -4,8 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # build_neo_riemannian.py reads this file: change a sentence here and build again. No sentence of the page is written
-# anywhere else. The sentences are the owner's text of 2026-11-28 (Plans/Handover_Introduction_Animatics_20261127.md,
-# "Jim's two new animatics of 2026-11-28"), split into steps at its semicolons. Words between asterisks are shown in
+# anywhere else. Words between asterisks are shown in
 # italics; in a spoken: line the same words are written in capitals, and the voice emphasises them.
 # cues: the phrases at which the page shows its pictures, parted by |; narrate_beats.py --cues measures when each is said.
 

@@ -9,7 +9,7 @@ The browser adoption surface. All playback here routes through Rust MeloPresto S
 - **`melo-sound/`** — browser MeloPresto Sound support: the build scripts (`build_library.py`, `build_wasm.py`, `build_prototype.py`), the generated `melo_library.js` catalog bundle, and the generated `wasm/` bindings.
 - **`melo-sim/`** — the MeloPresto Simulator demo: pristine base in `src/`, generated self-contained deliverable in `dist/MeloPresto_Simulator.html`. See `melo-sim/README.md`.
 
-Rebuild from `GitHub/melopresto`:
+Rebuild from the repository root:
 
 ```sh
 python3 sdk/web/melo-sound/build_library.py

@@ -3,10 +3,7 @@
 //! MeloPresto Score's header pitch edit (`KERN-012`): a person types a pitch
 //! name on the staff header's tonic pitch label, and the piece's initial
 //! Reference Pitch is solved back from it; the key changes stay as they are.
-//! These facts were asserted against the Kernel's own header pitch edit
-//! (`melo_api::melo_staff_header_pitch_edit_v3_json` and the core's
-//! `initial_for_header_pitch`) until 2026-11-19, when the rule moved into this
-//! crate; each assertion drives the bridge operation as the Score does.
+//! Each assertion drives the bridge operation as the Score does.
 use serde_json::{json, Value};
 use std::ffi::{CStr, CString};
 

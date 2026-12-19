@@ -694,7 +694,7 @@
           "$ref": "#/$defs/StaffConfigurationVersion"
         },
         "tone_diamond": {
-          "description": "The Tone Diamond point in effect from this configuration on, beside\nthe generator and the period (owner decision 2026-11-17). Absent\nmeans no point is stated (`KERN-020`).",
+          "description": "The Tone Diamond point in effect from this configuration on, beside\nthe generator and the period. Absent means no point is stated (`KERN-020`).",
           "anyOf": [
             {
               "$ref": "#/$defs/ToneDiamondPointV1"

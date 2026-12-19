@@ -10,7 +10,7 @@ played to its end. Proceed opens the next page of the series at its first step; 
 page, The_MeloPresto_Music_System.html.
 
 Proceed opens the next page with the marker `?proceed=1`. A page opened with it plays from step 1 by itself, as Play
-would (owner, 2026-11-28); a page opened any other way (from the index page, or a typed address) waits for Play. The
+would; a page opened any other way (from the index page, or a typed address) waits for Play. The
 page first plays a short silent sound to learn whether the browser lets it start sound without a click on the page; if
 the browser refuses, a large Continue button covers the page, and one click on it starts Play. The page removes the
 marker from its address, so that reloading it does not start it again.

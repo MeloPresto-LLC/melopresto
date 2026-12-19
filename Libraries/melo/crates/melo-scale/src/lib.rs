@@ -102,8 +102,8 @@ impl Scale {
         .expect("catalog scale closes at P8")
     }
 
-    /// The JiMS Double Harmonic Minor (owner ruling 2026-08-17): the two-A2
-    /// scale centred on Re — Re Me Fi So La Te Di; cycle written from Re.
+    /// The JiMS Double Harmonic Minor: the two-A2 scale centred on Re — Re Me
+    /// Fi So La Te Di; cycle written from Re.
     pub fn double_harmonic_minor() -> Self {
         Self::from_interval_labels(
             &["m2", "A2", "m2", "M2", "m2", "A2", "m2"],

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Red-first tests: the `?@notelist` silence gate (owner ruling, 2026-08-05).
+"""Red-first tests: the `?@notelist` silence gate.
 
 The `?` in `?@notelist` asserts only "no function attributed, despite
 looking" — a documented unknown — not "experts assert nonfunctional".

@@ -1,15 +1,13 @@
 #![allow(non_snake_case)]
-//! Frame-derivation contract (MeloStaff Milestone 2, Phase 2 — the
-//! owner's partial-staves ruling, 2026-08-14, resolving gap J4.001):
-//! MeloPresto has NO ledger lines. Out-of-frame notes get a partial stave
-//! extending only to a cut just beyond the note; the crescent clef is
-//! sliced horizontally at the cut and closed there; lines up to the cut
-//! draw, beyond it they don't. Whole stacked periods remain the
-//! degenerate full-ambitus case. The frame derives from the melody's
-//! ambitus and the tonic-ambit analysis, all Kernel-owned.
+//! Frame-derivation contract (partial staves): MeloPresto has NO ledger
+//! lines. Out-of-frame notes get a partial stave extending only to a cut just
+//! beyond the note; the crescent clef is sliced horizontally at the cut and
+//! closed there; lines up to the cut draw, beyond it they don't. Whole
+//! stacked periods remain the degenerate full-ambitus case. The frame derives
+//! from the melody's ambitus and the tonic-ambit analysis, all Kernel-owned.
 //!
-//! Automatic bounds follow the current owner-confirmed half-P8 rule;
-//! explicit ratio-line overrides retain their separate validation below.
+//! Automatic bounds follow the half-P8 rule; explicit ratio-line overrides
+//! retain their separate validation below.
 
 use melo_staff::*;
 mod support;
@@ -66,7 +64,7 @@ fn melody(notes: &[(i32, i32)]) -> MelodyV1 {
 
 #[test]
 fn full_ambitus_regression_yields_whole_stacked_periods() {
-    // The Milestone-1 case: a melody filling the two-period extent keeps
+    // Full-ambitus case: a melody filling the two-period extent keeps
     // the degenerate whole-period frame - two whole staves, no cuts.
     let state = state_with(0);
     let tune = melody(&[(1, -2), (1, -1), (2, -2), (3, -2)]); // C4 G4 C5 C6
@@ -225,7 +223,7 @@ fn a_narrow_melody_never_contracts_the_stored_extent() {
 // Float noise from lattice arithmetic (D4 = (0,0) evaluates to
 // 200.00000000000009 cents, not 200) must not defeat the near-boundary
 // promotion: a cut within the margin of a Do line, up to rounding, is
-// promoted to it. Found live during the Milestone 6 gate (2026-08-17).
+// promoted to it.
 #[test]
 fn exact_boundaries_tolerate_lattice_float_noise() {
     let mut state = state_with(0);
@@ -257,9 +255,9 @@ fn exact_boundaries_tolerate_lattice_float_noise() {
     assert!((f.segments[1].upper_cents - (1000.0 + ratio(3.0, 2.0))).abs() < 1e-6);
 }
 
-// Owner rule 2026-08-19 (7b): a frame can be asked to COVER extra cents (a
-// change indicator no Do-line keeps on the staff), with a note's margin and
-// cut rules; an empty list is exactly frame_for_melody.
+// A frame can be asked to COVER extra cents (a change indicator no Do-line
+// keeps on the staff), with a note's margin and cut rules; an empty list is
+// exactly frame_for_melody.
 #[test]
 fn covering_extra_cents_extends_the_frame_like_a_note_would() {
     let state = state_with(0);
@@ -307,10 +305,10 @@ fn covering_extra_cents_extends_the_frame_like_a_note_would() {
     );
 }
 
-// Owner correction 2026-08-30: visible staff bounds are fixed ratio-lines,
-// never moving lattice-note positions. The lattice extent remains the
-// edit-session note-coverage authority; an explicit ratio extent is the
-// presentation authority for a deliberately trimmed staff.
+// Visible staff bounds are fixed ratio-lines, never moving lattice-note
+// positions. The lattice extent remains the edit-session note-coverage
+// authority; an explicit ratio extent is the presentation authority for a
+// deliberately trimmed staff.
 #[test]
 fn ratio_extent_forms_a_fixed_so_to_do_subperiod_staff() {
     let mut state = state_with(0);

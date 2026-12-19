@@ -136,8 +136,8 @@ def _fixture_baseline() -> dict[str, list[dict]]:
             "status": "inventoried", "notes": "Fixture only.",
         }],
         "data/sources.json": [
-            src("SRC-KERNEL-01", "repo_code", "melo-kernel", "gatherer-a", "verifier-b"),
-            src("SRC-STD-01", "official_standard", "mma-standards", "gatherer-a", "verifier-b"),
+            src("SRC-KERNEL-01", "repo_code", "melo-kernel", "research-a", "review-b"),
+            src("SRC-STD-01", "official_standard", "mma-standards", "research-a", "review-b"),
         ],
         "data/records.json": [{
             "id": "REC-0001", "domain": "midi1", "subject": "n1_projection",
@@ -191,7 +191,7 @@ def build_fixtures() -> None:
     mutate("04_one_group_as_two", "data/sources.json", s)
     s = copy.deepcopy(sources)
     for row in s:
-        row["verified_by"] = "gatherer-a"
+        row["verified_by"] = "research-a"
     mutate("05_identical_hands", "data/sources.json", s)
     r = copy.deepcopy(records); r[0]["unexpected_field"] = "nope"
     mutate("06_extra_field", "data/records.json", r)
@@ -207,7 +207,7 @@ def build_fixtures() -> None:
     r = copy.deepcopy(records)
     r[0]["alternatives"] = [{
         "label": "Unsourced candidate", "value": "x", "status": "preferred",
-        "tradeoff": "none stated", "source": [], "ratification_test": "owner ratifies",
+        "tradeoff": "none stated", "source": [], "ratification_test": "ratification criteria satisfied",
     }]
     mutate("10_unsourced_alternative", "data/records.json", r)
     r = copy.deepcopy(records)

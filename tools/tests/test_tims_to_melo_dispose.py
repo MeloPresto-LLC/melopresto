@@ -2,12 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """Red-first tests for the chord disposition pipeline.
 
-Owner instruction of 2026-08-07: build the disposition tool so that the
-naming rules fire in the correct and proper order, each gathering the
-evidence it needs and storing what it learns for later rules to use. The
-order is the deliverable, so the order itself is under test here, alongside
-the note-class comparison, each stage's own behaviour, and the round trip of
-a judgement request through an answer file.
+The disposition pipeline runs the naming rules in their canonical order, each
+gathering the evidence it needs and storing what it learns for later rules to
+use. The order itself is under test here, alongside the note-class comparison,
+each stage's own behaviour, and the round trip of a judgement request through
+an answer file.
 """
 
 from __future__ import annotations
@@ -105,7 +104,7 @@ def test_same_pitch_class_is_a_multiple_of_twelve_fifths() -> None:
 
 
 def test_note_class_comparison_is_not_a_pitch_class_comparison() -> None:
-    """The regression lock on the wrong refusals of 2026-08-06.
+    """Regression lock: note-class neighbours are chromatic semitones (±7 fifths).
 
     The member at nGen 6 has chromatic-semitone neighbours at -1 and 13. The
     class at nGen 1 is a pitch-class semitone from the member as well, but it
@@ -240,7 +239,7 @@ def test_unencoded_evidence_is_raised_as_a_finding_not_a_silence() -> None:
         artefact_mentions_by_location={
             location: (
                 {
-                    "artefact": "~/Developer/MeloPresto/Temp/engraving/notes.md",
+                    "artefact": "engraving/notes.md",
                     "line": 12,
                     "excerpt": "m. 1 read by eye at 1200 dots per inch.",
                 },
@@ -597,8 +596,8 @@ def test_the_staff_comparison_still_runs_before_any_naming() -> None:
     """The order holds even though an unestablished surface no longer blocks.
 
     Stage 2 exists so a corrupt expansion is caught before it can poison what
-    follows. That ordering is unchanged. What changed on 2026-08-08 is what an
-    unestablished surface means: see the test below.
+    follows. That ordering holds even though an unestablished surface does not
+    block naming: see the test below.
     """
     order: list[str] = []
 
@@ -687,13 +686,12 @@ def test_the_final_disposition_always_names_a_failing_condition() -> None:
 
 
 def test_a_recorded_park_at_a_location_changes_nothing() -> None:
-    """Owner ruling of 2026-08-08: the tool applies the rule-set, nothing more.
+    """The tool applies the rule-set, nothing more.
 
     A chord was parked when the rule-set did not yet reach it. That is a fact
-    about when the rules grew, not a property of the chord, so a park record
-    sitting at a location must make no difference to what the tool decides or
-    to what it reports. The history is kept beside the tool, in the reports and
-    the progress ledger, not inside it.
+    about historical workflow state, not a property of the chord, so a park
+    record sitting at a location must make no difference to what the tool
+    decides or to what it reports.
     """
     location = "test/harmonies/piece.harmonies.tsv:mc=1;mn=1;onset=0"
     park = {
@@ -1212,8 +1210,8 @@ def test_location_keys_read_the_piece_stem_and_printed_measure() -> None:
 # The disposition tool and `convert_dcml.convert` are two front ends over one
 # body of rules. Where the tool lacks a rule the converter applies, it reports
 # a chord as unnameable that the corpus has in fact named, which is worse than
-# no tool at all: it is a confident wrong answer. These tests pin the three
-# rules that had drifted out of it by 2026-08-08.
+# no tool at all: it is a confident wrong answer. These tests pin parity across
+# the functional routes and surface-repair admissions.
 # --------------------------------------------------------------------------
 
 
@@ -1229,7 +1227,7 @@ def test_the_functional_routes_are_the_converters_routes_in_its_order():
 
 
 def test_the_extended_field_route_is_tried_before_the_documented_unknown_name():
-    """Owner ruling of 2026-08-08, and canonical rule 17's own precedence.
+    """Extended-field precedence under canonical rule 17.
 
     Schulhoff's Fox-trot m. 50 is an ordinary dominant seventh whose seventh
     sits one position past the 21-class edge. Before the widening it took the
@@ -1389,12 +1387,10 @@ def test_the_repaired_surface_is_used_when_the_published_one_cannot_name() -> No
 def test_an_adopted_surface_states_its_own_analytical_root() -> None:
     """Defect A of the parity audit: the tool must read root_relative.
 
-    An adopted score surface is one owner-adopted record. It may state
+    An adopted score surface is one adopted adjudication record. It may state
     members_relative, bass_relative and root_relative together, and the
-    converter reads all three (`adjudicated_surface_row`). The tool read the
-    members and the bass but not the root, so it re-derived a root from the
-    label and named the chord differently. Reading a stated field of an
-    owner-adopted record is not optional.
+    converter reads all three (`adjudicated_surface_row`). The tool must read
+    all three as well rather than re-deriving a root from the label.
     """
     location = "test/harmonies/piece.harmonies.tsv:mc=1;mn=1;onset=0"
     adopted = {

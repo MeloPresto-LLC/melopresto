@@ -1,7 +1,7 @@
 #![allow(non_snake_case)]
-//! MeloPresto Staff v1 contract tests — the executable form of the contract table in
-//! `Plans/Add_JiMS_to_MusicXML.md`. Test names are contract-bound; oracles
-//! cite these names verbatim.
+//! MeloPresto Staff v1 contract tests — the executable form of the MusicXML
+//! contract table. Test names are contract-bound; oracles cite these names
+//! verbatim.
 
 use melo_note_class::{CanonicalNoteClassName, NoteClass};
 use melo_staff::*;
@@ -385,9 +385,8 @@ fn diatonic_rotations() {
             );
         }
         // The tonic indicator marks the mode's tonic and MOVES with it:
-        // Do-mode on Do, Re-mode on Re, La-mode on La (owner ruling
-        // 2026-08-13 — a tonic fixed at Do would make the indicator
-        // redundant).
+        // Do-mode on Do, Re-mode on Re, La-mode on La (a tonic fixed at Do
+        // would make the indicator redundant).
         let (ordinate, nGen) = rotated.tonic_member().unwrap();
         assert_eq!(
             nGen, expected_tonics[rotation as usize],

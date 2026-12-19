@@ -30,7 +30,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 WORKSPACE = ROOT / "Libraries" / "melo"
 API_SRC = WORKSPACE / "crates" / "melo-api" / "src"
 # The Score bridge crate gives two staff codes itself, where a conventional
-# key number becomes a MIDI key (`KERN-013`, owner decision 3a of 2026-11-20).
+# key number becomes a MIDI key (`KERN-013`).
 BRIDGE_SRC = WORKSPACE / "crates" / "melo-musescore-bridge" / "src"
 CORE_CRATES = WORKSPACE / "crates"
 

@@ -3,7 +3,7 @@
 //
 // The check of Introducing_MeloPresto.html, in Google Chrome:
 //
-// 1. Each step shows its caption from captions.txt, and the images the owner's script asks for: at each image's entry it
+// 1. Each step shows its caption from captions.txt, and the images the script asks for: at each image's entry it
 //    stands front and centre, in front of every other; the tonnetz has no chord names until "new nomenclature", and then
 //    has them while it is still front and centre.
 // 2. Played with sound, each image comes in within 0.2 s of the moment the voice begins its phrase (narrate_beats.py --cues).

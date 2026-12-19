@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""The Childs 1998 seventh-to-seventh operations (canon 9.3b, 2026-08-11).
+"""The Childs 1998 seventh-to-seventh operations (canon 9.3b).
 
 Childs, "Moving Beyond Neo-Riemannian Triads" (JMT 42/2, 1998, DOI
 10.2307/843872), p. 185: an S transform holds two pitches while the other two
@@ -9,9 +9,8 @@ motion; the first subscript is the interval class of the held pair, the
 parenthetical the interval class of the moving pair. His Figure 5 (p. 186)
 tabulates all nine from F7, and this file pins that table verbatim.
 
-Also pinned here: the owner correction of 2026-08-11 — every flip-slot
-operation renders in UPPERCASE; the seventh-shaped station name is itself the
-stand-in signal, so the earlier lowercase marker is withdrawn.
+Also pinned here: every flip-slot operation renders in UPPERCASE; the
+seventh-shaped station name is itself the stand-in signal.
 """
 
 from __future__ import annotations
@@ -120,11 +119,11 @@ def test_rendering_is_uppercase_everywhere_and_round_trips() -> None:
 
 
 def test_the_token_spelling_uses_kernel_interval_names(tmp_path=None) -> None:
-    """Owner rulings of 2026-08-11: letter, dot, held pair, moving pair.
+    """Canon 9.3b token spelling: letter, dot, held pair, moving pair.
 
     The dot is load-bearing — a chord name never contains one, so a C-token
     cannot be misread as a chord. The interval names are the kernel's own:
-    the traditional perfect fifth is M5 in JiMS, and there is no P5.
+    the traditional perfect fifth is M5 in MeloPresto, and there is no P5.
     """
     from tools.tims_to_melo.trail_tokens import CHILDS_TOKEN_SPELLING
 

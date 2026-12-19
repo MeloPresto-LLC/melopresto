@@ -1,7 +1,7 @@
 {
  "title": "The MeloPresto Music System",
  "index": "The_MeloPresto_Music_System.html",
- "use": "The order of the narrated introduction animatics. The index page (build_series.py) and every page's Proceed button (introduction_narration/series_controls.py) read this file and nothing else. 'dir' is the page's folder under Lessons/; 'running_time' is the page's length played through without a stop, measured in Google Chrome on 2026-11-28 (a page made of several earlier pages adds their measured times).",
+ "use": "The order of the narrated introduction animatics. The index page (build_series.py) and every page's Proceed button (introduction_narration/series_controls.py) read this file and nothing else. 'dir' is the page's folder under Lessons/; 'running_time' is the page's length played through without a stop, measured in Google Chrome (a page made of several earlier pages adds their measured times).",
  "pages": [
   {"file": "Introducing_MeloPresto.html", "dir": "introducing", "title": "Introducing MeloPresto", "running_time": "0:58"},
   {"file": "Meet_the_Jammer.html", "dir": "jammer_first_lessons", "title": "Meet the Jammer", "running_time": "2:04"},

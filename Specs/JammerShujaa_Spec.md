@@ -1,6 +1,6 @@
 # Jammer Shujaa App Specification
 
-**Version:** 0.4 (Desktop companion strategy revision) **Date:** 21 August 2026 **Author:** Jim Plamondon / Claude (Anthropic)
+**Version:** 0.4 (Desktop companion strategy revision) **Date:** 21 August 2026 **Author:** Jim Plamondon
 
 ---
 

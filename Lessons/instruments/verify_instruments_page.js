@@ -26,7 +26,7 @@ for (const line of fs.readFileSync(path.join(__dirname, "captions.txt"), "utf8")
   if (found) { key = found[1]; continue; }
   if (key && line.startsWith("caption: ")) captions[key] = line.slice(9).trim();
 }
-// The sentence said in step 4 once its clip ends (owner, 2026-11-28).
+// The sentence said in step 4 once its clip ends.
 const AFTER = { "inst.joysticks": "inst.joysticks-after" };
 // The exporter's button-field of the phone held sideways: every drawn screen must be this one.
 const exported = JSON.parse(execFileSync("cargo", ["run", "-q", "-p", "jammer-lessons-export"], { cwd: path.join(__dirname, "..", "..", "Libraries", "melo"), maxBuffer: 1 << 26 }).toString());
@@ -35,7 +35,7 @@ const FIELD = exported.cells.filter(c => c.landscape).map(c => `${c.label}|${c.w
 const ORDER = ["inst.phone", "inst.thummer", "inst.motion", "inst.joysticks", "inst.striso", "inst.axis", "inst.step-up", "inst.everyone", "inst.expressive", "inst.vibrato", "inst.arousal", "inst.bend", "inst.free", "inst.sixty"];
 const SCENE = { "inst.phone": "phone", "inst.thummer": "thummer", "inst.motion": "media", "inst.joysticks": "media", "inst.striso": "media", "inst.axis": "media", "inst.step-up": "step-up", "inst.everyone": "everyone", "inst.expressive": "expressive", "inst.vibrato": "tilt", "inst.arousal": "tilt", "inst.bend": "tilt", "inst.free": "phone", "inst.sixty": "sixty" };
 // Each media step: its video, the second it starts at, its photographs, its credits and its link to YouTube; for the
-// third-party videos, the longest the excerpt may be (the owner's 2026-11-27 notes: the Striso's at most half of its
+// third-party videos, the longest the excerpt may be (the Striso's at most half of its
 // 63.7 s; the Axis's ended before the instrument leaves the screen, 13.98 s into its media file).
 const MEDIA = {
   "inst.motion": { video: "inst.motion", start: 17, photos: 0, credits: [], watch: "https://www.youtube.com/watch?v=Oe6WiJazJwI&t=17s", titleWord: "clip.motion" },
@@ -75,7 +75,7 @@ const along = (p, t) => { if (t <= p[0][0]) return p[0][1]; for (let i = 1; i < 
   console.log(`phone screens compared with the exporter's button-field (${FIELD.length} note-buttons, White Notes and others): ${screens.map(s => s.where).join(", ")}; the households show the same screen ${uses.length} times`);
   // No drawing of the Thummer, the Striso or the Axis remains.
   const html = fs.readFileSync(file, "utf8");
-  // No list of lessons is drawn (owner, 2026-11-28: the bulleted list of lessons is deleted).
+  // No list of lessons is drawn.
   expect(!/lesson-list|data-lesson|lesson-line/.test(html) && facts.lessons === undefined && !Object.keys(facts.words).some(w => w.startsWith("lesson-list")), "a list of lessons is still in the page");
   // Only step 4 carries an after-clip sentence, and it is captions.txt's.
   for (const st of facts.steps) expect(AFTER[st.key] ? st.after && st.after.key === AFTER[st.key] && st.after.caption === captions[AFTER[st.key]] : !st.after, `${st.key}: its after-clip sentence is ${JSON.stringify(st.after)}`);

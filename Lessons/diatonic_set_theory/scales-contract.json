@@ -1,5 +1,5 @@
 {
- "use": "What Diatonic_Set_Theory.html must show, from the owner's text of 2026-11-28 and the Re-centred well-formed scales of GitHub/melo-papers/Papers/theory/Theory.md section 5.5 (each a band of consecutive note-classes on the M5 line, centred on Re). build_diatonic_set_theory.py checks it against the Kernel and stops on a difference; verify_diatonic_set_theory.js checks the page against it. The page's scene cannot change it.",
+ "use": "What Diatonic_Set_Theory.html must show, following the Re-centred well-formed scales of MeloPresto Theory, section 5.5 (each a band of consecutive note-classes on the M5 line, centred on Re). build_diatonic_set_theory.py checks it against the Kernel and stops on a difference; verify_diatonic_set_theory.js checks the page against it. The page's scene cannot change it.",
  "field": {"note_classes": [-10, 10], "rows": [-4, 5], "first_rows": [-4, 4]},
  "scales": [
   {"label": "Pentatonic", "rows": [-4, -3], "note_classes": [-2, 2], "owner_notes": ["So₁", "La₁", "Do₂", "Re₂", "Mi₂"]},

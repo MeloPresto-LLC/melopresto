@@ -394,7 +394,7 @@ fn blue_axis_moves_only_blue_class_lattice_voices_and_keeps_their_envelopes() {
     );
     assert_eq!(e.active_voice_count(), before, "no voice was replaced");
 
-    // Axis back to centre is a bit-exact no-op (D-BA5).
+    // Axis back to centre is a bit-exact no-op.
     e.set_blue_axis(0.0).unwrap();
     assert_eq!(e.host_voice(1).unwrap().sounding_hz, 440.0);
 }

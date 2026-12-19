@@ -1,4 +1,4 @@
-//! Milestone 5: JSON change-indicator op — Kernel model plus canonical-solfa
+//! JSON change-indicator op — Kernel model plus canonical-solfa
 //! labels on every point, deterministic schema, no unauthorized fields.
 const OLD: &str = r#"{"schema":"melostaff-request-v3","configuration":{"scale":["M2","m2","M2","M2","M2","m2","M2"],"collection_rotation":0,"mode_rotation":0,"generator_cents":700.0,"period_cents":1200.0,"embedding":{"large_steps":5,"small_steps":2},"extent":{"lower":{"nPer":1,"nGen":-2},"upper":{"nPer":2,"nGen":-2}},"schema":"melostaff-v3"},"reference_timeline":{"schema":"melostaff-reference-v1","initial":{"step":"D","alter":0,"octave":4},"events":[]},"at":{"numerator":0,"denominator":1},"initial_generator_cents":700.0,"initial_period_cents":1200.0,"tunings":[]}"#;
 
@@ -22,7 +22,7 @@ fn model(new: &str) -> serde_json::Value {
 
 #[test]
 fn worked_example_json_carries_labels_and_trumps() {
-    let m = model(&with(5, 0, Some((-1,3)))); // Owner worked example: Do-mode -> La-mode with new Do on preceding La
+    let m = model(&with(5, 0, Some((-1,3)))); // Worked example: Do-mode -> La-mode with new Do on preceding La
     assert_eq!(m["schema"], "melo.change-indicator.v2");
     assert_eq!(m["kinds"], serde_json::json!(["key", "mode"]));
     let t = &m["terrain"];
@@ -108,8 +108,8 @@ fn malformed_and_unrecoverable_inputs_are_errors() {
 
 #[test]
 fn points_are_labelled_in_the_callers_pack() {
-    // Owner decision 2026-11-27: the application holds the current note-name
-    // set; the same worked example in the Slendro pack reads Ji to Nem.
+    // The application holds the current note-name set; the same worked example
+    // in the Slendro pack reads Ji to Nem.
     let after: serde_json::Value = serde_json::from_str(&with(5, 0, Some((-1, 3)))).unwrap();
     let mut before: serde_json::Value = serde_json::from_str(OLD).unwrap();
     before["reference_timeline"] = after["reference_timeline"].clone();

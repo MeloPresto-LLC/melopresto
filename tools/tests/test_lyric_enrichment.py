@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Red/green tests for the SATB lyric-enrichment layer (SATB_100_LYRIC_RESTORATION_FINAL.md Phase 0.3)."""
+"""Red/green tests for the SATB lyric-enrichment layer."""
 
 from __future__ import annotations
 

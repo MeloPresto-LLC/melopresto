@@ -1,4 +1,4 @@
-//! Milestone 5 — change-indicator model (owner notation rulings 2026-08-16).
+//! Change-indicator model.
 //! The Kernel receives old/new states and returns the complete, ready-to-
 //! paint model: classification, endpoints, arrow direction, precedence.
 //! The renderer never diffs states or decides anything musical.
@@ -185,8 +185,8 @@ fn parallel_minor_is_scale_change_not_key_plus_mode() {
     let sc = m.scale_change.as_ref().unwrap();
     assert_eq!(sc.new_stack.len(), 7);
     assert_eq!(sc.tonic.n_gen, DO, "tonic stays Do");
-    // MusicXML V3 (2026-08-16): the summary transports each state's own
-    // collection rotation — a Kernel-populated fact, never an XML-layer diff.
+    // The summary transports each state's own collection rotation — a
+    // Kernel-populated fact, never an XML-layer diff.
     assert_eq!(sc.old_collection_rotation, 0);
     assert_eq!(sc.new_collection_rotation, -3);
     // Terrain: full new stack, tonic indicator on Do, NO arrows.
@@ -273,7 +273,7 @@ fn invalid_states_are_rejected() {
 fn mode_change_up_to_do_lifts_do_to_the_upper_do_line() {
     // La-mode -> Do-mode: La-Ti-Do is 2 degrees UP (vs 5 down). Within the
     // period the arrow runs from La (offset 0) UP to Do on the UPPER Do-line
-    // (offset +1) — never La dropped a period below (owner Do-line rule).
+    // (offset +1) — never La dropped a period below (Do-line rule).
     let mut old = base();
     old.mode_rotation = 5; // La-mode
     let m = old.change_indicator(&base()).unwrap();

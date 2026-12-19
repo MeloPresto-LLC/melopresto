@@ -3,7 +3,7 @@
 
 # The General `@` Analytical-Root Operator: Implementation and Corpus Application
 
-**Date:** 2026-08-04. **Workstream:** `TiMS_to_JiMS`. **Specification authority:** `JiMS_Chord_Naming.md` and `research/tims_to_jims/downstream-interpretation-contract.md`; this report records the implementation, it does not restate or amend the specification.
+**Specification authority:** `JiMS_Chord_Naming.md` and `research/tims_to_melopresto/downstream-interpretation-contract.md`; this report records the implementation, it does not restate or amend the specification.
 
 ## What changed
 
@@ -45,7 +45,7 @@ The small decrease is the honest price of the correction: the pre-`@` figures co
 
 ## Verification
 
-Red receipts: 26 failing tests in `tools/tests/test_chord_normalizer_at_operator.py` and a collection-time import failure in `tools/tests/test_tims_to_jims_symmetric_surface.py` before implementation. Green receipts: both suites pass; the broad Python suite passes 1,229 tests with the four known accepted Python 3.9 `zip(strict=True)` failures in `tools/tests/test_tims_to_jims_rock.py`; the gold set (696 entries, including the new `analytical-root-override` family) regenerates bit-stably with its generator; `python3 tools/check_tims_to_jims_data.py --root <authority>` passes over all 284,457 canonical chord tokens; the full CHECK-002 split-readiness gate passes locally. The rock-corpus rows initially received the new schema field by an in-place backfill because the rock adapter sat behind a Python 3.9 `zip(strict=True)` incompatibility; the project environment was then upgraded to Python 3.13 (owner permission of 2026-08-04), the rock conversion was rerun natively, and the reconversion additionally refreshed 105 stale rock tokens from typed insufficiencies to Named results (`Ra:Do5`-family Neapolitan and `Te:Do5`/`Te:Do7` borrowed-mode names reflecting adapter rules that postdated the stored rows), raising rock-corpus Named results from 36,591 to 36,696 of 37,403. On Python 3.13 the broad Python suite passes 1,233 tests with zero failures — the four previously accepted `zip(strict=True)` failures are gone.
+Red receipts: 26 failing tests in `tools/tests/test_chord_normalizer_at_operator.py` and a collection-time import failure in `tools/tests/test_tims_to_jims_symmetric_surface.py` before implementation. Green receipts: both suites pass; the broad Python suite passes 1,229 tests with the four known accepted Python 3.9 `zip(strict=True)` failures in `tools/tests/test_tims_to_jims_rock.py`; the gold set (696 entries, including the new `analytical-root-override` family) regenerates bit-stably with its generator; `python3 tools/check_tims_to_jims_data.py --root <authority>` passes over all 284,457 canonical chord tokens; the full CHECK-002 split-readiness gate passes locally. The rock-corpus rows initially received the new schema field by an in-place backfill because the rock adapter sat behind a Python 3.9 `zip(strict=True)` incompatibility; the project environment was then upgraded to Python 3.13, the rock conversion was rerun natively, and the reconversion additionally refreshed 105 stale rock tokens from typed insufficiencies to Named results (`Ra:Do5`-family Neapolitan and `Te:Do5`/`Te:Do7` borrowed-mode names reflecting adapter rules that postdated the stored rows), raising rock-corpus Named results from 36,591 to 36,696 of 37,403. On Python 3.13 the broad Python suite passes 1,233 tests with zero failures — the four previously accepted `zip(strict=True)` failures are gone.
 
 ## Deferred and unresolved
 

@@ -14,13 +14,13 @@ _NUMERAL_RE = re.compile(r"^([#b]*)([ivIV]+)$")
 _DEGREES = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7}
 _SEVENTH_FIGBASS = {"7", "65", "43", "2"}
 
-#: Reviewed owner shape-root mappings (Jim Plamondon, 2026-08-04), keyed by
-#: (accidental, degree, mode, source triad species). These adjudicate the
-#: three label families that exhausted the adapter_function_mapping_missing
-#: class; evidence, resolution behavior, and the Cadence-of-Change rationale
-#: are recorded in research/tims_to_melopresto/reports/adapter-label-mappings.md.
-#: Per naming rule 15 these are owner decisions, never guesses: families
-#: outside this table remain contested.
+#: Reviewed shape-root mappings, keyed by (accidental, degree, mode, source
+#: triad species). These adjudicate the three label families that exhausted
+#: the adapter_function_mapping_missing class; evidence, resolution behavior,
+#: and rationale are recorded in
+#: research/tims_to_melopresto/reports/adapter-label-mappings.md.
+#: Per naming rule 15 these are explicit reviewed adjudications, never guesses:
+#: families outside this table remain contested.
 _REVIEWED_OWNER_MAPPINGS: dict[tuple[str, int, str, str], tuple[str, str | None]] = {
     # vii: the subtonic minor triad So-Te-Re in La-mode is Phrygian material;
     # shape Re borrowed from Mi-mode, the parallel mode whose one differing
@@ -37,7 +37,7 @@ _REVIEWED_OWNER_MAPPINGS: dict[tuple[str, int, str, str], tuple[str, str | None]
     # where the family decides a name — Beethoven Op. 59 No. 1 first movement
     # m. 163 — the adopted score surface is the subtonic minor triad So-Te-Re
     # that the reviewed `vii` family names, so the family takes the same shape
-    # (owner mapping of 2026-08-07; adapter-label-mappings.md).
+    # (see adapter-label-mappings.md).
     ("b", 7, "La-mode", "minor"): ("Re", "Mi-mode"),
 }
 

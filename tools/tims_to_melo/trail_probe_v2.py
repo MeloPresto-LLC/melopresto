@@ -23,8 +23,8 @@ most), per gate 2 of `research/tims_to_melopresto/trail-preregistration.md`:
   one genuinely different alternative trail with its margin, and (when an
   abstain threshold is set) a single trail-level ambiguity verdict. There is
   no per-station dithering.
-- **The engraved-surprise guard (gate 4).** Owner wording: "never overwrite
-  an engraved surprise." The pattern prior only redistributes move costs; it
+- **The engraved-surprise guard (gate 4).** Principle: "never overwrite an
+  engraved surprise." The pattern prior only redistributes move costs; it
   never touches emission evidence, and states whose emission cost exceeds the
   observation's best by more than `guard_gap` are structurally inadmissible —
   so an arbitrarily strong pattern prior cannot resurrect a smoothing reading
@@ -35,7 +35,7 @@ most), per gate 2 of `research/tims_to_melopresto/trail-preregistration.md`:
   zero mismatch against its own tones, a flat structural description charge,
   distance-free entry and exit, and operator-silent tokens. It is never
   force-fitted to a triangle.
-- **The 4-27 variant (owner ruling 16a).** Dominant and half-diminished
+- **The 4-27 variant.** Dominant and half-diminished
   sevenths (Forte set-class 4-27) gain first-class handling in BOTH published
   extension styles behind `seventh_style`: "analogy" fits them as seventh
   stations moved by the Childs transformation family (Adrian Childs, "Moving
@@ -680,9 +680,8 @@ def detect_torus_orbits(states: Sequence["StateV2"]) -> list:
 def torus_token(orbit: dict) -> str:
     """Canon 9.3c: TORUS[op x period : unfolded roots -> respelled landing].
 
-    The wrap is shown as a respelling in note syllables, per the owner ruling
-    that the learner reads only names; the d2 arithmetic stays in the record's
-    data fields.
+    The wrap is shown as a respelling in note syllables so the learner reads
+    only names; the d2 arithmetic stays in the record's data fields.
     """
     from tools.chord_normalizer import tables
 
@@ -710,7 +709,7 @@ def move_token(state_a: StateV2, state_b: StateV2, params: TrailV2Params) -> tup
             state_b.cells[0][1],
         )
     # Canon 9.3a (registered amendment, 2026-08-11): where exactly one side is
-    # a seventh station, the move may be described between the ruling-16a
+    # a seventh station, the move may be described between the 4-27
     # stand-in triads, as an APPROXIMATE flip. Both-seventh steps stay generic
     # pending the Childs amendment; a non-unique or empty route stays generic.
     kinds = (state_a.kind, state_b.kind)

@@ -11,9 +11,9 @@ All live receiver and audio claims in this record are `local-only`. The determin
 
 ## MIDI 1.0 basic
 
-- JiMS emitted a three-note chord using note numbers 62, 66, and 69, playing-strength values mapped to velocities 64, 95, and 127, and matching Note Off messages. The raw schedule, Standard MIDI File, and receiver audio are preserved under `Junk/realtime-export-phase8` with SHA-256 hashes `c1b0946d9453fb04300a408592bcf811fdeb5b4d14d4e0f583ca5e10b88fe6b5`, `5b3d566fbc46223227330714ad6e0165dcbc6b642aad7e7436c911e4f79bf8bf`, and the audio hashes below. SHA-256 is a cryptographic digest used here to identify the exact evidence file.
+- JiMS emitted a three-note chord using note numbers 62, 66, and 69, playing-strength values mapped to velocities 64, 95, and 127, and matching Note Off messages. The raw schedule, Standard MIDI File, and receiver audio are preserved outside version control with SHA-256 hashes `c1b0946d9453fb04300a408592bcf811fdeb5b4d14d4e0f583ca5e10b88fe6b5`, `5b3d566fbc46223227330714ad6e0165dcbc6b642aad7e7436c911e4f79bf8bf`, and the audio hashes below. SHA-256 is a cryptographic digest used here to identify the exact evidence file.
 - FluidSynth 2.6.0 rendered audible chord and release evidence with audio hash `a6171cc793c3466430c25d3bcb3d8211aa62d2ef92962ac6d7afb91210102765`; the active mean level was -34.8 decibels relative to full scale and the maximum was -12.1 decibels relative to full scale.
-- The only MuseScore used was the JiMS-modified executable at `~/Developer/JiMS/GitHub/musescore-jims/build.install610/mscore.app/Contents/MacOS/mscore`, commit `c80253e`, version `MuseScore4Development 4.7.4`. It rendered audio hash `fb8a37430761b7eeac01bdadf494dbcf16cdb6f1a1a1d1ed670eeec04fbdb05e`; the active mean level was -32.5 decibels relative to full scale and the maximum was -10.2 decibels relative to full scale. The standard `/Applications/MuseScore 4.app` was not opened or used.
+- The only MuseScore used was the local MeloPresto-modified executable, commit `c80253e`, version `MuseScore4Development 4.7.4`. It rendered audio hash `fb8a37430761b7eeac01bdadf494dbcf16cdb6f1a1a1d1ed670eeec04fbdb05e`; the active mean level was -32.5 decibels relative to full scale and the maximum was -10.2 decibels relative to full scale. The standard `/Applications/MuseScore 4.app` was not opened or used.
 
 ## MIDI 1.0 MPE
 
@@ -47,7 +47,7 @@ Universal MIDI Packet (UMP) is MIDI 2.0's fixed-word packet container. All four 
 
 The affected Rust test run passed 149 tests across `jims-api`, `jims-midi`, `jims-osc`, `jims-realtime-export`, and `jims-uniffi`. The suite covers neutral values, chords, rapid tuning and expression, queue congestion, protected release, packet loss, duplication, reordering, exhaustion, stale state, reconnect, panic/all-off reset, active-note-safe destination and mode changes, and stale-motion rejection. No test failed or was ignored.
 
-The canonical golden corpus hash is `9c8277e9f2ed22ce9a934a7960c88565921e7f0c8fdec86dd83df56ee47663d5`. Raw audio and third-party build artifacts remain outside version control under `~/Developer/JiMS/Junk/realtime-export-phase8`; committed source, fixtures, profiles, and machine-readable results are sufficient to identify and reproduce the exercised streams.
+The canonical golden corpus hash is `9c8277e9f2ed22ce9a934a7960c88565921e7f0c8fdec86dd83df56ee47663d5`. Raw audio and third-party build artifacts remain outside version control; committed source, fixtures, profiles, and machine-readable results are sufficient to identify and reproduce the exercised streams.
 
 ## Claim boundaries
 

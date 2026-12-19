@@ -118,23 +118,21 @@ const WHOBAWI_CONTOUR_VERTICES: usize = 132;
 pub const WHOBAWI_MAX_PANE_BUTTONS: f64 = 4096.0;
 
 /// The width and the height in pixels of a pane that `melo-api` lays out:
-/// the least and the most (decision 1a of 2026-11-20).
+/// the least and the most.
 pub const WHOBAWI_PANE_SIZE_PX: (f64, f64) = (1.0, 16384.0);
 
 /// The pixels per millimetre of a pane that `melo-api` lays out: the least
-/// and the most (decision 1a of 2026-11-20).
+/// and the most.
 pub const WHOBAWI_PX_PER_MM: (f64, f64) = (0.5, 40.0);
 
 /// The most bytes of a pane layout's text that `melo-api` reads to answer a
-/// touch (decision 1a of 2026-11-20).
+/// touch.
 pub const WHOBAWI_PANE_LAYOUT_MAX_BYTES: usize = 8 * 1024 * 1024;
 
-/// The widest extent of a staff guide in cents, upper bound less lower bound
-/// (decision 1a of 2026-11-20).
+/// The widest extent of a staff guide in cents, upper bound less lower bound.
 pub const WHOBAWI_STAFF_GUIDE_MAX_SPAN_CENTS: f64 = 24000.0;
 
-/// The largest magnitude in cents of either bound of a staff guide's extent
-/// (decision 1a of 2026-11-20).
+/// The largest magnitude in cents of either bound of a staff guide's extent.
 pub const WHOBAWI_STAFF_GUIDE_MAX_BOUND_CENTS: f64 = 1e8;
 
 /// Why [`whobawi_pane_layout`] cannot lay a pane out.

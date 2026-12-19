@@ -84,7 +84,7 @@
     </sch:rule>
   </sch:pattern>
 
-  <!-- V3 change events (owner decisions 2026-08-16). Placement: a melo:change
+  <!-- V3 change events. Placement: a melo:change
        sits inside an attributes element immediately after a melo:staff-state
        (its own state); a change never opens the sequence and never follows
        another change. Kinds: fixed key, mode, scale order, unique. Presence:
@@ -149,15 +149,14 @@
     </sch:rule>
   </sch:pattern>
 
-  <!-- Owner rule 2026-08-19 (multi-part documents): several MeloPresto parts are
+  <!-- Multi-part documents: several MeloPresto parts are
        allowed and mixed MeloPresto + stock parts are allowed, but every MeloPresto part
        carries ONE shared melo:staff-state timeline — the same exact score
        times with the same states (compared as written, whitespace
        normalized; a Kernel-canonicalizing reader may equate spellings such
        as 700 and 700.0, and Kernel-written exports are always canonical).
 
-       NARROWED by owner ruling 2026-08-22 and corrected in Milestone 10: the
-       comparison omits only the PER-STAFF field melo:extent. A four-voice SATB
+       The comparison omits only the PER-STAFF field melo:extent. A four-voice SATB
        score gives each voice its own drawn frame, while tonic ambit is one
        song-wide melody fact and must agree. Every other musical fact — scale, collection rotation,
        mode rotation, generator cents, period cents, embedding, and the

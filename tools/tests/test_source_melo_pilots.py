@@ -4,6 +4,7 @@
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 
@@ -11,8 +12,13 @@ import pytest
 
 from tools.musicxml_to_melo.source_manifest import ManifestError, validate_handoff
 
-ROOT = Path(__file__).resolve().parents[2]
-MANIFEST = ROOT / 'Plans/Source_to_Melo_Toolchain'
+_MANIFEST_ENV = os.environ.get('MELO_SOURCE_TOOLCHAIN_MANIFEST_DIR')
+if not _MANIFEST_ENV or not Path(_MANIFEST_ENV).is_dir():
+    pytest.skip(
+        'External source-toolchain manifest directory is absent; set MELO_SOURCE_TOOLCHAIN_MANIFEST_DIR',
+        allow_module_level=True,
+    )
+MANIFEST = Path(_MANIFEST_ENV)
 
 
 def test_canonical_handoff_is_sourced_and_does_not_claim_unbuilt_converters():

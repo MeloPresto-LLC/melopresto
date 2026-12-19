@@ -3,7 +3,7 @@
 <score-partwise version="4.0" xmlns:melo="urn:melopresto:musicxml:4">
   <work><work-title>Two JiMS parts, one shared state timeline</work-title></work>
   <identification>
-    <encoding><software>MeloPresto melopresto-score fixtures (owner rule 2026-08-19: multi-part documents)</software></encoding>
+    <encoding><software>MeloPresto melopresto-score fixtures (multi-part documents)</software></encoding>
   </identification>
   <part-list>
     <score-part id="P1"><part-name>Soprano (MeloStaff)</part-name></score-part>

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //! The lattice displacement between two conventional pitch names, and the
-//! pitch name at a displacement from another (owner decision 2026-11-19).
+//! pitch name at a displacement from another.
 //! Neither function knows a playability limit; a pitch name is limited only
 //! by what it can spell.
 

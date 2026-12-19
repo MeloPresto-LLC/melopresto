@@ -1,15 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Approximate flips at seventh boundaries (registered amendment, 2026-08-11).
+"""Approximate flips at seventh boundaries (canon 9.3a).
 
 Canon 9.3a: where exactly one of two adjacent stations is a dominant or
 half-diminished seventh, and the unique shortest P/L/R route between the
-ruling-16a stand-in triads is at most three flips, the move is written as that
-word in LOWERCASE. The lowercase is the honesty marker: the move rests on a
-stand-in, not on the sounding four-note chord. Seventh-to-seventh moves stay
-silent pending the Childs amendment. The pricing rule is registered in
-trail-preregistration.md: the approxflip token pays the ordinary move price
-plus one bit_cost as the approximation marker.
+4-27 stand-in triads is at most three flips, the move is written as that
+word in UPPERCASE (with the seventh-shaped station name itself signaling the
+stand-in). The pricing rule is registered in trail-preregistration.md: the
+approxflip token pays the ordinary move price plus one bit_cost as the
+approximation marker.
 """
 
 from __future__ import annotations
@@ -82,7 +81,7 @@ def test_the_rendered_word_is_lowercase_and_round_trips() -> None:
 
 
 def test_lowercase_is_withdrawn_and_mixed_case_refused() -> None:
-    """Owner correction of 2026-08-11: flip operations are uppercase, always."""
+    """Flip operations are uppercase, always."""
     from tools.tims_to_melo.trail_tokens import parse_trail
 
     parse_trail("La:Do5 · PL@Mi:Do5")

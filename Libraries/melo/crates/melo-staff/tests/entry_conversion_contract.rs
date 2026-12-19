@@ -1,7 +1,7 @@
 #![allow(non_snake_case)]
-//! Note-entry conversion contract (MeloStaff Milestone 1 Decision 7a):
-//! conventional step/alter/octave input converts to a validated lattice
-//! identity, and the conversion is the exact inverse of the Kernel's
+//! Note-entry conversion contract: conventional step/alter/octave input
+//! converts to a validated lattice identity, and the conversion is the exact
+//! inverse of the Kernel's
 //! standard fallback projection — round-trip parity across the whole
 //! 35-class vocabulary and several registers, no drift.
 

@@ -286,9 +286,9 @@ def lost_and_stuck_hosted(instance, tap):
 
 # --- the latency rule -----------------------------------------------------------------------
 #
-# The plan's ruling 3 limited the delay a hosted synthesizer added to the 95th percentile of the
+# The latency gate limited the delay a hosted synthesizer added to the 95th percentile of the
 # synthesizer MeloPresto Jammer then had inside its own engine ("Built-in" in the records): at most
-# 10 ms added was go, over 10 ms and at most 20 ms was reported to the owner, over 20 ms or any lost
+# 10 ms added was go, over 10 ms and at most 20 ms was flagged for review, over 20 ms or any lost
 # or stuck note was no-go. MeloPresto Jammer now makes no synthesizer's sound itself, so there is
 # nothing to measure a hosted synthesizer against. The same three steps are therefore an absolute
 # bound on the path measure (`block_start_latency_ms`: from the note's stamp to the presentation of
@@ -306,7 +306,7 @@ PATH_BOUND = {
     "device_model": "SM-F966B",
     "device": "Samsung Galaxy Z Fold 7 (model SM-F966B)",
     "measure": "block_start_latency_ms at the 95th percentile",
-    # At or under go_ms: go. Over it and at or under report_ms: report to the owner. Over report_ms: no-go.
+    # At or under go_ms: go. Over it and at or under report_ms: report for review. Over report_ms: no-go.
     "go_ms": 27.11,
     "report_ms": 37.11,
 }
@@ -325,7 +325,7 @@ def gate(path_p95_ms, lost, stuck, device_model):
     if path_p95_ms > PATH_BOUND["report_ms"]:
         return "no-go"
     if path_p95_ms > PATH_BOUND["go_ms"]:
-        return "report to the owner"
+        return "report for review"
     return "go"
 
 

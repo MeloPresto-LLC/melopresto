@@ -60,10 +60,10 @@ pub(crate) fn degree_n_gen(tonic: i32, degree: u32) -> i32 {
 /// The rule as built: the smallest degree above the numeral that names the
 /// same simple degree, whether the element is a bare numeral or an interval
 /// name, and whether or not it alters a degree the stack already holds
-/// (`Mi7+M10`, `Re:So7+A12`, `Do5+9`). The other reading the owner was asked
-/// about (an interval that alters a degree the stack holds keeps its simple
-/// number: `Mi7+M3`, `Re:So7+A5`) is a change to this function followed by
-/// regenerating the gold set and the names the tools wrote.
+/// (`Mi7+M10`, `Re:So7+A12`, `Do5+9`). The alternative reading (an interval
+/// that alters a degree the stack holds keeps its simple number: `Mi7+M3`,
+/// `Re:So7+A5`) would be a change to this function followed by regenerating
+/// the gold set and the names the tools write.
 pub fn tail_degree(numeral: u8, simple: u8) -> u32 {
     let mut degree = u32::from(simple);
     while degree <= u32::from(numeral) {

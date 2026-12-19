@@ -2,17 +2,16 @@
 # SPDX-License-Identifier: Apache-2.0
 """Red-first tests: does an adopted score surface assert a class the score writes?
 
-Owner principle of 2026-08-07: where the staff and the tonal context support a
-valid JiMS chord name, name it, and a prior adjudication is superseded where the
-staff says otherwise. The defect this module exists to catch is the one that
-produced the fifty-two ruling-8a corrections of 2026-08-06: a correction was
-verified by matching pitch classes rather than note classes, so twenty-three of
-them assert a note class the score never writes. A note class is a position on
-the stack of fifths, so two spellings that sound alike are different objects
-there, and a pitch-class test cannot tell them apart.
+Staff-first principle: where the staff and the tonal context support a valid
+MeloPresto chord name, name it, and a prior adjudication is superseded where
+the staff says otherwise. The defect this module exists to catch arises when an
+expansion correction is verified by matching pitch classes rather than note
+classes, allowing it to assert a note class the score never writes. A note
+class is a position on the stack of fifths, so two spellings that sound alike
+are different objects there, and a pitch-class test cannot tell them apart.
 
-These tests pin the check itself and the committed records the supersession pass
-rewrote.
+These tests pin the check itself and the committed records the note-class
+audit rewrote.
 """
 
 from __future__ import annotations
@@ -41,7 +40,7 @@ def test_a_surface_whose_members_all_sound_exactly_is_clean() -> None:
 
 
 def test_a_member_sounding_only_beside_the_span_is_admitted_not_flagged() -> None:
-    """The alignment admission of owner decision 2a of 2026-08-05."""
+    """The one-quarterbeat alignment admission."""
     report = surface_check.check_surface(
         members=(0, 4, 1), in_span=(0, 4), beside_span=(0, 1, 4)
     )
@@ -51,7 +50,7 @@ def test_a_member_sounding_only_beside_the_span_is_admitted_not_flagged() -> Non
 
 
 def test_a_class_the_score_never_writes_is_flagged_with_the_staff_spelling() -> None:
-    """The ruling-8a defect: the pitch sounds, spelled some other way."""
+    """Pitch-class conflation: the pitch sounds, spelled some other way."""
     report = surface_check.check_surface(
         members=(0, 4, -12), in_span=(0, 4, 0), beside_span=(0, 4)
     )
@@ -61,7 +60,7 @@ def test_a_class_the_score_never_writes_is_flagged_with_the_staff_spelling() -> 
 
 
 def test_a_chromatic_semitone_neighbour_is_not_a_respelling() -> None:
-    """Regression lock on the pitch-class conflation of 2026-08-06.
+    """Regression lock against pitch-class conflation.
 
     Seven stack-of-fifths positions is the chromatic semitone (the augmented
     unison, A1) and twelve is the enharmonic comma. A member seven positions
@@ -103,7 +102,7 @@ def test_a_clean_respelling_reports_the_whole_corrected_surface() -> None:
 
 
 # --------------------------------------------------------------------------
-# The committed records the supersession pass of 2026-08-07 rewrote
+# The committed records the note-class audit rewrote
 # --------------------------------------------------------------------------
 
 
@@ -129,16 +128,15 @@ def test_every_superseded_record_spells_its_members_as_the_staff_does() -> None:
     """Forty-five records are superseded and still adopted; each carries
     distinct staff classes.
 
-    The supersession pass of 2026-08-07 superseded forty-seven. Two of those
-    forty-seven were the earlier halves of the two duplicate pairs collapsed on
-    the same day, at Bach BWV 1002 Double m. 27 and Schumann Op. 39 No. 10
-    m. 25: a second adopted surface stood at each location, agreeing with the
-    survivor in root, bass and membership but not in list order, and the
-    converter silently used whichever came last. Each is now demoted to a
-    recorded historical claim, so it no longer carries an adoption and no
-    longer appears in this population. No emitted name changed, because the
-    record left standing at each location is the one the converter was already
-    using.
+    The note-class audit superseded forty-seven records. Two of those
+    forty-seven were the earlier halves of two duplicate pairs (at Bach BWV
+    1002 Double m. 27 and Schumann Op. 39 No. 10 m. 25): a second adopted
+    surface stood at each location, agreeing with the survivor in root, bass
+    and membership but not in list order, and the converter silently used
+    whichever came last. Each is now demoted to a recorded historical claim,
+    so it no longer carries an adoption and no longer appears in this
+    population. No emitted name changed, because the record left standing at
+    each location is the one the converter was already using.
     """
     superseded = [
         entry
@@ -146,10 +144,12 @@ def test_every_superseded_record_spells_its_members_as_the_staff_does() -> None:
         if (entry.get("claim") or "").startswith("SUPERSEDED")
     ]
     assert len(superseded) == 45
-    from_ruling_8a = [
-        entry for entry in superseded if "owner ruling 8a," in (entry.get("claim") or "")
+    from_mirror_audit = [
+        entry
+        for entry in superseded
+        if "mirror/augmented-sixth correction" in (entry.get("claim") or "")
     ]
-    assert len(from_ruling_8a) == 21
+    assert len(from_mirror_audit) == 21
     for entry in superseded:
         members = entry["adopts"]["members_relative"]
         assert len(set(members)) == len(members), entry["adjudication_id"]
@@ -160,7 +160,7 @@ def test_the_name_costing_records_stand_with_their_finding_recorded() -> None:
     held = [
         entry
         for entry in _adopted_surface_entries()
-        if "FINDING OF THE SUPERSESSION PASS OF 2026-08-07" in (entry.get("claim") or "")
+        if "FINDING OF THE NOTE-CLASS AUDIT" in (entry.get("claim") or "")
     ]
     assert len(held) == 7
 

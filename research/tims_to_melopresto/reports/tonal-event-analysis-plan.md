@@ -25,7 +25,7 @@ The analysis fails if any harmony row lacks a persistent event, belongs to multi
 
 ## Verification ladder
 
-The narrow verifier tests exhaustive row coverage, persistent change typing, nesting, return-supported tonicization, ambiguity preservation, and boundary-range construction. The corpus verifier checks all pieces and reports coverage and invariant violations. The contextual conversion rerun compares chord outcomes under the event authority without silently replacing unresolved events. The broad Python suite, restricted-authority validator, diff check, REUSE Software licensing check, JiMS split-readiness gate, GitHub Actions continuous integration, and owner manual acceptance complete the verification ladder.
+The narrow verifier tests exhaustive row coverage, persistent change typing, nesting, return-supported tonicization, ambiguity preservation, and boundary-range construction. The corpus verifier checks all pieces and reports coverage and invariant violations. The contextual conversion rerun compares chord outcomes under the event authority without silently replacing unresolved events. The broad Python suite, restricted-authority validator, diff check, REUSE Software licensing check, JiMS split-readiness gate, GitHub Actions continuous integration, and manual review complete the verification ladder.
 
 ## Non-goals
 

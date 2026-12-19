@@ -442,7 +442,7 @@ impl fmt::Display for AnalysisError {
                 f.write_str("songwide ambit needs positive spans and at least one melody note")
             }
             E::ModeChangeArrowTie => f.write_str(
-                "owner ruling required: exact fewest-diatonic-degree tie for the mode-change arrow \
+                "ambiguous tie: exact fewest-diatonic-degree tie for the mode-change arrow \
                  (even-member collection); the Kernel does not invent a tie-break",
             ),
             E::ModeRotationOutOfRange { mode_rotation, min, max } => {

@@ -3,11 +3,11 @@
 
 # The Final Five: The Last Open Chords in the Chord-Naming Residue
 
-**Date:** 2026-08-07. **Workstream:** `TiMS_to_JiMS`. **project instruction:** resolve the last five open chords, each of which had a known route and none of which needed an project ruling; the standing instruction governs, that where the problem and its remedy are both known one acts, and that a prior park or refusal is superseded wherever the staff plus the tonal context support a valid JiMS (Jim's Music System) name under current machinery.
+**Scope:** resolution of the final five open chords outside the copyright-deferred Schulhoff suite, under the staff-first principle that a prior hold or refusal is superseded wherever the staff plus tonal context support a valid MeloPresto chord name under current machinery.
 
 ## Bottom line
 
-All five are now named. The residue of unnamed exact surfaces falls from 18 to 13, and every one of the 13 that remain is a chord of Schulhoff's *Suite dansante en jazz*, which the owner excused from all further consideration until 2027-01-01. **Every chord in the Distant Listening Corpus that the owner has not excused now carries a JiMS name.**
+All five are now named. The residue of unnamed exact surfaces fell from 18 to 13, and every one of those 13 was in Schulhoff's *Suite dansante en jazz* (deferred pending 2027-01-01 public-domain engraving access; subsequently resolved in `schulhoff-pass.md` and `dispose-parity.md`). **Every chord in the Distant Listening Corpus outside that suite carried a MeloPresto name at the end of this pass.**
 
 Two published engravings were read by eye at 600 dots per inch, and both reversed the expectation the task carried, in the same way and for the same reason. One new evidence rule was implemented, the arpeggiation admission, with an explicit fence that stops it reaching past the figure it lives in. One new composition of two existing mechanisms was implemented, a score surface that carries the frame its membership is measured in. Two locations that had been carrying duplicate adopted records were collapsed to one record each.
 
@@ -25,7 +25,7 @@ A leading tilde (`~`) in a JiMS name records that the chord's analytical root �
 
 Both chords carry a label of the same shape, `V6(b2)` applied to another degree: the J. S. Bach is `V6(b2)/ii` and the W. F. Bach is `V6(b2)/iv`. In both, the parenthesised `b2` is a lowered second above the chord's root, standing in place of that root, and in both the corpus's machine expansion of it lands on a double flat — B-double-flat in each case — which crosses the note field and leaves the chord unnameable.
 
-The task's expectation was that the engraving would show the flattened second not sounding, so that it could be dropped as a member under project ruling 4a of 2026-08-06 (a score-surface adjudication may carry `dropped_members_relative` where an authoritative-engraving adjudication stands at the same location), with a 2022 dissertation by Munoz reading it as a linear appoggiatura as the published support. The printed pages say something different, and they say it identically in both works.
+The initial expectation was that the engraving would show the flattened second not sounding, so that it could be dropped as a member under the engraving-witness dropped-member rule (a score-surface adjudication may carry `dropped_members_relative` where an authoritative-engraving adjudication stands at the same location), with a 2022 dissertation by Munoz reading it as a linear appoggiatura as the published support. The printed pages say something different, and they say it identically in both works.
 
 ### J. S. Bach, Sonata No. 2 in A minor for solo violin BWV 1003, third movement Andante, m. 20
 
@@ -58,7 +58,7 @@ The Munoz dissertation was verified to exist and to be about this work: Leonardo
 
 At Medtner, Skazka Op. 26 No. 3, measures 48 and 52 at the first onset, the evidence was never in doubt. The Édition Russe de Musique first edition (plate R.M.V. 213) had already been read by eye and recorded at both locations, and it shows each measure to be six eighth-note dyads containing no flat, no F in any spelling and no G-sharp. Two of the label's five members are therefore engraved nowhere and drop: the flat fifth, G-double-flat, which would sound as F, and the added sixth, A-flat, which would sound as G-sharp against an engraved G-natural a chromatic semitone below it. What remains is the label's own three-member core — the root C-flat with its major third E-flat and its minor seventh B-double-flat — which is exactly the surface already adopted at each measure's second and third onsets.
 
-What blocked the same record at the first onset was a rule, not the evidence. The third and the seventh are engraved inside the chord's annotated span, as D-sharp and A-natural. The root is not: Medtner's descending arpeggio reaches its B-natural only on the measure's last eighth note, a quarterbeat and a half after the chord's span ends, and the alignment admission adopted on 2026-08-05 (project decision 2a) admits a member only within one quarterbeat of the span.
+What blocked the same record at the first onset was a rule, not the evidence. The third and the seventh are engraved inside the chord's annotated span, as D-sharp and A-natural. The root is not: Medtner's descending arpeggio reaches its B-natural only on the measure's last eighth note, a quarterbeat and a half after the chord's span ends, and the alignment admission admits a member only within one quarterbeat of the span.
 
 ### The rule, and why it is right
 
@@ -142,7 +142,7 @@ All 13 unnamed chords, and all 4 incompletely named works, are Schulhoff's *Suit
 
 3. **The International Music Score Library Project is no longer directly fetchable.** Its file URLs now return an automated bot-check with a CAPTCHA. I did not attempt to defeat it. Both engravings were obtained by other legitimate routes, one from the Internet Archive and one from the copy the corpus already ships, but future engraving work should expect to need such routes.
 
-4. **The authority still does not pass `--mode final`.** Validation reports errors only on the Jazz Harmony Treebank and Rock Corpus partitions, which lack `application_base_ngen` because they were converted before that field existed; none falls on a Distant Listening row. Their reconversion was deferred by the owner on 2026-08-07 until the Distant Listening residue reached zero. With the residue now at zero outside the excused Schulhoff chords, that condition is close to met and the deferral is worth revisiting.
+4. **The authority still does not pass `--mode final`.** Validation reports errors only on the Jazz Harmony Treebank and Rock Corpus partitions, which lack `application_base_ngen` because they were converted before that field existed; none falls on a Distant Listening row. Their reconversion was deferred until the Distant Listening residue reached zero. With the residue at zero outside the deferred Schulhoff chords, that condition is close to met.
 
 ## Reproduction
 

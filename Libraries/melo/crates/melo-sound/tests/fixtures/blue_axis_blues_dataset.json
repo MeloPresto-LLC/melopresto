@@ -1,8 +1,8 @@
 {
   "schema": "melo.blue_axis.blues_dataset/1",
-  "source": "melo-papers/Research/blue_axis/The_Blue_Axis.md (owner-corrected 2026-07-24); positions and ratios binding as printed",
+  "source": "melo-papers/Research/blue_axis/The_Blue_Axis.md; positions and ratios binding as printed",
   "axis_units": "dimensionless t in [-1.0, +1.0]; NOT cents; each class converts t to its own tuning deviation",
-  "delta_semantics": "deviation in cents from the class's current tempered pitch; ratio targets anchored to the shipping tempered centers below (D-BA5)",
+  "delta_semantics": "deviation in cents from the class's current tempered pitch; ratio targets anchored to the shipping tempered centers below",
   "position_names": {
     "-1.0": "Far Left",
     "-0.474": "Left (Kubik, septimal)",

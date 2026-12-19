@@ -87,7 +87,7 @@ const failures = [], expect = (ok, message) => { if (!ok) failures.push(message)
     await phone.screenshot({ path: `${out}/phone_${name}.png` });
     await phone.close();
   }
-  // The programme: the sentence about the tuning slider; the four bars; the owner's three sentences, the four bars
+  // The programme: the sentence about the tuning slider; the four bars; the closing three sentences, the four bars
   // again, and the third and fourth bars once more, struck again at the third bar's tuning.
   const programme = await page.evaluate(() => TUNE.programme.map(s => ({ kind: s.kind, sound: s.sound || null, caption: s.caption, from: s.from })));
   const keys = ["sus.limits", "sus.listen-again", "sus.listen-again", "sus.tension", "sus.polyphonic-bend", "sus.polyphonic-bend"];

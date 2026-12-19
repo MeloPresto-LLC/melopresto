@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Red-first tests: tonicization-frame re-centering for field-crossing rows.
 
-Jim's decision 2a of 2026-08-05: the off-field residue is attacked through
-tonal-event adjudication, not by widening the note field. A chord whose exact
-spelling crosses the 21-class field in the parent frame, but which sits inside
-an applied tonicization event that the evidence has already established, is
-re-measured from the event's published target tonic. The parent-frame refusal
-and the re-centering are both preserved as evidence. Rows outside established
+The off-field residue is resolved through tonal-event adjudication rather than
+by widening the inner note field. A chord whose exact spelling crosses the
+21-class field in the parent frame, but which sits inside an applied
+tonicization event that the evidence has already established, is re-measured
+from the event's published target tonic. The parent-frame refusal and the
+re-centering are both preserved as evidence. Rows outside established
 tonicization events are left exactly as they were.
 """
 
@@ -101,7 +101,7 @@ def test_rows_without_an_event_do_not_recenter() -> None:
 
 
 def test_a_candidate_event_recenters_only_when_an_adjudication_names_it() -> None:
-    """Owner instruction of 2026-08-06, Mendelssohn Op. 80 iii m. 72.
+    """Candidate applied-event selection (Mendelssohn Op. 80 iii m. 72).
 
     A row that sits inside an applied event's end-boundary range carries no
     assigned `applied_event_id`, only candidates. Where an adopted

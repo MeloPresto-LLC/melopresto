@@ -8,8 +8,8 @@
 //!
 //! usage: request '<json envelope>'   |   request - < envelope.json
 //!
-//! Milestone 8 evidence example — the banded frame through the same
-//! `frame_for_melody` op (options are additive; omit them for today's
+//! Banded-frame example — the banded frame through the same
+//! `frame_for_melody` op (options are additive; omit them for the
 //! unbanded frame):
 //!   request '{"abi":2,"op":"frame_for_melody","state":{...},"melody":{"notes":[...]},
 //!             "declared_extent":"tonic-bounded","options":{"elide_empty_periods":true,"min_band_periods":1}}'

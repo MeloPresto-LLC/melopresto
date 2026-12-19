@@ -3,10 +3,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """The cusp metric: free-trail versus static-frame description length.
 
-Owner ruling of 2026-08-06 (replacing pre-registration gate 3, which failed
-as pre-registered): trail confidence is not graded by decode-margin any
-more. Instead, each passage is scored by the CUSP METRIC — the difference
-between two description lengths computed with the same v2 machinery:
+Rather than grading trail confidence by decode-margin (pre-registration gate 3),
+each passage is scored by the CUSP METRIC — the difference between two
+description lengths computed with the same v2 machinery:
 
 - The FREE TRAIL reading: probe v2 exactly as it stands (journeys allowed,
   pattern-compressed move tokens, the engraved-surprise guard).

@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Real-Time Export — Inventory Wave
 
-Status: complete, 2026-07-25. Output of Phase 2 of `Plans/JiMS_RealTime_Export_Spec_Research_FINAL.md`. Mines the local corpus only; no external search informed this file. Every A-item of the research manifest is dispositioned below.
+Status: complete, 2026-07-25. Output of the local-corpus inventory pass for the Real-Time Export specification. Mines the local corpus only; no external search informed this file. Every A-item of the research manifest is dispositioned below.
 
 The machine-readable authority is `data/records.json`. This file records *where things were found and what state they were in* — the audit trail behind the `internal` and `shared` domain records.
 
@@ -44,7 +44,7 @@ B12's operative rules are unchanged and in fact **strengthened**. Of the 1120 ar
 
 Consequence: the umbrella specification's OSC projection **extends** `/jims/` rather than defining a rival root. Note also the deliberate divergence recorded in `REC-D02-02`: JiMSchema's `tone-diamond/set` carries a third string argument (a chord-quality hint) that has no counterpart in the engine tuning snapshot, so the DT frame carries the two diamond scalars only.
 
-**4. Missing tooling the plan assumed present.** `GitHub/melopresto/tools/progress_rollup.py`, `GitHub/melopresto/tools/run_reuse_lint.sh`, `Plans/ProgressLedger/SCHEMA.md`, `Plans/ProgressLedger/README.md` and `RULES/MeloPresto_Progress_Tracking.md` do not exist. The real REUSE mechanism is `Libraries/melo/tools/run_reuse_lint.sh` with `Libraries/melo/.reuse/dep5`, and its scope is the Rust workspace only — `Specs/` and `tools/` at the repository root are outside it. New files here follow the `perception/` precedent: a `.license` sidecar carrying `SPDX-FileCopyrightText` and `SPDX-License-Identifier`.
+**4. REUSE licensing scope.** The REUSE lint mechanism is `Libraries/melo/tools/run_reuse_lint.sh` with `Libraries/melo/.reuse/dep5`, and its scope is the Rust workspace only — `Specs/` and `tools/` at the repository root are outside it. New files here follow the `perception/` precedent: a `.license` sidecar carrying `SPDX-FileCopyrightText` and `SPDX-License-Identifier`.
 
 ## The four DRAFT contradictions (record `REC-A09-02`)
 
@@ -64,10 +64,10 @@ Documentation-only; no code, test, gate, `.split-units.toml` entry or `Code_Arch
 | `Specs/Target_Hardware.md:91` | Cites the DRAFT as the MIDI/OSC control-output authority. |
 | `Specs/JimmyShujaa_Spec.md:165` | Cites DRAFT §12. |
 | `business-public/jims-market-fit-global-south.md:3` | Cites DRAFT §12. |
-| `GitHub/melopresto-private/certification/…_TODO.md:7, :20` | Cites DRAFT §10. Outside the target repository. |
+| Private certification repository (`certification/…_TODO.md:7, :20`) | Cites DRAFT §10. Outside this repository. |
 | `NextSteps.md:276` | Calls the DRAFT the "source of record." Outside the target repository. |
 
-Section-pinned references (§10, §12, §13) are the fragile part. The two sites outside `GitHub/melopresto` are reported, not edited — this plan writes only inside its target root.
+Section-pinned references (§10, §12, §13) are the fragile part. The two sites outside this repository are reported, not edited.
 
 ## B11 outcome: the source index holds nothing relevant
 

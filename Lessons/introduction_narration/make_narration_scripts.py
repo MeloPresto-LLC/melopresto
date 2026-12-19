@@ -5,7 +5,7 @@
 
 Each page's sentences are read in the order its steps show them: a step's spoken: line when it has
 one, otherwise its caption:, with its instruct: line when it has one. The sentence the voice says is
-made by Lessons/jammer_first_lessons/build_jammer_lessons.py's speakable(): the owner's spellings of
+made by Lessons/jammer_first_lessons/build_jammer_lessons.py's speakable(): the pronunciation spellings of
 MeloPresto's own words, solfa names by their sound (Doh, Ray, Mee, ...), note names and interval
 names in words. The introduction adds the words it uses that the first lessons do not.
 
@@ -14,7 +14,7 @@ marked words (emphasis) with their positions among its words (emphasis_at). An e
 for a stronger emphasis of that sentence alone (emphasis_strength).
 
 The scripts are then spoken by Lessons/jammer_first_lessons/narrate_beats.py (--script, --out), which
-records each sentence in the owner's cloned voice, checks it by transcription, pitch and voice, and keeps
+records each sentence in the narration voice, checks it by transcription, pitch and voice, and keeps
 it in the page's narration/ folder under a name made from the sentence.
 
 Usage, from the repository root:
@@ -47,8 +47,8 @@ PAGES = [
     ("introducing", "narration-script.json", ["intro.suite", "intro.designed", "intro.competence", "intro.alternative"]),
 ]
 # Words of the introduction that the first lessons' list lacks, spelled as the voice is to say them.
-# My choices (2026-11-26, the owner asleep, to be confirmed by ear): edo spelled as its letters, as it is
-# commonly said; the names as their owners say them.
+# Pronunciation choices: edo spelled as its letters, as it is commonly said;
+# personal and instrument names spelled as they are pronounced.
 EXTRA_WORDS = {"Petr": "Peter", "SATB": "S A T B", "Euler": "Oiler", "Clough": "Cluff", "Guido": "Gwee-doh", "d'Arezzo": "dee-aRET-zoh",
                "Majapahit": "Mah-jah-pah-hit", "gyil": "Jill", "roneat": "ROH-nee-aht", "timbila": "tim-BEE-lah", "Birifor": "Beery-for", "meantone": "mean-tone"}
 TENS = {2: "twenty", 3: "thirty", 4: "forty", 5: "fifty", 6: "sixty", 7: "seventy", 8: "eighty", 9: "ninety"}

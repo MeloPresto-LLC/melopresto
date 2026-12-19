@@ -19,7 +19,7 @@ Evidence support for modulation is not permission to change state until the even
 
 ## Falsification and verification
 
-The rule fails if it changes a source-established event, promotes an event from duration alone, treats repeated written measures as an independent vote, asserts modulation despite a parent or conflicting form parallel, changes state without complete boundaries, or produces a false modulation in the frozen source-return calibration sample. The verification ladder is pure-function tests, complete-corpus extraction, source-established calibration, restricted-authority validation, compression regeneration, the broad Python suite, REUSE Software licensing, split readiness, GitHub Actions continuous integration, and owner manual acceptance.
+The rule fails if it changes a source-established event, promotes an event from duration alone, treats repeated written measures as an independent vote, asserts modulation despite a parent or conflicting form parallel, changes state without complete boundaries, or produces a false modulation in the frozen source-return calibration sample. The verification ladder is pure-function tests, complete-corpus extraction, source-established calibration, restricted-authority validation, compression regeneration, the broad Python suite, REUSE Software licensing, split readiness, GitHub Actions continuous integration, and manual review.
 
 ## Non-goals
 

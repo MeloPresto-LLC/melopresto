@@ -4,13 +4,12 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # build_introducing.py reads this file: change a sentence here and build again. No sentence of the page is written
-# anywhere else. Each step's sentence is said in the owner's recorded voice: Lessons/introduction_narration/
+# anywhere else. Each step's sentence is said in the recorded narration voice: Lessons/introduction_narration/
 # make_narration_scripts.py writes narration-script.json from this file, and the builder refuses a step whose recording
 # is missing or stale. A caption may not hold the word that sounds like "two" in the sense of "also"; the build refuses it.
 # A word between single asterisks (*word*) is shown in italics; the asterisks are not shown. In a spoken: line, a word in
 # capitals is said with emphasis.
-# The sentences are the owner's, verbatim, from Plans/Handover_Introduction_Animatics_20261127.md, "Jim's new opening
-# page of 2026-11-28". His words in brackets are what the page shows, and are never spoken.
+# Words in brackets are stage directions for what the page shows, and are never spoken.
 
 [page.intro]
 title: Introducing MeloPresto™
@@ -38,7 +37,7 @@ caption: The MeloPresto Music System — 'MeloPresto' — is designed to do what
 caption: MeloPresto defines 'musical competence' as being able to *knowledgeably* compose, improvise, and perform one's own music, while directly playing every note (without AI).
 spoken: MeloPresto defines 'musical competence' as being able to KNOWLEDGEABLY compose, improvise, and perform one's own music, while directly playing every note (without A I).
 
-# Shows: the same. The owner's "Let's dive in!" closes this step.
+# Shows: the same. "Let's dive in!" closes this step.
 [intro.alternative]
 caption: The MeloPresto Music System is not a reform of the West's current music system; it is an alternative to it, which a MeloPresto-trained musician can use for a lifetime, as they grow in musical mastery, alone and in mixed ensembles. Let's dive in!
 

@@ -47,7 +47,7 @@
     "Tw": "高高乙"
   },
   "source_notes": [
-    "Derived from Results_NoteNameResearch.md section 5.1.",
+    "Derived from the relative-pitch note-name research report, section 5.1.",
     "The report calls the accidental layer reconstructed and not fully standardized.",
     "Research table used the old m5=+10 Di canonical reference; this pack keys that note class as Ty."
   ],
@@ -58,6 +58,6 @@
   },
   "review_status": "provisional",
   "provenance": [
-    "Plans/Results_NoteNameResearch.md section 5.1"
+    "Relative-pitch note-name research report, section 5.1"
   ]
 }

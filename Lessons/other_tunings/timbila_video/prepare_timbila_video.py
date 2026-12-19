@@ -7,8 +7,8 @@ The video (HiMLBLOZEN, Fragile Cultures; YouTube, https://www.youtube.com/watch?
 eleven-piece Chopi timbila (xylophone) orchestra at Venancio Mbande's homestead in Inhambane Province, Mozambique. It
 is third-party media, so it never enters this repository: it lives in other_tunings/timbila/ in the third-party media
 folder, which this script is told about by --media or by the environment variable MELO_INTRO_MEDIA. The full copy,
-timbila_full.mp4 (H.264 640 by 480 at 25 frames a second, AAC stereo 44.1 kHz), is the download that the 7-edo
-candidate survey made with Jim's authorisation (other_tunings/candidates_7edo/oOWaJs8_Aac/oOWaJs8_Aac.video.mp4).
+timbila_full.mp4 (H.264 640 by 480 at 25 frames a second, AAC stereo 44.1 kHz), is a locally supplied copy
+(other_tunings/candidates_7edo/oOWaJs8_Aac/oOWaJs8_Aac.video.mp4).
 
 This script only reads that copy. It
 
@@ -42,7 +42,7 @@ import numpy
 
 SOURCE_NAME = "timbila_full.mp4"
 SOURCE_URL = "https://www.youtube.com/watch?v=oOWaJs8_Aac"
-EXCERPT_START = 109.5         # Jim's start
+EXCERPT_START = 109.5         # excerpt start
 # The excerpt ends on the cycle's cadence: the last Do stroke sounds at 144.83 s and peaks at 144.90 s. The source's
 # own picture fade to black runs from about 144.2 s to 145.6 s, and its logo rises after that. Our fade starts after
 # the cadence stroke's peak and takes picture and sound to black and silence by 145.50 s, before the logo.

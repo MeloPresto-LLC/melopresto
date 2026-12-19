@@ -71,8 +71,9 @@ Never hand-edit a generated file; edit its source/generator and rebuild.
 
 ## Rebuild MeloPresto Simulator
 
+From the repository root:
+
 ```sh
-cd GitHub/melopresto
 python3 sdk/web/melo-sound/build_library.py      # catalog  -> melo_library.js
 python3 sdk/web/melo-sound/build_prototype.py     # assemble -> sdk/web/melo-sim/dist/MeloPresto_Simulator.html
 ```

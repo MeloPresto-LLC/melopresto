@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Red-first tests for the residue-fleet runner (owner rulings 17b/18b).
+"""Red-first tests for the residue-fleet runner.
 
 The fleet enumerates the workable residue chords from the data-chain-audit
-detail file (excluding the owner-excused Schulhoff suite), builds passages
+detail file (excluding the deferred Schulhoff suite), builds passages
 as the residue chords' spans plus four context chords each side merged when
 they touch, fits probe v2 trails, and emits NAMING CANDIDATES only (no
 adjudication records): a station-frame name where the trail assigns a cell,
@@ -105,9 +105,8 @@ def test_pointset_station_yields_the_documented_unknown_form() -> None:
 
 
 def test_corridor_station_yields_the_documented_unknown_form() -> None:
-    # An m3-stack corridor transit: candidates stay ?@ per the ruling (the
-    # trail may transit a corridor, but the chord's NAME candidate is the
-    # documented-unknown form, owner rules later).
+    # An m3-stack corridor transit: the trail may transit a corridor, while the
+    # chord's NAME candidate stays in documented-unknown `?@` form.
     tones = (-3, 0, 3, 6)
     state = StateV2(
         kind="segment", cells=(), tones=tones, rep=6, label="SEG",

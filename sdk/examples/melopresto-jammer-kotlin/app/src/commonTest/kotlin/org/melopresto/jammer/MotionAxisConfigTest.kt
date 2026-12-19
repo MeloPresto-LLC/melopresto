@@ -12,7 +12,7 @@ class MotionAxisConfigTest {
     fun theDefaultConfigIsBlueAxisWithTheOwnerConfirmedPitchBendRange() {
         val config = MotionAxisConfig()
         assertEquals(MotionAxisMode.BlueAxis, config.mode)
-        assertEquals(200f, config.pitchBendRangeCents) // owner-confirmed default, `±M2`
+        assertEquals(200f, config.pitchBendRangeCents) // default range, `±M2`
         assertEquals(null, config.tuningBendBoundsCents)
     }
 

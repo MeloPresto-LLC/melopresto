@@ -15,7 +15,7 @@ silence separates one note from the next. A rest or a chordal attack ends the
 run, which is what keeps this from becoming a general licence to reach
 arbitrarily far -- a member on the far side of either is not admitted.
 
-Like the alignment admission of owner decision 2a of 2026-08-05, whose shape
+Like the alignment admission, whose shape
 this rule follows deliberately, it admits and respells only. It never
 substitutes a different pitch class, it refuses ambiguous spellings and absent
 pitch classes, and it abstains when no member needs it. Names produced under it

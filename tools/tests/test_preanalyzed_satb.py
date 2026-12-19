@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 import json
+import os
 from pathlib import Path
 
 from lxml import etree
@@ -15,7 +16,12 @@ from tools.musicxml_to_melo.mt_adjudication import TransitionDecision
 from tools.musicxml_to_melo.preanalyzed_satb import _analysis_events
 
 
-PROJECT = Path("~/Developer/MeloPresto")
+_EXTERNAL_ROOT = os.environ.get("MELO_EXTERNAL_CORPUS_ROOT")
+if not _EXTERNAL_ROOT:
+    pytest.skip("MELO_EXTERNAL_CORPUS_ROOT is not set", allow_module_level=True)
+PROJECT = Path(_EXTERNAL_ROOT)
+if not (PROJECT / "Music-XML-to-MeloPresto/Choral/Option3/manifest/option3-manifest-v1.json").exists():
+    pytest.skip("External SATB corpus manifests are absent", allow_module_level=True)
 MANIFEST = json.loads(
     (PROJECT / "Music-XML-to-MeloPresto/Choral/Option3/manifest/option3-manifest-v1.json").read_text()
 )

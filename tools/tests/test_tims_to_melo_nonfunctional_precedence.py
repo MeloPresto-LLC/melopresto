@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Red-first tests: adjudication outranks inference (owner ruling 13b, 2026-08-06).
+"""Red-first tests: adjudication outranks inference.
 
-An owner-ADOPTED documented_nonfunctional adjudication at a location, with its
+An ADOPTED documented_nonfunctional adjudication at a location, with its
 literature gate satisfied, OVERRIDES any machine-derived Named result at that
 location: a string of non-tertian notes must not be presented as a functional
 role. The override still refuses surfaces the rule-17 name cannot carry —
@@ -74,7 +74,7 @@ NONFUNCTIONAL_ADOPTION = {
     "source_kind": "owner_decision",
     "identifier": {"ledger_event_id": "test-event"},
     "locus": {"measures": "1"},
-    "claim": "Owner adopts the documented-nonfunctional reading at this location.",
+    "claim": "Adopts the documented-nonfunctional reading at this location.",
     "status": "adopted",
     "adopts": {"kind": "documented_nonfunctional"},
     "attach": {"source_location": LOCATION},
@@ -121,7 +121,7 @@ def _run_convert(
 
 
 def test_adopted_nonfunctional_overrides_a_machine_named_result(tmp_path) -> None:
-    """Ruling 13b: the adjudication wins even where inference names the row."""
+    """An adopted nonfunctional adjudication wins even where inference names the row."""
     summary, token = _run_convert(
         tmp_path, FUNCTIONAL_ROW, [LITERATURE_ENTRY, NONFUNCTIONAL_ADOPTION]
     )

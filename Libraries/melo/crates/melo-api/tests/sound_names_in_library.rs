@@ -3,9 +3,8 @@
 //! A MeloPresto Sound that names a temperament or a body its library lacks is
 //! refused where it enters the Kernel's sound-production component
 //! (`ModalEngine`): when the component is built from a library, when a live
-//! sound is adopted, and when a prepared instrument is adopted (owner
-//! decision 2026-11-19). The refusals are `sound.temperament.unknown` and
-//! `sound.body.unknown`, with the fields `path` and `name`; a refused
+//! sound is adopted, and when a prepared instrument is adopted. The refusals
+//! are `sound.temperament.unknown` and `sound.body.unknown`, with the fields `path` and `name`; a refused
 //! adoption leaves the component exactly as it was.
 
 use melo_api::{ApiError, ApiErrorCode, ModalEngine};

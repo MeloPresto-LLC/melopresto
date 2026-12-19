@@ -24,7 +24,7 @@ The drum model uses the original `drum_keras` configuration, saved model, variab
 
 The reference generator created three five-second audio files from explicit source note events before transcription. FluidSynth 2.6.0 rendered the original Score soundfont at 44,100 samples per second. The references contain an eight-note flute phrase, a 20-note polyphonic piano passage and the same piano passage with 24 drum attacks. The recorded soundfont, library and generator hashes bind the audio to the event reference. The trial measures synthetic soundfont examples; the trial makes no claim about commercial recordings or unseen training timbres.
 
-The frozen criteria require exact pitches and percussion classes, onset error at most 80 milliseconds, release error at most 150 milliseconds, onset precision/recall at least 95%, and all reference attacks for complete notation. Instrument and voice identity require separate evidence. Codex recorded a separate bass-drum-family comparison before Omnizart inference; the family comparison never replaces exact instrument identity.
+The frozen criteria require exact pitches and percussion classes, onset error at most 80 milliseconds, release error at most 150 milliseconds, onset precision/recall at least 95%, and all reference attacks for complete notation. Instrument and voice identity require separate evidence. A separate bass-drum-family comparison was recorded before Omnizart inference; the family comparison never replaces exact instrument identity.
 
 | Trial | Reference events | Predicted events | Exact pitch/class and onset matches | Result |
 |---|---:|---:|---:|---|
@@ -38,6 +38,6 @@ Basic Pitch inference took 4.84, 0.76 and 0.83 seconds respectively, with peak r
 
 No audio specimen meets the frozen complete-notation criteria. Raw MIDI and all intermediate arrays remain available for analysis and future improvements. Missing instrument/voice/meter recovery and incorrect note predictions prevent a complete audio-to-Melo claim; the failures do not alter the completed notation/corpus routes.
 
-Evidence root: `~/Developer/MeloPresto/Plans/Results_Source_Melo_Toolchain_20260916_Codex/`. References: `audio-references/reference.json`; Basic Pitch comparison: `audio-pilots/basic-pitch/evaluation-v3.json`; original Omnizart comparison: `audio-pilots/omnizart-drums-v3/evaluation.json`; reusable Omnizart output: `audio-pilots/omnizart-adapter/`. Original failed dependency/worker trials remain diagnostic records.
+Trial artifacts: references (`audio-references/reference.json`), Basic Pitch comparison (`audio-pilots/basic-pitch/evaluation-v3.json`), original Omnizart comparison (`audio-pilots/omnizart-drums-v3/evaluation.json`), and reusable Omnizart output (`audio-pilots/omnizart-adapter/`). Original failed dependency/worker trials remain diagnostic records.
 
 Upstream authorities: [Basic Pitch](https://github.com/spotify/basic-pitch), [Omnizart](https://github.com/Music-and-Culture-Technology-Lab/omnizart), and the pinned checkout's `drum/labels.py`, `drum/inference.py`, `feature/wrapper_func.py` and package initializer. Preserve upstream license notices with distributed code and model artifacts.

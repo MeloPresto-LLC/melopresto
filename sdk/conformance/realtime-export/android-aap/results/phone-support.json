@@ -8,7 +8,7 @@
  "measured_on": "2026-11-24",
  "device": "PHONE00000001 (Samsung Galaxy Z Fold 7, SM-F966B)",
  "builds": "debug builds of MeloPresto Jammer and of org.melopresto.synth.aap from 05a4931b (the tree of main 0ae91659)",
- "gate": "the plan's ruling 3 on the path measure: at most 10 ms added at the 95th percentile is go, 10 to 20 report, over 20 or any lost or stuck note no-go",
+ "gate": "path-measure latency gate: at most 10 ms added at the 95th percentile is go, 10 to 20 report for review, over 20 or any lost or stuck note no-go",
  "onset_measure": "phone_latency.py takes every onset with its baseline in the 10 ms before the first frame of the block that sounds the note, for every kind of synthesizer: the callback that took the note for the built-in synthesizer, the plug-in's render block found in the stream through the ring for a hosted one. The figures below were recomputed so from the recordings of 2026-11-24. The earlier figure of 12.4 ms added at the 95th percentile (MeloPresto Synth's pooled onset measure 49.07 ms median, 60.61 ms 95th percentile) came from the hosted baseline taken before the callback that took the note, one callback and the ring's frames (about 7.3 ms) early; recomputed, MeloPresto Synth adds 3.30 ms. The built-in synthesizer's and Surge XT's figures are unchanged by the recomputation.",
  "latency": {
   "built_in": {
@@ -169,7 +169,7 @@
     "pass": true
    }
   ],
-  "held_blue_note_with_the_blue_axis": "not measured on the phone: the Blue Axis follows the phone being leaned, which no script can do on a phone, and Me shows on the button-field only at a fingertip width the owner's setting does not have",
+  "held_blue_note_with_the_blue_axis": "not measured on the phone: the Blue Axis follows the phone being leaned, which no script can do on a phone, and Me shows on the button-field only at a narrower fingertip width than the test device's configured setting",
   "early_notes_wall_time": {
    "bound_ms": "one callback and one block, 192 + 128 frames, 6.7 ms",
    "runs": [

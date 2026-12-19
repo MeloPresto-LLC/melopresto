@@ -1,6 +1,6 @@
 {
  "description": "Hand-written MeloPresto chord names with hand-asserted expectations, in the agreed grammar. Each record's notes (nGen from Re) were derived forward from its hand-written name by a reading of the circle of thirds independent of the normalizer, so the Kernel's name for the record is checked against notes it did not compute: the name must denote the record's notes and bass. `sounding` and `bass` are the same notes in enumerative order. Read by Libraries/melo/crates/melo-api/tests/chord_name_cases.rs.",
- "specification": "MeloPresto_Chord_Naming.md (chord_research repository) with Plans/Chord_Naming_Interval_Adjuncts.md changes 1 to 4",
+ "specification": "MeloPresto Chord-Naming System with interval adjuncts",
  "entries": [
   {"id":"K-do5","family":"worked-example","record":{"notes_nGen":[-2,-1,2],"mode":"Do-mode","analytical_root_nGen":-2,"analytical_root_sounded":true},"expect":{"result":"Named","name":"Do5","identity":"Do5","folds":0},"sounding":["Do","Mi","So"],"bass":"Do"},
   {"id":"K-so7","family":"worked-example","record":{"notes_nGen":[-3,-1,0,3],"mode":"Do-mode","analytical_root_nGen":-1,"analytical_root_sounded":true},"expect":{"result":"Named","name":"So7","identity":"So7","folds":0},"sounding":["So","Ti","Re","Fa"],"bass":"So"},

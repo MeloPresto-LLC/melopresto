@@ -14,8 +14,7 @@ key vector, tonic, or rotation; the Kernel wrote every expected value.
 
 A hand-corrupted summary (e.g. a flipped direction) fails because the change
 element no longer matches; a state hand-corrupted while its summary is left
-stale fails because the state half of the tuple no longer matches — the two
-corruption vectors named by the owner's oracle ruling.
+stale fails because the state half of the tuple no longer matches.
 
 Usage: melo_change_events.py <vectors.json> <fixture.musicxml>...
 Exit 0 when every change in every fixture matches a pinned tuple and at least

@@ -201,7 +201,7 @@ def functional_name_on_the_extended_field(
         "shape_root_from": result.shape_root_from,
         "folds": 0,
         "detail": (
-            "named on the 35-class chord-naming field, owner ruling 2026-08-08: "
+            "named on the 35-class chord-naming field: "
             "the source spelling is kept exactly and no member is folded"
         ),
     }

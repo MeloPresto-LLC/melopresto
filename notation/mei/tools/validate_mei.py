@@ -7,7 +7,7 @@
    extracted from mei-CMN.rng (schema/mei-official.sch.xsl) and the
    MeloPresto profile's own rules (schema/melo-mei.sch.xsl). Every official
    check is fatal, including the ones MEI marks role="warning": the profile
-   is designed to raise none (owner decisions 1a/2b, 2026-09-14).
+   is designed to raise none.
 3. Exact checks xmllint and Schematron cannot express:
    - native ambitus equals the conventional projection of the MeloPresto extent
      hull, joined through Kernel-written note identities (never re-derived

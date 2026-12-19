@@ -20,4 +20,4 @@ The builder reaches the Kernel through `jammer-lessons-export --cross --staff-in
 
 Run `python Lessons/staff_introduction/verify_staff_introduction.py <external-build-directory>/facts.json`, then `NODE_PATH=/opt/homebrew/lib/node_modules node Lessons/staff_introduction/verify_staff_introduction.js Lessons/staff_introduction/Staff_Introduction.html <evidence-directory> --full`. The first checks the exported facts, played notes and four invalid mutations; the second checks all 31 visual states, speech-cued reveals, immutable transposition geometry, continuous retuning, preserved scale dots, five synchronized music examples, audio controls, desktop/phone layouts, and one uninterrupted playback of every narration and music segment. The builder measures all 38 notes in the encoded playback tracks within five cents of Kernel frequencies and rejects incomplete, misheard or wrong-voice narration. The repository-wide check is `MELO_CARGO_DENY_NETWORK=1 tools/check_split_readiness.sh`.
 
-Automated checks do not replace the owner's final listening and viewing acceptance.
+Automated checks do not replace final listening and viewing acceptance.

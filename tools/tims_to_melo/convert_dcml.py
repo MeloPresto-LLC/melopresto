@@ -386,8 +386,7 @@ def _chord_record(
                     "the published label states a member that the authoritative "
                     "engraving shows not sounding at this onset; the member is "
                     "dropped rather than respelled, and the drop is authorized "
-                    "only by the engraving adjudication at this location "
-                    "(owner ruling 4a, 2026-08-06)"
+                    "only by the engraving adjudication at this location"
                 ),
                 "dropped_members_relative": dropped_members,
                 "status": "adjudicated_on_authoritative_engraving",
@@ -448,23 +447,22 @@ def recentered_interpretation(
 ) -> tuple[Any | None, dict[str, Any] | None]:
     """Re-measure a field-crossing row from its established tonicization target.
 
-    Owner decision 2a of 2026-08-05: a chord whose exact spelling crosses the
-    21-class field in the parent frame, but which sits inside an applied
-    tonicization event whose evidence is already established (source return or
-    score-confirmed resolution), is measured from the event's published target
-    tonic instead — the published spellings themselves never change, only the
-    frame they are measured from. The result is adopted only when the
-    re-centered frame yields a Named exact surface; everything else is left
-    for adjudication. This changes no in-field name and widens no field.
+    A chord whose exact spelling crosses the 21-class field in the parent
+    frame, but which sits inside an applied tonicization event whose evidence
+    is already established (source return or score-confirmed resolution), is
+    measured from the event's published target tonic instead — the published
+    spellings themselves never change, only the frame they are measured from.
+    The result is adopted only when the re-centered frame yields a Named exact
+    surface; everything else is left for adjudication. This changes no
+    in-field name and widens no field.
 
-    Owner instruction of 2026-08-06 adds two adjudication-gated openings, both
-    of which do nothing at all unless an adopted tonal-event adjudication sits
-    at the chord's own location. First, a row lying inside an applied event's
-    end-boundary range carries no assigned event, only candidates; an
-    adjudication may name which candidate applies, and only a candidate the
-    row itself lists may be named. Second, a label whose numeral carries an
-    accidental yields no shape root of its own, so the adjudication may supply
-    the reviewed shape root that the re-centered reading requires.
+    Two adjudication-gated openings apply only when an adopted tonal-event
+    adjudication sits at the chord's own location. First, a row lying inside
+    an applied event's end-boundary range carries no assigned event, only
+    candidates; an adjudication may name which candidate applies, and only a
+    candidate the row itself lists may be named. Second, a label whose numeral
+    carries an accidental yields no shape root of its own, so the adjudication
+    may supply the reviewed shape root that the re-centered reading requires.
     """
     if interpretation is None or interpretation.normalizer_result.get("detail") != (
         "legacy-source-field-crossing-changes-lattice-intervals"
@@ -526,7 +524,7 @@ def adjudicated_surface_row(row: Mapping[str, str], adopts: Mapping[str, Any]) -
     the record shows the surface was adjudicated, not machine-expanded. A
     record carrying `dropped_members_relative` states which of the label's
     members the engraving shows not sounding; the drop is marked on the row so
-    that the emitted evidence names it (owner ruling 4a, 2026-08-06).
+    that the emitted evidence names it.
     """
     corrected = dict(row)
     corrected["_melo_published_chord_tones"] = str(row.get("chord_tones") or "")
@@ -575,14 +573,14 @@ def respelled_interpretation(
 ) -> tuple[Any | None, dict[str, Any] | None]:
     """Infer an enharmonic re-notation frame for an off-field no-event row.
 
-    Owner decision 1a of 2026-08-05: when no tonal event is notated and the
-    declared frame's exact spelling crosses the 21-class field, the passage may
-    be measured in the declared frame respelled twelve fifths over — the
-    enharmonic comma — but only on span-level evidence: the respelled frame
-    must name this chord AND every off-field neighbor in the window under the
-    same shift, with at least one such neighbor. A lone off-field chord infers
-    nothing; rows inside notated applied events are left to the established
-    re-centering path. The result is an inference and is recorded as one.
+    When no tonal event is notated and the declared frame's exact spelling
+    crosses the 21-class field, the passage may be measured in the declared
+    frame respelled twelve fifths over — the enharmonic comma — but only on
+    span-level evidence: the respelled frame must name this chord AND every
+    off-field neighbor in the window under the same shift, with at least one
+    such neighbor. A lone off-field chord infers nothing; rows inside notated
+    applied events are left to the established re-centering path. The result
+    is an inference and is recorded as one.
     """
     if interpretation is None or interpretation.normalizer_result.get("detail") != (
         _FIELD_CROSSING
@@ -1196,8 +1194,8 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     # Invoked as a module rather than through the single command line.
-    # Still supported, because the reports and the progress ledger cite
-    # this form by name and the record has to stay reproducible.
+    # Still supported because published reports cite this form by name
+    # and recorded commands must remain reproducible.
     from tools.tims_to_melo.__main__ import deprecated_entry_point
 
     deprecated_entry_point("convert_dcml", "convert")

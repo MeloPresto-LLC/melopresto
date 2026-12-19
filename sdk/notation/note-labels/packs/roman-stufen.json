@@ -47,7 +47,7 @@
     "Tw": "♯♯VII"
   },
   "source_notes": [
-    "Derived from the complete Stufentheorie table in Results_NoteNameResearch.md.",
+    "Derived from the complete Stufentheorie table in the relative-pitch note-name research report.",
     "Research table used the old m5=+10 Di canonical reference; this pack keys that note class as Ty."
   ],
   "rights": {
@@ -56,6 +56,6 @@
     "source": "MeloPresto research-derived display pack"
   },
   "provenance": [
-    "Plans/Results_NoteNameResearch.md section 6.4"
+    "Relative-pitch note-name research report, section 6.4"
   ]
 }

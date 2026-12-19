@@ -101,7 +101,7 @@ def words() -> dict:
 
 
 def narration(said: dict) -> dict:
-    """The owner's recordings, one for each step, as compressed MP3 data URIs keyed by the step's caption key.
+    """The recorded narration, one for each step, as compressed MP3 data URIs keyed by the step's caption key.
 
     The narration script (narration-script.json, written from captions.txt) names each step's recording; the recording run
     writes narration/<recording>.flac and measures it in narration/report.json. The build stops if a step has no

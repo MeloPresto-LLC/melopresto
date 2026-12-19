@@ -113,7 +113,7 @@ mod tests {
     fn syntonic_octave_offset_is_total_over_i32() {
         // The true mathematical offset `(700·nGen + 200) div 1200` fits i32
         // for every i32 nGen, so the function is total: no input may panic
-        // or wrap (adversarial review 2026-08-25, octave-overflow family).
+        // or wrap.
         for nGen in [
             i32::MIN,
             i32::MIN + 1,
@@ -134,7 +134,7 @@ mod tests {
     fn octave_arithmetic_reports_overflow_instead_of_wrapping() {
         // `nPer + offset` genuinely leaves i32 range at the extremes; that
         // must surface as a value the caller can observe, never a wrap or
-        // panic (adversarial review 2026-08-25, octave-overflow family).
+        // panic.
         assert_eq!(
             OctaveNumber::containing(LatticePoint::new(i32::MAX, 17)),
             Err(OctaveOverflow)

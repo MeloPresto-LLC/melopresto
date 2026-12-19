@@ -28,7 +28,7 @@ Historical OSC import preserves absolute bundle timestamps independently of temp
 | [zip](https://docs.rs/zip/6.0.0/zip/) | 6.0.0 | MIT | Actual bounded MXL archive reader; DEFLATE support only, unmodified Cargo dependency. |
 | zlib-rs | 0.6.7 | Zlib | Unmodified Rust DEFLATE engine selected through zip and flate2; copyright 2024 Trifecta Tech Foundation, original license notice retained for source distribution. |
 
-The exact transitive dependency versions are locked in `Libraries/melo/Cargo.lock`. The scoped midly and zlib-rs license exceptions in `Libraries/melo/deny.toml` record the owner's authorization to integrate useful free and open-source code. Unlicense permits use and redistribution; Zlib permits commercial use and modification while requiring accurate origin, clear marking of altered sources and retention of its source notice. Both dependencies are unmodified. Release notices must include the final dependency inventory and license texts where required; this change does not authorize public distribution or remove existing private MIDI-identity restrictions.
+The exact transitive dependency versions are locked in `Libraries/melo/Cargo.lock`. The scoped midly and zlib-rs license exceptions in `Libraries/melo/deny.toml` record authorization to integrate useful free and open-source code. Unlicense permits use and redistribution; Zlib permits commercial use and modification while requiring accurate origin, clear marking of altered sources and retention of its source notice. Both dependencies are unmodified. Release notices must include the final dependency inventory and license texts where required; this change does not authorize public distribution or remove existing private MIDI-identity restrictions.
 
 ## Verification
 

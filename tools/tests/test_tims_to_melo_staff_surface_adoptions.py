@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Red-first tests: staff-spelling surface adoptions (owner decision 1a, 2026-08-05).
+"""Red-first tests: staff-spelling surface adoptions.
 
 Thirteen enharmonic-divergence chains from the data-chain audit sound every
 expansion pitch class with exactly one staff spelling in the annotated span.
@@ -66,10 +66,9 @@ def test_note_table_surface_adoption_records_are_committed() -> None:
         and entry.get("source_kind") == "corpus_note_table"
         and (entry.get("adopts") or {}).get("kind") == "score_surface"
     ]
-    # Nine Medtner Op. 42/1 mm. 51-54 records, the thirteen staff-spelling
-    # adoptions, and the five contradicted-chain staff repairs of 2026-08-05,
-    # plus the thirty rebuilt staff surfaces of the residue walk of 2026-08-06
-    # (`research/tims_to_melopresto/reports/residue-walk.md`).
+    # Nine Medtner Op. 42/1 mm. 51-54 records, thirteen staff-spelling
+    # adoptions, five contradicted-chain staff repairs, and thirty rebuilt
+    # staff surfaces (`research/tims_to_melopresto/reports/residue-walk.md`).
     assert len(note_table) == 57
     assert all(entry["status"] == "adopted" for entry in note_table)
     locations = {entry["attach"]["source_location"] for entry in note_table}

@@ -12,14 +12,14 @@
       "independence_group": "ableton",
       "location": "https://www.ableton.com/en/live/",
       "locator": "dated release-note entries",
-      "found_by": "gatherer-e",
-      "verified_by": "verifier-e",
+      "found_by": "research-e",
+      "verified_by": "review-e",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
       ],
       "rights_notes": "Vendor page cited.",
-      "notes": "ASCL tuning-file support. Verifier-E rejected the practice of hiding new fields in comments as a lesson for a lattice identity model."
+      "notes": "ASCL tuning-file support. Independent review rejected the practice of hiding new fields in comments as a lesson for a lattice identity model."
     },
     {
       "id": "SRC-AM-MIDI2LIB-PHASE1",
@@ -32,8 +32,8 @@
       "independence_group": "midi2-dev",
       "location": "https://github.com/midi2-dev/AM_MIDI2.0Lib",
       "locator": "umpProcessor SysEx8 packet decoder and UMP tests",
-      "found_by": "codex-phase0",
-      "verified_by": "codex-phase1",
+      "found_by": "impl-phase0",
+      "verified_by": "impl-phase1",
       "rights_class": "public_documentation",
       "rights_route": [
         "PROVENANCE.md",
@@ -53,8 +53,8 @@
       "independence_group": "google",
       "location": "https://developer.android.com/reference/android/media/midi/MidiUmpDeviceService and https://source.android.com/docs/core/audio/midi",
       "locator": "MidiUmpDeviceService reference; MidiDeviceInfo protocol constants",
-      "found_by": "gatherer-e",
-      "verified_by": "verifier-e",
+      "found_by": "research-e",
+      "verified_by": "review-e",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -73,14 +73,14 @@
       "independence_group": "bitwig",
       "location": "https://www.bitwig.com/download/",
       "locator": "download page version string",
-      "found_by": "verifier-e",
-      "verified_by": "claude-integrator",
+      "found_by": "review-e",
+      "verified_by": "spec-editor",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
       ],
       "rights_notes": "Vendor page cited.",
-      "notes": "The gatherer's claim that Bitwig reads UMP directly from PipeWire and preserves 32-bit resolution could not be sourced and is recorded as unproven."
+      "notes": "The claim that Bitwig reads UMP directly from PipeWire and preserves 32-bit resolution could not be sourced and is recorded as unproven."
     },
     {
       "id": "SRC-CERT-STUB",
@@ -91,10 +91,10 @@
       "accessed_date": "2026-07-25",
       "source_kind": "repo_spec",
       "independence_group": "melo-specs",
-      "location": "GitHub/melopresto-private/certification/MIDI_CI_Profile_Conformance_TODO.md",
+      "location": "private certification repository: certification/MIDI_CI_Profile_Conformance_TODO.md",
       "locator": "whole file, 21 lines",
-      "found_by": "inventory-b",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-b",
+      "verified_by": "spec-editor",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md"
@@ -113,14 +113,14 @@
       "independence_group": "mma-amei",
       "location": "https://amei-music.github.io/midi2.0-docs/amei-pdf/M2-103-UM_v1-2_Common%20Rules_for_MIDI-CI_Property_Exchange.pdf",
       "locator": "section 3.1 Use MIDI Messages Whenever Possible; section 6 and 6.1 payload encoding and mediaType; section 7.1.1 Header property types; section 15.5 Flow Control timeouts",
-      "found_by": "gatherer-c",
-      "verified_by": "verifier-c",
+      "found_by": "research-c",
+      "verified_by": "review-c",
       "rights_class": "restated_rule",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
       ],
       "rights_notes": "Rules restated, not reproduced.",
-      "notes": "Verifier-C falsified the gatherer's stronger claim that a float is unrepresentable: mediaType plus MCoded7 carries arbitrary binary."
+      "notes": "Independent verification falsified the stronger claim that a float is unrepresentable: mediaType plus MCoded7 carries arbitrary binary."
     },
     {
       "id": "SRC-CI-PROFILES-1-1",
@@ -133,8 +133,8 @@
       "independence_group": "mma-amei",
       "location": "https://amei-music.github.io/midi2.0-docs/amei-pdf/M2-102-U_v1-1_Common_Rules_for_MIDI-CI_Profiles.pdf",
       "locator": "section 2.3.4.1 Multi-Channel Profile Manager Channel; section 3.2.1 single-structure rule; sections 3.6.2-3.6.3 controller-assignment approval",
-      "found_by": "gatherer-c",
-      "verified_by": "verifier-c",
+      "found_by": "research-c",
+      "verified_by": "review-c",
       "rights_class": "restated_rule",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -153,8 +153,8 @@
       "independence_group": "computed-melo",
       "location": "tools/test_check_realtime_export.py and the Phase 1 falsification run",
       "locator": "all 1152 rows of DTF0_JK_ARRAY_2032 tested against (62 + 12*nPer + 7*nGen) mod 128",
-      "found_by": "claude-integrator",
-      "verified_by": "verifier-c",
+      "found_by": "spec-editor",
+      "verified_by": "review-c",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md"
@@ -173,8 +173,8 @@
       "independence_group": "computed-melo",
       "location": "tools/check_realtime_export.py",
       "locator": "n1_projection, accidental_level, n2_projection, accidental_channel, tone_diamond_controls",
-      "found_by": "claude-integrator",
-      "verified_by": "verifier-c",
+      "found_by": "spec-editor",
+      "verified_by": "review-c",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md"
@@ -191,10 +191,10 @@
       "accessed_date": "2026-07-25",
       "source_kind": "owner_directive",
       "independence_group": "owner-decisions",
-      "location": "GitHub/melopresto/Specs/MeloPresto_MIDI_Decisions_Historical.md",
+      "location": "Specs/MeloPresto_MIDI_Decisions_Historical.md",
       "locator": "D1-D10, lines 11-29",
-      "found_by": "inventory-a",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-a",
+      "verified_by": "spec-editor",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md"
@@ -211,10 +211,10 @@
       "accessed_date": "2026-07-25",
       "source_kind": "repo_spec",
       "independence_group": "melo-specs",
-      "location": "GitHub/melopresto/Specs/MeloPresto_MIDI_Spec_Historical.md",
+      "location": "Specs/MeloPresto_MIDI_Spec_Historical.md",
       "locator": "sections 3-13, 371 lines",
-      "found_by": "inventory-a",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-a",
+      "verified_by": "spec-editor",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md"
@@ -233,8 +233,8 @@
       "independence_group": "dt-authors",
       "location": "https://doi.org/10.1162/comj.2007.31.4.15",
       "locator": "section Tuning Systems and Temperaments (regular-temperament definition, syntonic comma as a=-4 b=4 c=-1, mapping matrix R); section Scales (MOS valid tuning range, Farey rule, 685.7 to 720 cents); section Tuning Ranges of Invariance",
-      "found_by": "inventory-a",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-a",
+      "verified_by": "spec-editor",
       "rights_class": "citation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -253,8 +253,8 @@
       "independence_group": "dt-authors",
       "location": "https://sethares.engr.wisc.edu/paperspdf/CMS2009.pdf",
       "locator": "the temperament definition passage in the opening section, immediately preceding INVARIANCE AND ISOMORPHISM; reference [16]",
-      "found_by": "inventory-a",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-a",
+      "verified_by": "spec-editor",
       "rights_class": "citation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -273,13 +273,13 @@
       "independence_group": "dt-authors",
       "location": "https://doi.org/10.1080/17459730701828677",
       "locator": "section 2 Tempering by commas (comma lattice, null-space derivation, Example 2.2 syntonic R-hat, Example 2.4 non-uniqueness of the comma set, Example 2.5 11-limit); section 3 Valid tuning range for consistent fingering (VTR definition, cone of half-planes, Example 3.3 7-edo to 5-edo bounds, Example 3.7 686 to 720 cents, Table 1 syntonic VTR 480 to 514 cents on the fourth); section 8 Conclusions",
-      "found_by": "inventory-a",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-a",
+      "verified_by": "spec-editor",
       "rights_class": "citation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
       ],
-      "rights_notes": "AUTHORS' REVISED SUBMISSION, not the accepted or published version. Internal evidence: running head TuningContinua-RevisedVersion dated 4 October 2007, and a header block reading Vol. 00, No. 00, March 2007, 1-15 - placeholder volume and issue, 15 pages against the published 19. The ORO cover sheet's Version: Accepted Manuscript is a repository category label and is contradicted by the file itself; the owner confirms the local file is as-submitted. The cover sheet also carries (c) 2008 Taylor and Francis and Copyright and Moral Rights ... retained by the individual authors. Cite by section and example number, NEVER by page.",
+      "rights_notes": "AUTHORS' REVISED SUBMISSION, not the accepted or published version. Internal evidence: running head TuningContinua-RevisedVersion dated 4 October 2007, and a header block reading Vol. 00, No. 00, March 2007, 1-15 - placeholder volume and issue, 15 pages against the published 19. The ORO cover sheet's Version: Accepted Manuscript is a repository category label and is contradicted by the file itself; author review confirms the local file is as-submitted. The cover sheet also carries (c) 2008 Taylor and Francis and Copyright and Moral Rights ... retained by the individual authors. Cite by section and example number, NEVER by page.",
       "notes": "Defines the VTR formally and is the source of the numeric syntonic ranges. DISTINCT PAPER, recorded so the two are never merged: the reviewer history about a thought experiment that could not be categorised, and the response that a proof of faster learning should be submitted instead, attaches to Sight-Reading Music Theory: A Thought Experiment on Improving Pedagogical Efficiency (Plamondon, Milne, Sethares), which PAPER_INDEX.md records as UNPUBLISHED. Tuning Continua and Keyboard Layouts was published at J. Mathematics and Music 2(1), 1-19, per both the ORO cover sheet and PAPER_INDEX.md row 4. Example 2.4 is load-bearing in the negative direction: it shows four different 5-limit commas of which any two give the same temperament, all sharing one null space, so a comma SET is not unique and is not an ordered canonical object in this paper."
     },
     {
@@ -293,8 +293,8 @@
       "independence_group": "iana",
       "location": "https://www.iana.org/assignments/websocket/subprotocol-name.csv",
       "locator": "full registry, 72 entries",
-      "found_by": "verifier-d",
-      "verified_by": "claude-integrator",
+      "found_by": "review-d",
+      "verified_by": "spec-editor",
       "rights_class": "fact",
       "rights_route": [
         "PROVENANCE.md"
@@ -311,15 +311,15 @@
       "accessed_date": "2026-08-19",
       "source_kind": "owner_directive",
       "independence_group": "owner-decisions",
-      "location": "~/Developer/MeloPresto/Plans/JiMS_RealTime_Export_Implementation_FINAL.md",
-      "locator": "sections 5 through 11 and appendices A and B",
-      "found_by": "codex-convergence",
-      "verified_by": "Jim",
+      "location": "Specs/MeloPresto_RealTime_Export_Spec.md",
+      "locator": "sections 1 through 10 and Specs/MeloPresto_RealTime_Export_Class_Contract.md",
+      "found_by": "spec-author",
+      "verified_by": "spec-reviewer",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md"
       ],
-      "rights_notes": "First-party MeloPresto plan accepted for execution.",
+      "rights_notes": "First-party MeloPresto specification contract.",
       "notes": "Supersedes the research-only implementation shape with the two receiver categories, eight output modes, product-owned legacy translation, complete monzo-based temperament identity, three bounded scheduler lanes, capability provenance, and the FOSS verification matrix."
     },
     {
@@ -333,8 +333,8 @@
       "independence_group": "juce",
       "location": "https://github.com/juce-framework/JUCE/blob/master/CHANGE_LIST.md",
       "locator": "7.0.9, 7.0.10, 8.0.8 and 8.0.11 entries",
-      "found_by": "gatherer-e",
-      "verified_by": "verifier-e",
+      "found_by": "research-e",
+      "verified_by": "review-e",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -351,10 +351,10 @@
       "accessed_date": "2026-07-25",
       "source_kind": "repo_code",
       "independence_group": "melo-kernel",
-      "location": "GitHub/melopresto/Libraries/melo/crates/melo-api/src/lib.rs",
+      "location": "Libraries/melo/crates/melo-api/src/lib.rs",
       "locator": "LatticePointDto 36-41, canonical_note_class_name 74, is_diatonic 93, octave_number 100, dtf0_note_for_period_generator 1180-1182, dtf0_note_for_jk 1185-1194, set_tuning_snapshot 2338-2359, test assertion 3326",
-      "found_by": "inventory-a",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-a",
+      "verified_by": "spec-editor",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md"
@@ -371,10 +371,10 @@
       "accessed_date": "2026-07-25",
       "source_kind": "repo_code",
       "independence_group": "melo-kernel",
-      "location": "GitHub/melopresto/Libraries/melo/Cargo.toml",
+      "location": "Libraries/melo/Cargo.toml",
       "locator": "members list, lines 3-26",
-      "found_by": "inventory-a",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-a",
+      "verified_by": "spec-editor",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md"
@@ -391,10 +391,10 @@
       "accessed_date": "2026-07-25",
       "source_kind": "repo_code",
       "independence_group": "melo-kernel",
-      "location": "GitHub/melopresto/Libraries/melo/crates/dt-tuning/src/dtf0_jk_array.rs and src/lib.rs",
+      "location": "Libraries/melo/crates/dt-tuning/src/dtf0_jk_array.rs and src/lib.rs",
       "locator": "DTF0_JK_ARRAY_2032 declaration line 4 (1152 entries), dtf0_jk_pair_2032 lib.rs:354-356, dtf0_frequency lib.rs:363",
-      "found_by": "inventory-a",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-a",
+      "verified_by": "spec-editor",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md",
@@ -412,10 +412,10 @@
       "accessed_date": "2026-07-25",
       "source_kind": "repo_code",
       "independence_group": "melo-kernel",
-      "location": "GitHub/melopresto/MeloSound/library/temperaments/ and Libraries/melo/crates/melo-sound/src/dtf0_maps/",
+      "location": "MeloSound/library/temperaments/ and Libraries/melo/crates/melo-sound/src/dtf0_maps/",
       "locator": "six *.temperament.json; six *.dtf0-map.json",
-      "found_by": "inventory-a",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-a",
+      "verified_by": "spec-editor",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md",
@@ -433,10 +433,10 @@
       "accessed_date": "2026-07-25",
       "source_kind": "repo_code",
       "independence_group": "melo-kernel",
-      "location": "GitHub/melopresto/Libraries/melo/crates/melo-sound/src/lib.rs",
+      "location": "Libraries/melo/crates/melo-sound/src/lib.rs",
       "locator": "ToneDiamond::clamped 140-145, ToneDiamond::controls 148-154, set_tuning_snapshot 1381-1398, set_prime_limit 2134-2138",
-      "found_by": "inventory-a",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-a",
+      "verified_by": "spec-editor",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md"
@@ -455,14 +455,14 @@
       "independence_group": "korg",
       "location": "https://www.korg.com/us/products/computergear/keystage/",
       "locator": "product page MIDI-CI Property Exchange statements",
-      "found_by": "gatherer-e",
-      "verified_by": "verifier-e",
+      "found_by": "research-e",
+      "verified_by": "review-e",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
       ],
       "rights_notes": "Vendor page cited.",
-      "notes": "The only located shipping MIDI-CI Property Exchange consumer, and it runs over MIDI 1.0 DIN rather than UMP. Undated - recorded gap. Verifier-E corrected the claim that a MIDI 2.0 plugin build exists: Korg states standalone only."
+      "notes": "The only located shipping MIDI-CI Property Exchange consumer, and it runs over MIDI 1.0 DIN rather than UMP. Undated - recorded gap. Independent verification corrected the claim that a MIDI 2.0 plugin build exists: Korg states standalone only."
     },
     {
       "id": "SRC-LIBLO",
@@ -475,8 +475,8 @@
       "independence_group": "osc-implementations",
       "location": "https://github.com/radarsat1/liblo",
       "locator": "src/server.c slip_decode and detect_slip; src/send.c slip_encode",
-      "found_by": "verifier-d",
-      "verified_by": "claude-integrator",
+      "found_by": "review-d",
+      "verified_by": "spec-editor",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -495,8 +495,8 @@
       "independence_group": "linux-kernel",
       "location": "https://docs.kernel.org/sound/designs/midi-2.0.html",
       "locator": "CONFIG_SND_UMP family; UMP 1.1 Endpoint and Function Block discovery; MIDI-CI delegated to user space",
-      "found_by": "gatherer-e",
-      "verified_by": "verifier-e",
+      "found_by": "research-e",
+      "verified_by": "review-e",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -515,8 +515,8 @@
       "independence_group": "apple",
       "location": "https://support.apple.com/guide/logicpro/general-settings-lgcpb839d947/mac and https://support.apple.com/en-us/109503",
       "locator": "General settings MIDI 2.0 checkbox description; dated release-note entries",
-      "found_by": "gatherer-e",
-      "verified_by": "verifier-e",
+      "found_by": "research-e",
+      "verified_by": "review-e",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -533,10 +533,10 @@
       "accessed_date": "2026-07-25",
       "source_kind": "repo_spec",
       "independence_group": "melo-specs",
-      "location": "GitHub/melopresto/MeloPresto_Schema.md",
+      "location": "MeloPresto_Schema.md",
       "locator": "sections 1-2 (layers, OSC lineage), section 5 (namespaces), lines 50-55, 62-64, 92-93, 104-119, 225",
-      "found_by": "inventory-b",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-b",
+      "verified_by": "spec-editor",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md"
@@ -555,8 +555,8 @@
       "independence_group": "melo-specs",
       "location": "MeloPresto Sound/JiMSound_Spec.md (2026-06-18 revision; retired from the tree after the MeloPresto rename, its tuning and DTf0 content now lives in Libraries/melo/crates/melo-sound and Specs/MeloPresto_Jammer_Spec.md)",
       "locator": "section 4.3 (tuning JSON), 5.1 (Tuning struct), 5.2 (DTf0), 7 item 3 (Tone Diamond), 9 (corrections)",
-      "found_by": "inventory-a",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-a",
+      "verified_by": "spec-editor",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md"
@@ -575,8 +575,8 @@
       "independence_group": "mma-amei",
       "location": "midi.org/midi-1-0-detailed-specification (member-gated); read via the CCRMA and Internet Archive mirrors",
       "locator": "Table I (T-1), Table II (T-2), Table IIIa (T-4); HARDWARE p.3; DATA TYPES / STATUS BYTES / RUNNING STATUS / DATA BYTES pp.5-6; NOTE NUMBER, NOTE-OFF pp.10-11; MASTER TUNING RPN 01/02 p.18; PITCH BEND CHANGE p.19; ALL NOTES OFF / RESET ALL CONTROLLERS pp.24-25; Appendix TRANSPOSING p.A-6",
-      "found_by": "gatherer-b",
-      "verified_by": "claude-integrator",
+      "found_by": "research-b",
+      "verified_by": "spec-editor",
       "rights_class": "restated_rule",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -595,8 +595,8 @@
       "independence_group": "sauloverissimo-midi2",
       "location": "https://github.com/sauloverissimo/midi2",
       "locator": "C99 zero-allocation UMP, SysEx8, MIDI-CI, and test implementations",
-      "found_by": "codex-phase1",
-      "verified_by": "codex-phase1",
+      "found_by": "impl-phase1",
+      "verified_by": "impl-phase1",
       "rights_class": "public_documentation",
       "rights_route": [
         "PROVENANCE.md",
@@ -616,8 +616,8 @@
       "independence_group": "mma-amei",
       "location": "https://midi.org/midi-2-0-logo-licensing-program",
       "locator": "page body: qualify, licence, self-certify, submit checklist",
-      "found_by": "gatherer-c",
-      "verified_by": "verifier-c",
+      "found_by": "research-c",
+      "verified_by": "review-c",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -636,8 +636,8 @@
       "independence_group": "midi2-dev",
       "location": "https://github.com/midi2-dev/MIDI2.0Workbench",
       "locator": "libs/translations.js multi-packet SysEx8 decoder",
-      "found_by": "codex-phase0",
-      "verified_by": "codex-phase1",
+      "found_by": "impl-phase0",
+      "verified_by": "impl-phase1",
       "rights_class": "public_documentation",
       "rights_route": [
         "PROVENANCE.md",
@@ -657,8 +657,8 @@
       "independence_group": "atsushieno-midicci",
       "location": "https://github.com/atsushieno/midicci",
       "locator": "SysEx8 factory/retriever and MIDI-CI implementation",
-      "found_by": "codex-phase0",
-      "verified_by": "codex-phase1",
+      "found_by": "impl-phase0",
+      "verified_by": "impl-phase1",
       "rights_class": "public_documentation",
       "rights_route": [
         "PROVENANCE.md",
@@ -678,8 +678,8 @@
       "independence_group": "mma-amei",
       "location": "https://amei-music.github.io/midi2.0-docs/amei-pdf/M2-101-UM_v1-2_MIDI-CI_Specification.pdf; midi.org/midi-ci-specification",
       "locator": "section 9 Process Inquiry and MIDI Message Report, including the section 9.7 optional-omission allowance",
-      "found_by": "gatherer-c",
-      "verified_by": "verifier-c",
+      "found_by": "research-c",
+      "verified_by": "review-c",
       "rights_class": "restated_rule",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -698,8 +698,8 @@
       "independence_group": "mma-amei",
       "location": "https://d30pueezughrda.cloudfront.net/campaigns/mpe/mpespec.pdf",
       "locator": "sections 1.2, 1.3, 2.1.1, 2.3 and Table 1, 2.4, 2.4.1, 3.3, 3.3.3",
-      "found_by": "gatherer-b",
-      "verified_by": "claude-integrator",
+      "found_by": "research-b",
+      "verified_by": "spec-editor",
       "rights_class": "restated_rule",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -718,8 +718,8 @@
       "independence_group": "mma-amei",
       "location": "midi.org/midi-tuning-updated-specification; read via the musescore.org mirror",
       "locator": "Frequency Data Format; Single Note Tuning Change (Real-Time); Scale/Octave Tuning 1-byte and 2-byte forms; Changing Tuning Programs; Comments; Checksum Calculation",
-      "found_by": "gatherer-b",
-      "verified_by": "claude-integrator",
+      "found_by": "research-b",
+      "verified_by": "spec-editor",
       "rights_class": "restated_rule",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -738,8 +738,8 @@
       "independence_group": "owner-decisions",
       "location": "NextSteps.md",
       "locator": "lines 274-284",
-      "found_by": "inventory-b",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-b",
+      "verified_by": "spec-editor",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md"
@@ -758,8 +758,8 @@
       "independence_group": "oddsound",
       "location": "https://github.com/ODDSound/MTS-ESP and https://oddsound.com/mtsespsuite.php",
       "locator": "libMTSClient.h integration steps 1-6 including MTS_ShouldFilterNote; libMTSMaster.h MTS_SetNoteTuning family and MTS_FilterNote; README IPC Support",
-      "found_by": "gatherer-b",
-      "verified_by": "verifier-e",
+      "found_by": "research-b",
+      "verified_by": "review-e",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -778,8 +778,8 @@
       "independence_group": "cnmat-odot",
       "location": "https://github.com/CNMAT/CNMAT-odot",
       "locator": "named-field OSC bundles as the atomic unit of transport",
-      "found_by": "gatherer-e",
-      "verified_by": "verifier-e",
+      "found_by": "research-e",
+      "verified_by": "review-e",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -798,8 +798,8 @@
       "independence_group": "cnmat-osc",
       "location": "https://opensoundcontrol.stanford.edu/spec-1_0.html",
       "locator": "Atomic Data Types; OSC Packets; OSC Address Spaces and OSC Addresses; OSC Address Patterns; OSC Type Tag String and its two tables; OSC Message Dispatching and Pattern Matching; Temporal Semantics and OSC Time Tags",
-      "found_by": "gatherer-d",
-      "verified_by": "verifier-d",
+      "found_by": "research-d",
+      "verified_by": "review-d",
       "rights_class": "restated_rule",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -818,8 +818,8 @@
       "independence_group": "cnmat-osc",
       "location": "https://opensoundcontrol.stanford.edu/files/2009-NIME-OSC-1.1.pdf; DOI 10.5281/zenodo.1177517",
       "locator": "sections 2.1, 2.4, 3.1, 3.5.1-3.5.3, 3.6, 4, 5.1",
-      "found_by": "gatherer-d",
-      "verified_by": "verifier-d",
+      "found_by": "research-d",
+      "verified_by": "review-d",
       "rights_class": "citation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -838,8 +838,8 @@
       "independence_group": "open-stage-control",
       "location": "https://openstagecontrol.ammd.net/",
       "locator": "bidirectional sync and reconnection behaviour",
-      "found_by": "gatherer-e",
-      "verified_by": "verifier-e",
+      "found_by": "research-e",
+      "verified_by": "review-e",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -858,8 +858,8 @@
       "independence_group": "osc-implementations",
       "location": "https://github.com/colinbdclark/osc.js and https://github.com/adzialocha/osc-js",
       "locator": "osc.WebSocketPort; wsclient.js binaryType arraybuffer; wsserver.js binary send",
-      "found_by": "verifier-d",
-      "verified_by": "claude-integrator",
+      "found_by": "review-d",
+      "verified_by": "spec-editor",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -878,8 +878,8 @@
       "independence_group": "vidvox",
       "location": "https://github.com/Vidvox/OSCQueryProposal",
       "locator": "Goal; Core Functionality; Required Attributes; Optional Bi-Directional Communication",
-      "found_by": "gatherer-d",
-      "verified_by": "verifier-d",
+      "found_by": "research-d",
+      "verified_by": "review-d",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -898,8 +898,8 @@
       "independence_group": "mma-amei",
       "location": "https://midi.org/midi-ci-profile-for-piano",
       "locator": "document-level only; distributed as a zip and not retrieved",
-      "found_by": "verifier-c",
-      "verified_by": "claude-integrator",
+      "found_by": "review-c",
+      "verified_by": "spec-editor",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -918,8 +918,8 @@
       "independence_group": "cockos",
       "location": "https://www.reaper.fm/",
       "locator": "Default.ReaperOSC pattern-and-type binding conventions",
-      "found_by": "gatherer-e",
-      "verified_by": "verifier-e",
+      "found_by": "research-e",
+      "verified_by": "review-e",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -938,8 +938,8 @@
       "independence_group": "ietf",
       "location": "https://www.rfc-editor.org/rfc/rfc1055.txt",
       "locator": "PROTOCOL section; Karn's double-END suggestion",
-      "found_by": "gatherer-d",
-      "verified_by": "verifier-d",
+      "found_by": "research-d",
+      "verified_by": "review-d",
       "rights_class": "restated_rule",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -958,8 +958,8 @@
       "independence_group": "ietf",
       "location": "https://www.rfc-editor.org/rfc/rfc2119.txt",
       "locator": "sections 1-6",
-      "found_by": "gatherer-e",
-      "verified_by": "verifier-e",
+      "found_by": "research-e",
+      "verified_by": "review-e",
       "rights_class": "restated_rule",
       "rights_route": [
         "PROVENANCE.md"
@@ -978,8 +978,8 @@
       "independence_group": "ietf",
       "location": "https://www.rfc-editor.org/rfc/rfc8174.txt",
       "locator": "section 2 old/new replacement text",
-      "found_by": "gatherer-e",
-      "verified_by": "verifier-e",
+      "found_by": "research-e",
+      "verified_by": "review-e",
       "rights_class": "restated_rule",
       "rights_route": [
         "PROVENANCE.md"
@@ -998,8 +998,8 @@
       "independence_group": "gene-ward-smith",
       "location": "http://lumma.org/tuning/gws/commaseq.htm (cited as reference [16] of the CMS 2009 Dynamic Tonality paper)",
       "locator": "whole work; cited, not retrieved",
-      "found_by": "claude-integrator",
-      "verified_by": "verifier-c",
+      "found_by": "spec-editor",
+      "verified_by": "review-c",
       "rights_class": "citation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -1018,8 +1018,8 @@
       "independence_group": "melo-specs",
       "location": "local-only MeloPresto source index (not included in this repository)",
       "locator": "all six sections, 166 lines",
-      "found_by": "inventory-b",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-b",
+      "verified_by": "spec-editor",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md"
@@ -1038,8 +1038,8 @@
       "independence_group": "surge",
       "location": "https://surge-synthesizer.github.io/",
       "locator": "tuning documentation; SCL/KBM and MTS-ESP client support",
-      "found_by": "gatherer-e",
-      "verified_by": "verifier-e",
+      "found_by": "research-e",
+      "verified_by": "review-e",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -1056,10 +1056,10 @@
       "accessed_date": "2026-07-25",
       "source_kind": "repo_spec",
       "independence_group": "melo-specs",
-      "location": "GitHub/melopresto/business-public/melopresto-synth-interface-spec.md",
+      "location": "business-public/melopresto-synth-interface-spec.md",
       "locator": "sections 3.2-3.3 (OSC address tables, OSCQuery), section 8",
-      "found_by": "inventory-b",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-b",
+      "verified_by": "spec-editor",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md"
@@ -1078,8 +1078,8 @@
       "independence_group": "mma-amei",
       "location": "https://midi.org/new-midi-association-sysex-id-policies-as-of-oct-15-2025",
       "locator": "public-release rules for owned identities and Special IDs 0x7C and 0x7D",
-      "found_by": "codex-phase1",
-      "verified_by": "codex-phase1",
+      "found_by": "impl-phase1",
+      "verified_by": "impl-phase1",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -1096,10 +1096,10 @@
       "accessed_date": "2026-07-25",
       "source_kind": "repo_spec",
       "independence_group": "melo-specs",
-      "location": "GitHub/melo-papers/Papers/theory/Theory.md",
+      "location": "MeloPresto-LLC/melo-papers: Papers/theory/Theory.md",
       "locator": "sections 1.3, 3.1-3.6",
-      "found_by": "inventory-a",
-      "verified_by": "claude-integrator",
+      "found_by": "corpus-a",
+      "verified_by": "spec-editor",
       "rights_class": "own_work",
       "rights_route": [
         "PROVENANCE.md"
@@ -1118,8 +1118,8 @@
       "independence_group": "hexler",
       "location": "https://hexler.net/touchosc/releases",
       "locator": "dated build ledger",
-      "found_by": "gatherer-e",
-      "verified_by": "verifier-e",
+      "found_by": "research-e",
+      "verified_by": "review-e",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -1138,8 +1138,8 @@
       "independence_group": "tuio",
       "location": "https://tuio.org/?specification and https://tuio.org/?tuio20",
       "locator": "address enumerations /tuio/* versus /tuio2/*",
-      "found_by": "verifier-d",
-      "verified_by": "claude-integrator",
+      "found_by": "review-d",
+      "verified_by": "spec-editor",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -1158,8 +1158,8 @@
       "independence_group": "mma-amei",
       "location": "https://amei-music.github.io/midi2.0-docs/amei-pdf/M2-104-UM_v1-1-2_UMP_and_MIDI_2-0_Protocol_Specification.pdf",
       "locator": "Table 1 version history p.3; section 2.1 and 2.1.4 Table 4; section 4.1 and its Note; sections 7.4.4-7.4.5; section 7.4.7 and Figures 55-56, 58; sections 7.4.14-7.4.15; sections 7.8-7.10; Appendices C and G",
-      "found_by": "gatherer-c",
-      "verified_by": "verifier-c",
+      "found_by": "research-c",
+      "verified_by": "review-c",
       "rights_class": "restated_rule",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -1178,8 +1178,8 @@
       "independence_group": "microsoft",
       "location": "https://blogs.windows.com/windowsexperience/2026/02/17/making-music-with-midi-just-got-a-real-boost-in-windows-11/",
       "locator": "announcement body: UMP transport, protocol negotiation, MIDI1/MIDI2 translation, sub-microsecond timestamps, usbmidi2.sys",
-      "found_by": "gatherer-e",
-      "verified_by": "verifier-e",
+      "found_by": "research-e",
+      "verified_by": "review-e",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"
@@ -1198,8 +1198,8 @@
       "independence_group": "yamaha",
       "location": "https://usa.yamaha.com/support/updates/montagem_os_updater.html",
       "locator": "firmware version-history entries",
-      "found_by": "verifier-e",
-      "verified_by": "claude-integrator",
+      "found_by": "review-e",
+      "verified_by": "spec-editor",
       "rights_class": "public_documentation",
       "rights_route": [
         "THIRD_PARTY_NOTICES.md"

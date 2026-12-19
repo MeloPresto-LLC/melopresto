@@ -65,7 +65,7 @@ class JammerBlueAxisHaptics(private val vibrator: Vibrator?) {
     }
 
     private companion object {
-        // Light and steady. Owner-tunable.
+        // Light and steady; tunable constant.
         const val PULSE_MILLIS = 500L
         const val AMPLITUDE = 90 // 1..255
     }

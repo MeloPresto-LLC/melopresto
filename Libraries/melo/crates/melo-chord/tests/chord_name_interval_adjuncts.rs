@@ -1,11 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Jim Plamondon
 // SPDX-License-Identifier: MPL-2.0
 
-//! The agreed grammar of `Plans/Chord_Naming_Interval_Adjuncts.md` (changes 1
-//! to 4): a note the shape root's mode does not supply is written in the tail
-//! as an interval from the shape root, the exceptional bass as the simple
-//! interval from the shape root up to the bass, and the anchors stay
-//! note-class labels. The rows are the plan's table of examples.
+//! Interval adjuncts grammar: a note the shape root's mode does not supply is
+//! written in the tail as an interval from the shape root, the exceptional
+//! bass as the simple interval from the shape root up to the bass, and the
+//! anchors stay note-class labels.
 
 use melo_chord::{
     normalize, ChordEvidence, ChordName, ChordNameError, ChordRecord, Natural, NoteClassLabels, Normalized,

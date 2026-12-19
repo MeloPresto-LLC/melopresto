@@ -82,8 +82,7 @@ def test_seventh_stations_render_so7_and_ti7_shapes() -> None:
     result = fit_trail_v2(observations, params=params)
     text = render_trail(result)
 
-    # Canon 9.3b (2026-08-11): two seventh stations related by exactly one
-    # Childs operation carry it — this pair is his S5(6), Figure 5's F7 -> D
+    # Canon 9.3b: two seventh stations related by exactly one Childs operation carry it — this pair is his S5(6), Figure 5's F7 -> D
     # half-diminished transposed.
     assert text == "Re:So7 · F.M5m5@Ti7"
 

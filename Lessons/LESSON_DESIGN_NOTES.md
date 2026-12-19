@@ -6,11 +6,6 @@ SPDX-License-Identifier: Apache-2.0
 
 *Read this file before creating a new lesson or changing an existing lesson in `Lessons/`.*
 
-Source conversation (2026-10-06 to 2026-11-11), Direct Instruction applied to the MeloPresto Music System:
-https://claude.ai/code/session_01PBxN7dY78U57kKj5Fg4bRx
-
-Jim asked to be reminded to review that conversation when lesson creation starts. An agent that is about to create or change a lesson should remind Jim and point to the link above and to this file.
-
 ## 1. Direct Instruction principles to apply
 
 Direct Instruction is Siegfried Engelmann's teaching method: scripted, carefully sequenced lessons in which the teacher models each skill explicitly and students practice to mastery.
@@ -34,12 +29,12 @@ Rejected framing (TiMS): lining the seven modes up under one common tonic, then 
 
 ## 3. The lessons that state the rule
 
-`Lessons/FaTi_Traversal.html` holds two lessons on one button-field, and both state the rule of section 2 (owner decisions of 2026-11-23).
+`Lessons/FaTi_Traversal.html` holds two lessons on one button-field, and both state the rule of section 2.
 
-Design goal of both lessons, which gives the traversal its name (owner statement of 2026-11-24): the tonic starts on Fa and goes up to Ti along one M5-line. The seven tonics are one stack of six M5s: Fa₋₂, Do₋₁, So₋₁, Re₀, La₀, Mi₁, Ti₁. A lesson must not fold the tonics into one P8.
+Design goal of both lessons, which gives the traversal its name: the tonic starts on Fa and goes up to Ti along one M5-line. The seven tonics are one stack of six M5s: Fa₋₂, Do₋₁, So₋₁, Re₀, La₀, Mi₁, Ti₁. A lesson must not fold the tonics into one P8.
 
 - **Seven tonics, one Circle of Seconds** (`FaTi_Diatonic_Traversal`). One arrow-stack of seconds is built once on the White Notes, from the first tonic to one P8 above the last tonic: Fa to So (M2), So to La (M2), La to Ti (M2), Ti to Do (m2), Do to Re (M2), Re to Mi (M2), Mi to Fa (m2), and so on upward. The interval-arrows never change. Each step moves only the tonic indicator (the hollow, vertex-up square that marks the tonic) one M5 up the M5-line: Fa, Do, So, Re, La, Mi, Ti. The seven steps from the tonic are drawn at full strength and the other steps faintly.
 - **Six intervals from each tonic** (`FaTi_Interval_Traversal`). At each tonic, six interval-arrows run from the tonic to the other six White Notes. Each step draws the six interval-arrows of the new tonic afresh. No interval-arrow shrinks or grows.
 
-The two scripts that used the rejected framing, `FaTi_Diatonic_Traversal.js` and `FaTi_Interval_Traversal.js`, were removed on 2026-11-23. `Lessons/README.md` describes how the page is built and checked.
+`Lessons/README.md` describes how the page is built and checked.
 

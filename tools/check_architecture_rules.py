@@ -40,11 +40,11 @@ MELO_THEORY = {
 MELO_GEOMETRY = {"melo-staff", "melo-wicki"}
 MELO_DSP = {"melo-sound"}
 REALTIME_DOMAIN = {"melo-realtime-export"}
-# Kernel note-label and song-data crates (MPL-2.0; owner decision 2026-11-11).
+# Kernel note-label and song-data crates (MPL-2.0).
 # melo-api is built on them, so they are Kernel crates, not external callers.
 # Each may depend on DT_CORE and MELO_THEORY only.
 MELO_DATA = {"melo-notation-labels", "melo-song"}
-# The universal-defaults table (MPL-2.0; KERN-009, owner decision 2026-11-17).
+# The universal-defaults table (MPL-2.0; KERN-009).
 # It depends on no first-party crate, and every MeloPresto Kernel layer may read it.
 DEFAULTS = {"melo-defaults"}
 KERNEL = DT_CORE | MELO_THEORY | MELO_GEOMETRY | MELO_DSP | REALTIME_DOMAIN | MELO_DATA | DEFAULTS

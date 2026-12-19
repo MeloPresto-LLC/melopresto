@@ -68,7 +68,7 @@ __SVG__
 "use strict";
 const FACTS = __FACTS_JSON__;
 const AUDIO = __AUDIO_JSON__;
-const NARRATION = __NARRATION_JSON__;   // the owner's recordings of the sentences, by caption key
+const NARRATION = __NARRATION_JSON__;   // the recorded narration of the sentences, by caption key
 const NS = "http://www.w3.org/2000/svg";
 const svg = document.getElementById("stage");
 const parts = FACTS.parts.map(p => ({ ...p, node: document.getElementById("part-" + p.letter) }));

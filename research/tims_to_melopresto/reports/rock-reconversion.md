@@ -25,7 +25,7 @@ Cross-analyst determinism compares byte-identical canonical results only where t
 
 The partition name digest uses the shared `canonical_name_digest`: sort each Rock row's `(source_location, canonical_jims_name)`, tab-delimit, newline-terminate, and hash with SHA-256. The full Rock-partition and containment digests serialize stable-ID-sorted rows as compact canonical JSON with sorted keys before SHA-256.
 
-The deterministic owner sample uses seed `20260812`, the 200 sorted stable Rock work identifiers, and `random.Random(seed).sample(..., 24)`, then sorts the selection. The population digest is `8d71742efefe6a2290f8b38dc5d601df82843bb21dae8e622cd3f6199bb988be`; the selected-list digest is `0902ac81625c6e699123db91183b1639418d1551cffa68b0604b2a5fa22084a3`. Sample identifiers and content remain in the restricted external artifact only.
+The deterministic review sample uses seed `20260812`, the 200 sorted stable Rock work identifiers, and `random.Random(seed).sample(..., 24)`, then sorts the selection. The population digest is `8d71742efefe6a2290f8b38dc5d601df82843bb21dae8e622cd3f6199bb988be`; the selected-list digest is `0902ac81625c6e699123db91183b1639418d1551cffa68b0604b2a5fa22084a3`. Sample identifiers and content remain in the restricted external artifact only.
 
 Containment baselines are: DCML (Distant Listening Corpus) canonical-name digest `76066a814405af0782407caf7f1a92b5dc2256ff3f9b6811443c737b0abb7d0c`; non-Rock works digest `7a1a65d9a6eb24d311f35eed118ab192c6ba28b78f593b37a197b3d03b71a8d4`; non-Rock regions digest `251c6fb9b55fdb65e133fb7d9fa8398dda319b0ae8e68855a745869d0ff01c32`; non-Rock chord digest `3808b998ee08151b11ade12d1d0c4f8e1f634b93cc6fe6ecd4dff6aebf65dd40`; manifest SHA-256 `df960987214a5b7c4da733d25b5907820247e8c337ae31cbee5819863185f350`; sources SHA-256 `cde07dd83ae301d93ad24df3e4ee11586d016aa22a45d6da3147fc9f41f110e0`; note-events SHA-256 `947c9db9fe0740c10a3660dcd92de9be1714468734c50c77c668e76a0e7114c6`; and trails SHA-256 `1274e5a1034bf6a4ec6d39d9611d1cf0c3b42d7ca6d3e7e448ec6066a7e65775`.
 
@@ -59,7 +59,7 @@ The selected final routes are 37,366 `as_written`, 16 `extended_field`, 10 `adju
 
 Cross-analyst determinism found 1,709 recurring byte-identical full-input neighbourhood contexts and zero violations. The fully named timed comparison covers 21,353.50 beats for each analyst; byte-identical JiMS names occupy 17,144.87 beats, or `0.8029067834312875`. A deterministic 10,000-resample whole-work bootstrap gives a 95% interval from `0.7676941379551657` to `0.8369361642459014`. This agreement statistic is descriptive: the Corpus intentionally retains legitimate analyst disagreement.
 
-The restricted 200-song comparison is `./Temp/rock-corrected-scratch.mdLFqP/measurements/per-song.json`, SHA-256 `9a0532acb769c446a4ccd0ec50be5f3a0e74c908d475fa4b85d5b632997f3e0a`. The restricted 24-work review packet is `./Temp/rock-corrected-scratch.mdLFqP/measurements/owner-sample.json`, SHA-256 `1747d640778a5e0809b97bbb4def3b57fb6745000141c6905bbbf8dd4308cc49`.
+The restricted 200-song comparison has SHA-256 `9a0532acb769c446a4ccd0ec50be5f3a0e74c908d475fa4b85d5b632997f3e0a`. The restricted 24-work review packet has SHA-256 `1747d640778a5e0809b97bbb4def3b57fb6745000141c6905bbbf8dd4308cc49`.
 
 ### Containment and uncertainty
 

@@ -12,7 +12,7 @@
 //! call them while it renders (`RT-001`). The Kernel's own sound-production
 //! component (`ModalEngine`) computes its notes with the same core
 //! arithmetic, so neither a display nor an outside sound producer can
-//! disagree with it (`KERN-017`, owner decisions 2026-11-14).
+//! disagree with it (`KERN-017`).
 use crate::error::{api_error, ApiError};
 use crate::{DtSnapshotDto, ExportEventDto, ExpressionSnapshotDto};
 use serde::{Deserialize, Serialize};

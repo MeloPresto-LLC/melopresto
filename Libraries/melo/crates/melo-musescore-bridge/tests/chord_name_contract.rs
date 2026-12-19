@@ -4,7 +4,7 @@
 //! imported or exported (`chord_bass_suffix_validate`): the Kernel reads the
 //! whole name with its one chord-name reader, in the pack
 //! `melo-canonical-solfa`, and refuses a note-class label in the tail or as
-//! the bass with its own sentence (`Plans/Chord_Naming_Interval_Adjuncts.md`).
+//! the bass with its own sentence.
 use serde_json::{json, Value};
 use std::ffi::{CStr, CString};
 

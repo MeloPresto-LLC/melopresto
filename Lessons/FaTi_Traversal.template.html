@@ -130,7 +130,7 @@ const noteNamed = pair => KERNEL.cells.find(c => c.name === pair[0] && c.octave 
 const sizeClass = label => (label[0] === "M" ? "major" : "minor");
 
 // ---------------------------------------------------------------------------
-// The interval-arrow contract (RULES/MeloPresto_Animatics.md). Every check
+// The animatics interval-arrow contract. Every check
 // runs before anything is drawn; one failure and the page draws no lesson.
 // ---------------------------------------------------------------------------
 const ARROW_KEYS = ["id", "interval", "direction", "from"];

@@ -47,7 +47,7 @@
     "Tw": "Ni↑↑"
   },
   "source_notes": [
-    "Conformant komal/tivra scheme from Plans/Results_NoteNameResearch.md section 3.1, replacing the earlier Western sharp/flat glyphs.",
+    "Conformant komal/tivra scheme from the relative-pitch note-name research report, section 3.1, replacing the earlier Western sharp/flat glyphs.",
     "↓ = komal (lowered), ↑ = tivra (raised); native Hindustani Bhatkhande notation uses an underline (komal) and an overbar (tivra), here rendered as direction arrows for plain-text display.",
     "Symmetrizing komal/tivra across all seven sargam roots is a MeloPresto design extension beyond standard usage (Sa and Pa are normally achala; only Re/Ga/Dha/Ni take komal; only Ma takes tivra)."
   ],
@@ -58,6 +58,6 @@
   },
   "review_status": "provisional",
   "provenance": [
-    "Plans/Results_NoteNameResearch.md section 3.1"
+    "Relative-pitch note-name research report, section 3.1"
   ]
 }
