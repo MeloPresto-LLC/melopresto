@@ -3,7 +3,7 @@
 
 # Phase-2 Literature Sweep: Expert Readings for the Tonal-Event Residue
 
-Owner directive of 2026-08-05: for the residue compositions not yet covered by the expert-literature adjudication of 2026-08-05 (`expert-literature-adjudication.md`), search the published literature — books, peer-reviewed articles, theses and dissertations — for what experts say about these compositions, these passages, and these chords. Seven parallel research sweeps covered every unresearched composition among the 88 tonal-event-blocked residue chords. Full identifier-first findings (DOI = Digital Object Identifier, ISBN, ProQuest number, page locus per claim) are preserved at `./Temp/literature/phase2/`; this report is the verdict synthesis that feeds the Phase-2 event dossiers.
+For the residue compositions not covered by the initial five-work literature adjudication (`expert-literature-adjudication.md`), this sweep searches the published literature — books, peer-reviewed articles, theses and dissertations — for expert readings of these compositions, passages, and chords. Seven parallel research sweeps covered every unresearched composition among the 88 tonal-event-blocked residue chords. Full identifier-first findings (DOI = Digital Object Identifier, ISBN, ProQuest number, page locus per claim) are encoded in `adjudications.json`; this report is the verdict synthesis.
 
 ## Verdict table
 

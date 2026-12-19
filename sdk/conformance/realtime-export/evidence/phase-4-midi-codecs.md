@@ -34,7 +34,7 @@ Gate 4, `midi_modes_are_disjoint_ordered_bounded_and_independently_decodable`, p
 - The separately maintained `midicci` probe decoded the exact two-packet System Exclusive 8 vector to `007d004a01000211223344556677`.
 - The independently maintained C99 `midi2` probe decoded the same two packets to the same 14 bytes. Its eight executables at commit `841f711234b29a4b9140a36b618061110440534d` were rerun and all 406 tests passed, including MIDI 2 Channel Voice, System Exclusive 8, MIDI-CI discovery, Profile Configuration, Property Exchange, chunking, dispatch, and malformed-stream behavior.
 - Installed FluidSynth 2.6.0 loaded from `/opt/homebrew/lib/libfluidsynth.dylib` accepted the exact real-time Single Note Tuning Change body `7f7f0802020145452000` in parser dry-run mode with `result=0` and `handled=1`.
-- The FluidSynth implementation embedded in the required JiMS-modified MuseScore checkout is at `~/Developer/JiMS/GitHub/musescore-jims/src/framework/audio/thirdparty/fluidsynth/fluidsynth-2.3.3`; its parser independently documents and implements Bulk Dump, Single Note, banked, and one- and two-byte octave families. No standard `/Applications/MuseScore 4.app` binary was opened or used.
+- The FluidSynth implementation embedded in the required local MeloPresto-modified MuseScore checkout (`src/framework/audio/thirdparty/fluidsynth/fluidsynth-2.3.3`) independently documents and implements Bulk Dump, Single Note, banked, and one- and two-byte octave families. No standard `/Applications/MuseScore 4.app` binary was opened or used.
 
 ## Claim boundary
 

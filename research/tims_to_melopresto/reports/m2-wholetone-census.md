@@ -3,7 +3,7 @@
 
 # The `M2ⁿ` Whole-Tone Census
 
-**Date:** 2026-08-05. **Workstream:** `TiMS_to_JiMS`. **Question:** should repeated-major-second notation (`M2ⁿ`, by analogy with `m3ⁿ` and `M3ⁿ`) become canonical JiMS notation? This census supplies the corpus evidence for the three tests the deferral order named: whether the notation would shorten real unresolved names, whether the candidate passages are demonstrably whole-tone rather than merely containing an augmented triad or cluster, and whether the analytical root is established or genuinely unspecified. The canonicity decision itself is Jim's and is not made here.
+**Question:** should repeated-major-second notation (`M2ⁿ`, by analogy with `m3ⁿ` and `M3ⁿ`) become canonical JiMS notation? This census supplies the corpus evidence for three tests: whether the notation would shorten real unresolved names, whether the candidate passages are demonstrably M2-collection passages rather than merely containing an augmented triad or cluster, and whether the analytical root is established or genuinely unspecified.
 
 ## Population and method
 
@@ -29,8 +29,8 @@ The Distant Listening Corpus is a Common Practice corpus; genuinely collection-d
 
 Of the 209 chords still unnamed after the re-centering and re-notation passes, 7 have whole-tone-compatible pitch-class sets, concentrated in Bartók and Schulhoff; they overlap the deferred grammar-frontier set and are not evidence for `M2ⁿ` as Common Practice notation.
 
-Row-level census data: `./Temp/m2-census/detail.json` (restricted, outside the repository).
+Row-level census data is retained in the restricted local partition outside the repository.
 
 ## Decision
 
-On 2026-08-05, on this census's evidence, Jim declined to make `M2ⁿ` canonical JiMS notation for the corpus JiMS currently measures: the object the notation would name is essentially absent from Common Practice, whose whole-tone verticals are the already-named French-sixth and altered-dominant families. The question may be reopened on the evidence of a dedicated impressionist or post-tonal corpus study; nothing in the grammar forecloses it.
+On this census's evidence, `M2ⁿ` is not adopted as canonical JiMS notation for the corpus currently measured: the object the notation would name is essentially absent from Common Practice, whose M2-collection verticals are the already-named French-sixth and altered-dominant families. The question may be reopened on the evidence of a dedicated impressionist or post-tonal corpus study; nothing in the grammar forecloses it.

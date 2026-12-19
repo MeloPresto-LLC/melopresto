@@ -55,7 +55,7 @@ Nested readings may share a source time, including zero. Candidate array order r
 
 An edited score requires a complete replacement analysis against the edited source. The package-level [revision binder](../tools/musicxml_to_melo/ANALYSIS_REVISIONS.md) validates both work revisions, preserves the previous manifest and declared artifacts as digest-bound evidence, and carries only the replacement's selected operational analysis into the shared writer. Earlier candidates and disagreements remain available in the archived package. A tuning-only correction follows the same path. The binder never silently transfers old analytical choices onto changed source occurrences.
 
-The ordered stack records contextual excursions; the stack does not alone decide whether an event is a modulation. Track reference pitch, collection and mode separately. A relative mode change must not manufacture a reference-pitch interval. Later evidence may promote an earlier ambiguous step when the later confirmed step moves farther from the opening context, under Jim's consistency requirement. The policy must define the distance comparison explicitly before using the consistency requirement; stack depth is not a substitute distance measure.
+The ordered stack records contextual excursions; the stack does not alone decide whether an event is a modulation. Track reference pitch, collection and mode separately. A relative mode change must not manufacture a reference-pitch interval. Later evidence may promote an earlier ambiguous step when the later confirmed step moves farther from the opening context, under the consistency requirement. The policy must define the distance comparison explicitly before using the consistency requirement; stack depth is not a substitute distance measure.
 
 ## Version-5 reference authority
 
@@ -75,7 +75,7 @@ The converter writes the final score and receipt atomically only after all requi
 
 ## Sources and lineage
 
-The owner conversation through 15 September 2026 governs the three layers, jammer scope, complete analysis, work-wide candidate stack, student-facing final decisions and no bulk regeneration. The source-grounded research lives at `~/Developer/MeloPresto/Plans/Research/Source_to_Melo_Toolchain_20260914_Codex/`; the catalog is historical evidence, not a competing version-5 contract.
+This specification governs the three layers, jammer scope, complete analysis, work-wide candidate stack, student-facing final decisions and the rule against bulk regeneration. Earlier source-grounded research catalogs are historical evidence, not a competing version-5 contract.
 
 Primary implementation references: `tools/musicxml_to_melo/preanalyzed_satb.py`, `tools/musicxml_to_melo/DECISION_CONTRACT.md`, `tools/tims_to_melo/rock.py`, `Libraries/melo/crates/melo-staff/src/reference.rs` and `request_v3.rs` in the version-5 candidate, and `schema/REFERENCE_V5.md` in the MusicXML candidate. Existing versus proposed files must remain distinct in every execution report.
 

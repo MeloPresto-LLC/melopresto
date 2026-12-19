@@ -466,10 +466,9 @@ mod tests {
 
     #[test]
     fn slendro_pack_renames_five_solfa_names_and_la_double_flat() {
-        // Owner request 2026-11-27: every canonical label, except that Do Re
-        // Mi So La take the Indonesian slendro number names Ji Ro Lu Ma Nem;
-        // La double-flat (canonical Lu) becomes Lo so that Lu names Mi alone
-        // (owner answer 4a).
+        // Every canonical label, except that Do Re Mi So La take the Indonesian
+        // slendro number names Ji Ro Lu Ma Nem; La double-flat (canonical Lu)
+        // becomes Lo so that Lu names Mi alone.
         let renamed = [
             (CanonicalNoteClassName::Do, "Ji"),
             (CanonicalNoteClassName::Re, "Ro"),

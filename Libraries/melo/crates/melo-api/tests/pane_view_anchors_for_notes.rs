@@ -1,10 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Jim Plamondon
 // SPDX-License-Identifier: Apache-2.0
-//! `melo_api::whobawi_pane_view_anchors_for_notes_json` (owner decision
-//! 2026-11-26 under `KERN-016`): the view anchors that put every note of a
-//! set on a pane are exactly the anchors at which
-//! `melo_api::whobawi_pane_layout_json` gives every one of those notes a
-//! note-button.
+//! `melo_api::whobawi_pane_view_anchors_for_notes_json` (`KERN-016`): the
+//! view anchors that put every note of a set on a pane are exactly the anchors
+//! at which `melo_api::whobawi_pane_layout_json` gives every one of those
+//! notes a note-button.
 
 use melo_api::{
     whobawi_pane_layout_json as layout_json, whobawi_pane_view_anchors_for_notes_json as anchors_json,

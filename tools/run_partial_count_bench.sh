@@ -11,7 +11,7 @@ workspace="$repo_root/Libraries/melo"
 adb_bin="${ADB:-$HOME/Library/Android/sdk/platform-tools/adb}"
 api_level="${ANDROID_API_LEVEL:-27}"
 timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
-out_dir="${PARTIAL_COUNT_OUT_DIR:-$repo_root/../../Plans/Results_PartialCountTester/raw_$timestamp}"
+out_dir="${PARTIAL_COUNT_OUT_DIR:-$repo_root/out/partial_count_bench/raw_$timestamp}"
 remote_dir="/data/local/tmp/partial_count_tester"
 example="partial_count_tester"
 

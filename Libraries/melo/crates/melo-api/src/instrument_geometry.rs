@@ -157,8 +157,8 @@ pub fn whobawi_pane_layout_json(
     .map_err(json_reply_unwritable)
 }
 
-/// The view anchors that put every note of a set on a pane (owner decision
-/// 2026-11-26 under `KERN-016`). A view anchor is the note class and octave
+/// The view anchors that put every note of a set on a pane (`KERN-016`). A
+/// view anchor is the note class and octave
 /// that [`whobawi_pane_layout_json`] puts at the pane's centre. The reply
 /// holds each view anchor that function accepts at which its reply has a
 /// note-button for every note of `notes_json`, for the pane that `width`,
@@ -600,10 +600,10 @@ mod tests {
     }
     #[test]
     fn a_button_that_is_mostly_on_the_screen_is_shown() {
-        // Owner report, 2026-11-12: a phone 1080 x 2520 px at 422.03 dpi,
+        // Regression case: a phone 1080 x 2520 px at 422.03 dpi,
         // fingertip width 19.96 mm. Fa and Ti sit one and a half columns from
         // the centre, with four fifths of each button's width on the screen,
-        // and were left out.
+        // and must not be left out.
         let px_per_mm = 422.03 / 25.4;
         let fw_mm = 19.96;
         let pane: Pane = serde_json::from_str(

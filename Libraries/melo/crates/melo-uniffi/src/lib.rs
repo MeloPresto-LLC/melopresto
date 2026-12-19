@@ -250,8 +250,7 @@ mod tests {
     #[test]
     fn octave_number_survives_extreme_coordinates() {
         // Mobile callers can pass any i32; extreme coordinates must surface
-        // as an error, never a wrap or panic (adversarial review 2026-08-25,
-        // octave-overflow family).
+        // as an error, never a wrap or panic.
         assert!(octave_number(0, i32::MAX).is_err());
         assert!(octave_number(i32::MIN, -2).is_err());
     }

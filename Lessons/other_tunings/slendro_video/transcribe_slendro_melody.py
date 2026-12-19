@@ -33,8 +33,8 @@ How the notes are found (sound only):
    time to the next note (the last note's, to the end of its section).
 5. Praat (through parselmouth) is run on the same span of the sound as a second, independent tracker.
 
-Naming. The five slendro tones ji, ro, lu, ma and nem are named Do, Re, Mi, So and La, with Do = ji as the owner's
-brief sets it. The video agrees: it names its 0-cent corner Ji, both scale passages start and end on ji, and ji is the
+Naming. The five slendro tones ji, ro, lu, ma and nem are named Do, Re, Mi, So and La, with Do = ji.
+The video agrees: it names its 0-cent corner Ji, both scale passages start and end on ji, and ji is the
 one tone the two tunings share exactly. (The melody's phrases end on lu, nem and ro, and it ends on the low nem, its
 gong tone.) Each note is named by the nearest tone of its own tuning's scale passage. Octave numbers count from the
 lowest Do of the melody (the median of its strikes), called Do₀; octave 0 runs from Do₀ up to the next Do. The video

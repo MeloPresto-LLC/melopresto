@@ -13,7 +13,7 @@ Where each picture comes from. Real instruments are shown by real photographs an
   every drawn screen with the exporter's own output.
 - The Thummer: Jim Plamondon's photograph of the prototype, File:Thummer_prototype.png on Wikimedia Commons
   (CC BY-SA 4.0), its labels changed to MeloPresto's terms: Thummer_prototype_MeloPresto_terms.png beside this file.
-  Its two clips are Jim's own uploads, in clips/.
+  Its two author-recorded clips are in clips/.
 - The Striso: its maker's photographs (striso.org) and its maker's video "Striso @ Boombalfestival 2014" (Piers Titus
   van der Torren, YouTube UqE_IPaVa_I), its first musical phrase (0:00 to 0:23), faded out and made smaller here.
 - The Axis: John Moriarty's video "How to Make Microtonal Music with an AXiS-49 or QWERTY Keyboard" (YouTube
@@ -60,7 +60,7 @@ STEPS = [
     ("inst.expressive", "expressive"), ("inst.vibrato", "tilt"), ("inst.arousal", "tilt"), ("inst.bend", "tilt"),
     ("inst.free", "phone"), ("inst.sixty", "sixty"),
 ]
-# Jim's two clips, on his own YouTube channel: the video and the second it starts at.
+# Author-recorded Thummer clips on YouTube: the video ID and the second it starts at.
 CLIPS = {"inst.motion": {"id": "Oe6WiJazJwI", "start": 17, "title": "clip.motion", "file": "motion_horns.mp4"},
          "inst.joysticks": {"id": "PE8nJaZhq6U", "start": 0, "title": "clip.joysticks", "file": "healy_01.mp4", "after": "inst.joysticks-after"}}
 # YouTube's embedded player refuses to play in a page opened from disk, so the page carries the clips' own files, from
@@ -420,7 +420,7 @@ def made_smaller(source: pathlib.Path, target: pathlib.Path, video_filter: str, 
 
 
 def media(args, said: dict) -> dict:
-    """Every photograph and video the page carries: the Thummer photograph and clips (Jim's own), and the Striso's and
+    """Every photograph and video the page carries: the Thummer photograph and author-recorded clips, and the Striso's and
     the Axis's (read from --media, never copied into the repository)."""
     from PIL import Image
     data = lambda path: "data:video/mp4;base64," + base64.b64encode(path.read_bytes()).decode("ascii")

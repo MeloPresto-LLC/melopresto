@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MeloPresto Score round-trip gates (plan Phase 5, paths 2 and 3).
+"""MeloPresto Score round-trip gates (paths 2 and 3).
 
 Path 2: canonical MeloPresto MusicXML -> MeloPresto Score -> MEI -> semantic snapshot,
 compared against the canonical source (musical and MeloPresto MusicXML facts; the
@@ -12,7 +12,7 @@ reload -> MEI export -> semantic snapshot, compared against the direct file.
 Every MEI file the fork exports (path 2, path 3) must also pass the full
 validation gate (tools/validate_mei.py: RelaxNG, the official MEI 5.1
 Schematron layer, the profile Schematron, exact checks); a validation error
-fails the gate (owner decision 3a, 2026-09-14).
+fails the gate.
 Exactly four named limitation classes are tolerated, each value-bounded and
 context-checked (see classify); everything else, including tempo, verse
 identity, lyric extension, grace-slash, and the mid-score key/clef change
@@ -25,8 +25,7 @@ mid-measure key-signature model). Such works fail this gate loudly; the
 direct path carries them exactly; zero corpus instances exist, and the
 shape is exercised as a direct-only fixture (fixtures/works/direct-only/).
 Measure-boundary key changes and all clef changes are carried on every
-path. The evidentiary review record does not yet survive native .mscz
-(the Level 2 remainder).
+path.
 
 Usage: musescore_gate.py --mscore <binary> [--review-root DIR] [--out DIR]
 """
@@ -239,9 +238,9 @@ def main():
         p3_errors = validate_mei.validate(p3)
         a = build_snapshot(*read_mei(direct))
         b = build_snapshot(*read_mei(p3))
-        # The evidentiary review record must survive the native .mscz save
-        # (Level 2, closed 2026-08-27): compared exactly, and its loss is a
-        # semantic failure, not a tolerated limitation.
+        # The evidentiary review record must survive the native .mscz save:
+        # compared exactly, and its loss is a semantic failure, not a
+        # tolerated limitation.
         review_diffs = list(diff_snapshots(a.get("review"), b.get("review")))
         review_lost = a.get("review") is not None and b.get("review") is None
         for excl in ("encoding", "misc", "review"):
@@ -270,7 +269,7 @@ def main():
                 "mscore": args.mscore,
                 "named_limitation_classes": ["clef-normalization", "key-mode-label",
                                              "measure-numbering", "kernel-change-summary"],
-                "review_record_carriage": "carried through native .mscz and compared exactly (Level 2 closed 2026-08-27)",
+                "review_record_carriage": "carried through native .mscz and compared exactly",
                 "validation": "every fork-exported MEI must pass tools/validate_mei.py (RelaxNG + official MEI Schematron + profile Schematron + exact checks)",
                 "results": results}
     json.dump(manifest, open(out / "musescore-gate-manifest.json", "w"), indent=1)

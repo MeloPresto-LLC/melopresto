@@ -1,6 +1,6 @@
 //! Automated glyph contract — the rights-clean canonical MeloPresto Staff glyph set.
 //! Verifies nonempty rendering, expected bounding boxes and orientation,
-//! before and independent of Jim's visual acceptance gate. The generated
+//! before and independent of visual inspection. The generated
 //! glyph files and their checks belong to `tools/staff_glyph_export`.
 
 use melo_staff::glyphs::*;
@@ -110,8 +110,8 @@ fn bounding_boxes_are_centered_and_sized_for_engraving() {
         let width = bounds.max_x - bounds.min_x;
         let height = bounds.max_y - bounds.min_y;
         if glyph == GlyphId::CrescentClef {
-            // The clef spans exactly one octave by construction (owner
-            // ruling 2026-08-13): 900 design units plus one pen width.
+            // The clef spans exactly one octave by construction: 900 design
+            // units plus one pen width.
             assert!(
                 (895.0..=935.0).contains(&height),
                 "clef spans the octave frame, got {height}"
@@ -139,9 +139,8 @@ fn bounding_boxes_are_centered_and_sized_for_engraving() {
     }
     // Notehead family shares one size band. The band allows the square
     // root of two, because the double-sharp IS the double-flat square
-    // rotated 45 degrees (owner ruling 2026-08-13: two shapes, two
-    // orientations, not four glyphs) and rotation grows the bounding box
-    // by exactly that factor.
+    // rotated 45 degrees (two shapes, two orientations, not four glyphs) and
+    // rotation grows the bounding box by exactly that factor.
     let heights: Vec<f64> = [
         GlyphId::NoteheadSharp,
         GlyphId::NoteheadFlat,

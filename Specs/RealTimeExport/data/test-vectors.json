@@ -419,7 +419,7 @@
       },
       "expected_disposition": "omit",
       "oracle": "check_realtime_export.py recomputes the projection from (nPer, nGen) independently of the stored expectation.",
-      "notes": "L = floor(-21/7) = -3 exceeds the bound of 2. Owner decision 2026-07-25 set the bound at 2, so overflow begins one band earlier than the originally proposed 7."
+      "notes": "L = floor(-21/7) = -3 exceeds the ratified bound of 2, so overflow begins at abs(L) = 3 rather than the earlier proposed bound of 7."
     },
     {
       "id": "VEC-15",
@@ -800,7 +800,7 @@
         "sender_local_time_domain": true
       },
       "expected_disposition": "state_only",
-      "oracle": "The UMP specification's own note in section 4.1, independently relocated by verifier-C.",
+      "oracle": "The UMP specification's own note in section 4.1, independently verified.",
       "notes": "The plan's most consequential external finding. D7's requirement stands; its assumed mechanism does not."
     },
     {
@@ -859,7 +859,7 @@
         "profile_must_define_own_snapshot_request": true
       },
       "expected_disposition": "state_only",
-      "oracle": "The MIDI-CI specification's own permitted-omission allowance in section 9.7, relocated by verifier-C.",
+      "oracle": "The MIDI-CI specification's own permitted-omission allowance in section 9.7, independently verified.",
       "notes": ""
     },
     {
@@ -1002,7 +1002,7 @@
         "receiver_may_discard_message": true
       },
       "expected_disposition": "error",
-      "oracle": "The OSC 1.0 type-tag rule, independently relocated by verifier-D.",
+      "oracle": "The OSC 1.0 type-tag rule, independently verified.",
       "notes": "The valid and invalid OSC layout pair the plan's vector minimum requires."
     },
     {
@@ -1249,7 +1249,7 @@
         "chosen_fast_structure_carrier": "System Exclusive 8"
       },
       "expected_disposition": "error",
-      "oracle": "The Common Rules for Property Exchange sections 3.1 and 15.5, relocated by verifier-C.",
+      "oracle": "The Common Rules for Property Exchange sections 3.1 and 15.5, independently verified.",
       "notes": ""
     },
     {
@@ -1348,7 +1348,7 @@
         "timetag_required_in_osc_1_0": false
       },
       "expected_disposition": "state_only",
-      "oracle": "The OSC 1.0 type-tag tables, independently relocated by verifier-D.",
+      "oracle": "The OSC 1.0 type-tag tables, independently verified.",
       "notes": "The time tag t is itself nonstandard in OSC 1.0 and required only in the 1.1 proposal; this is stated in the specification rather than hidden."
     },
     {
@@ -1461,7 +1461,7 @@
         "requires_explicit_sequence_number": true
       },
       "expected_disposition": "state_only",
-      "oracle": "Five independent defeaters located in the OSC 1.0 text by verifier-D.",
+      "oracle": "Five independent defeaters located in the OSC 1.0 text and independently verified.",
       "notes": ""
     },
     {

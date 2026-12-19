@@ -424,8 +424,7 @@ impl Dtf0JiSide {
 /// the Tone Diamond's vertical coordinate pulls the note toward.
 ///
 /// The pitches are computed from the temperament's prime map
-/// ([`Dtf0JiMap::from_prime_map`], owner decision 2026-11-14): no table is
-/// stored. Only with the feature `reference-2032-tables`, which only the
+/// ([`Dtf0JiMap::from_prime_map`]): no table is stored. Only with the feature `reference-2032-tables`, which only the
 /// tests of `melo-sound` turn on, does `Dtf0JiMap::from_2032_temperament_str`
 /// read the tables 2032 ships in its own temperament files, so that those
 /// tests can compare the two (`KERN-006`: no app reads 2032 files).

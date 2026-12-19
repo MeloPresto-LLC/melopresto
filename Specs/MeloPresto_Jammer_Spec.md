@@ -2,7 +2,7 @@
 
 **Version:** 0.2 (Cross-platform strategy revision) **Date:** 21 August 2026
 
-**Naming revision:** 7 September 2026, applying the current MeloPresto naming decisions. **Author:** Jim Plamondon / Claude (Anthropic)
+**Naming revision:** 7 September 2026, applying the current MeloPresto naming decisions. **Author:** Jim Plamondon
 
 ---
 

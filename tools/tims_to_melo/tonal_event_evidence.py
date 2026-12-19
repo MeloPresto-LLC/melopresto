@@ -758,8 +758,8 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":  # pragma: no cover - script entry point
     # Invoked as a module rather than through the single command line.
-    # Still supported, because the reports and the progress ledger cite
-    # this form by name and the record has to stay reproducible.
+    # Still supported because published reports cite this form by name
+    # and recorded commands must remain reproducible.
     from tools.tims_to_melo.__main__ import deprecated_entry_point
 
     deprecated_entry_point("tonal_event_evidence", "evidence")

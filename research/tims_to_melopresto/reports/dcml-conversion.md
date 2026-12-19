@@ -39,7 +39,7 @@ The first derives the tonal-event evidence — which regions persist, which appl
 
 Both of the later arguments earn their place. Without the tonal-event evidence and the adjudications the same corpus names 239,747 chords and refuses 264; with them it names all 240,030 and refuses none. The adjudications are the project's recorded decisions and the evidence gathered under them, committed to this repository, so that argument is a path inside the checkout rather than something a reader must reconstruct.
 
-The output is verified by digest rather than by inspection: a run from an empty directory, on evidence derived from the corpus in the same session, reproduces the `canonical_name_digest` of the committed authority byte for byte.
+The output is verified by digest rather than by inspection: a run from an empty directory, on evidence freshly derived from the corpus, reproduces the `canonical_name_digest` of the committed authority byte for byte.
 
 The individual modules still run as `python3 -m tools.tims_to_jims.convert_dcml` and so on, because the reports and the progress record cite that form by name and the record has to stay reproducible. They now say on standard error that they are deprecated, and name the subcommand to use instead.
 

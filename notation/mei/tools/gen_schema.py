@@ -10,8 +10,7 @@ exactly one jm:record as defined by the extension grammar (via externalRef),
 and (c) extracts the official MEI Schematron layer — the sch:pattern
 elements MEI embeds in mei-CMN.rng, which RelaxNG validators ignore — into
 schema/mei-official.sch so that tools/validate_mei.py can run MEI's own
-content rules beside the MeloPresto profile's (audit 2026-09-14: those rules
-had never been run, and every published file failed them).
+content rules beside the MeloPresto profile's.
 Generated output is never hand-edited; re-run this tool instead.
 """
 

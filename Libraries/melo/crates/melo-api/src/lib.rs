@@ -182,8 +182,8 @@ pub fn note_label_pack_ids() -> Vec<String> {
 
 /// The display name of the note-label pack `pack_id`: the name the pack gives
 /// itself (its `display_name`), which an application shows where a user
-/// chooses a note-name set (owner answer 1a, 2026-11-27, `KERN-016`). An
-/// unknown pack is refused with `labels.pack.unknown`.
+/// chooses a note-name set (`KERN-016`). An unknown pack is refused with
+/// `labels.pack.unknown`.
 pub fn note_label_pack_display_name(pack_id: &str) -> Result<String, ApiError> {
     Ok(melo_notation_labels::builtin_pack(pack_id)?.display_name)
 }
@@ -3572,7 +3572,7 @@ pub fn melo_staff_state_v1_staff_metrics_json(state_json: &str) -> Result<String
 }
 
 /// The nearest realizable lattice pitch to a target cents height, with
-/// tie-break per the owner rulings; carries the compatibility pitch.
+/// canonical tie-breaking; carries the compatibility pitch.
 pub fn melo_staff_state_v1_nearest_pitch_json(
     state_json: &str,
     target_cents: f64,
@@ -3598,8 +3598,7 @@ pub fn melo_staff_state_v1_nearest_pitch_json(
 
 /// The Kernel-owned staff frame for a melody and its DECLARED
 /// tonic-ambit token (derived at authoring, saved, consumed here), as
-/// JSON — whole and partial stave segments per the owner's
-/// partial-staves ruling.
+/// JSON — whole and partial stave segments.
 pub fn melo_staff_state_v1_frame_json(
     state_json: &str,
     melody_json: &str,
@@ -3664,17 +3663,17 @@ pub fn melo_staff_align_section_frames_json(
     to_json(&aligned)
 }
 
-/// Milestone 8 (octave-band elision): the Kernel-owned BANDED frame for a
-/// melody and its declared tonic-ambit token, as JSON — ordered bands,
-/// each with segments, bounds, period indices, and its own current-key
-/// label, plus the omitted-period count. `options_json` is a
-/// `FrameOptionsV1` object (`{"elide_empty_periods":true,
-/// "min_band_periods":1}`; a missing field takes its default). With
-/// `elide_empty_periods` false the single band is exactly the unbanded
-/// frame; the unbanded op (`melo_staff_state_v1_frame_json`) is untouched.
-/// Milestone 8: validate a `FrameOptionsV1` JSON object without deriving
-/// anything (the bridge checks the option shape even on the unbanded path,
-/// so a malformed request never silently degrades to today's frame).
+/// Octave-band elision: the Kernel-owned BANDED frame for a melody and its
+/// declared tonic-ambit token, as JSON — ordered bands, each with segments,
+/// bounds, period indices, and its own current-key label, plus the
+/// omitted-period count. `options_json` is a `FrameOptionsV1` object
+/// (`{"elide_empty_periods":true, "min_band_periods":1}`; a missing field takes
+/// its default). With `elide_empty_periods` false the single band is exactly
+/// the unbanded frame; the unbanded op (`melo_staff_state_v1_frame_json`) is
+/// untouched.
+/// Validate a `FrameOptionsV1` JSON object without deriving anything (the
+/// bridge checks the option shape even on the unbanded path, so a malformed
+/// request never silently degrades to the default frame).
 pub fn melo_staff_frame_options_v1_validate_json(options_json: &str) -> Result<(), ApiError> {
     serde_json::from_str::<melo_staff::FrameOptionsV1>(options_json)
         .map(|_| ())
@@ -3700,9 +3699,9 @@ pub fn melo_staff_state_v1_frame_bands_json(
     to_json(&bands)
 }
 
-/// Milestone 5: the change-arrow connector glyph's construction parameters
-/// (Kernel-owned; a renderer draws the shaft between the model's endpoints
-/// and this head at the `to` end, never with its own constants).
+/// The change-arrow connector glyph's construction parameters (Kernel-owned; a
+/// renderer draws the shaft between the model's endpoints and this head at the
+/// `to` end, never with its own constants).
 pub fn melo_staff_connector_glyph_v1_json() -> Result<String, ApiError> {
     use melo_staff::glyphs::ConnectorGlyphId;
     let head = ConnectorGlyphId::ChangeArrowHead;
@@ -3906,11 +3905,10 @@ pub fn melo_staff_relative_key_edit_v3_json(
     to_json(&timeline)
 }
 
-/// Milestone 5: the change-indicator model between an old and a new state,
-/// as JSON — the Kernel's `ChangeIndicatorV1` (`melo.change-indicator.v1`)
-/// with a `label` in the note-label pack `pack_id` on every point (dot
-/// members, tonic indicators, arrow endpoints); an unknown pack is refused.
-/// `terrain` is painted verbatim.
+/// The change-indicator model between an old and a new state, as JSON — the
+/// Kernel's `ChangeIndicatorV1` (`melo.change-indicator.v1`) with a `label` in
+/// the note-label pack `pack_id` on every point (dot members, tonic indicators,
+/// arrow endpoints); an unknown pack is refused. `terrain` is painted verbatim.
 pub fn melo_staff_change_indicator_v1_json(
     old_state_json: &str,
     new_state_json: &str,
@@ -4021,9 +4019,9 @@ pub fn melo_staff_state_v1_periodic_origins_json(state_json: &str) -> Result<Str
     ))
 }
 
-/// The staff's current-key label as JSON (owner spec 2026-08-17): the
-/// tonic's sounding pitch name and conventional octave, e.g. `{"label":"C4",...}`,
-/// spelled from the lattice relative to the pinned (or default) Re0.
+/// The staff's current-key label as JSON: the tonic's sounding pitch name and
+/// conventional octave, e.g. `{"label":"C4",...}`, spelled from the lattice
+/// relative to the pinned (or default) Re0.
 pub fn melo_staff_state_v1_tonic_pitch_label_json(state_json: &str) -> Result<String, ApiError> {
     let label = melo_staff_parse_state(state_json)?
         .tonic_pitch_label()
@@ -4042,11 +4040,11 @@ pub fn melo_staff_state_v1_reference_identity_json(state_json: &str) -> Result<S
     to_json(&serde_json::json!({"initial": initial, "displacement": displacement}))
 }
 
-/// Milestone 8 findings (owner 2026-08-18: octave numbers correct always
-/// and everywhere): the current-key label for the tonic instance in frame
-/// period `period_index` (period k = [k·period, (k+1)·period) cents above
-/// the extent's lower endpoint), so a `[PitchN]:` drawn on any row names THAT
-/// row's octave. Period 0 is exactly `melo_staff_state_v1_tonic_pitch_label_json`.
+/// The current-key label for the tonic instance in frame period `period_index`
+/// (period k = [k·period, (k+1)·period) cents above the extent's lower
+/// endpoint), so a `[PitchN]:` drawn on any row names THAT row's octave
+/// (octave numbers are correct always and everywhere). Period 0 is exactly
+/// `melo_staff_state_v1_tonic_pitch_label_json`.
 pub fn melo_staff_state_v1_tonic_pitch_label_in_period_json(
     state_json: &str,
     period_index: i32,
@@ -4526,8 +4524,7 @@ mod tests {
     #[test]
     fn octave_number_survives_extreme_coordinates() {
         // Raw wasm/mobile callers can pass any i32; extreme coordinates must
-        // surface as an error, never a wrap or panic (adversarial review
-        // 2026-08-25, octave-overflow family).
+        // surface as an error, never a wrap or panic.
         assert!(octave_number(0, i32::MAX).is_err());
         assert!(octave_number(i32::MIN, -2).is_err());
     }
@@ -5651,8 +5648,7 @@ mod theory_tests {
         assert_eq!(fallback["anchor"], "explicit-reference");
         assert!(melo_staff_state_v1_fallback_pitch_json(&state, 0, 18).is_err());
         // Raw callers can pass any i32 register; extreme values must surface
-        // as errors through the JSON seam, never wrap or panic (adversarial
-        // review 2026-08-25, key-number sibling of the octave-overflow family).
+        // as errors through the JSON seam, never wrap or panic.
         assert!(melo_staff_state_v1_fallback_pitch_json(&state, i32::MAX, 0).is_err());
         assert!(melo_staff_state_v1_fallback_pitch_json(&state, i32::MIN, 0).is_err());
         assert!(melo_staff_state_v1_tonic_pitch_label_in_period_json(&state, i32::MAX).is_err());
@@ -5711,9 +5707,7 @@ mod theory_tests {
         )
         .is_err());
         // Raw callers can pass any i32 octave; extreme values must surface as
-        // errors through the JSON seam, never wrap or panic (adversarial
-        // review 2026-08-25, conventional-entry cousin of the key-number
-        // overflow family).
+        // errors through the JSON seam, never wrap or panic.
         assert!(melo_staff_state_v1_note_from_standard_pitch_json(
             MELO_STAFF_TEST_STATE,
             'C',

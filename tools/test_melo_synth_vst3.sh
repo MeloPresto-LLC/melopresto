@@ -241,7 +241,7 @@ if [ "${do_install}" -eq 1 ]; then
 Next:
   - Rescan in MuseScore: Preferences ▸ Audio & MIDI ▸ VST3 (or restart MuseScore); the instrument is "MeloPresto Synth".
   - Rollback: rm -rf "${dest}" && mv "${dest_dir}/MeloPresto Synth.vst3.prev-<stamp>" "${dest}"
-  - Re-sign with the MeloPresto Dev identity when Jim is at the keyboard:
+  - Re-sign with a local developer signing identity when ready:
       codesign --force --deep --sign "MeloPresto Dev" "${dest}"
 EOF
 fi

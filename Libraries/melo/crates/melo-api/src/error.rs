@@ -10,7 +10,7 @@ use std::fmt;
 /// Declares every [`ApiErrorCode`] in one place. Each entry states the
 /// variant, the code text, the names of its fields in order and one doc
 /// sentence saying when the Kernel gives the code. [`ApiErrorCode::all`]
-/// lists the entries, and the owner's table of codes is printed from it, so a
+/// lists the entries, and the reference table of codes is printed from it, so a
 /// code cannot exist without appearing in that table.
 macro_rules! api_error_codes {
     ($(#[doc = $doc:literal] $variant:ident = $text:literal [$($field:literal),* $(,)?];)*) => {

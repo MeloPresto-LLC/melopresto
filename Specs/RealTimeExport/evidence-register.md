@@ -5,11 +5,11 @@ SPDX-License-Identifier: Apache-2.0
 
 # Real-Time Export — Evidence Register
 
-Status: complete through the exit gate, 2026-07-25. Candidate notes, verifier verdicts, falsification attempts and validator receipts for `Plans/JiMS_RealTime_Export_Spec_Research_FINAL.md`. Unverified candidate material lives here, never in the canonical data.
+Status: complete, 2026-07-25. Candidate notes, independent review verdicts, falsification attempts and validator receipts for the Real-Time Export specification research. Unverified candidate material lives here, never in the canonical data.
 
 ## 1. Validator receipts
 
-Run from `GitHub/jims`.
+Run from the repository root.
 
 **Phase 1 — empty authority (the "0 entries, OK" invariant).**
 
@@ -51,7 +51,7 @@ Round-trip audit: passing RT vectors for all three projections (`VEC-63` MIDI 1.
 
 **Rejections the validator actually performed during consolidation** (not fixtures — the real corpus, first promotion attempt):
 
-- 13 load-bearing records cited two or more sources that collapsed into **one** independence group. The verifiers had been explicit that `midi.org`, `amei.or.jp` and `amei-music.github.io` are one publisher, and that everything by Wright / Freed / Schmeder on `opensoundcontrol.org` is one author group. Each of the 13 was repaired by adding a genuinely independent corroborator (JUCE for MIDI-CI and no-transpose claims, liblo for OSC type handling, OSCQuery for OSC's absent error mechanism, the Kernel for spec-stated types, the temperament files for spec-stated ranges) — never by relabelling a group.
+- 13 load-bearing records cited two or more sources that collapsed into **one** independence group. Independent review established that `midi.org`, `amei.or.jp` and `amei-music.github.io` are one publisher, and that everything by Wright / Freed / Schmeder on `opensoundcontrol.org` is one author group. Each of the 13 was repaired by adding a genuinely independent corroborator (JUCE for MIDI-CI and no-transpose claims, liblo for OSC type handling, OSCQuery for OSC's absent error mechanism, the Kernel for spec-stated types, the temperament files for spec-stated ranges) — never by relabelling a group.
 - One record (`REC-A09-03`, the pre-existing `/jims/` namespace) was rejected for citing only in-repo specs on an external wire domain, and repaired by adding OSC 1.0 itself.
 - Three test vectors and two behaviours used `midi_ci_px` as a *projection*. It is a record **domain**, not a projection; the frozen schema's projection enum is correct and the data was wrong.
 - `BHV-11` was rejected for having no positive vector — every range-edge vector was a boundary or negative case. `VEC-56` was added: the range-edge policy is a gate, not a transform, and inside the range it must do nothing at all.
@@ -78,9 +78,9 @@ Ordered by consequence.
 **Outcome:** refuted on five independent grounds — the specification says *should* where the adjacent ordering rule says *must*; the scope is non-interleaved invocation only; there is no failure, abort or rollback language anywhere; the per-**message** discard rule permits lawful partial application of a bundle; and nested bundles are explicitly exempt. A sixth practical ground: transport independence plus UDP means the whole bundle can simply vanish.
 **Disposition:** `REC-D01-04`. Atomicity is supplied by an explicit frame sequence number, not assumed from bundling.
 
-### F4 — Property Exchange cannot carry a float (FAILED — the gatherer was overstating)
+### F4 — Property Exchange cannot carry a float (FAILED — initial claim was overstated)
 
-**Attempted:** confirm the gatherer's claim that a 32- or 64-bit float is unrepresentable in Property Exchange.
+**Attempted:** confirm the initial claim that a 32- or 64-bit float is unrepresentable in Property Exchange.
 **Outcome:** falsified. No prohibition on fractional JSON numbers exists; the "converted to numbers (integers)" wording is scoped to hexadecimal literals; and a declared `mediaType` with MCoded7 encoding carries arbitrary binary, so raw IEEE-754 floats are transportable.
 **Disposition:** `REC-C03-02` records the surviving, weaker, true claim — Property Exchange defines no typed binary scalar and no numeric-precision guarantee, and every MMA-defined numeric property located is an integer — and is marked `contested`. The design consequence is unchanged: the swept scalars ride Assignable Controllers as 32-bit fixed point, so no float is needed on the wire anyway.
 
@@ -125,7 +125,7 @@ The only contrary practice located is non-normative: one academic library docume
 **Outcome:** OSC 1.1 is a NIME 2009 paper. `opensoundcontrol.org` states in its own words that the 1.1 specification the paper cites was never published. The authors write that neither the resources nor the formal structure exist to carry OSC forward as a standard. OSC 1.1 also *abandoned* time-tag semantics outright, so anything relying on scheduled application relies on OSC 1.0 alone.
 **Disposition:** `REC-D01-06`. Conformance is phrased against the type and framing set described in Freed and Schmeder 2009, never as "OSC 1.1 compliance."
 
-### F12 — E09 adopter quota (MET, but not with the gatherer's line-up)
+### F12 — E09 adopter quota (MET, with a revised adopter set)
 
 **Attempted:** verify four MIDI 2.0/UMP adopters across four named categories, rejecting anything not documented by a dated primary or vendor-technical source.
 **Outcome:** quota met — Windows MIDI Services (GA 2026-02-17), ALSA in the Linux kernel (UMP merged for 6.5), Android (virtual UMP at API 35) and Core MIDI for the platform category; Logic Pro (12.3, notes 2026-07-01) for the host category; Yamaha MONTAGE M (firmware V2.00) and KORG Keystage for the instrument category; JUCE (MIDI-CI at 7.0.9, 2023-11-20) for the library category.
@@ -160,7 +160,7 @@ This is recorded rather than worked around. Inventing a `manifest_id` field woul
 
 ## 5. Independent Markdown review (the human-review gate)
 
-Performed by `reviewer-m`, a hand distinct from every gatherer and every verifier, on the umbrella specification and the class-contract document. **First-pass verdict: FAIL**, with six blockers. This is the single most productive gate in the whole run and the findings are recorded in full rather than summarised into approval.
+Performed by an independent first-pass reviewer, distinct from the research and verification hands, on the umbrella specification and the class-contract document. **First-pass verdict: FAIL**, with six blockers. This was the single most productive review pass and the findings are recorded in full rather than summarised into approval.
 
 ### Blockers, and their disposition
 
@@ -199,9 +199,9 @@ Performed by `reviewer-m`, a hand distinct from every gatherer and every verifie
 | `RealTimeExportEvent.velocity` is `Option<f32>` internal with `float32` on the OSC wire, so the internal-versus-wire distinction is nominal there | Accurate. It is nominal because the two genuinely coincide for that one field; the distinction is still stated so no reader infers it from the type. |
 | `detail` string in the diagnostic message has no vocabulary or length constraint | Real gap. Smallest next step: enumerate the `detail` vocabulary alongside the seven codes. |
 
-### Second independent Markdown review (`reviewer-n`) — after the plan revision
+### Second independent Markdown review — after the round-trip revision
 
-A fresh hand, not the author and not `reviewer-m`, reviewed the current state with the new RT material specifically in scope. **Verdict: FAIL**, four blockers. The RT *derivations* survived scrutiny — the reviewer re-derived the modulo-12 uniqueness argument, confirmed 12 is exactly the injectivity bound and not off by one, confirmed the kernel is generated by `(7, −12)`, and confirmed the worked collision — but found the material around them defective. Every finding was accepted.
+A second independent reviewer, distinct from the author and the first reviewer, reviewed the current state with the new RT material specifically in scope. **Verdict: FAIL**, four blockers. The RT *derivations* survived scrutiny — the reviewer re-derived the modulo-12 uniqueness argument, confirmed 12 is exactly the injectivity bound and not off by one, confirmed the kernel is generated by `(7, −12)`, and confirmed the worked collision — but found the material around them defective. Every finding was accepted.
 
 | # | Finding | Disposition |
 |---|---|---|
@@ -225,25 +225,25 @@ Two findings were accepted and **not** fixed, and stand as recorded debt: a full
 
 ### Re-run after the fixes
 
-`reviewer-m`'s six blockers and eleven of twelve majors were fixed; `reviewer-n` then reviewed the result plus the new RT material and found four further blockers, all now fixed. The validator passes in both modes and the suite is green at 50 tests.
+The first review's six blockers and eleven of twelve majors were fixed; the second review then examined the result plus the new RT material and found four further blockers, all now fixed. The validator passes in both modes and the suite is green at 50 tests.
 
 **Two reviewers have now failed this corpus and both were right.** The pattern is worth recording: on neither pass were the defects in the research or the arithmetic — they were in the *claims made about* the arithmetic. A round-trip asserted rather than proven. A domain quoted without saying over what. An invariant with prose but no mechanism. A requirement index pointing at nothing. And several were caught only because the oracle was hardened first and then re-run against data that had already passed — the wrong type-tag string and the transposition defect were both surfaced by machine checks added *after* a human noticed the class of error. That is the argument for spending effort on the validator rather than on the prose.
 
-**No third review pass has been run**, so the honest state is "second-round blockers fixed, unconfirmed by a third reviewer." The exit-gate disposition says that rather than rounding up to a pass.
+**No third review pass has been run**, so the honest state is "second-round blockers fixed, unconfirmed by a third reviewer." The review disposition says that rather than rounding up to a pass.
 
-## 6. Gather and Verify assignments
+## 6. Research and verification role assignments
 
 | Hand | Role | Domain |
 |---|---|---|
-| `inventory-a` | inventory | Kernel code, Decisions, DRAFT, JiMSound_Spec, Theory |
-| `inventory-b` | inventory | Source Index, NextSteps, certification stub, reference surface, `MeloPresto_Schema.md`, synth-interface spec |
-| `gatherer-b` | gather | MIDI 1.0, MPE, MTS, MTS-ESP |
-| `gatherer-c` | gather | UMP, MIDI-CI, Profiles, Property Exchange |
-| `gatherer-d` | gather | OSC 1.0, OSC 1.1, OSCQuery, framing, carriage |
-| `gatherer-e` | gather | comparator sweep E01–E10 |
-| `verifier-c` | adversarial verify | domain C — distinct from `gatherer-c` |
-| `verifier-d` | adversarial verify | domain D — distinct from `gatherer-d` |
-| `verifier-e` | adversarial verify | domain E — distinct from `gatherer-e` |
-| `claude-integrator` | master writer, consolidation, contract review | all output |
+| `corpus-a` | local corpus audit | Kernel code, Decisions, DRAFT, JiMSound_Spec, Theory |
+| `corpus-b` | local corpus audit | Source Index, certification stub, reference surface, `MeloPresto_Schema.md`, synth-interface spec |
+| `research-b` | research | MIDI 1.0, MPE, MTS, MTS-ESP |
+| `research-c` | research | UMP, MIDI-CI, Profiles, Property Exchange |
+| `research-d` | research | OSC 1.0, OSC 1.1, OSCQuery, framing, carriage |
+| `research-e` | research | comparator sweep E01–E10 |
+| `review-c` | adversarial review | domain C — distinct from `research-c` |
+| `review-d` | adversarial review | domain D — distinct from `research-d` |
+| `review-e` | adversarial review | domain E — distinct from `research-e` |
+| `spec-editor` | consolidation and contract editing | all output |
 
-Domain B was gathered by `gatherer-b` and verified by `claude-integrator`, who was not the gathering hand. The validator enforces the separation mechanically: any load-bearing record whose cited sources carry identical found and verify hands is rejected.
+Domain B was researched by `research-b` and verified by `spec-editor`, who was not the originating hand. The validator enforces the separation mechanically: any load-bearing record whose cited sources carry identical found and verify hands is rejected.

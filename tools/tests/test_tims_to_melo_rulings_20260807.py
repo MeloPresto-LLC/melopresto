@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Red-first tests: the owner rulings of 2026-08-07 on corrected expansions.
+"""Red-first tests: staff-verified corrected expansions.
 
-Ruling 1a overturns the seven-position correction adopted at Medtner Op. 8
-No. 1 m. 48 on 2026-08-06, because that correction asserted two note classes
-the annotated span never sounds and left the chord unnameable, and adopts the
-one-position correction, which lands entirely inside the span. Ruling 2a
-adopts nineteen further corrections from the weaker tiers of the mirror and
-augmented-sixth sweeps, each one where every corrected member that sounds
-matches the staff, none is contradicted, and the corrected surface names.
+At Medtner Op. 8 No. 1 m. 48, the seven-position correction asserted two note
+classes the annotated span never sounds and left the chord unnameable; the
+one-position correction lands entirely inside the span and is adopted in its
+place. Nineteen further corrections from the weaker tiers of the mirror and
+augmented-sixth sweeps are also adopted, each one where every corrected member
+that sounds matches the staff, none is contradicted, and the corrected surface
+names.
 
 These tests pin the Medtner case end to end and pin the committed records, so
-neither the overturn nor the nineteen adoptions can be silently undone.
+neither the Medtner correction nor the nineteen adoptions can be silently
+undone.
 """
 
 from __future__ import annotations
@@ -46,9 +47,8 @@ MEDTNER_ROW = {
     "duration_qb": "0.5",
 }
 
-#: The correction adopted on 2026-08-06 and overturned by ruling 1a: every
-#: member, root, and bass seven stack-of-fifths positions sharpward, giving
-#: D-sharp, F-sharp, A, B-sharp.
+#: The rejected seven-position correction: every member, root, and bass seven
+#: stack-of-fifths positions sharpward, giving D-sharp, F-sharp, A, B-sharp.
 SEVEN_POSITION_ADOPTS = {
     "kind": "score_surface",
     "members_relative": [10, 7, 4, 13],
@@ -56,8 +56,8 @@ SEVEN_POSITION_ADOPTS = {
     "bass_relative": 10,
 }
 
-#: The correction ruling 1a adopts in its place: one stack-of-fifths position
-#: sharpward, giving E-flat, C, A, F-sharp, which the staff sounds exactly.
+#: The adopted one-position correction: one stack-of-fifths position sharpward,
+#: giving E-flat, C, A, F-sharp, which the staff sounds exactly.
 ONE_POSITION_ADOPTS = {
     "kind": "score_surface",
     "members_relative": [4, 1, -2, 7],
@@ -65,7 +65,7 @@ ONE_POSITION_ADOPTS = {
     "bass_relative": 4,
 }
 
-#: The nineteen locations ruling 2a adopts, one corrected-expansion record each.
+#: The nineteen weaker-tier locations adopted, one corrected-expansion record each.
 RULING_2A_LOCATIONS = frozenset(
     {
         "ABC/harmonies/n03op18-3_04.harmonies.tsv:mc=20;mn=19;onset=0",
@@ -118,7 +118,7 @@ def test_ruling_1a_record_carries_the_one_position_correction() -> None:
     assert record["status"] == "adopted"
     assert record["attach"]["source_location"] == MEDTNER_LOCATION
     assert record["adopts"] == ONE_POSITION_ADOPTS
-    assert "owner ruling 1a of 2026-08-07" in record["claim"].lower()
+    assert "one-position correction is adopted" in record["claim"].lower()
 
 
 def test_ruling_2a_adoptions_are_committed_at_every_reviewed_location() -> None:
@@ -127,14 +127,14 @@ def test_ruling_2a_adoptions_are_committed_at_every_reviewed_location() -> None:
         for entry in _entries()
         if entry["adjudication_id"].endswith(":corrected-expansion")
         and entry.get("status") == "adopted"
-        and "owner ruling 2a of 2026-08-07" in entry["claim"].lower()
+        and "evidence review of the weaker tiers" in entry["claim"].lower()
     }
     assert adopted == RULING_2A_LOCATIONS
 
 
 def test_ruling_2a_adoptions_are_score_surface_records_with_root_and_bass() -> None:
     for entry in _entries():
-        if "owner ruling 2a of 2026-08-07" not in entry.get("claim", "").lower():
+        if "evidence review of the weaker tiers" not in entry.get("claim", "").lower():
             continue
         adopts = entry["adopts"]
         assert adopts["kind"] == "score_surface"
@@ -145,7 +145,7 @@ def test_ruling_2a_adoptions_are_score_surface_records_with_root_and_bass() -> N
 
 
 def test_mendelssohn_correction_names_from_its_committed_record() -> None:
-    """One ruling-2a adoption pinned end to end, through its committed record.
+    """One weaker-tier adoption pinned end to end, through its committed record.
 
     Mendelssohn, Op. 13 second movement, m. 33, third eighth. The declared
     expansion asserts E, which the staff never sounds while it does sound the

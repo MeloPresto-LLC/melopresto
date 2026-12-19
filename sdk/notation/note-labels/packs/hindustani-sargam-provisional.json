@@ -47,7 +47,7 @@
     "Tw": "Ni↑↑"
   },
   "source_notes": [
-    "Derived from Results_NoteNameResearch.md section 3.1.",
+    "Derived from the relative-pitch note-name research report, section 3.1.",
     "Symmetrizing komal/tivra across all seven roots is a MeloPresto design extension beyond standard usage.",
     "Research table used the old m5=+10 Di canonical reference; this pack keys that note class as Ty."
   ],
@@ -58,6 +58,6 @@
   },
   "review_status": "provisional",
   "provenance": [
-    "Plans/Results_NoteNameResearch.md section 3.1"
+    "Relative-pitch note-name research report, section 3.1"
   ]
 }

@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # MeloPresto Learning Data Specification
 
-**Status:** draft 0.1, 2026-10-21. **Author:** Jim Plamondon / Claude (Anthropic)
+**Status:** draft 0.1, 2026-10-21. **Author:** Jim Plamondon
 
 This specification states what learning data MeloPresto collects, where that data may travel, and what MeloPresto may conclude from it. Code that collects, stores, uploads, or reports learning data cites the `LDATA` rule it satisfies. A change to the data MeloPresto collects changes this specification first; the privacy policy and the app-store privacy labels are derived from it, never the other way round.
 

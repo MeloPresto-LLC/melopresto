@@ -3,7 +3,7 @@
 <score-partwise version="4.0" xmlns:melo="urn:melopresto:musicxml:4">
   <work><work-title>Four JiMS parts differing only in the per-staff fields</work-title></work>
   <identification>
-    <encoding><software>MeloPresto musicxml-melo fixtures (owner ruling 2026-08-22: the shared-timeline comparison omits the per-staff fields)</software></encoding>
+    <encoding><software>MeloPresto musicxml-melo fixtures (shared-timeline comparison omits per-staff extent)</software></encoding>
   </identification>
   <part-list>
     <score-part id="P1"><part-name>Soprano (MeloStaff)</part-name></score-part>

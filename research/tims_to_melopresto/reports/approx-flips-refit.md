@@ -3,23 +3,23 @@
 
 # The approximate-flip refit: before and after, all 78 trails
 
-project rulings 1a, 2a, and 3a of 2026-08-11, executed under the registered amendment in `trail-preregistration.md`. Canon §9.3a defines the lowercase approximate flip: where exactly one of two adjacent stations is a dominant or half-diminished seventh, the unique shortest P/L/R route between the ruling-16a stand-in triads is written in lowercase. The lowercase is the honesty marker: the move rests on a stand-in, not on the sounding four-note chord.
+Executed under the registered amendment in `trail-preregistration.md`. Canon §9.3a defines the approximate flip: where exactly one of two adjacent stations is a dominant or half-diminished seventh, the unique shortest P/L/R route between the 4-27 stand-in triads is written in the flip slot (initially drafted lowercase, then standardized to uppercase below).
 
-## Part 2 and the uppercase correction (2026-08-11, later the same day)
+## Part 2 and the uppercase correction
 
 Two changes landed after the table below was generated, in a second registered refit.
 
-**The owner corrected the rendering: flip-slot operations are uppercase, always.** The lowercase marker of the first draft is withdrawn from canon §9.3a and from the tool; the seventh-shaped station name is itself the visible signal that a flip was measured between stand-ins. All 189 stand-in flips now render in capitals (`Mi:So7 · RL@La:Do5`), and the lowercase form is refused by the parser.
+**Flip-slot operations are uppercase, always.** The lowercase marker of the first draft is withdrawn from canon §9.3a and from the tool; the seventh-shaped station name is itself the visible signal that a flip was measured between stand-ins. All 189 stand-in flips now render in capitals (`Mi:So7 · RL@La:Do5`), and the lowercase form is refused by the parser.
 
 **Canon §9.3b adopts the Childs 1998 operations for seventh-to-seventh moves.** The nine operations (his Figure 5, p. 186, pinned verbatim by test), spelled `S23…S65`, `C32`, `C34`, `C65`, are emitted where exactly one operation relates the two stations. In the second refit **41 Childs operators** appeared across the 78 trails — 41 of the 227 seventh-to-seventh adjacencies (18%); the rest are not two-semitone moves and stay honestly silent. Total operator coverage: **478 of 2,443 moves (19.6%)**, up from 250 (10.2%) before part 1.
 
 Against the part-1 state, the second refit changed one trail's segment pattern (Liszt Tarantella rows 209–226, all_functional → bookends) and crossed no cusp cutoffs. The refit's recomputed separation value (0.011232) is recorded in `fleet_summary.json` beside the pinned registered cutoff, which was not refitted.
 
-## The token respelling (2026-08-11, third refit)
+## The token respelling (third refit)
 
-The owner ruled the digit spelling out: a token like `C34` could be misread as a chord name, and the digits were Childs's 12-tone interval classes rather than JiMS quantities. The seventh-operation token is now the letter, a **dot**, then the held pair's and the moving pair's **JiMS interval names** from the kernel — `S.m3M3` for Childs's S3(4), `C.d5M5` for his C6(5) — in which the traditional perfect fifth is **M5** (there is no P5 in JiMS; the kernel accepts "P5" only as a reading alias). The dot is load-bearing: chord names never contain one. The third refit changed exactly the 41 operator spellings and nothing else — zero classification, cusp, or station differences — and the digit form is now refused by the parser.
+The digit spelling was replaced because a token like `C34` could be misread as a chord name, and the digits were Childs's 12-tone interval classes rather than JiMS quantities. The seventh-operation token is now the letter, a **dot**, then the held pair's and the moving pair's **JiMS interval names** from the kernel — `S.m3M3` for Childs's S3(4), `C.d5M5` for his C6(5) — in which the traditional perfect fifth is **M5** (there is no P5 in JiMS; the kernel accepts "P5" only as a reading alias). The dot is load-bearing: chord names never contain one. The third refit changed exactly the 41 operator spellings and nothing else — zero classification, cusp, or station differences — and the digit form is now refused by the parser.
 
-## The unified F/T grammar, the enharmonic equals, and the first TORUS (project rulings 1a–5a, fifth refit)
+## The unified F/T grammar, the enharmonic equals, and the first TORUS (fifth refit)
 
 The two operator alphabets became one grammar. Every atom is a **Flip** (`F.` — a quality-changing inversion holding a pair; self-inverse) or a **Transposition** (`T.` — quality-preserving), with P/L/R as the always-abbreviated triadic flips; Childs's S/C letters, which encoded the derivable similar/contrary direction, are withdrawn and refused by the parser. The kind letters localize per edition like every verbal element of JiMS — the German edition renders W (Wechsel) and T.
 

@@ -72,7 +72,7 @@ data class MotionAxisConfig(
     }
 }
 
-/** The owner-confirmed Pitch Bend default: `±M2` (issue #10, "Pitch Bend Range Confirmed"). */
+/** Default Pitch Bend range: `±M2` (issue #10, "Pitch Bend Range Confirmed"). */
 const val DefaultPitchBendRangeCents: Float = 200f
 
 /**

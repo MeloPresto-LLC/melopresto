@@ -21,7 +21,7 @@ fn empty_melody_json_frame_encloses_half_period_on_legacy_default() {
     );
     // The window's upper edge, tempered La at 900 cents, lies within the
     // Kernel's tempering snap of the La line (5/3, 884 cents), so the frame
-    // ends on La rather than expanding a whole row to Ti (owner 2026-09-15).
+    // ends on La rather than expanding a whole row to Ti.
     assert!(
         (segs[0]["upper_cents"].as_f64().unwrap() - 1200.0 * (5.0_f64 / 3.0).log2()).abs() < 1e-9
     );

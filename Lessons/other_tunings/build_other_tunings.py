@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Build Lessons/other_tunings/Other_Tunings.html: section 3 of the introduction, "Other tunings".
 
-A narrated animatic of nine steps, one for each sentence of the owner's script in captions.txt. Every step shows the
+A narrated animatic of nine steps, one for each sentence of the script in captions.txt. Every step shows the
 One fingering page's tuning slider, each tuning's name at the left of the track and its culture-instrument-author
 labels at the right, the current tuning's labels highlighted:
 
@@ -28,7 +28,7 @@ Sources of everything the page shows and sounds:
 - The tunings and their widths of the M5: Lessons/crescent_clef_satb/music.json (`tuning_bars`), the file the One
   fingering page is built from, so that the slider is the same slider.
 - The narration: narration-script.json (written from captions.txt by
-  Lessons/introduction_narration/make_narration_scripts.py) and its recordings in the owner's cloned voice in
+  Lessons/introduction_narration/make_narration_scripts.py) and its recordings in the narration voice in
   narration/, read and checked by Lessons/crescent_clef_satb/narration.py: a step whose recording is missing, stale or
   heard to differ stops the build.
 - The Canon: a working directory written by meantone/build_meantone.py (canon_page.svg, canon.mp3, timing.json).
@@ -48,7 +48,7 @@ Usage, from the repository root:
     NODE_PATH=$(npm root -g) node Lessons/other_tunings/verify_other_tunings.js Lessons/other_tunings/Other_Tunings.html <directory for pictures>
 
 The working directories default to other_tunings_meantone/, other_tunings_slendro/ and other_tunings_timbila/ in the
-workspace's Temp folder (the folder beside GitHub/ that holds Temp/).
+workspace's Temp folder (beside the repository root).
 """
 import argparse
 import base64
@@ -76,7 +76,7 @@ NARRATION_SCRIPT = "narration-script.json"
 
 STEPS = ["tunings.slider", "tunings.meantone", "tunings.standard", "tunings.after", "tunings.other", "tunings.slendro",
          "tunings.buganda", "tunings.seven", "tunings.all"]
-# The owner's stage directions: the tuning the knob moves to as a step's sentence starts (it stays there after).
+# Stage directions: the tuning the knob moves to as a step's sentence starts (it stays there after).
 MOVES = {"tunings.slider": "12-edo", "tunings.meantone": "31-edo", "tunings.slendro": "5-edo", "tunings.seven": "7-edo"}
 LABELS = ["label.narration-note", "label.canon-credit", "label.slendro-credit", "label.slendro-credit-link", "label.timbila-credit", "label.timbila-credit-link"]
 
@@ -95,7 +95,7 @@ VIDEO_STEPS = {
     "tunings.buganda": {"name": "slendro", "video": "other_tunings/slendro_5edo_vs_traditional.mp4", "notation": "slendro", "svg": "slendro_page.svg",
                         "source": "other_tunings/transcription.json", "credit": "label.slendro-credit", "credit_link": "label.slendro-credit-link",
                         "url": "https://www.youtube.com/shorts/u3JdMYRyG-E"},
-    # The owner's choice for 7-edo (2026-11-27): "Venancio Mbande - Chopi Timbila" (HiMLBLOZEN / Fragile Cultures), its
+    # 7-edo excerpt: "Venancio Mbande - Chopi Timbila" (HiMLBLOZEN / Fragile Cultures), its
     # excerpt from 109.5 s of the source, cut and transcribed into the media folder's other_tunings/timbila/.
     "tunings.seven": {"name": "timbila", "video": "other_tunings/timbila/timbila_excerpt.mp4", "notation": "timbila", "svg": "timbila_page.svg",
                       "source": "other_tunings/timbila/transcription.json", "credit": "label.timbila-credit", "credit_link": "label.timbila-credit-link",
@@ -353,7 +353,7 @@ def main() -> None:
     if errors:
         sys.exit("\n".join(errors))
 
-    # ---- The narration: the owner's recordings, refused if missing, stale or heard otherwise -----------------------
+    # ---- The narration: the recorded narration, refused if missing, stale or heard otherwise -----------------------
     script = json.loads((HERE / NARRATION_SCRIPT).read_text(encoding="utf-8"))
     for beat in script["beats"]:
         if beat["key"] in STEPS and beat["text"] != words[beat["key"]]["caption"]:

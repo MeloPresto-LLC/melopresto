@@ -10,7 +10,7 @@ adds actions to the template's state and drawing, a list of setup actions that g
 earlier page, and captions with italic words. Each addition is placed at one marked line of the template, and the build
 stops if that line is not there exactly once.
 
-The words of each page are its captions.txt (owner's text). The narration script is made from them with the functions
+The words of each page are its captions.txt. The narration script is made from them with the functions
 of `Lessons/introduction_narration/make_narration_scripts.py`, and the recordings are made by
 `Lessons/jammer_first_lessons/narrate_beats.py --script <page>/narration-script.json --out <page>/narration`.
 """

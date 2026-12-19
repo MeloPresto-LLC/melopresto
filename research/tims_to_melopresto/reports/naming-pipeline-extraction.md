@@ -183,7 +183,7 @@ Automated sensory evidence: `N/A`, because this refactor has no user interface, 
 
 V35 moved with `build_adopted_evidence` and remains deliberately unfixed: post-move AST evidence is parameters `['adjudication_payload']`, `counts_assigned=False`, `module_counts=False`, loaded `counts` at line 371, function lines 305–389.
 
-The defect is a guaranteed `NameError` only if an unauthorized dropped-member surface reaches that branch; it is unreached today because every dropped-member surface in the corpus has an authoritative engraving or owner decree.
+The defect is a guaranteed `NameError` only if an unauthorized dropped-member surface reaches that branch; it is unreached today because every dropped-member surface in the corpus has an authoritative engraving or direct adjudication decree.
 
 Named separate follow-up task: **Fix V35 undefined `counts` in `build_adopted_evidence`**. It was not fixed here because BR-8a requires byte-identity extraction evidence unclouded by a behavior change.
 
@@ -229,7 +229,7 @@ The queued resolution is the Rock Corpus reconversion; no part of that campaign 
 
 record events written: execution start, extraction complete, Rock/Jazz rewired, discovered pre-existing defect, verification pending, pull request created with pending CI state, and manual acceptance pending; rollups refreshed successfully after each material append.
 
-`NextSteps.md`, `Founder_ToDo.md`, Board/governance records, and queued campaign plans were intentionally left unchanged.
+Planning and governance tracking files were intentionally left unchanged.
 
 Branch: `branch/naming-pipeline-extraction`.
 
@@ -237,8 +237,8 @@ Commit SHA(s): `8c9e0e119bf84acd78ac11ed3f5896b2975a3521` for implementation, te
 
 GitHub CI state: `pending`; one checks job queued and one in progress at the recorded query.
 
-Manual acceptance: `pending`.
+Manual review: `pending`.
 
-Exact next action after publication: owner reviews the draft report and diff; only after explicit owner acceptance, fetch again, re-query the pull request and CI, check for a competing pull request, rerun anything invalidated, and hand-merge. Automatic merge remains forbidden.
+Next step after publication: review the draft report and diff, verify CI and pull-request state, rerun anything invalidated, and merge manually.
 
 “Tests passed” alone is insufficient: the byte-identity digest, two disposition populations, containment hash/mtime, structural import detector, architecture/dependency checks, command compatibility, CHECK-002, corpus-write boundary, V35 disclosure, CI state, and manual gate are independent acceptance evidence.

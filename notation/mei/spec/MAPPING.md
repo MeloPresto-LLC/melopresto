@@ -1,6 +1,6 @@
-# MeloPresto MEI mapping specification (version-5 source boundary, 2026-09-17)
+# MeloPresto MEI mapping specification (version-5 source boundary)
 
-This document is the normative mapping between the MusicXML-to-MeloPresto Project's per-work record — one canonical MeloPresto MusicXML version 5 file plus its per-work slice of the structured review register (`melo.satb100-editorial-review-register.v1`) — and one self-contained MeloPresto MEI (Music Encoding Initiative) file. It implements the semantic mapping contract of `MEI_SEMANTIC_PARITY_EXECUTION_FINAL.md`.
+This document is the normative mapping between the MusicXML-to-MeloPresto Project's per-work record — one canonical MeloPresto MusicXML version 5 file plus its per-work slice of the structured review register (`melo.satb100-editorial-review-register.v1`) — and one self-contained MeloPresto MEI (Music Encoding Initiative) file.
 
 ## Profile
 
@@ -12,7 +12,7 @@ Deterministic `xml:id`s: staffDef `sd-<n>`; note `n-<part>-<k>` (k = 1-based doc
 
 ## Timing
 
-Exact score time is authoritative in the MeloPresto records as rational quarter-note offsets from the start of the containing measure (attribute `off`, form `p/q`), with the measure identified by `measure` (its 1-based document index) — mirroring the exact-position contract of `the common Melo-Ready writer`. The native `tstamp` on the corresponding control event or annotation is the standard projection (`tstamp = 1 + offset-in-beats` under the governing meter); Schematron proves projection agreement. `startid` is used instead of `tstamp` whenever a note or rest attack exists at exactly that part and offset (the Pull-Request-19 rule, preserved).
+Exact score time is authoritative in the MeloPresto records as rational quarter-note offsets from the start of the containing measure (attribute `off`, form `p/q`), with the measure identified by `measure` (its 1-based document index) — mirroring the exact-position contract of `the common Melo-Ready writer`. The native `tstamp` on the corresponding control event or annotation is the standard projection (`tstamp = 1 + offset-in-beats` under the governing meter); Schematron proves projection agreement. `startid` is used instead of `tstamp` whenever a note or rest attack exists at exactly that part and offset.
 
 ## Carrier table (authority per fact)
 
@@ -54,7 +54,7 @@ The work-level annotation and all staff-state copies carry the same musical judg
 
 ## Explicitly external (not per-work MEI content)
 
-Batch and corpus aggregates, per the plan's requirement 8: the review register's `plan`, `population`, `completeness`, `baseline_reconfirmation`, `repositories`, and `lyric_restoration` top-level sections; per-work conversion telemetry (`conversion-report.json` alignment metrics, elapsed times); `PRODUCTION_100_RESULTS.json`; PDF (Portable Document Format) and MuseScore-file evidence artifacts themselves (their paths and hashes ARE carried, per facts 16 and 21). Visual layout (`print`, `defaults`, credits, fonts, margins) is a non-semantic layout difference, reported separately by the parity tools and never counted as semantic loss.
+Batch and corpus aggregates: the review register's `plan`, `population`, `completeness`, `baseline_reconfirmation`, `repositories`, and `lyric_restoration` top-level sections; per-work conversion telemetry (`conversion-report.json` alignment metrics, elapsed times); `PRODUCTION_100_RESULTS.json`; PDF (Portable Document Format) and MuseScore-file evidence artifacts themselves (their paths and hashes ARE carried, per facts 16 and 21). Visual layout (`print`, `defaults`, credits, fonts, margins) is a non-semantic layout difference, reported separately by the parity tools and never counted as semantic loss.
 
 ## Closed field inventory
 

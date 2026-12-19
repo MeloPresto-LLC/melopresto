@@ -59,4 +59,4 @@ The executable analyzer will live at `tools/tims_to_jims/harmonic_surface_analys
 
 ## Verification ladder
 
-Execution begins with failing unit tests for reconstruction and independent identity/surface outcomes. It then runs focused green tests, corpus-wide deterministic regeneration with matching hashes, the full TiMS-to-JiMS test suite, Python compilation, JavaScript Object Notation validation, REUSE licensing validation, and Git diff hygiene. The four owner-accepted Python 3.9 `zip(..., strict=True)` RockCorpus failures remain unrelated unless their behavior changes.
+Execution begins with failing unit tests for reconstruction and independent identity/surface outcomes. It then runs focused green tests, corpus-wide deterministic regeneration with matching hashes, the full TiMS-to-JiMS test suite, Python compilation, JavaScript Object Notation validation, REUSE licensing validation, and Git diff hygiene. The four known Python 3.9 `zip(..., strict=True)` RockCorpus failures remain unrelated unless their behavior changes.

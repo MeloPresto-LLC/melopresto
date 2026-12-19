@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Red-first tests: the two structural blockers cleared on 2026-08-07.
+"""Red-first tests: structural blockers for adopted staff surfaces.
 
-Both chords already had an established, owner-adopted staff surface, and both
+Both chords already had an established, adopted staff surface, and both
 were blocked only by the adapter's own machinery.  Evidence and rationale:
 `research/tims_to_melopresto/reports/adapter-label-mappings.md`.
 
@@ -100,9 +100,9 @@ BEETHOVEN_ROW = {
     "duration_qb": "2.0",
 }
 
-#: The correction adopted on 2026-08-06 from the corpus note table: every
-#: member seven stack-of-fifths positions sharpward, giving the E-flat minor
-#: triad in first inversion the staff sounds.
+#: The correction adopted from the corpus note table: every member seven
+#: stack-of-fifths positions sharpward, giving the E-flat minor triad in first
+#: inversion the staff sounds.
 BEETHOVEN_ADOPTS = {
     "kind": "score_surface",
     "members_relative": [-5, -2, -1],
@@ -198,8 +198,8 @@ CHOPIN_NOTES = [
     {"quarterbeats": "1119/2", "duration_qb": "0.5", "tpc": "-5", "midi": "61"},
 ]
 
-#: The engraving-confirmed surface adopted on 2026-08-06: C, E-flat, G-flat and
-#: A-natural, with the published analytical root C and the bass E-flat.
+#: The engraving-confirmed surface: C, E-flat, G-flat and A-natural, with the
+#: published analytical root C and the bass E-flat.
 CHOPIN_ADOPTS = {
     "kind": "score_surface",
     "members_relative": [-6, -3, 0, 3],

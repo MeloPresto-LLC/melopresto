@@ -1375,8 +1375,7 @@ pub fn note_partials(
 
 /// The canonical MeloPresto blues dataset for the Blue Axis.
 ///
-/// Source: `melo-papers/Research/blue_axis/The_Blue_Axis.md` (owner-corrected 2026-07-24) via
-/// `Plans/Blue_Axis_Code_Prompt.md` §3.1 (owner decisions D-BA4/D-BA5/D-BA6).
+/// Source: `melo-papers/Research/blue_axis/The_Blue_Axis.md`.
 /// The three blue notes are the MeloPresto classes **Me** (the blue third, nGen −5),
 /// **Te** (the blue seventh, nGen −4), and **Fi** (the blue fifth, nGen +4).
 /// One dimensionless axis position `t ∈ [-1, +1]` drives all three per-note
@@ -1388,7 +1387,7 @@ pub fn note_partials(
 /// tempered rest), Near Right +0.153 (Cutting), Mid Right +0.445 (Pfleiderer /
 /// van der Merwe's neutral reading), Far Right +1.000. Targets are exact
 /// whole-number ratios (full-precision `1200·log2(ratio)` cents, never display
-/// rounding) or the tempered center; per D-BA5 each function yields a
+/// rounding) or the tempered center; each function yields a
 /// deviation (Δ cents) from the class's *current* tempered pitch, with the
 /// ratio anchors authored against the shipping default centers
 /// (Me 300 ¢, Te 1000 ¢, Fi 600 ¢ above Do), so center is a bit-exact no-op in
@@ -1686,7 +1685,7 @@ pub fn validate_melo_sound(snd: &MeloSound) -> ValidationResult {
 
     // The period and the Reference Pitch frequency have one range each, the
     // live-parameter row's: a sound file states only a tuning that the live
-    // controls can reach (owner decision 2026-11-19).
+    // controls can reach.
     validate_range(
         &mut diagnostics,
         "tuning.period_cents",
@@ -2412,7 +2411,7 @@ fn states_no_body(model: &str) -> bool {
 }
 
 /// Refuse a MeloPresto Sound that names a temperament or a body the library
-/// lacks (owner decision 2026-11-19): the temperament first, then the body.
+/// lacks: the temperament first, then the body.
 /// The names are matched exactly as the lookups that use them match:
 /// the temperament through [`find_norm`], the body by its exact name; a
 /// sound whose body is `(none)` states that it has no body and is not
@@ -2557,8 +2556,7 @@ fn live_param_in(value: f32, parameter: &LiveParameter) -> Result<f32> {
 /// A single live control's value, refused when it is not finite or lies
 /// outside `min..=max` (the limits themselves are accepted). The refusal
 /// asks for no memory, so a setter may run on the audio thread (`RT-001`);
-/// each caller limits its own control before it calls (owner decision
-/// 2026-11-19).
+/// each caller limits its own control before it calls.
 fn live_param(value: f32, min: f32, max: f32, path: &'static str) -> Result<f32> {
     if !value.is_finite() {
         return Err(MeloSoundError::NotFinite { path });
@@ -3791,7 +3789,7 @@ impl ModalEngine {
     /// live parameter.
     /// Sounding voices of the blue classes retune in place — hold the chord,
     /// move the axis — and new note-ons pick up the current position; at 0 the
-    /// axis is a bit-exact no-op in any tuning (D-BA5).
+    /// axis is a bit-exact no-op in any tuning.
     pub fn set_blue_axis(&mut self, value: f32) -> Result<()> {
         let value = live_param_in(value, &BLUE_AXIS)?;
         if value == self.blue_axis {
@@ -5214,7 +5212,7 @@ mod tests {
     fn blue_axis_me_te_gap_breathes_at_most_about_two_cents_between_points() {
         // Piecewise-linear interpolation keeps Δ(Te) − Δ(Me) constant between
         // non-center alignment points and dips to the tempered fifth only
-        // through center; the accepted breathing is ≤ ~2 cents (D-BA3).
+        // through center; the accepted breathing is ≤ ~2 cents.
         let eval = blues_eval();
         let just_fifth = 1200.0 * 1.5f64.log2();
         let mut max_dev = 0.0f64;
@@ -5957,7 +5955,7 @@ mod tests {
     #[test]
     fn a_sound_file_states_a_tuning_the_live_controls_can_reach() {
         // One range for each tuning number: the file check and the live
-        // control read the same live-parameter row (owner decision 2026-11-19).
+        // control read the same live-parameter row.
         let refused = |edit: &dyn Fn(&mut MeloSound), path: &str| {
             let mut snd = a_sound();
             edit(&mut snd);

@@ -50,10 +50,10 @@ fn relative_key_changes_preserve_the_authored_interval() {
     }
 }
 
-// Owner spec 2026-08-17: the staff shows its current key as "[PitchN]:" left
-// of the tonic indicator — the tonic's sounding pitch name (spelled from the
-// lattice relative to the pinned Re0) and MIDI octave (C4 = 60). Unpinned
-// staves use the Kernel default (Re0 = 62); the label always exists.
+// The staff shows its current key as "[PitchN]:" left of the tonic indicator
+// — the tonic's sounding pitch name (spelled from the lattice relative to the
+// pinned Re0) and MIDI octave (C4 = 60). Unpinned staves use the Kernel
+// default (Re0 = 62); the label always exists.
 #[test]
 fn tonic_pitch_label_names_the_sounding_tonic() {
     let base = r#"{"scale":["M2","m2","M2","M2","M2","m2","M2"],"collection_rotation":0,"mode_rotation":0,"generator_cents":700.0,"period_cents":1200.0,"embedding":{"large_steps":5,"small_steps":2},"extent":{"lower":{"nPer":1,"nGen":-2},"upper":{"nPer":2,"nGen":-2}},"tonic_ambit":"tonic-bounded","schema":"melostaff-v3"}"#;

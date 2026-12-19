@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
-//! A score states the Tone Diamond point beside the generator and the period
-//! (owner decision 2026-11-17), and notation computes a note's frequency with
-//! the calculation sound production uses (owner ruling 2026-11-14).
+//! A score states the Tone Diamond point beside the generator and the period,
+//! and notation computes a note's frequency with the calculation sound
+//! production uses.
 #![allow(non_snake_case)]
 use dt_tuning::{lattice_frequency, DtTuning, Dtf0JiMap};
 use melo_staff::*;

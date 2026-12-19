@@ -3,7 +3,7 @@
 //! What `NativeMidiPort::receive_ump` hands to Kotlin stays byte for byte
 //! what it handed before `melo_api::NativeMidi2Port::receive` wrote into
 //! storage the caller supplies. The expected texts were recorded from the
-//! function before that change, for the same messages (2026-11-24).
+//! function before that change, for the same messages.
 use melo_uniffi::*;
 
 type Expected = Result<&'static str, (&'static str, &'static str, &'static str)>;

@@ -11,7 +11,7 @@ The analyzable Distant Listening Corpus population is therefore 240,030 actual c
 
 ## The 199-row outlier
 
-Every row in `frescobaldi_fiori_musicali/harmonies/12.16_Toccata_cromaticha_per_l’elevatione_phrygian.harmonies.tsv` lacks generated chord membership, analytical root, and bass. A reviewed companion table supplies most of those fields, but using it would create a special recovery pathway for one globally incomplete analysis. By project decision, the entire analysis is an explicit structural-outlier exclusion. Its 199 rows count as neither JiMS successes nor JiMS failures.
+Every row in `frescobaldi_fiori_musicali/harmonies/12.16_Toccata_cromaticha_per_l’elevatione_phrygian.harmonies.tsv` lacks generated chord membership, analytical root, and bass. A reviewed companion table supplies most of those fields, but using it would create a special recovery pathway for one globally incomplete analysis. By explicit population policy, the entire analysis is a structural-outlier exclusion. Its 199 rows count as neither JiMS successes nor JiMS failures.
 
 The exclusion is exact-file-specific, appears in the conversion summary with its reason and row count, and removes the work before tonal-region, chord, harmonic-surface, and work-completeness statistics are calculated. This is a population boundary, not an Out-of-Bounds chord-notation decision and not a claim about Mi-mode or Phrygian music.
 

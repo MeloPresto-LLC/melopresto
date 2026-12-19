@@ -37,7 +37,7 @@ The collected Rust dependency license texts are in [RUST_THIRD_PARTY_NOTICES.md]
 
 ## Known Notice Areas
 
-The source-to-Melo toolchain survey records source-specific notices in the evidence referenced by `Plans/Source_to_Melo_Toolchain/source-capabilities.json`. The survey includes When-in-Rome, the Digital and Cognitive Musicology Lab collections, the Rock Corpus, the Jazz Harmony Treebank, Hooktheory/Sheet Sage, POP909 and POP909-CL, music21's corpus, and the additional symbolic sources enumerated in the manifest. The toolchain preserves attribution and applicable source/distribution obligations when selecting artifacts. First-party inventory records do not relicense the referenced scores or datasets. The initial transport implementation uses the existing lxml parser unchanged; the initial implementation copies no third-party converter code.
+The source-to-Melo toolchain survey records source-specific notices in its manifest evidence (`source-capabilities.json`). The survey includes When-in-Rome, the Digital and Cognitive Musicology Lab collections, the Rock Corpus, the Jazz Harmony Treebank, Hooktheory/Sheet Sage, POP909 and POP909-CL, music21's corpus, and the additional symbolic sources enumerated in the manifest. The toolchain preserves attribution and applicable source/distribution obligations when selecting artifacts. First-party inventory records do not relicense the referenced scores or datasets. The initial transport implementation uses the existing lxml parser unchanged; the initial implementation copies no third-party converter code.
 
 | Area | Current project use | Handling and references |
 |---|---|---|

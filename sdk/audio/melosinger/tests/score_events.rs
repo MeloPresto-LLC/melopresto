@@ -19,7 +19,7 @@
 //!
 //! On macOS on Apple silicon, the only platform MeloSinger is accepted on,
 //! the renders must also match the digests below, which tie them to the
-//! render the owner heard. The digests hold only there: the core's output
+//! accepted baseline render. The digests hold only there: the core's output
 //! limiter calls the platform's `tanhf`, whose last bits differ between
 //! maths libraries (macOS's and musl's differ on 5.9 percent of inputs, by
 //! up to 2 units in the last place), so the same core gives other digests on

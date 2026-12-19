@@ -321,8 +321,8 @@ enum Tail {
     Legal(Vec<Adjunct>),
     /// No tail of the grammar carries the notes.
     Illegal,
-    /// A note needs an interval name the catalogue does not have (decision 7
-    /// of the port: no interval name, no candidate).
+    /// A note needs an interval name the catalogue does not have (no interval
+    /// name, no candidate).
     Unnamable,
 }
 

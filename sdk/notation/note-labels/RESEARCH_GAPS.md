@@ -3,7 +3,7 @@
 
 # Note-Label Research Gaps
 
-Input reviewed: `~/My Drive/JiMS/Plans/Results_NoteNameResearch.md` (dated 2026-06-18). The report was treated as design input, not final historical authority.
+Input reviewed: the relative-pitch note-name research report (dated 2026-06-18). The report was treated as design input, not final historical authority.
 
 Created packs cover complete, relative/movable tables that can be represented as 35 unique display labels under the `31NoteClassNames` contract. The following entries record exclusions or research qualifications:
 

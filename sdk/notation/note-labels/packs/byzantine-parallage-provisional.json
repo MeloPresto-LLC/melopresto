@@ -47,7 +47,7 @@
     "Tw": "Zo♯♯"
   },
   "source_notes": [
-    "Derived from Results_NoteNameResearch.md section 4.1.",
+    "Derived from the relative-pitch note-name research report, section 4.1.",
     "The report notes that sharps/flats are sign-modified forms rather than distinct native syllable names.",
     "Research table used the old m5=+10 Di canonical reference; this pack keys that note class as Ty."
   ],
@@ -58,6 +58,6 @@
   },
   "review_status": "provisional",
   "provenance": [
-    "Plans/Results_NoteNameResearch.md section 4.1"
+    "Relative-pitch note-name research report, section 4.1"
   ]
 }

@@ -36,7 +36,7 @@ from build_tuning_page import mp3_of, write_wav  # noqa: E402
 # A whole note, for the rests of bars 1 and 2 and the closing bar.
 build_scores.DURATION.setdefault("w", ("whole", 0, 4.0))
 
-# The MeloPresto Sound the piece is played on: syntonic work uses Pipes (owner rule: sounds belong to temperaments).
+# The MeloPresto Sound the piece is played on: syntonic work uses Pipes (sounds belong to temperaments).
 SOUND = "Pipes"
 # How hard each part's notes are struck, 0 to 1 (the sound's amplitude follows it). Pipes speaks slowly, so a short note
 # sounds softer than a long one; struck this hard, the first violin's eighths stand level with the bass's quarters and

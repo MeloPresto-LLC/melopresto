@@ -1,5 +1,5 @@
 {
- "source": "Label dump of MeloPresto Jammer's Free Play on the Android emulator (1080 by 2400 pixels at 420 pixels per inch, sideways, fingertip width 18 mm), taken with gesture.py on 2026-11-23 for melopresto pull request 661. Each entry maps every note-button's note name to the pitch-name the app showed.",
+ "source": "Label dump of MeloPresto Jammer's Free Play on the Android emulator (1080 by 2400 pixels at 420 pixels per inch, sideways, fingertip width 18 mm). Each entry maps every note-button's note name to the pitch-name the app showed.",
  "at_start": {
   "Se₋₂": "G♭2",
   "Le₋₂": "A♭2",

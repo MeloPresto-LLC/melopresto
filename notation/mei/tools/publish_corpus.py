@@ -2,9 +2,9 @@
 """Publish the durable per-work MeloPresto MEI archive.
 
 Writes one validated MEI file beside each work's canonical converted score,
-whose file name the corpus manifest records in receipts[].output_path (owner decision 2026-08-26, option 1a: the MEI
-sits next to the source it was generated from, so the pairing can never be
-orphaned), and emits a release manifest recording, per work, the source and
+whose file name the corpus manifest records in receipts[].output_path (keeping
+each MEI file next to the source it was generated from, so the pairing can never
+be orphaned), and emits a release manifest recording, per work, the source and
 MEI SHA-256 (Secure Hash Algorithm 256-bit) digests, the validation result,
 and the semantic-parity result.
 

@@ -3,11 +3,11 @@
 
 # Evidence Review of the Weaker Audit Tiers
 
-**Date:** 2026-08-07. **Workstream:** `TiMS_to_JiMS`. **Authority:** project ruling 2a of 2026-08-07, which called for one evidence review of every row the mirror and augmented-sixth sweeps of 2026-08-06 left unadopted in their weaker tiers.
+**Scope:** evidence review of every row the mirror and augmented-sixth sweeps left unadopted in their weaker tiers.
 
 ## What was reviewed and how
 
-The mirror sweep is the audit that hunted expansion members spelled SHARP of what the staff sounds, the mirror image of the earlier dropped-sharpening audit; its corrections move members seven stack-of-fifths positions flatward, written here as minus seven. The augmented-sixth sweep is the same machinery applied to the German, Italian, and French sixth families, in both directions. Each sweep sorted its findings into tiers: a VERIFIED tier, where the corrected surface matches the staff outright, and a SUPPORTED tier, where the corrected surface matches every sounding member while the remaining members are score-silent. project ruling 8a of 2026-08-06 adopted the verified tiers and left the weaker tiers alone. This review is the disposition of what was left.
+The mirror sweep is the audit that hunted expansion members spelled SHARP of what the staff sounds, the mirror image of the earlier dropped-sharpening audit; its corrections move members seven stack-of-fifths positions flatward, written here as minus seven. The augmented-sixth sweep is the same machinery applied to the German, Italian, and French sixth families, in both directions. Each sweep sorted its findings into tiers: a VERIFIED tier, where the corrected surface matches the staff outright, and a SUPPORTED tier, where the corrected surface matches every sounding member while the remaining members are score-silent. The verified tiers were adopted first, leaving the weaker tiers for individual evidence review. This review is the disposition of what was left.
 
 The population is 79 rows: 35 in the mirror sweep's supported tiers, 24 mirror rows the sweep could not confirm in either direction, 16 in the augmented-sixth sweep's supported tiers, and 4 augmented-sixth rows the sweep could not confirm. Nothing was taken on the audit's word except the proposed correction itself. For every row the annotated span was re-read from the current corpus note table, the shipped surface and the proposed correction were both re-expanded with the current converter, every member of both was re-classified against the staff, and the corrected surface was re-named through the converter's own naming path.
 
@@ -17,7 +17,7 @@ A member's staff verdict is one of five: it sounds in the span exactly as spelle
 
 A row is ADOPTED when four things hold together: the corrected surface carries a JiMS name; no corrected member is contradicted by the staff, either enharmonically or by the neighbour signature; no corrected member is worse against the staff than the member it replaces, so a correction may never move a member off a note the staff plainly sounds during the chord; and at least one member the staff contradicted becomes an exact staff match, which is what distinguishes the correction from the shipped reading.
 
-A row is REFUSED when any of those fails, and the failing reason is recorded on its own line below. A row is FLAGGED when the evidence points two ways — when the sharpward and the flatward correction both pass the test, or when a corrected surface adopted by an earlier project ruling already stands at the location and the new correction would overturn it, which is an project decision rather than a review decision.
+A row is REFUSED when any of those fails, and the failing reason is recorded on its own line below. A row is FLAGGED when the evidence points two ways — when the sharpward and the flatward correction both pass the test, or when a previously adopted corrected surface already stands at the location and the new correction would overturn it.
 
 ## Result
 
@@ -35,7 +35,7 @@ A row is REFUSED when any of those fails, and the failing reason is recorded on 
 | Augmented-sixth sweep, supported tiers (16 rows) | 16 | 7 | 9 | 0 |
 | Augmented-sixth sweep, unconfirmed rows (4 rows) | 4 | 0 | 4 | 0 |
 
-Ten of the 79 rows already carry a corrected surface adopted by an earlier project ruling. None of the ten produced a conflict: in every one of them the mirror correction yields a surface that carries no JiMS name at all, so the standing adoption is not in competition with anything, and no row needed to be flagged on that ground.
+Ten of the 79 rows already carry a previously adopted corrected surface. None of the ten produced a conflict: in every one of them the mirror correction yields a surface that carries no JiMS name at all, so the standing adoption is not in competition with anything, and no row needed to be flagged on that ground.
 
 The adopted corrections are written into `research/tims_to_jims/adjudications.json` as `corrected-expansion` records of the same `score_surface` shape the earlier adoptions use, each carrying its own evidence sentence. The refusals change no data; they are recorded here so the same rows are not re-litigated.
 

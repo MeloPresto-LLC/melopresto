@@ -45,5 +45,5 @@ run packaged-audio "$python" tools/check_shujaa_audio.py "$out/packaged/fresh-da
 run mac-output cargo test --manifest-path Libraries/melo/Cargo.toml -p melo-audio-output --locked --offline macos::tests:: -- --ignored --test-threads=1 --nocapture
 run android env JAVA_HOME="${SHUJAA_ANDROID_JAVA_HOME:-/Applications/Dev/Android Studio.app/Contents/jbr/Contents/Home}" sdk/examples/melopresto-jammer-kotlin/gradlew -p sdk/examples/melopresto-jammer-kotlin assembleDebug assembleRelease testDebugUnitTest testReleaseUnitTest --offline --no-daemon
 run diff git diff --check
-printf 'AUTOMATED_PASS\nPhysical-phone and owner sensory acceptance remain separate.\n' > "$out/result.txt"
+printf 'AUTOMATED_PASS\nPhysical-phone and manual sensory acceptance remain separate.\n' > "$out/result.txt"
 echo "PASS: $out"

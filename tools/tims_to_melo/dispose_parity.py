@@ -8,20 +8,14 @@ chord-naming rules. The converter writes the corpus; the disposition tool
 explains, chord by chord, which rule fired and why. They are only useful
 together if they agree, and nothing measured whether they did.
 
-They did not. On 2026-08-08 the tool was found to be missing four rules the
-converter applies — the arpeggiation admission, the adjudicated frame shift,
-the 35-class field of that day's owner ruling, and the supersession of a
-standing owner park — so it reported chords as unnameable that the corpus had
-in fact named. That is worse than no tool: it is a confident wrong answer.
-
-Adding those four rules is not the whole story, and this tool exists so that
-the rest of the story is a number rather than an assumption. The two front ends
-still reconstruct a chord's surface by separate code paths, and where those
-paths differ the names differ even though every naming rule now matches.
+Because the two front ends reconstruct a chord's surface through separate code
+paths (including the arpeggiation admission, adjudicated frame shifts, and the
+35-class chord-naming field), this tool verifies that both produce matching
+names rather than letting a silent divergence persist.
 
 Run it against any population of chords the corpus has named. It reports
 agreement, disagreement, and the cause of each disagreement, so the number can
-be tracked and can only be argued about with evidence.
+be tracked and verified with evidence.
 """
 
 from __future__ import annotations
@@ -146,8 +140,8 @@ def main(argv: Iterable[str] | None = None) -> int:
 
 if __name__ == "__main__":  # pragma: no cover - script entry point
     # Invoked as a module rather than through the single command line.
-    # Still supported, because the reports and the progress ledger cite
-    # this form by name and the record has to stay reproducible.
+    # Still supported because published reports cite this form by name
+    # and recorded commands must remain reproducible.
     from tools.tims_to_melo.__main__ import deprecated_entry_point
 
     deprecated_entry_point("dispose_parity", "parity")

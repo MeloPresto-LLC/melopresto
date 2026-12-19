@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  JiMS MusicXML extension schema, namespace urn:jims:musicxml:2 (V2: adds first-class tonic-extent; the repeated-staff-state container is unchanged from v1 and carries the M2 mid-score mode-change convention).
+  JiMS MusicXML extension schema, namespace urn:jims:musicxml:2 (V2: adds first-class tonic-extent; the repeated-staff-state container is unchanged from v1 and carries the V2 mid-score mode-change convention).
 
   Transports the JiMS Kernel's JiMStaff v1 semantics (repository jims, crate
   jims-staff, contract jimstaff-v1, pinned at merge commit b6c4f9dcc4). This
@@ -62,7 +62,7 @@
           </xs:complexType>
         </xs:element>
         <xs:element name="tonic-extent" minOccurs="0">
-          <xs:annotation><xs:documentation>The per-span tonic-extent token (owner criterion 2026-08-13), derived at authoring and saved: tonic-bounded (authentic, two bounding tonic instances) or tonic-centered (plagal, three instances). First-class in JiMStaffStateV2; consumed by staff-frame derivation as the declared extent.</xs:documentation></xs:annotation>
+          <xs:annotation><xs:documentation>The per-span tonic-extent token, derived at authoring and saved: tonic-bounded (authentic, two bounding tonic instances) or tonic-centered (plagal, three instances). First-class in JiMStaffStateV2; consumed by staff-frame derivation as the declared extent.</xs:documentation></xs:annotation>
           <xs:simpleType>
             <xs:restriction base="xs:string">
               <xs:enumeration value="tonic-bounded"/>

@@ -4,8 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # build_brain_geometry.py reads this file: change a sentence here and build again. No sentence of the page is written
-# anywhere else. The entries [lesson.brain] to [why.so] are section 5 of Plans/MeloPresto_Introduction_Scripts_DRAFT.txt,
-# copied unchanged. The page shows each "caption:" line; "spoken:" and "instruct:" are for the narration. A line that
+# anywhere else. The page shows each "caption:" line; "spoken:" and "instruct:" are for the narration. A line that
 # begins "label:" is a word or phrase drawn in a picture; it is read, not spoken.
 # A caption may not hold the word that sounds like "two" in the sense of "also".
 
@@ -28,10 +27,9 @@ caption: MeloPresto's tonnetz holds the same relations, and names every triad in
 
 # Shows: the named tonnetz, fully faded in.
 # Delivery: the sentence is recorded in a normal voice; its last four words, written in capitals in the spoken line,
-# are each lifted and preceded by a pause (the owner's emphasis method of 2026-11-27).
+# are each lifted and preceded by a pause for emphasis.
 # In a caption, words between ** and ** are shown in bold (the stars are not shown).
-# emphasis: strong gives the words in capitals a larger gain and longer pauses before them than other sentences' (owner,
-# 2026-11-28: "Increase the volume gain and the gaps between words, to increase the emphasis").
+# emphasis: strong gives the words in capitals a larger gain and longer pauses before them than other sentences'.
 [why.so]
 caption: MeloPresto's tonal geometry is easy to learn because it is **ALREADY IN YOUR BRAIN!**
 spoken: MeloPresto's tonal geometry is easy to learn because it is ALREADY IN YOUR BRAIN!

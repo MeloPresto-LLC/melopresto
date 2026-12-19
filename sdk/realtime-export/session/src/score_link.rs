@@ -328,7 +328,7 @@ mod tests {
                 .queue_frame(&encode_hello(&Hello {
                     link_protocol_version: LINK_PROTOCOL_VERSION,
                     role: Role::Score,
-                    device_name: "Jim's Mac".into(),
+                    device_name: "Studio Mac".into(),
                 }))
                 .unwrap();
             paired.flush_pending().unwrap();
@@ -347,7 +347,7 @@ mod tests {
 
         let hello = decode_hello(&frame).unwrap();
         assert_eq!(hello.role, Role::Score);
-        assert_eq!(hello.device_name, "Jim's Mac");
+        assert_eq!(hello.device_name, "Studio Mac");
         assert_eq!(
             check_compatibility(LINK_PROTOCOL_VERSION, hello.link_protocol_version),
             VersionCompatibility::Compatible
@@ -362,7 +362,7 @@ mod tests {
         let token = generate_device_token().unwrap();
         registry.remember(PairedDevice {
             token,
-            name: "Jim's phone".into(),
+            name: "Studio phone".into(),
             paired_at_epoch_seconds: 0,
         });
         assert!(registry.is_paired(&token));

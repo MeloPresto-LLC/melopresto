@@ -44,7 +44,7 @@ ADJUDICATION_SOURCE_KINDS = {
 }
 ADJUDICATION_STATUSES = {"recorded", "adopted", "dissent"}
 #: Exactly one primary identifier per adjudication; text citations are derived
-#: from these, never the other way around (owner decision, 2026-08-05).
+#: from these, never the other way around.
 ADJUDICATION_IDENTIFIER_KEYS = {
     "doi",
     "isbn",
@@ -146,9 +146,8 @@ def validate_adjudication_entry(entry: object, label: str, errors: list) -> None
                 "Do", "Re", "Mi", "Fa", "So", "La", "Ti"
             ):
                 errors.append(f"{label}.adopts.shape_root: must be a diatonic shape root")
-            # Owner ruling 4a of 2026-08-06: a surface may drop a labelled
-            # member, and the dropped member is named explicitly. Whether the
-            # drop is authorized is a question about the evidence at the
+            # A score surface may drop a labelled member, and the dropped member
+            # is named explicitly. Whether the drop is authorized is a question about the evidence at the
             # location, so the converter enforces that; the shape is enforced
             # here.
             dropped = adopts.get("dropped_members_relative")
@@ -183,9 +182,9 @@ def validate_adjudication_entry(entry: object, label: str, errors: list) -> None
                     "within twenty-four stack-of-fifths positions"
                 )
         elif adopts.get("kind") == "tonal_event_tonicization":
-            # Owner instruction of 2026-08-06: the adjudication may name which
-            # candidate applied event applies, and may supply the reviewed
-            # shape root a label with an accidental cannot yield.
+            # The adjudication may name which candidate applied event applies,
+            # and may supply the reviewed shape root a label with an accidental
+            # cannot yield.
             event_id = adopts.get("applied_event_id")
             if event_id is not None and (
                 not isinstance(event_id, str) or not event_id
@@ -360,14 +359,12 @@ TONAL_EVENT_DECISION_STATUSES = {
     "nature_supported_boundaries_unresolved",
 }
 
-#: The trails dataset (record schema `melo-trails/v1`, owner instruction of
-#: 2026-08-06). A trail is a fitted harmonic journey over a span of chord
-#: tokens; `chord_token_ids` is the load-bearing link back to those tokens.
+#: The trails dataset (record schema `melo-trails/v1`). A trail is a fitted
+#: harmonic journey over a span of chord tokens; `chord_token_ids` is the
+#: load-bearing link back to those tokens.
 TRAIL_SCHEMA_VERSION = "melo-trails/v1"
 #: The v0.1 taxonomy — (a) closed circuit in window, (b) closed circuit with
-#: excursion, (c) drift, (d) hybrid, (e) open. "open" became the canonical
-#: fifth type by owner ruling 2a of 2026-08-06; it was the classifier's honest
-#: extra value before that.
+#: excursion, (c) drift, (d) hybrid, (e) open.
 TRAIL_TYPES = {"a", "b", "c", "d", "open"}
 TRAIL_TYPE_NAMES = {
     "a": "closed circuit in window",

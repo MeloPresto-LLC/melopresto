@@ -1,6 +1,6 @@
 #![allow(non_snake_case)]
-//! Owner-confirmed 2026-09-06: half-P8 defaults, with centres derived from
-//! declared ranges when empty and pitch extremes when written (NAM-001).
+//! Half-P8 defaults, with centres derived from declared ranges when empty
+//! and pitch extremes when written (`NAM-001`).
 use melo_staff::*;
 mod support;
 
@@ -65,10 +65,10 @@ fn empty_satb_anchors_and_half_period_minima_survive_tuning_and_key_changes() {
                         "creating after retuning must retain the same centre-note identity"
                     );
                     let (lower, upper) = bounds(&s, &[]);
-                    // Owner ruling 2026-09-15 (1a): an empty vocal staff is
-                    // centred on its own range and expanded outward to the
-                    // nearest ratio lines; the tonic bounds it only when the
-                    // tonic is the nearest line to that window's lower edge.
+                    // An empty vocal staff is centred on its own range and
+                    // expanded outward to the nearest ratio lines; the tonic
+                    // bounds it only when the tonic is the nearest line to
+                    // that window's lower edge.
                     assert_empty_range_centred(&s, (lower, upper));
                 }
             }
@@ -78,10 +78,10 @@ fn empty_satb_anchors_and_half_period_minima_survive_tuning_and_key_changes() {
 
 #[test]
 fn empty_satb_voices_are_centred_on_their_own_ranges() {
-    // Owner rejection 2026-09-15: four empty SATB staves showing the same
-    // Do-to-So portion of the staff, all with Do=C4, are not centred on
-    // four different vocal ranges. Each voice's Do must sit where its own
-    // range puts it, and the soprano's frame must lie above the bass's.
+    // Four empty SATB staves must not all show the same Do-to-So portion of
+    // the staff with Do=C4 — each voice must be centred on its own vocal
+    // range. Each voice's Do must sit where its own range puts it, and the
+    // soprano's frame must lie above the bass's.
     let mut s = state();
     let mut do_rows = Vec::new();
     let mut frames = Vec::new();
@@ -401,8 +401,8 @@ fn high_playable_note_frame_uses_the_exact_tonic_register_without_search_limits(
     assert_eq!((label.nPer, label.nGen, label.key_number), (6, -2, 120));
 }
 
-// Owner correction 2026-09-08: the half-period is a minimum; finish each
-// outer edge on the nearest currently visible ratio-line (NAM-001).
+// The half-period is a minimum; finish each outer edge on the nearest
+// currently visible ratio-line (`NAM-001`).
 fn assert_ratio_enclosure(s: &MeloStaffStateV2, actual: (f64, f64), minimum: (f64, f64)) {
     assert_ratio_enclosure_within(s, actual, minimum, 1e-7);
 }
@@ -489,8 +489,8 @@ fn automatic_ratio_edges_cover_all_fourteen_cases_through_tuning_sweep() {
                 );
                 assert_empty_range_centred(&s, actual);
                 if bounded && (s.generator_cents - 700.0).abs() < 1e-9 {
-                    // The accepted 2026-09-08 picture: at a 700-cent
-                    // generator a range sitting on its tonic starts there.
+                    // At a 700-cent generator a range sitting on its tonic
+                    // starts there.
                     assert_empty_tonic_bounds(&s, actual);
                 }
                 assert_eq!(s, before, "frame derivation cannot alter saved state");
@@ -533,10 +533,10 @@ fn empty_tonic_bounded_frames_start_on_the_tonic_ratio() {
             let expected = 1200.0 * (n / d).log2();
             let starts_on_tonic = (relative - expected).abs() < 1e-7
                 || (relative - expected - 1200.0).abs() < 1e-7;
-            // Owner 2026-09-08: a range that sits on its tonic starts on the
-            // tonic's ratio line at a 700-cent generator, where the tempered
-            // tonic is within the snap of that line. Far from 700 the range
-            // centre, not the tonic, decides (owner 2026-09-15, 1a).
+            // A range that sits on its tonic starts on the tonic's ratio line
+            // at a 700-cent generator, where the tempered tonic is within the
+            // snap of that line. Far from 700 the range centre, not the tonic,
+            // decides.
             if (generator - 700.0).abs() < 1e-9 {
                 assert!(starts_on_tonic,
                     "mode {mode}, generator {generator}: bottom must be tonic ratio {n}/{d}, got {relative}");
@@ -595,7 +595,7 @@ fn an_empty_vocal_staff_is_range_centred_and_only_a_tonic_shaped_range_starts_on
     }
     // The fixture shape (range tonic..tonic+6) starts on its tonic at a
     // 700-cent generator, where the tempered tonic is within the snap of
-    // its ratio line (owner 2026-09-08).
+    // its ratio line.
     let mut s = state();
     let tonic = s.tonic_pitch_label().unwrap().key_number;
     s.extent = s
@@ -614,7 +614,7 @@ fn an_empty_vocal_staff_is_range_centred_and_only_a_tonic_shaped_range_starts_on
 
 /// An empty default centred on its declared range: half a period on the
 /// centre, expanded outward to the nearest ratio lines with the tempering
-/// snap (owner 2026-09-15, option 1a).
+/// snap.
 fn assert_empty_range_centred(s: &MeloStaffStateV2, actual: (f64, f64)) {
     assert_ratio_enclosure_within(
         s,

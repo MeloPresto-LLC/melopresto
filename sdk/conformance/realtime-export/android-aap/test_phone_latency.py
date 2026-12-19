@@ -177,8 +177,8 @@ def test_the_latency_rule_is_an_absolute_bound_on_the_device_it_was_measured_on(
     assert bound["device_model"] == MEASURED_ON
     assert pl.gate(27.11, lost=0, stuck=0, device_model=MEASURED_ON) == "go"
     assert pl.gate(15.0, lost=0, stuck=0, device_model=MEASURED_ON) == "go"
-    assert pl.gate(27.12, lost=0, stuck=0, device_model=MEASURED_ON) == "report to the owner"
-    assert pl.gate(37.11, lost=0, stuck=0, device_model=MEASURED_ON) == "report to the owner"
+    assert pl.gate(27.12, lost=0, stuck=0, device_model=MEASURED_ON) == "report for review"
+    assert pl.gate(37.11, lost=0, stuck=0, device_model=MEASURED_ON) == "report for review"
     assert pl.gate(37.12, lost=0, stuck=0, device_model=MEASURED_ON) == "no-go"
     assert pl.gate(1.0, lost=1, stuck=0, device_model=MEASURED_ON) == "no-go"
     assert pl.gate(1.0, lost=0, stuck=2, device_model=MEASURED_ON) == "no-go"
@@ -228,7 +228,7 @@ def test_a_case_is_judged_on_the_path_measure_alone_against_the_bound():
     # The onset measure includes the sound's own attack; it is reported in the summary and never judged.
     assert all(set(verdict) == {"path_p95_ms", "over_the_reference_ms", "verdict"} for verdict in judged["runs"].values())
     assert judged["rule"]["measure"] == "block_start_latency_ms at the 95th percentile"
-    assert run_phone_latency.judge(_entry(30.0), MEASURED_ON)["three_fast_runs_pooled"]["verdict"] == "report to the owner"
+    assert run_phone_latency.judge(_entry(30.0), MEASURED_ON)["three_fast_runs_pooled"]["verdict"] == "report for review"
     assert run_phone_latency.judge(_entry(24.0, lost=1), MEASURED_ON)["three_fast_runs_pooled"]["verdict"] == "no-go"
     assert run_phone_latency.judge(_entry(24.0, unreleased=1), MEASURED_ON)["runs"]["fast2"]["verdict"] == "no-go"
     other = run_phone_latency.judge(_entry(24.0), "sdk_gphone64_arm64")

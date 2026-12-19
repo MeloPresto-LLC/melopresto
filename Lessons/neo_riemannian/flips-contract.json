@@ -1,5 +1,5 @@
 {
- "use": "What Neo_Riemannian_Flips.html must show, from the owner's text of 2026-11-28. build_neo_riemannian.py checks it against the Kernel's tonnetz and the colours the tonnetz draws, and stops on a difference; verify_neo_riemannian.js checks the page against it. The page's scene cannot change it.",
+ "use": "What Neo_Riemannian_Flips.html must show. build_neo_riemannian.py checks it against the Kernel's tonnetz and the colours the tonnetz draws, and stops on a difference; verify_neo_riemannian.js checks the page against it. The page's scene cannot change it.",
  "home": {"name": "Do5", "nodes": ["Do₋₁", "Mi₋₁", "So₋₁"]},
  "flips": [
   {"id": "L", "name": "Leading Tone flip", "edge": "m3", "target": "Mi5"},

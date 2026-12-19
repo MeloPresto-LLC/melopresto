@@ -19,7 +19,7 @@ fn render(s: &mut Singer, seconds: f64) -> Vec<f32> {
 #[test]
 fn reachable_range_is_jammers_default_button_field() {
     // Do₋₃ to Mi₃ at MeloPresto Jammer's default Reference Pitch (293.660004
-    // Hz at Re0, generator 700 cents), as the owner set it for now.
+    // Hz at Re0, generator 700 cents), the current default range.
     assert_eq!((LOWEST_HZ, HIGHEST_HZ), (32.7, 2637.0));
     let do0 = 293.660004 * 2f64.powf(-200.0 / 1200.0);
     let (do_m3, mi3) = (do0 / 8.0, do0 * 2f64.powf(400.0 / 1200.0) * 8.0);

@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Per-window NRT-applicability scoring (owner rulings 14a/15a, 2026-08-06).
+"""Per-window NRT-applicability scoring.
 
 NRT (neo-Riemannian theory) treats the P/L/R edge-flips between triads as
-first-class analytical objects. This module wires the derived heuristic of
-the literature study (Temp/literature/nrt/applicability-heuristic.md,
-section 5) to the corpus data: per 10-chord window (50 percent overlap; the
+first-class analytical objects. This module wires the derived applicability
+heuristic to the corpus data: per 10-chord window (50 percent overlap; the
 window size is the calibration study's max observed pattern unit 8 plus 2
 context chords), it emits (score, firing indicators, seam locations).
 
@@ -357,9 +356,9 @@ def score_window(
                 _pc(t) for t in members[j]
             }:
                 seam_events.append({"indices": [i, j], "shift_fifths": b[0] - a[0]})
-    # Owner ruling 4a of 2026-08-11: the crossing machinery's exact test joins
-    # the indicator — adjacent sonorities holding pitch classes whose spelled
-    # tones are respelled by a uniform twelve fifths.
+    # The crossing machinery's exact test joins the indicator — adjacent
+    # sonorities holding pitch classes whose spelled tones are respelled by a
+    # uniform twelve fifths.
     for i in range(len(members) - 1):
         pcs_a = {_pc(t): t for t in members[i]}
         pcs_b = {_pc(t): t for t in members[i + 1]}

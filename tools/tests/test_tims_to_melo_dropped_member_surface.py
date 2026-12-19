@@ -1,15 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Red-first tests: the narrow dropped-member score surface (owner ruling 4a, 2026-08-06).
+"""Red-first tests: the narrow dropped-member score surface.
 
-Every score-surface adjudication before this ruling respelled the label's
-members and kept all of them. Chopin's Mazurka Op. 24 No. 4 m. 4 is the case the
-ruling was written for: the label states three members, and the engraving of the
-French first edition shows only two of them sounding at the labelled onset. The
-ruling permits a score-surface record to DROP a labelled member, but only where
-an authoritative-engraving adjudication exists at that same location, so that a
-human has actually looked at the printed page. The drop is marked explicitly in
-the record and in the emitted evidence.
+Ordinary score-surface adjudications respell the label's members and keep all
+of them. Chopin's Mazurka Op. 24 No. 4 m. 4 motivates the narrow exception:
+the label states three members, and the engraving of the French first edition
+shows only two of them sounding at the labelled onset. A score-surface record
+may DROP a labelled member only where an authoritative-engraving adjudication
+exists at that same location (or an explicit decree record authorizes it). The
+drop is marked explicitly in the record and in the emitted evidence.
 """
 
 from __future__ import annotations

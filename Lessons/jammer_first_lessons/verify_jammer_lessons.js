@@ -593,7 +593,7 @@ async function inMotion(browser, lesson) {
   await context.close();
 }
 
-// At real speed, three goals of the owner's notes of 2026-11-28.
+// At real speed, three playback goals:
 //   (m) Each interval-arrow of Diatonic Do-mode's walk from Do0 flashes, one after another, within 0.2 s of the moment
 //       the narration begins to name its interval (as narrate_beats.py --cues measured it in the recording).
 //   (n) The Seven Modes opens on the two-octave interval stack of Do-mode from Do-1, drawn as the Do-mode lesson's last
@@ -821,5 +821,5 @@ function brokenScenes(scenes) {
   await browser.close();
   const beats = lesson.scenes.order.reduce((n, id) => n + lesson.scenes.animatics[id].beats.length, 0);
   if (failures.length) { console.error(`\n${failures.length} failures`); process.exit(1); }
-  console.log(`PASS: ${beats} beats at two screen sizes, the animatics in motion, at real speed and with no address, the narration, the flashes, glides and dimming of the owner's notes of 2026-11-28, ${brokenScenes(lesson.scenes).length} broken scenes refused`);
+  console.log(`PASS: ${beats} beats at two screen sizes, the animatics in motion, at real speed and with no address, the narration, the flashes, glides and dimming, ${brokenScenes(lesson.scenes).length} broken scenes refused`);
 })().catch(error => { console.error(error); process.exit(1); });

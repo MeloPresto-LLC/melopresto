@@ -11,8 +11,8 @@ Where a chord's labelled span lies inside a single continuous arpeggiation
 figure -- one unbroken run of single notes in the same voice, with no
 intervening rest and no chordal attack -- a member sounding anywhere within
 that figure counts as sounding, with its own staff spelling. Results are
-marked admitted by arpeggiation at medium confidence, exactly as the alignment
-admission of owner decision 2a of 2026-08-05 marks its results.
+marked admitted by arpeggiation at medium confidence, matching the alignment
+admission's marking convention.
 
 The figure boundary is the fence that stops this becoming a general licence to
 reach arbitrarily far. A rest ends the run; a chordal attack ends the run; a
@@ -20,7 +20,7 @@ member on the far side of either is not admitted, and the tests below hold that
 fence explicitly.
 
 Fixture: Medtner, Skazka Op. 26 No. 3, m. 48, first onset, with the engraved
-score surface of 2026-08-07 applied -- the label's three-member core, the root
+score surface applied -- the label's three-member core, the root
 C-flat with its major third E-flat and minor seventh B-double-flat. The left
 hand plays one unbroken descending run of six eighth notes, G, D-sharp, A,
 D-sharp, A, B. Its final B is the root, sounding a quarterbeat and a half after

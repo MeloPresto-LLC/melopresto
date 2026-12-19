@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""d2 crossings and TORUS orbits (canon 9.3c, owner ruling 2026-08-11).
+"""d2 crossings and TORUS orbits (canon 9.3c).
 
 Trail notation is spelled, always; closure is a path property measured in net
 d2 — the diminished second, the interval by which twelve M5's overshoot seven
@@ -33,7 +33,7 @@ RAVEL_ROOTS = [-3, 0, 3, -6, -3, 0, 3]
 
 
 def test_a_respelled_held_pair_renders_the_enharmonic_equals() -> None:
-    """Owner ruling: the crossing shows the respelling in note syllables —
+    """Canon 9.3c: the crossing shows the respelling in note syllables —
     `Re=Mu` for one tone, bare `=` where several respell at once."""
     class Duck:  # a minimal TrailV2Result
         states = [hdim(3), hdim(-6)]

@@ -1,9 +1,7 @@
 #![allow(non_snake_case)]
-//! Drag-quantization contract (MeloStaff Milestone 2, Phase 3 — Open
-//! Decision 5 resolved, plus owner rulings 2026-08-14): a vertical drag
-//! quantizes to the NEAREST REALIZABLE LATTICE PITCH BY CENTS — an
-//! actual note of the current tuning; there is no location grid. At an
-//! exact midpoint, retain the current identity when it is one of the
+//! Drag-quantization contract: a vertical drag quantizes to the NEAREST
+//! REALIZABLE LATTICE PITCH BY CENTS — an actual note of the current tuning;
+//! there is no location grid. At an exact midpoint, retain the current identity when it is one of the
 //! tied candidates, otherwise apply the Kernel's established front-order
 //! rule. Results carry a compatibility pitch so renderers never derive
 //! stock pitch fields themselves.

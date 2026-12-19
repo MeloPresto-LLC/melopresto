@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Jim Plamondon
 // SPDX-License-Identifier: Apache-2.0
-//! A note-label pack's display name (owner answer 1a, 2026-11-27): MeloPresto
-//! Score's "Note-class names:" box shows each note-name set by the name its
-//! pack gives itself, and the Kernel supplies that name (`KERN-016`).
+//! A note-label pack's display name: MeloPresto Score's "Note-class names:"
+//! box shows each note-name set by the name its pack gives itself, and the
+//! Kernel supplies that name (`KERN-016`).
 
 use melo_api::{note_label_pack_display_name, note_label_pack_ids};
 

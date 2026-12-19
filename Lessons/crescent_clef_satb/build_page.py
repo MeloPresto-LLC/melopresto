@@ -12,7 +12,7 @@ Do-line meets the others' Do-lines, an octave apart for each octave between them
 Usage, from the repository root:
     python3 Lessons/crescent_clef_satb/build_page.py <directory of exports> [--audio <directory>]
 
-With --audio the page carries the recorded four parts and lead sheet, and the owner's narration (narration/, checked
+With --audio the page carries the recorded four parts and lead sheet, and the recorded narration (narration/, checked
 by narration.py).
 """
 import argparse
@@ -306,8 +306,8 @@ def main() -> None:
             for key in ("satb", "lead"):
                 clip = args.audio / f"{key}.mp3"
                 if clip.exists():
-                    # Both songs play at the narration's loudness, so neither is quieter than the other or than the voice
-                    # (owner, 2026-11-28: the lead sheet "should not be quieter"). One gain over the whole clip, limited.
+                    # Both songs play at the narration's loudness, so neither is quieter than the other or than the voice.
+                    # One gain over the whole clip, limited.
                     gain = MUSIC_LUFS - loudness(clip)
                     level = pathlib.Path(level_work) / f"{key}.mp3"
                     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(clip), "-af", f"volume={gain:.2f}dB,alimiter=limit=0.95", "-codec:a", "libmp3lame", "-b:a", "128k", str(level)], check=True)
@@ -317,7 +317,7 @@ def main() -> None:
                     print(f"{key}: {loudness(clip):.1f} LUFS raised by {gain:+.1f} dB to {measured:.1f} LUFS")
                     audio[key] = "data:audio/mpeg;base64," + base64.b64encode(level.read_bytes()).decode("ascii")
                     facts.setdefault("sound_seconds", {})[key] = seconds_of(level)
-        # The narration: the owner's recordings of the page's sentences, in the order of the page.
+        # The narration: the recorded narration of the page's sentences, in the order of the page.
         import tempfile
         with tempfile.TemporaryDirectory() as work:
             voice, facts["spoken"] = page_part(narration(HERE, "narration-script-crescent-clef.json", ["clef.stack"] + [f"clef.{name.lower()}" for name in names[:-1]] + ["clef.sung", "clef.lead", "clef.phone"],

@@ -2,11 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """The chord-naming tools apply the rule-set; they do not narrate its history.
 
-Owner ruling of 2026-08-08. A chord was parked when the rule-set did not yet
-reach it. Once the rule-set reaches it, that parking is a fact about when the
-rules grew, not a property of the chord, so the tool must neither act on it nor
-report it. Keeping the history is desirable and it is kept — in the reports and
-the progress ledger, beside the tool rather than inside it.
+A chord was parked when the rule-set did not yet reach it. Once the rule-set
+reaches it, that parking is a historical artifact, not a property of the chord,
+so the tool must neither act on it nor report it.
 
 These tests are structural on purpose. A rule that lives only in prose decays;
 this one is cheap to check mechanically, so it is checked mechanically.
@@ -76,7 +74,7 @@ def test_no_stage_reports_a_superseded_anything() -> None:
 
 
 def test_a_chords_own_evidence_may_still_supersede_other_evidence() -> None:
-    """The ruling separates rule history from evidence, not from all change.
+    """Separate rule history from per-chord evidence.
 
     One spelling beating another for a given chord is a fact about that chord.
     The tool must keep saying it, and this test exists so a later tightening of
@@ -88,10 +86,9 @@ def test_a_chords_own_evidence_may_still_supersede_other_evidence() -> None:
 def test_the_tools_still_cite_the_rules_they_apply() -> None:
     """Citing a current rule is applying the rule-set, not narrating history.
 
-    The distinction this ruling draws is between the rules in force, which the
-    tool must implement and may name, and the story of how they came to be,
-    which belongs beside the tool. Stripping the citations too would leave the
-    code unable to say which rule it satisfies, which the repository requires.
+    The distinction is between the rules in force, which the tool must
+    implement and may name, and rule-history narration, which does not belong
+    inside the tool.
     """
     source = _source("dispose.py")
-    assert re.search(r"owner (decision|ruling|instruction)", source, re.IGNORECASE)
+    assert re.search(r"canonical rule 17|alignment admission|staff-first principle", source, re.IGNORECASE)

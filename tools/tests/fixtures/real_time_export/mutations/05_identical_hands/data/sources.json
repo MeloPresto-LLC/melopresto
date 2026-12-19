@@ -12,8 +12,8 @@
       "independence_group": "melo-kernel",
       "location": "fixture://SRC-KERNEL-01",
       "locator": "section 1",
-      "found_by": "gatherer-a",
-      "verified_by": "gatherer-a",
+      "found_by": "research-a",
+      "verified_by": "research-a",
       "rights_class": "fact",
       "rights_route": [
         "PROVENANCE.md"
@@ -32,8 +32,8 @@
       "independence_group": "mma-standards",
       "location": "fixture://SRC-STD-01",
       "locator": "section 1",
-      "found_by": "gatherer-a",
-      "verified_by": "gatherer-a",
+      "found_by": "research-a",
+      "verified_by": "research-a",
       "rights_class": "fact",
       "rights_route": [
         "PROVENANCE.md"

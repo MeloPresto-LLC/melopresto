@@ -1,8 +1,7 @@
 #![allow(non_snake_case)]
 //! Octave-overflow contract: extreme `nPer` reaching the Do-register
-//! arithmetic must surface as an error, never wrap or panic (adversarial
-//! review 2026-08-25, octave-overflow family). `note_placement` validates
-//! `nGen` but accepts any `nPer` by the Kernel's documented contract.
+//! arithmetic must surface as an error, never wrap or panic. `note_placement`
+//! validates `nGen` but accepts any `nPer` by the Kernel's documented contract.
 
 use melo_staff::*;
 mod support;

@@ -17,9 +17,9 @@ animatics, contracts, sung notes and recordings.
    starting note; the page derives every endpoint from the Kernel's interval
    vectors. A caption states its facts in words, and the build stops if a fact
    is missing from a caption or differs from the Kernel's.
-3. Checks the animatics against jammer-lessons-contracts.json (the
-   interval-arrow contract of RULES/MeloPresto_Animatics.md, and the goals of
-   each animatic) and stops on any violation.
+3. Checks the animatics against jammer-lessons-contracts.json (the animatics
+   interval-arrow contract, and the goals of each animatic) and stops on any
+   violation.
 4. Renders each sung note with MeloSinger's own core
    (`tools/jammer_lessons_voice`) at the frequency the Kernel gives, and
    encodes it with ffmpeg.
@@ -53,7 +53,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 WORKSPACE = ROOT / "Libraries" / "melo"
 TEMPLATE = HERE / "Jammer_First_Lessons.template.html"
-# The pages, in series order, and the lessons each holds (owner decision 1a, 2026-11-28).
+# The pages, in series order, and the lessons each holds.
 PAGES = (
     ("Meet_the_Jammer.html", ("meet_the_jammer",)),
     ("Diatonic_Do_Mode_and_the_Seven_Modes.html", ("diatonic_do_mode", "the_seven_modes")),
@@ -77,7 +77,7 @@ ORDINALS = {"2": "second", "3": "third", "4": "fourth", "5": "fifth", "6": "sixt
 # How long a sung note is held, and the time from one sung note to the next, in milliseconds.
 SUNG_MS = 620
 SUNG_EVERY_MS = 900
-# The tonic indicator's quick slide from one mode's tonic to the next (the owner's note of 2026-11-28: "smoothly and rapidly").
+# The tonic indicator's quick slide from one mode's tonic to the next ("smoothly and rapidly").
 TONIC_GLIDE_MS = 450
 # How the voice names each interval of a cue list, in a spoken sentence.
 SPOKEN_INTERVAL = {"M2": ("major", "second"), "m2": ("minor", "second")}
@@ -665,7 +665,7 @@ def read_lesson_text(path: pathlib.Path = None, lines: list = None) -> dict:
             raise TextError(f"{path.name} line {number}: a line is a note (#), a name in square brackets, or starts with one of: {', '.join(f + ':' for f in TEXT_FIELDS)}")
         if field in entries[key]:
             raise TextError(f"{path.name} line {number}: [{key}] has two {field}: lines")
-        # Owner rule of 2026-11-26: a lesson never says "too" for "also". A listener cannot tell "too" from "two".
+        # Rule: a lesson never says "too" for "also". A listener cannot tell "too" from "two".
         if field in ("caption", "spoken") and re.search(r"\btoo\b", value, flags=re.IGNORECASE):
             raise TextError(f"{path.name} line {number}: [{key}] says “too”; write “also”, because a listener hears “too” and “two” as one word")
         # A note name typed with a plain octave number (Do0, Fa-1) is shown with its subscript; captions use the typographic apostrophe.
@@ -1437,7 +1437,7 @@ SUBSCRIPTS = {"₀": "zero", "₁": "one", "₂": "two", "₃": "three", "₄": 
 INTERVAL_WORDS = {"2": "second", "3": "third", "4": "fourth", "5": "fifth", "6": "sixth", "7": "seventh"}
 PRONUNCIATIONS = ROOT / "sdk" / "notation" / "note-labels" / "pronunciations" / "melo-canonical-solfa.json"
 # How a voice is told to say each note-class name. Written as a note name, "Do" is read as "due"
-# and "Ti" as "tie" (measured with the owner's cloned voice, 2026-11-25). The owner's rule: Do as
+# and "Ti" as "tie" by speech synthesis. The canonical solfa pronunciation rule: Do as
 # Doh, Re as Ray, Mi as Mee, Fa as Fah, So as Soh, La as Lah, Ti as Tee. Those are the sung forms
 # of the canonical pronunciation pack, which also holds the other 28 names and which MeloSinger sings.
 OWNER_RULE = {"Do": "Doh", "Re": "Ray", "Mi": "Mee", "Fa": "Fah", "So": "Soh", "La": "Lah", "Ti": "Tee"}
@@ -1445,18 +1445,18 @@ OWNER_RULE = {"Do": "Doh", "Re": "Ray", "Mi": "Mee", "Fa": "Fah", "So": "Soh", "
 
 def spoken_names() -> dict:
     """Each of the 35 note-class names as a voice is told to say it: the sung form of the
-    canonical pronunciation pack. The build stops if the pack and the owner's rule disagree."""
+    canonical pronunciation pack. The build stops if the pack and the canonical solfa rule disagree."""
     entries = json.loads(PRONUNCIATIONS.read_text(encoding="utf-8"))["entries"]
     spoken = {name: entry["sung_form"].capitalize() for name, entry in entries.items()}
     for name, word in OWNER_RULE.items():
         if spoken.get(name) != word:
-            sys.exit(f"the pronunciation pack gives {name} as {spoken.get(name)}, the owner's rule as {word}")
+            sys.exit(f"the pronunciation pack gives {name} as {spoken.get(name)}, the canonical solfa rule as {word}")
     return spoken
 
 
 def pronunciations(text: dict = None) -> dict:
     """The [pronunciations] entry of lesson-text.txt: each word as a caption writes it, and the
-    same word spelled so that the owner's voice says it as he does (MeloPresto as Mellow Presto,
+    same word spelled for the narration voice (MeloPresto as Mellow Presto,
     diatonic as dye-atonic). The voice reads ordinary spelling only; it takes no phonetic symbols."""
     entry = (read_lesson_text() if text is None else text).get(WORD_LIST, {})
     return {written: said for written, said in entry.items() if written != "line"}
@@ -1587,7 +1587,7 @@ def main() -> None:
         print(f"warning: no measured word times for {', '.join(uncued)}; run narrate_beats.py --cues. The flashes are placed by word count.")
     NARRATION_SCRIPT.write_text(json.dumps({
         "generated_by": "Lessons/jammer_first_lessons/build_jammer_lessons.py",
-        "use": "Edit lesson-text.txt, not this file. 'text' is the caption; 'speak' is the sentence the voice says; 'recording' names its file in narration/ (narrate_beats.py makes the missing ones in the owner's cloned voice).",
+        "use": "Edit lesson-text.txt, not this file. 'text' is the caption; 'speak' is the sentence the voice says; 'recording' names its file in narration/ (narrate_beats.py makes the missing ones in the narration voice).",
         "pronunciations": pronunciations(),
         "beats": script,
     }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

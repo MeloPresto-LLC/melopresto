@@ -177,8 +177,7 @@ fn initial_tuning_bytes() -> Vec<u8> {
 /// A note start, a tuning update, an expression and a note end, as the sender
 /// encodes them, each with what the receiver must pass on. The note start,
 /// tuning and note end values are what the function before the rebuild gave
-/// for the same messages (recorded 2026-11-24); that function dropped the
-/// expression.
+/// for the same messages; the previous implementation dropped the expression.
 #[test]
 fn a_recorded_sequence_passes_on_every_kind_value_for_value() {
     let (mut sender, mut receiver) = ports();

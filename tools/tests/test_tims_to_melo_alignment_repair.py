@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Red-first tests: the alignment evidence-rule (owner decision 2a, 2026-08-05).
+"""Red-first tests: the alignment evidence-rule.
 
 A chord-member pitch class that sounds only within one quarterbeat of the
 annotated span counts as sounding in the span, using its unique staff

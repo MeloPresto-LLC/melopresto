@@ -7,9 +7,9 @@ a note that sounds INSIDE that state's span, never through a note of another
 state. The hull is then the lowest and the highest of the projected bounds,
 ordered by sounding height with the alteration counted (C4 is below C#4).
 
-Audit 2026-09-14: the earlier join looked identities up across the whole
-part and ordered by letter and octave only, so a part whose states projected
-to both C4 and C#4 could publish C#4 as its lowest note.
+Lookup is scoped to each state's span and ordered by sounding height rather
+than letter and octave alone, so a part whose states project to both C4 and
+C#4 resolves C4 as the lower pitch.
 """
 
 from fractions import Fraction

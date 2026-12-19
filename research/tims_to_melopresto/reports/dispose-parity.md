@@ -3,7 +3,7 @@
 
 # Does the disposition tool carry every rule the corpus was named by?
 
-Asked on 2026-08-08. The answer was no, and this report records what was missing, what was added, and what is still missing, as a number rather than an impression.
+This report records what was missing from the disposition tool relative to the converter, what was added, and how parity is measured as a number rather than an impression.
 
 `convert_dcml.convert` and `tools/tims_to_jims/dispose.py` are two front ends over one body of chord-naming rules. The converter writes the corpus; the disposition tool explains, chord by chord, which rule fired and why. They are only useful together if they agree. Nothing measured whether they did, so they had quietly drifted apart, and the tool was reporting chords as unnameable that the corpus had in fact named. That is worse than having no tool: it is a confident wrong answer.
 
@@ -12,9 +12,9 @@ Asked on 2026-08-08. The answer was no, and this report records what was missing
 Each is a rule the converter applies and the tool did not, so each was a class of chord the tool got wrong.
 
 - **The arpeggiation admission.** An arpeggio states a harmony across time rather than at an instant, so where a chord's span lies inside one unbroken single-note run, a member sounding anywhere in that run counts as sounding. The tool's staff comparison read the annotated span and the quarterbeat beside it, and nothing else. The admission now sits in the counterpart search below the span and its margin, because it reaches furthest and so is the last of the pitch-preserving repairs to be consulted.
-- **The adjudicated frame shift.** An adopted score surface may state the frame its membership is measured in, and the owner adopted frame and membership together. The tool had no route for it.
-- **The 35-class field.** The project ruling of 2026-08-08 that the 21-class functional-naming limit is obsolete. Without it the tool still answered `?@DeMeSeTu` for Schulhoff's Fox-trot m. 50, where the corpus now says `De:So7`.
-- **~~The supersession of a standing owner park.~~ Withdrawn on 2026-08-08, the same day it was added.** The tool had implemented project ruling 13b of 2026-08-06, under which a recorded park took a chord out of the machine's hands, and this change had narrowed that so an available name was given anyway, with the park travelling on the disposition as the reason the chord was once held. The owner then observed that this had the relationship backwards. A chord was parked because the rule-set did not yet reach it, so once the rule-set reaches it the parking is a fact about when the rules grew, not a property of the chord. The tool applies the rule-set; it does not record the rule-set's evolution. All park handling is therefore gone from the tool, and this report is where that history now lives. Removing it changed no outcome: parity stayed at exactly 45 of 63 with identical causes, which is the empirical form of the project's point — the parks were doing no work on the chords.
+- **The adjudicated frame shift.** An adopted score surface may state the frame its membership is measured in, adopted together with that membership. The tool had no route for it.
+- **The 35-class field.** Functional naming spans the 35-class chord-naming field when all inner-field routes fail. Without it the tool still answered `?@DeMeSeTu` for Schulhoff's Fox-trot m. 50, where the corpus now says `De:So7`.
+- **~~Historical park handling.~~ Withdrawn.** The tool previously deferred whenever a recorded park stood at a location. A chord was parked only because an earlier rule-set did not yet reach it; once the rule-set reaches it, parking is a historical artifact rather than a property of the chord. The tool applies the rule-set and does not narrate its history. All park handling is therefore removed from the tool. Removing it changed no outcome: parity stayed at 45 of 63 with identical causes.
 
 The stage order is unchanged; the frame shift and the extended field are new routes inside stage 5, in the order the converter applies them: the chord as it stands, then the frame an adopted surface states, then a re-centring on an established tonicization, then an adopted re-notated reading, and last the 35-class field. The extended field is last on purpose. It is reached only where every route on the 21-class inner field has already failed, so a chord the inner field names keeps the name it has.
 
@@ -64,9 +64,9 @@ python3 -m tools.tims_to_jims.dispose_parity /tmp/records.json \
 
 ## The residue itself
 
-**Zero, as of the project's decree of 2026-08-08.** Every one of the 240,030 actual chord annotations in the Distant Listening Corpus conversion carries a JiMS name, and all 1,283 works are completely named. The work-failure audit reports no failure classes at all.
+**Zero.** Every one of the 240,030 actual chord annotations in the Distant Listening Corpus conversion carries a JiMS name, and all 1,283 works are completely named. The work-failure audit reports no failure classes at all.
 
-The last chord was Schulhoff's *Suite dansante en jazz*, Waltz m. 25, whose labelled E-flat sounds nowhere the machinery can reach. It had been held under project ruling 4a of 2026-08-06, which permitted a dropped-member surface only where an authoritative engraving had been read, and the only published engraving is the 1931 Éditions de la Sirène printing, under United States copyright until 2027-01-01. The owner decreed the name `De:So3+6` directly, on the corpus note table the project lawfully holds. Reading the page is one way to know a member is absent; the project ruling on lawfully held evidence is another. The two routes are separate arguments in the code and the emitted record says which one authorised the drop, because the value of the provenance is that it reports truthfully where the knowledge came from.
+The last chord was Schulhoff's *Suite dansante en jazz*, Waltz m. 25, whose labelled E-flat sounds nowhere the machinery can reach. It had been held under the engraving-witness dropped-member rule, which permitted a dropped-member surface only where an authoritative engraving had been read, and the only published engraving is the 1931 Éditions de la Sirène printing, under United States copyright until 2027-01-01. A direct adjudication decree authorized `De:So3+6` on the lawfully held corpus note table. Reading the page is one way to know a member is absent; a direct adjudication on lawfully held evidence is another. The two routes are separate arguments in the code and the emitted record says which one authorised the drop, because the value of the provenance is that it reports truthfully where the knowledge came from.
 
 ## Verification
 

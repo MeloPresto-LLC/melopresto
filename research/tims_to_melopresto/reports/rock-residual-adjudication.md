@@ -24,14 +24,14 @@ Surface, bass, analytical root, application, JiMS function shape, mode, and fina
 | Plain ninth dialect | 159 | Use a full ninth stack with Corpus case and dominant-seventh rules. |
 | Altered ninth | 40 | Parse explicit alterations; scope *Living for the City* `I#9` to the independently documented dominant-seventh surface. |
 | Altered fifth | 12 | Lower the triad fifth; retain each analyst's root spelling. |
-| Major supertonic | 119 | Reuse the accepted owner mapping to JiMS shape So in the format-neutral seam. |
+| Major supertonic | 119 | Reuse the accepted canonical mapping to JiMS shape So in the format-neutral seam. |
 | La-mode `vii` passage | 11 | Replace the mechanically supplied minor third with the song-established root-fifth surface and use documented-nonfunctional naming. |
 | Added-extension dialect | 69 | Scope Trevor de Clercq's plus sign to added ninth or eleventh; never read it as augmented. |
 | Minor eleventh | 8 | Scope `ii11` to Trevor de Clercq and `v11` to David Temperley's *People Get Ready* analysis. |
 
 The 417 suffix failures contain no parsed members, root, or bass. The 130 function gaps contain a complete triad, root, application base, and bass but no JiMS shape. The 12 field failures contain the complete surface and shape and are blocked only because the shared naming gate computed but declined the valid 35-class result.
 
-`II` is not synonymous with `V/V` at the source-label level: 118 occurrences span 23 immediate contexts, and aligned counterparts include `II`, `IV`, `V/V`, `II7`, and `I`. JiMS nevertheless has an accepted, evidence-backed owner mapping for the exact major-degree-2 musical signature: the applied-dominant and Fa-mode-borrow readings converge on shape So. Reusing that musical mapping is not collapsing the analysts' source labels.
+`II` is not synonymous with `V/V` at the source-label level: 118 occurrences span 23 immediate contexts, and aligned counterparts include `II`, `IV`, `V/V`, `II7`, and `I`. JiMS nevertheless has an accepted, evidence-backed canonical mapping for the exact major-degree-2 musical signature: the applied-dominant and Fa-mode-borrow readings converge on shape So. Reusing that musical mapping is not collapsing the analysts' source labels.
 
 `V11` is directly defined by the Corpus as a IV triad above scale degree 5 in the bass and is independently reiterated in David Temperley's cadential-IV study. It is a special surface and must be parsed before generic eleventh syntax.
 

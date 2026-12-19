@@ -191,13 +191,21 @@ def test_score_surface_rule_defaults_mode_only_and_incomplete_sonorities_to_toni
 
 
 def test_real_scaled_bach_alignment_uses_score_ticks_not_raw_analysis_offsets() -> None:
-    project = Path("~/Developer/MeloPresto")
+    import os
+    import pytest
+
+    external_root = os.environ.get("MELO_EXTERNAL_CORPUS_ROOT")
+    if not external_root:
+        pytest.skip("MELO_EXTERNAL_CORPUS_ROOT is not set")
+    project = Path(external_root)
     score_path = project / ".venv/lib/python3.13/site-packages/music21/corpus/bach/bwv248.23-s.mxl"
     analysis_path = (
         project
         / "Sources"
         / "TiMS_to_MeloPresto/When-in-Rome/Corpus/Early_Choral/Bach,_Johann_Sebastian/Chorales/344/analysis.txt"
     )
+    if not score_path.exists() or not analysis_path.exists():
+        pytest.skip("External Bach alignment fixtures are absent")
 
     _, transitions, alignment = load_aligned_transition_context(score_path, analysis_path)
 

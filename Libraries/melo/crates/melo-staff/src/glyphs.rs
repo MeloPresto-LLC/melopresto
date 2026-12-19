@@ -17,13 +17,13 @@
 // ---------------------------------------------------------------------------
 // Documented construction parameters (design grid: 1000×1000, y-down).
 //
-// Crescent clef (owner construction, 2026-08-13). Built in staff cents and
-// mapped onto the design grid at CLEF_UNITS_PER_CENT:
+// Crescent clef. Built in staff cents and mapped onto the design grid at
+// CLEF_UNITS_PER_CENT:
 //
 // 1. An outer oval, transparent fill, black outline at exactly the
 //    Do-line's pen width: one octave (1200 cents) tall, 1600 cents wide,
 //    its outline's top and bottom exactly overlying the two bounding
-//    Do-lines (variant 3, declared canonical 2026-08-13).
+//    Do-lines.
 // 2. An inner circle of the same height (diameter 1200 cents), aligned
 //    with the oval's top and bottom points.
 // 3. Delete the right-hand halves of both. The remaining left semi-ellipse
@@ -74,20 +74,18 @@ fn clef_stroke_contains(x: f64, y: f64) -> bool {
     on_inner_circle || on_outer_oval
 }
 
-// Tonic indicator (owner rulings 2026-08-13, final geometry decisions 1b
-// and 2b): a HOLLOW vertex-up square — transparent fill, black outline at a
-// 10-cent pen (half the Do-line pen) — marking the current tonic (moving
-// with the mode). At staff scale it is 130 cents tall against 100-cent
-// scale dots, so the underlying dot stays visible through its transparent
-// interior. Scale dots themselves are not a MeloPresto glyph: White-set members
-// reuse the platform's hollow (half-note-style) head and non-natural
-// members reuse the solid notehead triangle/square in their meaning-bearing
-// orientations, every dot normalized to 100 cents tall so adjacent
-// chromatic locations never collide.
+// Tonic indicator: a HOLLOW vertex-up square — transparent fill, black
+// outline at a 10-cent pen (half the Do-line pen) — marking the current
+// tonic (moving with the mode). At staff scale it is 130 cents tall against
+// 100-cent scale dots, so the underlying dot stays visible through its
+// transparent interior. Scale dots themselves are not a MeloPresto glyph:
+// White-set members reuse the platform's hollow (half-note-style) head and
+// non-natural members reuse the solid notehead triangle/square in their
+// meaning-bearing orientations, every dot normalized to 100 cents tall so
+// adjacent chromatic locations never collide.
 //
-// Ring-shift rule (owner decision 2b): the indicator alone shifts toward
-// the centroid of the dot it rings by half the centroid offset — one
-// twelfth of the dot height (~8 cents) downward over a sharp triangle,
+// Ring-shift rule: the indicator alone shifts toward the centroid of the
+// dot it rings by half the centroid offset — one twelfth of the dot height (~8 cents) downward over a sharp triangle,
 // upward over a flat triangle, and not at all over the vertically
 // symmetric lozenge and squares. Noteheads and dots never move: their
 // pitch-true placement outranks the ring's interior aesthetics.
@@ -208,8 +206,7 @@ pub fn tonic_ring_shift_cents(sharp: bool, flat: bool) -> f64 {
 // The four accidental noteheads are NOT four glyphs. They are TWO glyphs —
 // one triangle and one square, each roughly lozenge-sized — each used in two
 // orientations: vertex-up for the sharp direction, edge-up for the flat
-// direction (owner ruling, 2026-08-13). Sides minus two = steps from
-// natural; the upper contour (point vs edge) tells sharp-wise from
+// direction. Sides minus two = steps from natural; the upper contour (point vs edge) tells sharp-wise from
 // flat-wise. The flat notehead is therefore the sharp triangle rotated 180
 // degrees, and the double-sharp notehead is the double-flat square rotated
 // 45 degrees — same shape, same size, different orientation.
@@ -239,7 +236,7 @@ pub enum GlyphId {
     CrescentClef,
     /// The tonic indicator: marks the mode's tonic among the scale dots.
     TonicIndicator,
-    // Naturals deliberately have NO JiMS notehead (owner ruling 2026-08-13):
+    // Naturals deliberately have NO JiMS notehead:
     // they use the conventional notation's standard notehead.
     // MeloPresto defines notehead glyphs only for the non-natural sets.
     /// Sharp-set notehead: triangle, vertex up.
@@ -404,7 +401,7 @@ fn rotate_points(points: &[(f64, f64)], degrees: f64) -> Vec<(f64, f64)> {
 }
 
 // ---------------------------------------------------------------------------
-// Milestone 5 — connector glyphs (owner notation rulings 2026-08-16).
+// Connector glyphs.
 //
 // The change-indicator ARROW is a connector: its shaft spans two staff
 // ordinates the change-indicator model provides, so it cannot be a fixed
@@ -420,7 +417,7 @@ fn rotate_points(points: &[(f64, f64)], degrees: f64) -> Vec<(f64, f64)> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum ConnectorGlyphId {
     /// The head of a change-indicator arrow: a SOLID (filled) triangle at
-    /// the `to` end of a straight shaft (owner ruling 2026-08-16).
+    /// the `to` end of a straight shaft.
     ChangeArrowHead,
 }
 
@@ -436,8 +433,7 @@ impl ConnectorGlyphId {
     }
 
     /// Pen width in cents at staff scale — HEAVIER than the tonic
-    /// indicator's 10-cent pen (owner ruling at the M5 gate, 2026-08-16:
-    /// the first cut at 6 cents was barely visible).
+    /// indicator's 10-cent pen (a narrower pen is hard to see at staff scale).
     pub const fn pen_cents(self) -> f64 {
         match self {
             Self::ChangeArrowHead => 12.0,

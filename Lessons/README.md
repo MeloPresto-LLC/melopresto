@@ -52,7 +52,7 @@ Nothing on the button-field is drawn by hand. The exporter calls the Kernel thro
 
 ## The interval-arrow contract
 
-The page follows `RULES/MeloPresto_Animatics.md` of the MeloPresto workspace: every interval-arrow represents one interval alone.
+The page follows the animatics interval-arrow contract: every interval-arrow represents one interval alone.
 
 - A scene states, for each interval-arrow, only an identifier, an interval, a direction and a starting lattice note. The page derives the end note from the Kernel's interval vector. A scene that states an end note, a multiplier or any other key is refused.
 - `lesson-contracts.json` states the traversal once, as an ordered construction of six M5s from Fa₋₂ to Ti₁. The tonic of step 1 is the construction's starting note, and the tonic of each later step is the note one more M5 up. No lesson has a tonic list of its own, so no lesson can place a tonic off the stack of M5s.

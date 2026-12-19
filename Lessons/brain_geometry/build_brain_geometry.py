@@ -17,9 +17,9 @@ Sources of everything the page shows:
 
 - Every sentence and every word drawn in a picture: captions.txt (this script refuses a sentence holding "too").
 - The paper: Janata, Birk, Van Horn, Leman, Tillmann and Bharucha, "The Cortical Topography of Tonal Structures
-  Underlying Western Music", Science 298 (2002), 2167-2170 (the owner keeps a copy outside this repository).
+  Underlying Western Music", Science 298 (2002), 2167-2170 (kept outside this repository).
 - The video: ipanema_chunk.mp4 in the brain_geometry/ folder of the third-party media folder named by --media or
-  MELO_INTRO_MEDIA (third-party, never in this repository), cut and converted by prepare_video.py from Jim's copy of the tonal-map video
+  MELO_INTRO_MEDIA (third-party, never in this repository), cut and converted by prepare_video.py from a locally supplied copy of the tonal-map video
   (girl_from_ipanema_lbl.mov); ipanema_chunk.json records the span and why it was chosen. It is embedded in the page.
 - The tonnetz, its note-buttons, and the name of every triad: the Kernel, through tools/jammer_lessons_export (its
   default output's `tonnetz` and `cells`, the wider button-field of Lessons/jammer_first_lessons/), which reaches the
@@ -44,12 +44,12 @@ ROOT = HERE.parent.parent
 WORKSPACE = ROOT / "Libraries" / "melo"
 TEMPLATE = HERE / "Brain_Geometry.template.html"
 OUTPUT = HERE / "Brain_Geometry.html"
-DRAFT = ROOT.parent.parent / "Plans" / "MeloPresto_Introduction_Scripts_DRAFT.txt"
+DRAFT = pathlib.Path(os.environ["MELO_INTRO_DRAFT"]) if os.environ.get("MELO_INTRO_DRAFT") else None
 # Third-party media never enters this repository. Its folder, outside the repository, holds brain_geometry/ and
 # instruments/; the builders are told where it is by --media or by the environment variable MELO_INTRO_MEDIA.
 CHUNK_NAME, CHUNK_FACTS_NAME = "ipanema_chunk.mp4", "ipanema_chunk.json"
-# The owner's narration: the script written from captions.txt (Lessons/introduction_narration/make_narration_scripts.py)
-# and its recordings in his cloned voice (Lessons/jammer_first_lessons/narrate_beats.py), with their measurements.
+# The narration: the script written from captions.txt (Lessons/introduction_narration/make_narration_scripts.py)
+# and its recordings in the narration voice (Lessons/jammer_first_lessons/narrate_beats.py), with their measurements.
 NARRATION_SCRIPT, NARRATION = HERE / "narration-script.json", HERE / "narration"
 
 STEPS = ["why.experiment", "why.ipanema", "why.tonnetz", "why.so"]
@@ -88,9 +88,9 @@ def caption_entries() -> dict:
 
 
 def against_draft(entries: dict) -> str:
-    """Whether the page's entries are still those of section 4 of the draft script (informative only: Jim edits
-    captions.txt, and the build follows captions.txt)."""
-    if not DRAFT.exists():
+    """Whether the page's entries still match an optional external draft script (informative only: captions.txt is
+    authoritative, and the build follows captions.txt)."""
+    if not DRAFT or not DRAFT.exists():
         return "the draft script is not at hand"
     # Section 4 only, from [lesson.brain] to the next page: another section of the draft reuses one of these names.
     text = DRAFT.read_text(encoding="utf-8")

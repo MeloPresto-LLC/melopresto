@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jim Plamondon
 // SPDX-License-Identifier: Apache-2.0
 //! C ABI (Application Binary Interface) binding crate over `melo-api` for
-//! the MuseScore fork — MeloStaff Milestone 1 Decisions 1a and 2a
-//! (owner-resolved 2026-08-13). This crate is the GPL/Apache license seam:
+//! the MuseScore fork. This crate is the GPL/Apache license seam:
 //! the fork links the staticlib and sees exactly three public C roles —
 //! an ABI-version query, one versioned aggregate JSON request/response
 //! call, and one Rust-owned result-string free function. Kernel types
@@ -218,7 +217,7 @@ const CHANGE_ARROW_HEAD_RULE: &str = "A solid (filled, black) triangular head wh
      endpoint centroid, 110 cents deep along the shaft direction and 60 cents to \
      either side at its base; the shaft is a straight 12-cent stroke from the \
      `from` endpoint centroid to the head. Heavier than the tonic indicator's \
-     10-cent pen (owner ruling 2026-08-16). Head and shaft point in the model's \
+     10-cent pen. Head and shaft point in the model's \
      arrow direction (up = toward higher cents). The shaft length is a pure \
      function of the two endpoint ordinates and is never fixed by the glyph.";
 
@@ -245,9 +244,8 @@ const HEADER_PITCH_ROLE: &str = "staff-header-tonic-pitch";
 /// MeloPresto parts must agree on.
 ///
 /// - `extent` is the staff's drawn frame position and height: display
-///   geometry. Owner ruling 2026-08-22: the multi-part shared-state check
-///   compares the state with extent omitted. Tonic ambit is one song-wide
-///   melody fact and remains in the shared comparison. Classifying a member
+///   geometry. The multi-part shared-state check compares the state with
+///   extent omitted. Tonic ambit is one song-wide melody fact and remains in the shared comparison. Classifying a member
 ///   here is what keeps a new per-staff member from being discovered by an
 ///   export failure later.
 const PER_STAFF_FIELDS: [&str; 1] = ["extent"];
@@ -888,7 +886,7 @@ fn score_range_checked(
     Ok(reply?)
 }
 
-/// The aggregate dispatcher: one envelope, every Milestone-1 Kernel fact.
+/// The aggregate dispatcher: one envelope for every Kernel fact.
 fn dispatch(text: &str) -> Result<serde_json::Value, BridgeError> {
     let request: serde_json::Value =
         serde_json::from_str(text).map_err(|error| BridgeError::from(format!("malformed request JSON: {error}")))?;
@@ -906,7 +904,7 @@ fn dispatch(text: &str) -> Result<serde_json::Value, BridgeError> {
     let state = || -> Result<String, BridgeError> { Ok(request["state"].to_string()) };
     // The note-label pack the reply's note labels are written in: MeloPresto
     // Score holds the score's current note-name set and names it in every
-    // request whose reply carries note labels (owner decision 2026-11-27).
+    // request whose reply carries note labels.
     let pack_id = || -> Result<&str, BridgeError> {
         request["pack_id"].as_str().ok_or_else(|| {
             BridgeError::from(format!("{op} needs pack_id, the note-label pack its labels are written in"))
@@ -953,9 +951,8 @@ fn dispatch(text: &str) -> Result<serde_json::Value, BridgeError> {
         "generator_range" => parsed(melo_api::melo_staff_generator_range_v1_json()),
         "tone_diamond_settings" => tone_diamond_settings(),
         "change_indicator" => {
-            // Milestone 5: old/new MeloStaffStateV2 in, the Kernel's
-            // ready-to-paint change-indicator terrain out (owner notation
-            // rulings 2026-08-16); the fork never diffs states itself.
+            // Old/new MeloStaffStateV2 in, the Kernel's ready-to-paint
+            // change-indicator terrain out; the fork never diffs states itself.
             let old_state = request
                 .get("old_state")
                 .ok_or_else(|| BridgeError::from("change_indicator needs old_state"))?;
@@ -970,11 +967,11 @@ fn dispatch(text: &str) -> Result<serde_json::Value, BridgeError> {
         }
         "connector_glyph" => connector_glyph(),
         // The note-label packs the Kernel holds, by id: the note-name sets a
-        // MeloPresto Score user may choose for a score (owner decision
-        // 2026-11-27). Score holds which is current.
+        // MeloPresto Score user may choose for a score. Score holds which is
+        // current.
         "note_label_pack_ids" => Ok(serde_json::json!(melo_api::note_label_pack_ids())),
         // A note-label pack's display name, which MeloPresto Score shows for
-        // that set where a user chooses one (owner answer 1a, 2026-11-27).
+        // that set where a user chooses one.
         "note_label_pack_display_name" => Ok(serde_json::json!(melo_api::note_label_pack_display_name(
             request["pack_id"].as_str().ok_or_else(|| {
                 BridgeError::from("note_label_pack_display_name needs pack_id, the note-label pack to name")
@@ -999,7 +996,7 @@ fn dispatch(text: &str) -> Result<serde_json::Value, BridgeError> {
             )?)
         }
         "step_pitch" => {
-            // Milestone 6: keyboard pitch editing on a MeloStaff moves on the
+            // Keyboard pitch editing on a MeloStaff moves on the
             // lattice through the Kernel — one op, three domains.
             step_pitch(&request, &state()?)
         }
@@ -1092,8 +1089,8 @@ fn dispatch(text: &str) -> Result<serde_json::Value, BridgeError> {
             let token = request["declared_extent"]
                 .as_str()
                 .ok_or_else(|| BridgeError::from("frame_for_melody needs a declared_extent token"))?;
-            // Milestone 8: an OPTIONAL `options` object on the same op.
-            // Absent, null, or `elide_empty_periods` false -> today's
+            // An OPTIONAL `options` object on the same op.
+            // Absent, null, or `elide_empty_periods` false -> the
             // unbanded frame, byte for byte (the existing serializer, not a
             // re-encoding); true -> the banded frame. No new op, ABI 2.
             let options = &request["options"];
@@ -1149,9 +1146,9 @@ fn dispatch(text: &str) -> Result<serde_json::Value, BridgeError> {
             &state()?,
         )?),
         "tonic_pitch_label" => {
-            // Milestone 8 findings: an OPTIONAL integer `period_index` on the
-            // same op selects the tonic instance of that frame period (its
-            // octave number); absent -> today's period-0 label, byte for byte.
+            // An OPTIONAL integer `period_index` on the same op selects the
+            // tonic instance of that frame period (its octave number); absent
+            // -> the period-0 label, byte for byte.
             let period = &request["period_index"];
             if period.is_null() {
                 parsed(melo_api::melo_staff_state_v1_tonic_pitch_label_json(
@@ -1544,8 +1541,8 @@ mod tests {
 
     #[test]
     fn a_note_label_pack_is_named_by_its_display_name() {
-        // Owner answer 1a (2026-11-27): MeloPresto Score's "Note-class
-        // names:" box shows each set by its pack's display name.
+        // MeloPresto Score's "Note-class names:" box shows each set by its
+        // pack's display name.
         let slendro = call(r#"{"abi":2,"op":"note_label_pack_display_name","pack_id":"slendro"}"#);
         assert_eq!(slendro["ok"], true, "{slendro}");
         assert_eq!(slendro["result"], "Slendro");
@@ -1562,9 +1559,9 @@ mod tests {
 
     #[test]
     fn note_labels_are_written_in_the_requests_pack() {
-        // Owner decision 2026-11-27: MeloPresto Score holds the score's
-        // current note-name set and names it in every request whose reply
-        // carries note labels; the bridge keeps no pack of its own.
+        // MeloPresto Score holds the score's current note-name set and names
+        // it in every request whose reply carries note labels; the bridge
+        // keeps no pack of its own.
         let jale = call(&with_state("scale_dot_labels", r#","pack_id":"jale-german""#));
         assert_eq!(jale["result"][0]["members"][0]["label"], "ja₀", "{jale}");
         assert_eq!(jale["result"][0]["members"][0]["name"], "Do");
@@ -1597,21 +1594,21 @@ mod tests {
 
     #[test]
     fn generator_range_answers_through_the_kernel() {
-        // M3 owner correction (2026-08-14): the tuning control's bounds
-        // are the Kernel's diatonic VTR, never a fork-side constant.
+        // The tuning control's bounds are the Kernel's diatonic VTR, never a
+        // fork-side constant.
         let range = call(r#"{"abi":2,"op":"generator_range"}"#);
         assert_eq!(range["ok"], true);
-        // Farey-exact endpoints (owner ruling 2026-08-15): 1200*4/7 and
-        // 1200*3/5 — the 7-TET and 5-TET fifths, never rounded.
+        // Farey-exact endpoints: 1200*4/7 and 1200*3/5 — the 7-TET and 5-TET
+        // fifths, never rounded.
         assert_eq!(range["result"]["min_cents"], 1200.0 * 4.0 / 7.0);
         assert_eq!(range["result"]["max_cents"], 720.0);
     }
 
     #[test]
     fn staff_metrics_answers_through_the_kernel() {
-        // M2 Phase 5: the fork's tuning label and dot spacing read the
-        // generator/period widths from the Kernel, never from a fork-side
-        // parse of the state JSON.
+        // The fork's tuning label and dot spacing read the generator/period
+        // widths from the Kernel, never from a fork-side parse of the state
+        // JSON.
         let metrics = call(&with_state("staff_metrics", ""));
         assert_eq!(metrics["ok"], true);
         assert_eq!(metrics["result"]["generator_cents"], 700.0);
@@ -1749,9 +1746,9 @@ mod tests {
 
     #[test]
     fn change_indicator_op_returns_the_kernel_terrain_through_abi_2() {
-        // Milestone 5: old/new state in, ready-to-paint model out — the
-        // owner's worked example (Do-mode -> La-mode with the old Do0 pitch
-        // on La0): key arrow trumps, labels attached, no ABI bump.
+        // Old/new state in, ready-to-paint model out — worked example
+        // (Do-mode -> La-mode with the old Do0 pitch on La0): key arrow
+        // trumps, labels attached, no ABI bump.
         let mut before:serde_json::Value=serde_json::from_str(STATE).unwrap();
         before["reference_timeline"]["events"]=serde_json::json!([{"at":{"numerator":1,"denominator":1},"interval":{"nPer":-1,"nGen":3}}]);
         let old=before.to_string();
@@ -1848,7 +1845,7 @@ mod tests {
 
     #[test]
     fn editing_ops_answer_through_the_kernel_at_abi_2() {
-        // Milestone 6: step_pitch / state_change_options / apply_state_change.
+        // Editing ops: step_pitch / state_change_options / apply_state_change.
         let step = call(&format!(
             r#"{{"abi":2,"op":"step_pitch","state":{STATE},"current":{{"nPer":1,"nGen":-2}},"up":true,"domain":"collection"}}"#
         ));
@@ -1888,7 +1885,7 @@ mod tests {
         assert_eq!(g["slug"], "change-arrow-head");
         assert!(
             g["pen_cents"].as_f64().unwrap() > 10.0,
-            "heavier than the tonic indicator pen (owner ruling 2026-08-16)"
+            "heavier than the tonic indicator pen"
         );
         assert!(g["head_height_cents"].as_f64().unwrap() > 0.0);
         assert!(g["head_half_width_cents"].as_f64().unwrap() > 0.0);
@@ -1910,7 +1907,7 @@ mod tests {
 
     #[test]
     fn note_sounding_pitch_answers_frequency_key_and_cents_through_abi_2() {
-        // Milestone 7: the fork feeds playback from this answer only.
+        // Playback: the fork feeds playback from this answer only.
         let response = call(&with_state("note_sounding_pitch", r#","nPer":1,"nGen":-2"#));
         assert_eq!(response["ok"], true, "{response}");
         let r = &response["result"];
@@ -2016,7 +2013,7 @@ mod tests {
 
     #[test]
     fn tonic_pitch_label_names_the_sounding_tonic_through_abi_2() {
-        // Owner spec 2026-08-17: "[PitchN]:" left of the tonic indicator.
+        // Tonic pitch label: "[PitchN]:" left of the tonic indicator.
         let response = call(&with_state("tonic_pitch_label", ""));
         assert_eq!(response["ok"], true, "{response}");
         assert_eq!(response["result"]["schema"], "melo.tonic-pitch-label.v1");
@@ -2103,9 +2100,9 @@ mod tests {
     #[test]
     fn unelided_frame_metadata_labels_the_next_tonic_above_a_tonic_free_band() {
         // STATE is a legacy whole-octave default (Do4..Do5) with no notes:
-        // centred on the octave's middle and ratio-expanded (owner
-        // 2026-09-15, 1a) it spans Re4 to La4 and holds no Do row, so its
-        // tonic label names the first Do above the band, C5.
+        // centred on the octave's middle and ratio-expanded, it spans Re4 to
+        // La4 and holds no Do row, so its tonic label names the first Do above
+        // the band, C5.
         let response = call(&with_state(
             "frame_bands_for_melody",
             r#", "melody":{"notes":[]}, "declared_extent":"tonic-bounded", "options":{"elide_empty_periods":false}"#,
@@ -2123,9 +2120,8 @@ mod tests {
 
     #[test]
     fn frame_for_melody_empty_melody_has_ratio_edges_through_abi_2() {
-        // The 2026-09-08 owner correction encloses the centred half-period
-        // minimum with ratio-lines through the existing ABI operation; the
-        // 2026-09-15 ruling (1a) centres it on the extent's middle, so the
+        // Encloses the centred half-period minimum with ratio-lines through
+        // the existing ABI operation, centred on the extent's middle, so the
         // legacy Do4..Do5 default spans Re (9/8) to La (5/3), tempered La at
         // 900 cents snapping onto its 884-cent line.
         let response = call(&with_state(
@@ -2170,8 +2166,8 @@ mod tests {
         assert!((upper - lower - 498.0449991346125).abs() < 1e-9);
     }
 
-    // Milestone 8: the frame op's OPTIONAL `options` object. Omitted, null,
-    // or elide_empty_periods=false -> the unbanded frame through the same
+    // The frame op's OPTIONAL `options` object. Omitted, null, or
+    // elide_empty_periods=false -> the unbanded frame through the same
     // serializer (byte-identical raw text); true -> the banded frame; a
     // malformed options object is an error envelope, never a silent
     // downgrade. Same op name, same ABI.
@@ -2271,9 +2267,9 @@ mod tests {
 
     #[test]
     fn frame_op_extra_cents_extend_the_unbanded_and_banded_frames() {
-        // Owner rule 2026-08-19 (7b): options.extra_cents makes the frame cover
-        // those cents (like a note would), with the visible edge resolved
-        // outward to a fixed ratio-line; empty or absent = today's frame.
+        // options.extra_cents makes the frame cover those cents (like a note
+        // would), with the visible edge resolved outward to a fixed ratio-line;
+        // empty or absent = default frame.
         let melody = r#"{"notes":[{"nPer":1,"nGen":-2},{"nPer":2,"nGen":-2}]}"#;
         let plain = call(&format!(
             r#"{{"abi":2,"op":"frame_for_melody","state":{STATE},"melody":{melody},"declared_extent":"tonic-bounded"}}"#

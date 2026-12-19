@@ -61,7 +61,7 @@ Temp/*
 certification/fixtures/private/
 certification/scoring/private/
 
-# Third-party media stays out of this repository (owner decision 2026-11-27): the builders read it from a folder
+# Third-party media stays out of this repository: the builders read it from a folder
 # outside the repository (--media or MELO_INTRO_MEDIA), and the pages that embed it are never committed.
 Lessons/brain_geometry/ipanema_chunk.*
 Lessons/brain_geometry/Brain_Geometry.html

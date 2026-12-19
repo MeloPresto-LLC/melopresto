@@ -1,8 +1,8 @@
-//! Milestone 7 (playback): the Kernel owns a note's SOUNDING pitch —
+//! Playback sounding pitch: the Kernel owns a note's SOUNDING pitch —
 //! frequency, nearest MIDI key, residual cents — from its lattice identity
-//! and the section's state (tuning + reference). Owner rulings 2026-08-17:
-//! the reference is a Kernel fact per staff/section; an unpinned staff
-//! uses the Kernel default Re0 = 62; the fork does no pitch arithmetic.
+//! and the section's state (tuning + reference). The reference is a Kernel
+//! fact per staff/section; an unpinned staff uses the Kernel default Re0 = 62;
+//! the fork does no pitch arithmetic.
 use melo_staff::*;
 mod support;
 
@@ -39,7 +39,7 @@ fn unpinned_staff_sounds_from_the_kernel_default_reference() {
 
 #[test]
 fn pinned_reference_pitch_moves_every_note() {
-    // The M6 gate file's bar-2 section: reference 53 (Re0 = F3), mode La.
+    // Pinned section: reference 53 (Re0 = F3), mode La.
     let mut st = base();
     st.reference = support::reference(('F', 0, 3));
     st.mode_rotation = 5;

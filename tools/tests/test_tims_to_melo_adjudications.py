@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """Red-first tests: typed, identifier-first adjudication records.
 
-Owner decision 1a of 2026-08-05 (refined): analyses of a composition, of a
-section, or of a specific chord are attributed to well-defined sources by a
-structured identifier — DOI (Digital Object Identifier) preferred, ISBN for
-books, URN or repository URL for pre-ISBN scans, ProQuest publication number
-for dissertations, ledger event id for owner decisions — plus a structured
-locus. Human-readable citation text is derivable from the identifier and is
-never the primary key. Entries live in a committed evidence file the
-converter merges onto work and chord records, so reruns preserve them.
+Analyses of a composition, of a section, or of a specific chord are attributed
+to well-defined sources by a structured identifier — DOI (Digital Object
+Identifier) preferred, ISBN for books, URN or repository URL for pre-ISBN
+scans, ProQuest publication number for dissertations, or a URN record identifier for
+direct adjudications — plus a structured locus. Human-readable citation text is
+derivable from the identifier and is never the primary key. Entries live in a
+committed evidence file the converter merges onto work and chord records, so
+reruns preserve them.
 """
 
 from __future__ import annotations
@@ -235,9 +235,9 @@ def test_documented_nonfunctional_builds_a_rule17_name() -> None:
 
 
 def test_documented_nonfunctional_refuses_offfield_surfaces() -> None:
-    # The owner ruling of 2026-08-05 widened the `?@` gate to the extended
-    # 35-class namespace (nGen -17..+17), so the refusal boundary sits beyond
-    # the double accidentals now, not at the old 21-class edge.
+    # The `?@` gate spans the extended 35-class namespace (nGen -17..+17), so
+    # the refusal boundary sits beyond the double accidentals rather than at
+    # the 21-class inner-field edge.
     from tools.tims_to_melo.naming_pipeline import documented_nonfunctional_result
 
     class FakeInterp:

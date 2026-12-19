@@ -1,17 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Red-first tests for tonal-bookend segmentation (owner refinement of 2026-08-06).
+"""Red-first tests for tonal-bookend segmentation.
 
-The owner's requirement: pieces highly explained by the neo-Riemannian
-journey reading usually START — and sometimes END — with fully tonal
-sections. Such pieces must NOT be notated entirely in trail notation. The
-tonal bookends get ordinary functional notation measured from one home
+Pieces largely explained by a neo-Riemannian journey reading usually START —
+and sometimes END — with fully tonal sections. Such pieces must NOT be notated
+entirely in trail notation. The tonal bookends get ordinary functional notation measured from one home
 center, trail notation is confined to the interior, and explicit seam
 markers record each switch. This matches the literature's double-syntax
 finding (narrate the frame functionally and the interior
 transformationally, switching at reported seams).
 
-Pre-registered synthetic oracles (from the task order):
+Pre-registered synthetic oracles:
 
 - a synthetic piece built as tonal-intro + planing-interior + tonal-outro
   must emit THREE segments with TWO seams and functional bookends;
@@ -60,7 +59,7 @@ def _planing_chain(length: int = 12, step: int = 2, start: int = -11) -> list:
 
 
 def _bookend_piece() -> list:
-    """Tonal intro, planing interior, tonal outro — the owner's pattern."""
+    """Tonal intro, planing interior, tonal outro — the canonical bookend pattern."""
     return _diatonic_loop() + _planing_chain() + _diatonic_loop()
 
 
@@ -213,16 +212,15 @@ def test_threshold_override_reaches_the_segmentation_decision() -> None:
 
 
 # --------------------------------------------------------------------------
-# Ruling 21a with rider: chord-exact seams (owner refinement of 2026-08-06)
+# Chord-exact seams
 # --------------------------------------------------------------------------
 #
-# The owner's rider, in substance: measure-exact seams are about to be
-# published by naming all chords near them, so seams must be exact to the
-# chord. A per-chord refinement pass walks the bracket between the last
-# frame-side window and the first journey-side window and places the seam at
-# the split minimizing [bookend up to the split] plus [trail from the
-# split]; ties resolve toward the bookend so no chord is claimed for the
-# journey without positive evidence.
+# Seams must be exact to the chord, not merely to the window stride. A
+# per-chord refinement pass walks the bracket between the last frame-side
+# window and the first journey-side window and places the seam at the split
+# minimizing [bookend up to the split] plus [trail from the split]; ties
+# resolve toward the bookend so no chord is claimed for the journey without
+# positive evidence.
 
 
 def _timed_bookend_piece() -> list:
@@ -325,7 +323,7 @@ def test_split_ties_resolve_toward_the_bookend() -> None:
 
 
 # --------------------------------------------------------------------------
-# Ruling 20a: anchor glosses (notated key beside the data-driven anchor)
+# Anchor glosses (notated key beside the data-driven anchor)
 # --------------------------------------------------------------------------
 
 

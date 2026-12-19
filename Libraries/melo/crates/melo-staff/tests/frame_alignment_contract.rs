@@ -55,7 +55,7 @@ fn different_extent_origins_share_one_anchored_do_line() {
     let do_left = a.note_cents_above_extent_lower(1, -2).unwrap();
     let do_right = b.note_cents_above_extent_lower(1, -2).unwrap();
     // One anchored Do-line: both callers describe the same rows relative to
-    // their own Do0, exactly (owner ruling 2026-09-12: never shifted by a period).
+    // their own Do0, exactly (never shifted by a period).
     assert_eq!(
         left.bands.last().unwrap().upper_cents - do_left,
         right.bands.last().unwrap().upper_cents - do_right
@@ -102,8 +102,8 @@ fn shared_elision_keeps_a_period_used_by_any_section() {
 
 #[test]
 fn a_section_is_never_moved_by_a_period_to_shorten_the_union() {
-    // Owner ruling 2026-09-12: the pitch on the Do row after a key change is
-    // fixed by the key change; the union may be tall, never wrong.
+    // The pitch on the Do row after a key change is fixed by the key change;
+    // the union may be tall, never wrong.
     let a = state(LatticePositionV1 { nPer: 1, nGen: -2 });
     let mut b = state(LatticePositionV1 { nPer: 1, nGen: -2 });
     b.reference = support::reference(('G', 0, 4));

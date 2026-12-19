@@ -112,7 +112,7 @@ const TINT = { "White Notes": "#FBF6EC", "Parallel Minor Notes": "#9DB9DF", "Par
   // Each triangle stands on its three note-buttons: its corners are their centres, and they are Re[Even] (fully drawn).
   const offCorner = Math.max(...tonnetz.triangles.flatMap(t => t.points.map((p, i) => Math.hypot(p[0] - t.corners[i][0], p[1] - t.corners[i][1]))));
   expect(offCorner < 1e-6 && tonnetz.triangles.every(t => t.corners.every(c => c[2] === 1)), `a triangle's corner lies ${offCorner} units from its note-button's centre, or on a faded note-button`);
-  // The legend names the three collections from left to right in the order the tonnetz shows them (owner, 2026-11-27).
+  // The legend names the three collections from left to right in the order the tonnetz shows them.
   expect(JSON.stringify([...tonnetz.legend].sort()) === JSON.stringify(F.tonnetz.collections.map(c => c.name).sort()) && JSON.stringify(tonnetz.legend) === JSON.stringify(tonnetz.triangleOrder), `the legend reads ${tonnetz.legend.join(", ")} from left to right, not the three collections in the tonnetz's order ${tonnetz.triangleOrder.join(", ")}`);
   console.log(`step 2: all ${named} triads of the White Notes, the Parallel Minor Notes and the Parallel Major Notes named with the Kernel's names, on ${tonnetz.triangles.length} triangles whose corners are their note-buttons' centres`);
 

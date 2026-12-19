@@ -70,7 +70,7 @@ def load_slice(register_path, work_id):
 
 def slice_to_review(sl):
     """A fixture-local review slice (one work, its transitions, the register
-    schema, and the register plan's responsible review agent) as the review
+    schema, and the register's responsible reviewer) as the review
     dict the writer, reader, snapshot, and gates share."""
     return {"work": sl["work"], "transitions": sl["transitions"],
             "schema": sl["schema"], "review_agent": sl.get("review_agent")}

@@ -60,7 +60,7 @@ typedef enum MeloSynthStatus {
 
 /* ---- frozen identifiers ------------------------------------------------ */
 
-/* Host parameters (frozen, owner decision 2026-08-19). */
+/* Frozen host parameters. */
 #define MELO_SYNTH_PARAM_OUTPUT_VOLUME   0x4A530001u
 #define MELO_SYNTH_PARAM_AROUSAL         0x4A530010u
 #define MELO_SYNTH_PARAM_BLUE_AXIS       0x4A530011u
@@ -71,8 +71,8 @@ typedef enum MeloSynthStatus {
 #define MELO_SYNTH_PARAM_INSTRUMENT      0x4A530030u
 #define MELO_SYNTH_PARAM_COUNT           8u
 
-/* Custom VST3 Note Expression types carrying MeloPresto lattice identity.
- * Owner-migrated 2026-08-21 into Steinberg's kCustomStart..kCustomEnd range. */
+/* Custom VST3 Note Expression types carrying MeloPresto lattice identity,
+ * placed in Steinberg's kCustomStart..kCustomEnd range. */
 #define MELO_SYNTH_NOTE_EXPRESSION_NPER  100000u   /* "melo.note.nPer" */
 #define MELO_SYNTH_NOTE_EXPRESSION_NGEN  100001u   /* "melo.note.nGen" */
 

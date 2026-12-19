@@ -16,7 +16,7 @@ This fork layers the JiMS (JiMS iGetIt! Music System) namespace over standard Mu
 
 ## Semantics and oracles
 
-The V2 revision (2026-08-14, owner-accepted Milestone 2) adds first-class `tonic-extent` and documents the mid-score mode-change convention: a later `attributes` position may carry a second `jims:staff-state` changing `mode-rotation` (each span carrying its own `tonic-extent`) while every unrelated field is preserved — the repeated-staff-state container itself is unchanged from v1. The `jims:tuning-trajectory` representation is distinct, already settled, and untouched by V2.
+The V2 revision adds first-class `tonic-extent` and documents the mid-score mode-change convention: a later `attributes` position may carry a second `jims:staff-state` changing `mode-rotation` (each span carrying its own `tonic-extent`) while every unrelated field is preserved — the repeated-staff-state container itself is unchanged from v1. The `jims:tuning-trajectory` representation is distinct, already settled, and untouched by V2.
 
 Units are cents (period fixed at 1200 for v2), MusicXML divisions for score time, and normalized [0,1] for control times. Ordering rules (collision front order ascending |nGen|, staff-order tonic indexing) live in the Kernel. Semantic consistency of transported values is checked against the pinned Kernel conformance vectors in `tests/vectors/musicxml_conformance_v1.json` (`tests/jims_semantics.py`) — never by re-implementing tuning arithmetic here. The unreferenced-Re0 fallback anchor is the JiMS conventional Re0-to-D4 compatibility anchor, produced by the Kernel, marked `inferred-re0-d4` in fallback metadata, and never written back as an authoritative reference.
 

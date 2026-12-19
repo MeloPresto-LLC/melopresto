@@ -6,7 +6,7 @@
 Deterministic runner for the gates of
 `research/tims_to_melopresto/trail-preregistration.md` that need the corpus:
 
-- **Ruling 16a adjudication:** both 4-27 extension styles (analogy, deletion)
+- **4-27 extension adjudication:** both 4-27 extension styles (analogy, deletion)
   run on the two 4-27-heavy calibration passages, Chopin Op. 56 No. 3
   (34.9 percent 4-27) and Ravel Jeux d'eau mm. 62-72 (46.4 percent 4-27).
   Pre-declared winner rule: lower mean description length per chord across
@@ -35,7 +35,7 @@ Run (repo root, venv active):
     python3 -m tools.tims_to_melo.trail_gates_v2 \
         --source-root /path/to/distant_listening_corpus \
         --adjudications research/tims_to_melopresto/adjudications.json \
-        --out Temp/trail-probe-v2/gates_results.json
+        --out /tmp/trail-probe-v2/gates_results.json
 """
 
 from __future__ import annotations
@@ -109,7 +109,7 @@ VALIDATED = (
     },
 )
 
-#: The second ruling-16a adjudication passage (Chopin is already above).
+#: The second 4-27 seventh-style adjudication passage (Chopin is already above).
 RAVEL = {
     "id": "ravel_jeux_deau",
     "title": "Ravel, Jeux d'eau, mm. 62-72 (Baur planing streams)",
@@ -199,7 +199,7 @@ def _station_delta(v1_states: list, v2_states: list) -> dict:
         elif s2.kind == "pointset":
             pointset += 1  # sanctioned by gate 5 (non-tertian sonority)
         elif s2.kind == "seventh":
-            seventh += 1  # sanctioned by ruling 16a (4-27 station)
+            seventh += 1  # sanctioned 4-27 station
         else:
             other += 1
     return {
@@ -268,7 +268,7 @@ def run_gates(
     results: dict = {"schema_version": "melo-trail-gates/v2"}
 
     # ------------------------------------------------------------------
-    # Ruling 16a: adjudicate the 4-27 style on the two 4-27-heavy passages.
+    # Adjudicate the 4-27 style on the two 4-27-heavy passages.
     # ------------------------------------------------------------------
     chopin = next(e for e in VALIDATED if e["id"] == "chopin_op56n3")
     adjudication: dict = {"passages": {}, "winner_rule": (

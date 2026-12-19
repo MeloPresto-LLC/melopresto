@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""The narration of a page of the introduction: the owner's recordings, set into the page.
+"""The narration of a page of the introduction: the recorded narration, set into the page.
 
 Each page's narration script (narration-script*.json, written by Lessons/introduction_narration/make_narration_scripts.py
 from the page's captions.txt) names, for each caption key, the sentence the voice says and its recording. The

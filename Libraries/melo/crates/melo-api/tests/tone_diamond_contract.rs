@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //! A score's Tone Diamond point travels with its staff configuration, and a
-//! note's frequency on the staff is the frequency sound production gives it
-//! (owner ruling 2026-11-14; owner decision 2026-11-17).
+//! note's frequency on the staff is the frequency sound production gives it.
 #![allow(non_snake_case)]
 use serde_json::{json, Value};
 

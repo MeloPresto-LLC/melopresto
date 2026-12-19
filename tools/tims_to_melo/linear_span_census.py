@@ -2,20 +2,18 @@
 # SPDX-License-Identifier: Apache-2.0
 """Census of chords whose labelled span also carries linear motion.
 
-Owner directive of 2026-08-06: capture the finding in code, so that chords of
-this kind never have to be hand-adjudicated one at a time. The finding is that
-a chord can be perfectly well stated by the analyst — a determinate three- or
-four-note stack — while the notes sounding across its labelled span are a
-chromatic run that no score-surface verification can resolve into a single
-vertical. Those chords are not unnameable; they are chords whose functional
-status is the only open question, which is what a `?@notelist` name answers.
+A chord can be well stated by the analyst — a determinate three- or four-note
+stack — while the notes sounding across its labelled span are a chromatic run
+that no score-surface verification can resolve into a single vertical. Those
+chords are not unnameable; they are chords whose functional status is the only
+open question, which is what a `?@notelist` name answers.
 
 This tool finds every such chord in a converted authority: a chord that the
 analyst stated, whose sounding span holds materially more note classes than
 the stated stack, and whose conversion did not produce an exact-surface name.
-The output is the class, ready for one ruling rather than many, together with
-the documented-nonfunctional name each chord would carry if that ruling were
-made and the required published-literature record existed at its location.
+The output identifies the class systematically, together with the
+documented-nonfunctional name each chord would carry when the required
+published-literature record exists at its location.
 """
 
 from __future__ import annotations

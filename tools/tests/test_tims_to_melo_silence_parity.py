@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""The two evidence paths rank equally (owner ruling, 2026-08-07).
+"""The two evidence paths rank equally.
 
 Rule 17's `?@notelist` name has a primary meaning and two secondary ones. The
 primary meaning is the analyst's own documented inability to assign a function
@@ -91,7 +91,7 @@ ADOPTION = {
     "source_kind": "owner_decision",
     "identifier": {"ledger_event_id": "test-event"},
     "locus": {"measures": "1"},
-    "claim": "The owner adopts the documented-unknown reading at this location.",
+    "claim": "Adopts the documented-unknown reading at this location.",
     "status": "adopted",
     "adopts": {"kind": "documented_nonfunctional"},
     "attach": {"source_location": LOCATION},
@@ -162,13 +162,11 @@ def test_neither_path_alone_names_the_chord_without_the_adoption(tmp_path) -> No
         assert not str(token["canonical_melo_name"]).startswith("?@")
 
 
-# --- The committed application of the ruling -------------------------------
+# --- The committed application of the parity rule --------------------------
 #
 # The tests above use synthetic fixtures and are green against any converter
-# that ranks the two paths equally, which this one has done since 2026-08-05.
-# The tests below are the red-first half: they pin the committed adjudication
-# records the ruling produced, and they fail against the adjudications file as
-# it stood before this change.
+# that ranks the two paths equally. The tests below pin the committed
+# adjudication records for the silence-parity path.
 
 ADJUDICATIONS = (
     Path(__file__).resolve().parents[2] / "research" / "tims_to_melopresto" / "adjudications.json"
@@ -197,14 +195,11 @@ LA_MALINCONIA_ROW = {
     "duration_qb": "1.0",
 }
 
-#: The 23 chords the ruling examined and left open, each of which must carry a
-#: record saying which of the three conditions it failed.
-#: The two Op. 48 No. 1 chords that were on this list on 2026-08-07 are no
-#: longer open. The Op. 48 and quartet literature sweep of that date
-#: (`op48-and-quartet-literature.md`) supplied the diligent recorded search
-#: they were the only thing waiting on, and both now emit `?@DoReFiLa`. They
-#: move to NAMED_AFTER_THE_SWEEP below, which locks the outcome so a later
-#: change cannot quietly undo it, exactly as this list locks the converse.
+#: The 21 chords left open, each of which must carry a record saying which of
+#: the three conditions it failed. The two Op. 48 No. 1 chords closed their
+#: diligent recorded search (`op48-and-quartet-literature.md`) and both now
+#: emit `?@DoReFiLa`; they sit in NAMED_AFTER_THE_SWEEP below, which locks
+#: the outcome so a later change cannot quietly undo it.
 NAMED_AFTER_THE_SWEEP = (
     "medtner_tales/harmonies/op48n01.harmonies.tsv:mc=151;mn=150;onset=1/4",
     "medtner_tales/harmonies/op48n01.harmonies.tsv:mc=429;mn=428;onset=1/4",
@@ -248,7 +243,7 @@ def _at(location: str) -> list[dict[str, Any]]:
 
 
 def test_the_la_malinconia_adoption_is_committed_with_its_silence_companions() -> None:
-    """The chord that prompted the ruling carries the adoption and its evidence."""
+    """The La Malinconia chord carries the adoption and its silence companions."""
     records = _at(LA_MALINCONIA)
     adopted = [
         entry
@@ -276,7 +271,7 @@ def test_the_la_malinconia_chord_writes_its_documented_unknown_name() -> None:
 
 
 def test_every_chord_left_open_records_the_condition_it_failed() -> None:
-    """A later session inherits the finding instead of re-deriving it."""
+    """Subsequent runs inherit the finding instead of re-deriving it."""
     for location in OPEN_LOCATIONS:
         reasons = [
             entry
@@ -289,7 +284,7 @@ def test_every_chord_left_open_records_the_condition_it_failed() -> None:
 
 
 def test_no_chord_left_open_was_quietly_adopted() -> None:
-    """The ruling is a last resort, so the 23 must carry no adoption."""
+    """Rule 17 is a last resort, so the open chords must carry no adoption."""
     for location in OPEN_LOCATIONS:
         adopted = [
             entry
@@ -300,7 +295,7 @@ def test_no_chord_left_open_was_quietly_adopted() -> None:
 
 
 def test_the_op48_chords_carry_their_adoption_and_their_search() -> None:
-    """The sweep of 2026-08-07 closed the one condition these two failed.
+    """The Op. 48 literature sweep closed the one condition these two failed.
 
     Each carries exactly one adopted documented-nonfunctional record, and the
     diligent search that warrants it: eight per-source silence records naming
@@ -333,11 +328,11 @@ def test_the_op48_chords_carry_their_adoption_and_their_search() -> None:
 def test_the_withheld_chords_record_why_the_name_was_not_adopted() -> None:
     """Three chords had their search closed and were still not named.
 
-    At each of them the score surface adopted under owner ruling 8a of
-    2026-08-06 asserts note classes the score never writes, and the notes it
-    does write name functionally. Rule 17 is a last resort that never displaces
-    an available functional name, so the name is withheld and the finding is
-    recorded rather than the adoption made.
+    At each of them the earlier pitch-class-verified score surface asserted
+    note classes the score never writes, and the notes it does write name
+    functionally. Rule 17 is a last resort that never displaces an available
+    functional name, so the name is withheld and the finding is recorded rather
+    than the adoption made.
     """
     withheld = (
         "ABC/harmonies/n11op95_04.harmonies.tsv:mc=105;mn=104;onset=0",

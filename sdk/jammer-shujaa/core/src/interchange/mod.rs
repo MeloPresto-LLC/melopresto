@@ -78,7 +78,7 @@ pub struct Draft {
     pub tempo_map: Vec<Tempo>,
     pub sections: Vec<Section>,
     pub duration_us: i64,
-    /// Explicit omissions or source defaults shown before the owner accepts.
+    /// Explicit omissions or source defaults shown before the user accepts.
     pub review: Vec<String>,
     pub source_context: Option<Context>,
 }

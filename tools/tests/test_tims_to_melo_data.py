@@ -397,7 +397,7 @@ def test_contested_record_requires_alternatives(tmp_path: Path) -> None:
 
 
 # --------------------------------------------------------------------------
-# Trails dataset (schema melo-trails/v1, owner instruction of 2026-08-06)
+# Trails dataset (schema melo-trails/v1)
 # --------------------------------------------------------------------------
 
 

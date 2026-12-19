@@ -4,7 +4,7 @@
 
 System Exclusive 8, abbreviated SysEx8, is the native MIDI 2 carrier for complete JiMS real-time data structures. MIDI Capability Inquiry, abbreviated MIDI-CI, discovers and enables the JiMS contract. MIDI-CI Property Exchange transfers the comparatively slow `DtDefinition` data structure. Ordinary MIDI 2 Channel Voice messages still carry Note On, Note Off, velocity, pitch, and standard expression where they fit. JiMS-defined SysEx8 messages carry complete `DtTuning`, note-start identity, and semantic motion/expression data structures that cannot be represented safely as independent standard messages.
 
-This split preserves the owner's five-channel note design: channel 1 carries naturals, channel 2 flats, channel 3 sharps, channel 4 double flats, and channel 5 double sharps. A receiver never reconstructs the JiMS lattice identity merely from channel and note number; a complete JiMS note-start data structure explicitly supplies the lattice coordinates and final Kernel-computed frequency.
+This split preserves the five-channel note design: channel 1 carries naturals, channel 2 flats, channel 3 sharps, channel 4 double flats, and channel 5 double sharps. A receiver never reconstructs the JiMS lattice identity merely from channel and note number; a complete JiMS note-start data structure explicitly supplies the lattice coordinates and final Kernel-computed frequency.
 
 ## Candidate comparison
 
@@ -46,11 +46,11 @@ Tests and private prototypes may inject `0x007D` explicitly. Production configur
 
 ## Independent implementation evidence
 
-The official `M2-104-UM` Universal MIDI Packet and MIDI 2.0 Protocol version 1.1.2 document is preserved at `~/Developer/JiMS/Junk/realtime-export-tools/M2-104-UM_v1-1-2.pdf`, SHA-256 `fc9b043e00600e031028f755c7075541e1e32057c3cbe9197a2a0755f1d69b05`. The current Property Exchange rules are `M2-103-UM` version 1.2, published November 20, 2024. The identity policy is the MIDI Association's “New MIDI Association SysEx Id Policies as of Oct 15, 2025.”
+The official `M2-104-UM` Universal MIDI Packet and MIDI 2.0 Protocol version 1.1.2 document was verified against a local reference copy (`M2-104-UM_v1-1-2.pdf`), SHA-256 `fc9b043e00600e031028f755c7075541e1e32057c3cbe9197a2a0755f1d69b05`. The current Property Exchange rules are `M2-103-UM` version 1.2, published November 20, 2024. The identity policy is the MIDI Association's “New MIDI Association SysEx Id Policies as of Oct 15, 2025.”
 
-The separately maintained `midicci` library at commit `3c3af1e8f990bca400474ca0ad97c0800d967e78` built successfully as static `umppi` and `midicci` libraries. Its factory encoded the 14-byte probe `007d004a01000211223344556677` into two SysEx8 UMPs, and its retriever decoded exactly the original 14 bytes. The command-line receipt is `~/Developer/JiMS/Junk/realtime-export-tools/midicci_sysex8_probe` with source beside it.
+The separately maintained `midicci` library at commit `3c3af1e8f990bca400474ca0ad97c0800d967e78` built successfully as static `umppi` and `midicci` libraries. Its factory encoded the 14-byte probe `007d004a01000211223344556677` into two SysEx8 UMPs, and its retriever decoded exactly the original 14 bytes. The command-line probe `midicci_sysex8_probe` (kept outside version control with its source) recorded the result.
 
-The independently maintained C99 `midi2` library at commit `841f711234b29a4b9140a36b618061110440534d` passed all 406 tests across its eight test executables. Its no-allocation SysEx8 reassembler independently decoded the same two UMPs to exactly `007d004a01000211223344556677`. The command-line receipt is `~/Developer/JiMS/Junk/realtime-export-tools/midi2_c_sysex8_probe` with source beside it.
+The independently maintained C99 `midi2` library at commit `841f711234b29a4b9140a36b618061110440534d` passed all 406 tests across its eight test executables. Its no-allocation SysEx8 reassembler independently decoded the same two UMPs to exactly `007d004a01000211223344556677`. The command-line probe `midi2_c_sysex8_probe` (kept outside version control with its source) recorded the result.
 
 MIDI 2.0 Workbench at commit `35132a8d8a3d05a20a207ed56cc61c6adeeaec48` did not pass this probe: its multi-packet SysEx8 path returned only `7700`. AM_MIDI2.0Lib at commit `ce304eb2eaf5379a929d23fa64cd76956293c5f1` returned the 14 payload bytes plus one reserved pad byte, `007d004a0100021122334455667700`. These are retained as negative implementation evidence, not counted as known-good decoders for the chosen multi-packet envelope.
 

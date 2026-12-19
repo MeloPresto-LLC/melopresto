@@ -2,10 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """The annotator-membership fallback for documented-nonfunctional names.
 
-Owner reframing of 2026-08-06: when a labelled chord's span also contains
-linear motion, the question is not which notes of the passage constitute the
-chord — the analyst has already stated that — but whether the chord performs a
-tonal function. A `?@notelist` name attributes no function, so it does not
+When a labelled chord's span also contains linear motion, the question is not
+which notes of the passage constitute the chord — the analyst has already
+stated that — but whether the chord performs a tonal function. A `?@notelist` name attributes no function, so it does not
 need a score-established spelling; it needs the analyst's own chord tones.
 Score-surface verification exists to protect functional claims, where a wrong
 spelling means a wrong function, and it must not veto a name that makes no

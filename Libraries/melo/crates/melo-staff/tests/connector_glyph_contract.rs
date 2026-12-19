@@ -1,6 +1,5 @@
-//! Milestone 5: the change-indicator arrow is a CONNECTOR — a shaft that
-//! spans two staff ordinates plus a fixed head — so it cannot be a fixed
-//! font glyph like the six `GlyphId`s. It lives in the sibling
+//! The change-indicator arrow is a CONNECTOR — a shaft that spans two staff
+//! ordinates plus a fixed head — so it cannot be a fixed font glyph like the six `GlyphId`s. It lives in the sibling
 //! `ConnectorGlyphId` with the same Kernel-owned analytic construction
 //! discipline (`ARCH-004`: geometry computes, never renders).
 use melo_staff::glyphs::{ConnectorGlyphId, GlyphId};
@@ -14,9 +13,8 @@ fn glyph_id_inventory_is_unchanged() {
 fn change_arrow_head_is_a_solid_triangle_on_the_design_grid() {
     let head = ConnectorGlyphId::ChangeArrowHead;
     assert_eq!(head.slug(), "change-arrow-head");
-    // Owner rulings at the M5 gate (2026-08-16): heavier than the tonic
-    // indicator's 10-cent pen, black, a large head, and the head CLOSED —
-    // a solid triangle, not an open V.
+    // Heavier than the tonic indicator's 10-cent pen, black, a large head,
+    // and the head CLOSED — a solid triangle, not an open V.
     assert!(
         head.pen_cents() > 10.0,
         "heavier than the tonic indicator pen"

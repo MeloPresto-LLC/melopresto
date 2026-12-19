@@ -290,7 +290,7 @@ for (const [key, v] of Object.entries(FACTS.narration)) { const a = new Audio(v.
 const CANON_AUDIO = MEDIA.canon ? new Audio(MEDIA.canon.src) : null;
 if (CANON_AUDIO) { CANON_AUDIO.preload = "auto"; CANON_AUDIO.load(); CANON_AUDIO.volume = MEDIA.canon.volume; track(CANON_AUDIO, "canon"); }
 for (const [name, v] of Object.entries(VIDEOS)) track(v, "video:" + name, () => !v.muted);
-const soundOn = () => true;   // every page always plays its sound (owner decision 4a, 2026-11-28)
+const soundOn = () => true;   // every page always plays its sound
 const quiet = a => { if (!a.paused) a.pause(); };
 function silence() { for (const a of Object.values(VOICE)) quiet(a); if (CANON_AUDIO) quiet(CANON_AUDIO); for (const v of Object.values(VIDEOS)) quiet(v); }
 

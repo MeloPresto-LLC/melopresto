@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Red-first tests: per-chord data-chain verification.
 
-Owner directive of 2026-08-05: every residual unnamed chord's data chain —
-staff notes, analyst label, machine expansion, adapter frame — is verified
-link by link, so subsequent decisions rest on verified or corrected data.
+Every residual unnamed chord's data chain — staff notes, analyst label,
+machine expansion, adapter frame — is verified link by link, so subsequent
+adjudications rest on verified or corrected data.
 """
 
 from __future__ import annotations

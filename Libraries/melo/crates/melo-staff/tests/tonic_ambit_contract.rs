@@ -183,9 +183,9 @@ fn tokens_serialize_to_exactly_the_two_owner_words() {
 
 #[test]
 fn tonic_ambit_is_first_class_in_v3_configuration_and_optional() {
-    // M2 Phase 4: the token is a first-class optional field of the V2
-    // state — serialized when authored (derive-and-save), omitted when
-    // absent, and round-tripping either way.
+    // The token is a first-class optional field of the V2 state — serialized
+    // when authored (derive-and-save), omitted when absent, and round-tripping
+    // either way.
     let mut state = diatonic_12tet_state();
     let bare = serde_json::to_string(&StaffConfigurationV3::from_effective(&state)).unwrap();
     assert!(!bare.contains("tonic_ambit"), "absent token stays omitted");
@@ -261,10 +261,10 @@ fn ji_lines_carry_all_twelve_ratios_with_limits() {
 
 #[test]
 fn vtr_gating_is_strict_at_exactly_12tet() {
-    // Owner rulings 1a/2a (2026-08-14): the 7- and 11-limit mappings all
-    // conflate with simpler chromatic degrees at exactly g = 700 (the
-    // 12-note chain closes, +10 = -2, -13 = -1), so every Blue Axis line
-    // hides there; the 5-limit-and-below scaffold always shows.
+    // The 7- and 11-limit mappings all conflate with simpler chromatic degrees
+    // at exactly g = 700 (the 12-note chain closes, +10 = -2, -13 = -1), so
+    // every Blue Axis line hides there; the 5-limit-and-below scaffold always
+    // shows.
     let state = diatonic_12tet_state();
     for line in state.ji_lines().unwrap() {
         if line.limit <= 5 {

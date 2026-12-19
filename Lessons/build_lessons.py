@@ -9,8 +9,8 @@
 2. Builds the two lesson scenes from the exported Kernel facts. A scene states,
    for each interval-arrow, only its interval, its direction and its starting
    note; the page derives every endpoint from the Kernel's interval vectors.
-3. Checks the scenes against Lessons/lesson-contracts.json (the interval-arrow
-   contract of RULES/MeloPresto_Animatics.md) and stops on any violation.
+3. Checks the scenes against Lessons/lesson-contracts.json (the animatics
+   interval-arrow contract) and stops on any violation.
 4. Embeds the three JSON blocks into Lessons/FaTi_Traversal.template.html.
 5. Optionally (--verify) loads the page headless with Playwright, runs every
    step of both lessons at two screen sizes, proves that broken scenes are

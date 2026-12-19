@@ -4,7 +4,7 @@
 
 use serde_json::Value;
 
-/// An app reads the whole table through one function (owner decision 2026-11-19).
+/// An app reads the whole table through one function.
 #[test]
 fn an_app_reads_the_whole_table_through_one_function() {
     let text = melo_api::universal_defaults_json();

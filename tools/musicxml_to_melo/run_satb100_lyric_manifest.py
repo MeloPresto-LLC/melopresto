@@ -182,7 +182,7 @@ def build_manifest(result_root: Path, production_set: Path, queue_path: Path, de
     manifest = {
         "schema": MANIFEST_SCHEMA,
         "generated": decisions.get("generated"),
-        "plan": "SATB_100_LYRIC_RESTORATION_FINAL.md",
+        "plan": "satb-100-lyric-restoration",
         "production_set": {"path": str(production_set), "sha256": sha256_of(production_set), "set_sha256": production["set_sha256"]},
         "lyric_queue": {"path": str(queue_path), "sha256": sha256_of(queue_path)},
         "decisions": {"path": str(decisions_path), "sha256": sha256_of(decisions_path)},

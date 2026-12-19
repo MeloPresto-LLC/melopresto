@@ -433,7 +433,7 @@ def inverse_osc(n_per: int, n_gen: int) -> tuple[int, int] | None:
     return n_per, n_gen
 
 
-MAX_CLAIMED_CHANNEL = 5  # owner decision 2026-07-25: bank bound |L| <= 2, so
+MAX_CLAIMED_CHANNEL = 5  # bank bound |L| <= 2, so
 # channels 1-5 carry natural, flat, sharp, double-flat, double-sharp; 6-16 unclaimed
 
 

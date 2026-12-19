@@ -3,12 +3,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Dispose one chord at a time through an explicit, ordered pipeline of stages.
 
-Owner instruction of 2026-08-07: this tool is launched by, and runs inside, an
-artificial intelligence that can supply judgement on particular sub-tasks. Its
-job is therefore NOT to make musical judgements. Its job is to get the logical
-flow of control right, so that the naming rules fire in the correct and proper
-order, each gathering the evidence it needs and storing what it learns where
-later rules can use it.
+This tool is designed to be launched by an external reviewer or automated
+workflow that supplies judgement on particular sub-tasks. Its job is therefore
+NOT to make musical judgements. Its job is to get the logical flow of control
+right, so that the naming rules fire in the correct and proper order, each
+gathering the evidence it needs and storing what it learns where later rules
+can use it.
 
 The order is the deliverable. It is written out here, it is the literal order
 of `PIPELINE` below, and `tools/tests/test_tims_to_melo_dispose.py` tests it.
@@ -17,8 +17,7 @@ of `PIPELINE` below, and `tools/tests/test_tims_to_melo_dispose.py` tests it.
    span and just beside it, the data-chain audit's verdict on the chord, and
    whether the sounding set yields a determinate vertical at all. Nothing
    downstream may proceed on an undetermined surface, because a name is a
-   claim about notes (`data-chain-audit.md`; the staff-first principle of the
-   residue walk of 2026-08-06).
+   claim about notes (`data-chain-audit.md`; the staff-first principle).
 
 2. `compare_expansion_to_staff`. Compare the label's machine expansion — the
    note classes a Roman-numeral label mechanically expands to — against those
@@ -35,30 +34,27 @@ of `PIPELINE` below, and `tools/tests/test_tims_to_melo_dispose.py` tests it.
    live in report files, while the conversion pipeline can only see
    adjudication records. This stage detects the state "evidence exists in the
    project's files but no record carries it" and surfaces it as an actionable
-   finding rather than as a silence (owner instruction, 2026-08-07).
+   finding rather than as a silence.
 
 4. `apply_surface_repairs`. Apply the surface repairs in their established
    precedence: an adopted score surface first, then the staff-derived repairs
    — the member's own spelling where it sounds in the span, the unique
    spelling of its pitch class where it sounds enharmonically, its own
    spelling where it sounds only just beside the span (the alignment
-   admission, owner decision 2a of 2026-08-05), and the unique
-   chromatic-semitone neighbour class where its own class is absent (the
-   Medtner substitution, owner decision 1a of 2026-08-05) — recording which
-   authority supplied each member's membership. Where two repaired members
-   land on one note class and every one of them got there by a
-   pitch-preserving repair, the label has spelled one sounding note twice, the
-   staff writes it once, and the surface is the set of distinct classes; where
-   any of them got there by the neighbour substitution, which changes pitch,
-   the surface is refused instead of silently merging two different pitches.
+   admission), and the unique chromatic-semitone neighbour class where its own
+   class is absent (the neighbour substitution) — recording which authority
+   supplied each member's membership. Where two repaired members land on one
+   note class and every one of them got there by a pitch-preserving repair,
+   the label has spelled one sounding note twice, the staff writes it once,
+   and the surface is the set of distinct classes; where any of them got there
+   by the neighbour substitution, which changes pitch, the surface is refused
+   instead of silently merging two different pitches.
 
 5. `attempt_functional_naming`. Try the functional namings in the order
    `convert_dcml.convert` applies them: the chord as it stands; then the frame
-   an adopted score surface states for its own membership, which the owner
-   adopted together with that membership; then re-centred on an established
-   tonicization (owner decision 2a of 2026-08-05); then a re-notated reading
-   (owner decision 1a of 2026-08-05); and last the 35-class chord-naming field
-   (owner ruling of 2026-08-08), which is reached only where every route on the
+   an adopted score surface states for its own membership; then re-centred on
+   an established tonicization; then a re-notated reading; and last the
+   35-class chord-naming field, which is reached only where every route on the
    21-class inner field has already failed, so that a chord the inner field
    names keeps the name it has. A functional name, where available, always
    outranks the documented-unknown name, because canonical rule 17 makes `?@` a
@@ -67,17 +63,16 @@ of `PIPELINE` below, and `tools/tests/test_tims_to_melo_dispose.py` tests it.
 6. `attempt_documented_unknown_name`. Only when no functional name is
    available, test the documented-unknown `?@` name against its own gates: a
    determinate surface with a known bass that is one of the members, every
-   member inside the 35-class note field Fu to Tw (owner ruling, 2026-08-05),
-   and recorded evidence of the looking. Per the owner ruling of 2026-08-07, a
-   diligent recorded search that found silence warrants the name exactly as
-   published testimony does, the primary meaning of the name being the
-   analyst's own documented inability to assign a function.
+   member inside the 35-class note field Fu to Tw, and recorded evidence of
+   the looking. A diligent recorded search that found silence warrants the
+   name exactly as published testimony does, the primary meaning of the name
+   being the analyst's own documented inability to assign a function.
 
 7. `emit_honest_disposition`. If nothing has settled the chord, emit a
    disposition that names the failing condition — surface undetermined,
    evidence never gathered, evidence gathered but unencoded, no functional
-   name and no recorded search, off-field member, unknown bass, or a pending
-   owner design decision — never a bare refusal.
+   name and no recorded search, off-field member, or unknown bass — never a
+   bare refusal.
 
 The artificial-intelligence seam. Some sub-tasks need judgement this tool
 cannot supply: reading an engraving, judging whether a published passage
@@ -226,8 +221,7 @@ def chromatic_semitone_neighbours(ngen: int) -> tuple[int, int]:
     below and seven fifths above it, and nothing else. The positions five
     fifths away are the diatonic-semitone (minor-second) neighbours, and the
     positions twelve fifths away are the same pitch class respelled; neither
-    is a chromatic-semitone neighbour, and treating them as one is the defect
-    corrected on 2026-08-06.
+    is a chromatic-semitone neighbour.
     """
     return (ngen - CHROMATIC_SEMITONE_FIFTHS, ngen + CHROMATIC_SEMITONE_FIFTHS)
 
@@ -292,12 +286,11 @@ def note_class_counterpart(
     if enharmonic_arpeggiated:
         return None, ENHARMONIC_AMBIGUOUS
     # The neighbour substitution reads the annotated span and nothing else. The
-    # alignment admission (owner decision 2a of 2026-08-05) admits a member's
-    # OWN class, or the unique respelling of its own pitch class, from just
-    # beside the span; the Medtner substitution (owner decision 1a of the same
-    # day) replaces a member's class with a DIFFERENT class sounding in the
-    # span. Applying both to one member would invent a note that neither rule
-    # authorises, so the two repairs never compose.
+    # alignment admission admits a member's OWN class, or the unique respelling
+    # of its own pitch class, from just beside the span; the neighbour
+    # substitution replaces a member's class with a DIFFERENT class sounding in
+    # the span. Applying both to one member would invent a note that neither
+    # rule authorises, so the two repairs never compose.
     neighbours = chromatic_semitone_neighbours(member)
     sounding = [value for value in neighbours if value in span]
     if len(sounding) == 1:
@@ -337,8 +330,7 @@ DOCUMENTED_UNKNOWN_NAME = "documented_unknown_name"
 
 #: The adjudication source kinds whose presence at a chord's own location
 #: satisfies rule 17's evidence gate. Recorded expert silence after a diligent
-#: search gates the name exactly as positive published testimony does (owner
-#: rulings of 2026-08-05 and 2026-08-07).
+#: search gates the name exactly as positive published testimony does.
 GATING_LITERATURE_SOURCE_KINDS = frozenset({"published_literature", "literature_silence"})
 #: Source kinds that mean the evidence at this location has been encoded.
 ENCODED_EVIDENCE_SOURCE_KINDS = GATING_LITERATURE_SOURCE_KINDS | {
@@ -406,8 +398,8 @@ class DispositionContext:
 
     `namer` and `nonfunctional_namer` are seams onto the existing converter, so
     that this tool orders the rules and never becomes a second naming
-    authority. `judgement_answers` maps a request identifier to the answer an
-    artificial intelligence or the owner supplied for it.
+    authority. `judgement_answers` maps a request identifier to the answer
+    supplied by a reviewer or automated workflow.
     """
 
     adjudications_by_location: Mapping[str, Sequence[Mapping[str, Any]]]
@@ -801,10 +793,11 @@ def stage_apply_surface_repairs(
             if adopts.get("bass_relative") is not None
             else staff.get("published_bass_ngen")
         )
-        # An adopted score surface is one owner-adopted record and may state its
-        # own analytical root alongside its members and bass. The converter
-        # reads all three (`adjudicated_surface_row`); so must this, or the root
-        # is silently re-derived from the label and the chord names differently.
+        # An adopted score surface is one adopted adjudication record and may
+        # state its own analytical root alongside its members and bass. The
+        # converter reads all three (`adjudicated_surface_row`); so must this,
+        # or the root is silently re-derived from the label and the chord names
+        # differently.
         root = (
             int(adopts["root_relative"]) + mode_tonic
             if adopts.get("root_relative") is not None
@@ -982,7 +975,7 @@ REPAIRED_SURFACE = "repaired_surface"
 
 
 #: Membership authorities that OUTRANK the published label rather than falling
-#: back to it. An adopted score surface is an owner-adopted adjudication: it
+#: back to it. An adopted score surface is an adopted adjudication: it
 #: replaces what the label states, so the label is not tried ahead of it. Every
 #: other authority is a staff-derived repair, which is last-resort by nature.
 AUTHORITIES_OUTRANKING_THE_LABEL = frozenset({ADOPTED_SCORE_SURFACE})
@@ -1370,9 +1363,9 @@ PIPELINE: tuple[Stage, ...] = (
     Stage(
         name="gather_staff_facts",
         ruling=(
-            "The staff-first principle of the residue walk of 2026-08-06: a name "
-            "is a claim about notes, so nothing may proceed on an undetermined "
-            "surface. The verdict vocabulary is the data-chain audit's."
+            "Staff-first principle: a name is a claim about notes, so nothing "
+            "may proceed on an undetermined surface. The verdict vocabulary is "
+            "the data-chain audit's."
         ),
         run=stage_gather_staff_facts,
     ),
@@ -1390,19 +1383,19 @@ PIPELINE: tuple[Stage, ...] = (
     Stage(
         name="detect_unencoded_evidence",
         ruling=(
-            "Owner instruction of 2026-08-07: engraving inspections and "
-            "literature findings live in report files while the pipeline sees "
-            "only adjudication records. Evidence that exists but is unencoded "
-            "must be an actionable finding, not a silence."
+            "Engraving inspections and literature findings live in report "
+            "files while the pipeline sees only adjudication records. Evidence "
+            "that exists but is unencoded must be an actionable finding, not a "
+            "silence."
         ),
         run=stage_detect_unencoded_evidence,
     ),
     Stage(
         name="apply_surface_repairs",
         ruling=(
-            "Owner decisions 1a and 2a of 2026-08-05 and the rebuild rule of the "
-            "residue walk: an adopted score surface first, then the staff-derived "
-            "repairs, each recording which authority supplied the membership."
+            "Alignment admission and staff-surface rebuild rules: an adopted "
+            "score surface first, then the staff-derived repairs, each "
+            "recording which authority supplied the membership."
         ),
         run=stage_apply_surface_repairs,
     ),
@@ -1418,19 +1411,19 @@ PIPELINE: tuple[Stage, ...] = (
     Stage(
         name="attempt_documented_unknown_name",
         ruling=(
-            "Canonical rule 17 with the owner rulings of 2026-08-05 and "
-            "2026-08-07: a determinate surface with a known bass, every member "
-            "inside the 35-class field, and recorded evidence of the looking, "
-            "where a diligent recorded search that found silence warrants the "
-            "name exactly as published testimony does."
+            "Canonical rule 17 (documented-unknown naming): a determinate "
+            "surface with a known bass, every member inside the 35-class field, "
+            "and recorded evidence of the looking, where a diligent recorded "
+            "search that found silence warrants the name exactly as published "
+            "testimony does."
         ),
         run=stage_attempt_documented_unknown_name,
     ),
     Stage(
         name="emit_honest_disposition",
         ruling=(
-            "Owner instruction of 2026-08-07: never a bare refusal. The "
-            "disposition names the failing condition so a later session inherits "
+            "Honest disposition rule: never emit a bare refusal. The "
+            "disposition names the failing condition so a later run inherits "
             "the finding instead of re-deriving it."
         ),
         run=stage_emit_honest_disposition,
@@ -2014,8 +2007,8 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":  # pragma: no cover - script entry point
     # Invoked as a module rather than through the single command line.
-    # Still supported, because the reports and the progress ledger cite
-    # this form by name and the record has to stay reproducible.
+    # Still supported because published reports cite this form by name
+    # and recorded commands must remain reproducible.
     from tools.tims_to_melo.__main__ import deprecated_entry_point
 
     deprecated_entry_point("dispose", "dispose")

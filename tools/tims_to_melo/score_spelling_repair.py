@@ -34,7 +34,7 @@ def membership_is_adjudicated(row: Mapping[str, str]) -> bool:
     """Whether an adopted score-surface adjudication supplied this membership.
 
     `adjudicated_surface_row` stamps the row with this marker when it replaces
-    the label's machine expansion with the members an owner-adopted
+    the label's machine expansion with the members an adopted
     `score_surface` record states.
     """
     return str(row.get("_melo_membership_evidence") or "").startswith(
@@ -188,9 +188,9 @@ def score_established_symmetric_row(
     Where the annotated span alone cannot re-establish every member, but the
     row's membership has already been replaced by an adopted score-surface
     adjudication, the adopted members ARE the score-established surface: that
-    adjudication is an owner decision built member by member from the corpus
-    note table under the rebuild rule, which admits a member sounding within
-    one quarterbeat beside the span (owner decision 2a of 2026-08-05).
+    adjudication is built member by member from the corpus note table under
+    the rebuild rule, which admits a member sounding within one quarterbeat
+    beside the span.
     Demanding that the span re-derive it is a second gate the adjudication has
     already passed, and refusing there leaves a chord unnamed for want of
     evidence the project already holds. Only the contiguous stack base still

@@ -3,7 +3,7 @@
 
 # TiMS-to-MeloPresto Research Authority
 
-This directory is the single canonical derived-data authority for the `TiMS_to_MeloPresto` chord-compression and transcription-ground-truth research workstream. It contains MeloPresto-authored manifests, schemas, interpretations, and reports. Raw third-party corpora remain in read-only snapshots under `./local-corpora/` unless their rights explicitly permit repository inclusion.
+This directory is the single canonical derived-data authority for the `TiMS_to_MeloPresto` chord-compression and transcription-ground-truth research. It contains MeloPresto-authored manifests, schemas, interpretations, and reports. Raw third-party corpora remain in read-only snapshots under `./local-corpora/` unless their rights explicitly permit repository inclusion.
 
 The naming authority is the Rust Kernel. `manifest.json` records the source revision and each populated partition’s Kernel source, executable and adapter content hashes. The Python client refuses an executable whose embedded source identity differs from the current checkout. Named MeloPresto records contain lattice notes and an explicit mode; TiMS (Traditional Music System) key labels remain source evidence. Unreadable Hooktheory source collections retain their intervals with an explicitly unknown mode and no chord name.
 

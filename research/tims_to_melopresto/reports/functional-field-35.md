@@ -3,13 +3,13 @@
 
 # The functional-naming field, from 21 classes to 35
 
-project ruling of 2026-08-08: the 21-class limit on functional (shape-based) chord naming is obsolete, because the chord-naming namespace has been 35 classes since the ruling of 2026-08-05. Sixty-three chords that the corpus was calling "no function can be assigned to these notes" are ordinary harmony, and now carry the functional names they always deserved. Nothing else in the corpus changed.
+The 21-class limit on functional (shape-based) chord naming is obsolete once the chord-naming namespace spans 35 classes. Sixty-three chords that the corpus previously marked as documented-unknown (`?@`) are ordinary harmony, and now carry functional names. Nothing else in the corpus changed.
 
 ## What the limit was, and why it produced wrong names
 
-The note-class field is a stretch of the stack of fifths, measured in `nGen` from Re at zero. The 21-class inner field runs from Fe at -10 to Ty at +10. The extended 35-class field, adopted on 2026-08-05, runs from Fu at -17 to Tw at +17, adding seven double-flats (vowel `u`) below and seven double-sharps (vowel `y`, or `w` where the single-sharp already took `y`) above.
+The note-class field is a stretch of the stack of fifths, measured in `nGen` from Re at zero. The 21-class inner field runs from Fe at -10 to Ty at +10. The extended 35-class field runs from Fu at -17 to Tw at +17, adding seven double-flats (vowel `u`) below and seven double-sharps (vowel `y`, or `w` where the single-sharp already took `y`) above.
 
-That 2026-08-05 ruling deliberately widened only the spelling namespace and the `?@notelist` gate, leaving functional naming on the inner field. The comment recording the choice said so in as many words: functional naming and the kernel keep the 21-class scope. It was a conservative choice at the time, and it became the sole obstacle in front of a class of perfectly ordinary chords.
+Initially only the spelling namespace and the `?@notelist` gate were widened to 35 classes, leaving functional naming on the inner field. That conservative step became the sole obstacle in front of a class of ordinary chords.
 
 The mechanism is the ingestion fold. Folding by twelve fifths is an enharmonic respelling, used to bring a source position into a field that cannot otherwise hold it. It is interval-preserving only when every member of a chord folds by the same amount. Where one member of a chord sat outside the inner field and the rest sat inside, folding that one member alone would have changed the intervals the source states, so the adapter refused the whole chord with `legacy-source-field-crossing-changes-lattice-intervals`. Refusing was the honest answer available at the time: the alternative was to publish a name built on corrupted intervals.
 
@@ -27,7 +27,7 @@ Three conditions keep it from disturbing anything already settled.
 - It accepts only a name reached with no fold at all, so the source's stated spelling survives intact rather than being respelled inward.
 - It fires only where the inner field was genuinely the blocker, meaning where the inner field yields no unfolded name of its own.
 
-That third condition is what preserves project ruling 13b of 2026-08-06. A chord that names cleanly on the inner field and was nonetheless adjudicated documented-nonfunctional was adjudicated on its musical merits — a string of non-tertian notes must not be presented as a functional role — and the obsolete field limit had nothing to do with it. Those adjudications stand untouched.
+That third condition preserves documented-nonfunctional precedence. A chord that names cleanly on the inner field and was nonetheless adjudicated documented-nonfunctional was adjudicated on its musical merits — a string of non-tertian notes must not be presented as a functional role — and the obsolete field limit had nothing to do with it. Those adjudications stand untouched.
 
 ## Two designs that were tried and rejected, with the evidence
 
@@ -69,7 +69,7 @@ python3 tools/check_tims_to_jims_data.py --mode incremental
 MELO_CARGO_DENY_NETWORK=1 tools/check_split_readiness.sh   # CHECK-002
 ```
 
-The narrow oracles are `tools/tests/test_chord_normalizer_field_extension.py`, which pins the two-field machinery, the Fox-trot chord naming as `De:So7` with no fold, the supersession at the gate, and the fact that a chord the inner field already names is never superseded; and `tools/tests/test_tims_to_jims_nonfunctional_precedence.py`, which was already in the tree and still passes unchanged, proving ruling 13b survived.
+The narrow oracles are `tools/tests/test_chord_normalizer_field_extension.py`, which pins the two-field machinery, the Fox-trot chord naming as `De:So7` with no fold, the supersession at the gate, and the fact that a chord the inner field already names is never superseded; and `tools/tests/test_tims_to_melo_nonfunctional_precedence.py`, which still passes unchanged, proving inner-field documented-nonfunctional precedence survived.
 
 The broad gate is the full corpus reconversion. The chord-token diff against the previous authority is 63 renamed, 0 lost, 0 gained, 284,394 identical. The trail layer rebuilds byte for byte identically.
 

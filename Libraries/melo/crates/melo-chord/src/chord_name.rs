@@ -15,8 +15,7 @@
 //! stated) are note classes. A tail element is a degree of the shape root's
 //! mode (a bare numeral) or an interval name measured from the shape root;
 //! the bass is a degree of that mode or the simple interval from the shape
-//! root up to the bass (`Plans/Chord_Naming_Interval_Adjuncts.md`, changes 1
-//! to 4). A note-class label in the tail or as the bass is refused.
+//! root up to the bass. A note-class label in the tail or as the bass is refused.
 //!
 //! Every degree and every interval of `Xx N + tail / bass` is read from the
 //! shape root `Xx`, the bass included: the bass belongs to the shape. The

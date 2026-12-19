@@ -5,7 +5,7 @@
 MeloPresto Jammer's menu with MeloPresto Synth (MeloPresto Support).
 
 The phone check of `run_part3_jammer.py held` without what a phone does not allow: it writes no
-setting and no app data (the button-field keeps the owner's fingertip width, so only Re0 is
+setting and no app data (the button-field keeps the device's configured fingertip width, so only Re0 is
 used), and it moves no sensor. The tuning is the engine's, set through the debug bridge, and put
 back afterwards. Every touch stays between y 200 and y 2050. A debug build of MeloPresto Jammer,
 which carries MeloPresto Synth's AAP plug-in, must be installed.

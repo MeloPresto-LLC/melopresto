@@ -1,8 +1,6 @@
 #![allow(non_snake_case)]
-//! Location-geometry contract (MeloStaff Milestone 2, Phase 1 — owner
-//! ruling 2026-08-14, Open Decision 1): the staff is a CONTINUOUS cents
-//! axis. There is no discrete location count; the 35 named note-classes
-//! are the fixed, tuning-invariant vocabulary, and tuning changes only
+//! Location-geometry contract: the staff is a CONTINUOUS cents axis. There is
+//! no discrete location count; the 35 named note-classes are the fixed, tuning-invariant vocabulary, and tuning changes only
 //! their cents values — hence their staff heights and their enharmonic
 //! collisions. Every assertion below is a cents position; none is a
 //! count.
@@ -127,12 +125,11 @@ fn render_model_bundles_ji_lines_and_tonic_coherently() {
 
 #[test]
 fn vtr_boundary_at_exactly_19tet_is_deterministic() {
-    // Phase-0-confirmed policy: crossings are computed as
-    // 1200 * k / (mapping - c) in f64 and compared with raw strict
-    // inequalities, and the 19-TET generator 1200*11/19 is bit-identical
-    // to the 11-limit lower crossing it produces — so lines gated by that
-    // crossing are HIDDEN at exactly 19-TET, visible just above it, per
-    // the strict-semantics ruling (2a lineage of 2026-08-14).
+    // Crossings are computed as 1200 * k / (mapping - c) in f64 and compared
+    // with raw strict inequalities, and the 19-TET generator 1200*11/19 is
+    // bit-identical to the 11-limit lower crossing it produces — so lines
+    // gated by that crossing are HIDDEN at exactly 19-TET and visible just
+    // above it (strict inequality semantics).
     let exactly = state_with_generator(G19).ji_lines().unwrap();
     let above = state_with_generator(G19 + 0.01).ji_lines().unwrap();
     let below = state_with_generator(G19 - 0.01).ji_lines().unwrap();

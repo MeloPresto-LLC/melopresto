@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * melo-musescore-bridge — the C ABI over the MeloPresto Kernel for the MuseScore
- * fork (MeloStaff Milestone 1, Decisions 1a/2a, owner-resolved 2026-08-13).
+ * fork.
  *
  * Exactly three roles cross this boundary; every musical fact travels as
  * JSON derived by the Kernel. Transport-only declarations — no Kernel

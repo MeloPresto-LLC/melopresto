@@ -336,7 +336,7 @@ const EVENTS = [];
 const mark = (type, key) => EVENTS.push({ type, key, t: performance.now() });
 for (const [key, a] of Object.entries(VOICES)) { a.addEventListener("playing", () => mark("voice-playing", key)); a.addEventListener("ended", () => mark("voice-ended", key)); }
 for (const [name, a] of Object.entries(DEMO_SOUNDS)) { a.addEventListener("playing", () => mark("demo-playing", name)); a.addEventListener("ended", () => mark("demo-ended", name)); }
-const soundOn = () => true;   // every page always plays its sound (owner decision 4a, 2026-11-28)
+const soundOn = () => true;   // every page always plays its sound
 const voiceSeconds = key => FACTS.narration && FACTS.narration[key] ? FACTS.narration[key].seconds : 0;
 let voice = null;
 function speak(key) {

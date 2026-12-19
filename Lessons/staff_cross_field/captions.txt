@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
 #
-# Copied word for word from Plans/MeloPresto_Introduction_Scripts_DRAFT.txt. The narration is made from this file, and
+# The narration is made from this file, and
 # build_staff_across_field.py reads it: change a sentence here and build again. No sentence of the page is written anywhere else.
 
 [cross.top]

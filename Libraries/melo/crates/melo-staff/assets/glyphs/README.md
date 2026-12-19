@@ -6,7 +6,7 @@ Regenerate with: `cargo run -p staff-glyph-export (writes crates/melo-staff/asse
 
 ## Provenance
 
-Constructed programmatically for the JiMS Foundation, 2026-08-13, from the documented geometric rules in melo-staff/src/glyphs.rs (tool: this Rust source; author of record: Jim Plamondon, JiMS Foundation; construction executed by Claude under owner direction). No third-party outline was traced or copied.
+Constructed programmatically for the JiMS Foundation, 2026-08-13, from the documented geometric rules in melo-staff/src/glyphs.rs (tool: this Rust source; author of record: Jim Plamondon, JiMS Foundation). No third-party outline was traced or copied.
 
 ## Construction rules
 

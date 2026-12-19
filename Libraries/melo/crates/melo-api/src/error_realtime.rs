@@ -195,8 +195,8 @@ mod tests {
         ]
     };
 
-    /// The five reasons the three links share (owner's answer 3a of
-    /// 2026-11-21): one `realtime` code each, with the link in `protocol`.
+    /// The five reasons the three links share: one `realtime` code each, with
+    /// the link in `protocol`.
     const SHARED: [&str; 5] = [
         "realtime.voice_capacity.exhausted",
         "realtime.note_off.unmatched",
@@ -261,7 +261,7 @@ mod tests {
     }
 
     /// The voice-capacity refusal names the link and carries the limit it
-    /// reached (owner's rule of 2026-11-20).
+    /// reached.
     #[test]
     fn the_voice_capacity_refusal_carries_its_limit() {
         let export = ApiError::from(DomainError::new(DomainReason::VoiceTableFull { max: 16 }));

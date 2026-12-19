@@ -3,10 +3,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """The residue trail fleet and the literature-anchored cusp calibration.
 
-Owner rulings 17b (modified) and 18b of 2026-08-06. This module:
+This module:
 
 - enumerates the workable residue chords from the data-chain-audit detail
-  file (excluding the owner-excused Schulhoff suite), and builds passages
+  file (excluding the deferred Schulhoff suite), and builds passages
   as each residue chord's row plus four context chords on each side, merged
   whenever the context windows touch;
 - computes the cusp metric (`tools.tims_to_melo.trail_cusp`) for the eight
@@ -20,8 +20,8 @@ Owner rulings 17b (modified) and 18b of 2026-08-06. This module:
   fitted trail tokens, type, legs, net displacement, corridor transits,
   seams and pattern breaks, the cusp value, the literature verdict, and the
   NAMING CANDIDATES the trail implies for each residue chord. Candidates
-  only: per ruling 17b trails are delivered ungraded, and this module never
-  writes adjudication records — the owner rules later.
+  only: trails are delivered ungraded, and this module never writes
+  adjudication records.
 
 Trail-type names (plain English for the v0.1 taxonomy): (a) closed circuit
 in window, (b) closed circuit with excursion, (c) drift, open. The
@@ -68,8 +68,7 @@ TRAIL_TYPE_NAMES = {
 
 #: The eight literature-attested calibration passages and two diatonic
 #: controls, verbatim from the NRT-applicability calibration study
-#: (research/tims_to_melopresto/reports/nrt-applicability-calibration.md and
-#: Temp/nrt-calibration/compute_calibration.py).
+#: (research/tims_to_melopresto/reports/nrt-applicability-calibration.md).
 CALIBRATION_PASSAGES = (
     ("schubert_n07", "schubert_winterreise", "n07", ((1, 54),), "Lewin 1982"),
     (
@@ -131,10 +130,9 @@ DIATONIC_CONTROLS = (
 )
 
 #: The literature panel: composition -> (verdict, evidence source). The
-#: memberships of APPLICABLE, SPLIT, BOTH_AND, and INAPPLICABLE are the
-#: owner's (ruling of 2026-08-06); everything else is SILENT. Where a saved
-#: sweep carries testimony the owner did not classify, the note records it
-#: honestly without promoting the composition into an anchor class.
+#: anchor classes are APPLICABLE, SPLIT, BOTH_AND, and INAPPLICABLE; everything
+#: else is SILENT. Where a saved sweep carries unclassified testimony, the note
+#: records it honestly without promoting the composition into an anchor class.
 LITERATURE_PANEL = {
     "liszt_pelerinage/161.07_Apres_une_lecture_du_Dante": (
         "APPLICABLE",
@@ -206,16 +204,16 @@ LITERATURE_PANEL = {
     "corelli/op01n01a": ("INAPPLICABLE", "plain diatonic control"),
 }
 
-#: Sweep testimony the owner did NOT classify into the panel (kept as
+#: Sweep testimony not classified into the anchor panel (kept as
 #: annotations on SILENT rows; findings, not anchors).
 SILENT_ANNOTATIONS = {
     "medtner_tales/op26n03": (
         "Markson 2017: one functional dominant ninth whose fifth "
-        "oscillates (a FUNCTIONAL reading, unclassified by the owner)"
+        "oscillates (a FUNCTIONAL reading, unclassified)"
     ),
     "liszt_pelerinage/161.02_Il_Pensieroso": (
         "Davidson 2008: a functional flat-IV by secondary mixture "
-        "(a FUNCTIONAL smoking gun, unclassified by the owner)"
+        "(a FUNCTIONAL smoking gun, unclassified)"
     ),
     "liszt_pelerinage/161.04_Sonetto_47_del_Petrarca": (
         "Pesce/van der Merwe/Chen structural-linear readings versus "
@@ -224,7 +222,7 @@ SILENT_ANNOTATIONS = {
     "cpe_bach_keyboard/wq117n13": (
         "Bernardy 2020 and Richards 2001: linear thoroughbass events, "
         "resolution melodic not harmonic (nonfunctional-leaning testimony, "
-        "unclassified by the owner)"
+        "unclassified)"
     ),
     "beethoven_piano_sonatas/17-1": (
         "Tovey 1931: pause-chords of unresolved dominant preparation, "
@@ -256,7 +254,7 @@ SILENT_ANNOTATIONS = {
         "measure-level silence"
     ),
     "grieg_lyric_pieces/op54n05": (
-        "amenable via owner-adopted m3-stack corridor readings, not via a "
+        "amenable via adopted m3-stack corridor readings, not via a "
         "published smoking gun"
     ),
     "grieg_lyric_pieces/op68n06": (
@@ -289,8 +287,8 @@ def literature_verdict(composition: str) -> dict:
 
 
 def residue_locations(detail: dict) -> dict:
-    """Workable residue chords grouped by (subcorpus, piece), Schulhoff
-    excluded per the owner excusal of 2026-08-05."""
+    """Workable residue chords grouped by (subcorpus, piece), with the deferred
+    Schulhoff suite excluded."""
     grouped: dict = {}
     for row in detail["rows"]:
         parts = row["token_id"].split(":")
@@ -416,7 +414,7 @@ def naming_candidate(state: StateV2, obs: Observation) -> dict:
     station; the rule-17 documented-unknown ?@notelist form (built from the
     chord's own members, bass first) where it assigns a corridor segment or
     a point-set; an honest refusal where the spelling cannot be written.
-    Candidates only — no adjudication records; the owner rules later.
+    Candidates only — this module never writes adjudication records.
     """
     try:
         if state.kind in ("cell", "pair", "seventh"):
@@ -570,9 +568,9 @@ def fleet_passage_report(
 ) -> dict:
     """Fit one residue passage and assemble its fleet deliverable.
 
-    Per ruling 17b the trail is delivered UNGRADED: no confidence grade, no
-    abstain verdict — the fit, its classification, its seams and breaks,
-    the cusp context, and the naming candidates only.
+    The trail is delivered UNGRADED: no confidence grade, no abstain verdict —
+    the fit, its classification, its seams and breaks, the cusp context, and
+    the naming candidates only.
     """
     params = params or TrailV2Params()
     observations = passage["observations"]

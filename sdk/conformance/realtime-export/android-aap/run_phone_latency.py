@@ -143,7 +143,7 @@ def phone_unlocked():
 
 
 def foreground():
-    """The window that has the focus: the app the owner, or this driver, has in front."""
+    """The window that has the focus: the foreground app on the device."""
     found = re.findall(r"mCurrentFocus=Window\{\S+ \S+ ([^}]*)\}", shell("dumpsys window", check=False))
     return found[-1] if found else ""
 
@@ -155,7 +155,7 @@ def start_jammer(capture):
     front = foreground()
     # No window has the focus for a moment while an app starts or is installed; that is no other app in front.
     if front and JAMMER not in front and "launcher" not in front.lower():
-        raise SystemExit(f"another app is in front ({front.split('/')[0]}); the owner may be using the phone, so nothing is started")
+        raise SystemExit(f"another app is in front ({front.split('/')[0]}); the device may be in use, so nothing is started")
     shell(f"am force-stop {JAMMER}")
     adb("logcat", "-c", check=False)
     forward_bridge()

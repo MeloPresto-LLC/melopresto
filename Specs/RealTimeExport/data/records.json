@@ -214,7 +214,7 @@
       "test_ids": [
         "VEC-09"
       ],
-      "notes": "Manifest A02. Verifier-C searched nine MIDI 2.0 documents for transpos* and found zero hits, then located Registered Controller 0x0002 as the functional equivalent. Naming Coarse Tuning explicitly corrects the DRAFT's bare no-transpose-event claim. Independence note: the MMA and AMEI are one group, so the second group is JUCE, whose MIDI API independently exposes no transpose message."
+      "notes": "Manifest A02. A full-text search across nine MIDI 2.0 documents for transpos* found zero hits, and located Registered Controller 0x0002 as the functional equivalent. Naming Coarse Tuning explicitly corrects the DRAFT's bare no-transpose-event claim. Independence note: the MMA and AMEI are one group, so the second group is JUCE, whose MIDI API independently exposes no transpose message."
     },
     {
       "id": "REC-A02-04",
@@ -381,7 +381,7 @@
         "VEC-11",
         "VEC-12"
       ],
-      "notes": "Manifest A03. MIDI 2.0 note numbers remain 7-bit 0-127, independently re-confirmed by verifier-C against every note-addressed message in the UMP Appendix G summary, so N2 is subject to the same range gate as N1."
+      "notes": "Manifest A03. MIDI 2.0 note numbers remain 7-bit 0-127, independently re-confirmed against every note-addressed message in the UMP Appendix G summary, so N2 is subject to the same range gate as N1."
     },
     {
       "id": "REC-A03-03",
@@ -391,7 +391,7 @@
       "decision_state": "ratified",
       "evidence_state": "verified",
       "code_status": "absent",
-      "statement": "The accidental level is carried on the channel axis by channel(L) = 1 when L = 0, 2*abs(L) when L < 0, and 2*L + 1 when L > 0. The bank is bounded at abs(L) <= 2 by owner decision, so exactly five channels are claimed: 1 natural, 2 flat, 3 sharp, 4 double-flat, 5 double-sharp. That spans 35 note classes (five accidental bands of seven nominals, nGen in [-17, +17]), which is enough to label every note of a 31-tone equal division uniquely. Channels 6 through 16 are unclaimed. The MeloPresto Profile is declared as a MIDI-CI Multi-Channel Profile whose Manager Channel is channel 1, which the Common Rules for Profiles require to be the lowest channel of the claimed series.",
+      "statement": "The accidental level is carried on the channel axis by channel(L) = 1 when L = 0, 2*abs(L) when L < 0, and 2*L + 1 when L > 0. The bank is bounded at abs(L) <= 2, so exactly five channels are claimed: 1 natural, 2 flat, 3 sharp, 4 double-flat, 5 double-sharp. That spans 35 note classes (five accidental bands of seven nominals, nGen in [-17, +17]), which is enough to label every note of a 31-tone equal division uniquely. Channels 6 through 16 are unclaimed. The MeloPresto Profile is declared as a MIDI-CI Multi-Channel Profile whose Manager Channel is channel 1, which the Common Rules for Profiles require to be the lowest channel of the claimed series.",
       "value": "channel(L) = 1 if L == 0; 2*abs(L) if L < 0; 2*L + 1 if L > 0; bank bound abs(L) <= 2",
       "units": "MIDI channel number within one group",
       "valid_range": "channels 1-5 for L in [-2, +2]; channels 6-16 unclaimed; 35 note classes at nGen in [-17, +17]",
@@ -413,7 +413,7 @@
             "SRC-DEC-D1-D10",
             "SRC-CI-PROFILES-1-1"
           ],
-          "ratification_test": "RATIFIED by owner decision 2026-07-25: channel 1 as Manager Channel accepted, and the single-group bound amended from the originally proposed plus-or-minus 7 down to plus-or-minus 2 on the grounds that 35 unique labels suffice through 31-TET."
+          "ratification_test": "RATIFIED (2026-07-25): channel 1 as Manager Channel accepted, and the single-group bound set to plus-or-minus 2 because 35 unique labels suffice through 31-TET."
         },
         {
           "label": "Spelling in a Note On Attribute rather than on the channel axis",
@@ -447,7 +447,7 @@
         "VEC-13",
         "VEC-14"
       ],
-      "notes": "Manifest A03 and C05. Closes B2 item OD-ACCIDENTAL-BANK as RATIFIED, with the bound amended from plus-or-minus 7 to plus-or-minus 2 by owner decision 2026-07-25. The 35-class Kernel scope makes all five claimed channels reachable: channel 1 natural, channel 2 flat, channel 3 sharp, channel 4 double-flat, and channel 5 double-sharp. Channels 6 through 16 remain unclaimed, which avoids capturing a receiver's Upper MPE zone manager channel."
+      "notes": "Manifest A03 and C05. Closes B2 item OD-ACCIDENTAL-BANK as RATIFIED, with the bound set to plus-or-minus 2 (2026-07-25). The 35-class Kernel scope makes all five claimed channels reachable: channel 1 natural, channel 2 flat, channel 3 sharp, channel 4 double-flat, and channel 5 double-sharp. Channels 6 through 16 remain unclaimed, which avoids capturing a receiver's Upper MPE zone manager channel."
     },
     {
       "id": "REC-A03-04",
@@ -460,7 +460,7 @@
       "statement": "A note whose accidental level exceeds the negotiated bank bound is omitted with a diagnostic, exactly as an out-of-range note number is; the projection never falls back to a nearer accidental, because that would emit a different note class.",
       "value": "omit with diagnostic",
       "units": "n/a",
-      "valid_range": "abs(L) greater than the negotiated bound, which is 2 by owner decision, so overflow begins at abs(L) = 3",
+      "valid_range": "abs(L) greater than the negotiated bound of 2, so overflow begins at abs(L) = 3",
       "load_bearing": true,
       "contested": false,
       "confidence": "high",
@@ -478,7 +478,7 @@
             "SRC-CI-PROFILES-1-1",
             "SRC-COMPUTED-PROJ"
           ],
-          "ratification_test": "RATIFIED by owner decision 2026-07-25 on the same basis as B9's note-range omission."
+          "ratification_test": "RATIFIED (2026-07-25) on the same basis as B9's note-range omission."
         },
         {
           "label": "Re-spell to the nearest available accidental level",
@@ -1119,7 +1119,7 @@
             "SRC-DEC-D1-D10",
             "SRC-OSC-1-0"
           ],
-          "ratification_test": "RATIFIED by owner decision 2026-07-25 (answer 7b). D7's shared switch-over moment is deferred to a later version and the limitation is documented rather than silently unmet."
+          "ratification_test": "RATIFIED (2026-07-25): D7's shared switch-over moment is deferred to a later version and the limitation is documented rather than silently unmet."
         },
         {
           "label": "Explicit absolute apply instant in the DT-frame message, out-of-band clock agreement",
@@ -1130,7 +1130,7 @@
             "SRC-UMP-1-1-2",
             "SRC-OSC-1-0"
           ],
-          "ratification_test": "Deferred to a later version by owner decision 2026-07-25. Remains the candidate for whenever ensemble sweep synchronisation becomes a promise; it needs a clock-agreement mechanism this specification does not define."
+          "ratification_test": "Deferred to a later version (2026-07-25). Remains the candidate for whenever ensemble sweep synchronisation becomes a promise; it needs a clock-agreement mechanism this specification does not define."
         },
         {
           "label": "Rely on JR timestamps alone, as the DRAFT implies",
@@ -1161,7 +1161,7 @@
         "VEC-26",
         "VEC-28"
       ],
-      "notes": "Manifest A08 and C04. RESOLVED 2026-07-25 at option b: v1 applies each value on arrival and records the cross-player smear as a known limitation. The underlying conflict is unchanged and still recorded - D7 asks for a shared switch-over moment, and MIDI 2.0 Jitter Reduction timestamps were shown not to supply one across devices - but the owner resolved it by scoping the requirement to a later version rather than by adopting a mechanism. That is a scope decision, not a claim that the problem is solved."
+      "notes": "Manifest A08 and C04. RESOLVED (2026-07-25): v1 applies each value on arrival and records the cross-player smear as a known limitation. The underlying conflict is unchanged and still recorded - D7 asks for a shared switch-over moment, and MIDI 2.0 Jitter Reduction timestamps were shown not to supply one across devices - and this v1 specification scopes the requirement to a later version rather than adopting a clock-agreement mechanism. That is a scope decision, not a claim that the problem is solved."
     },
     {
       "id": "REC-A09-01",
@@ -1517,7 +1517,7 @@
             "SRC-MIDI1-DETAILED",
             "SRC-MTS"
           ],
-          "ratification_test": "RATIFIED by owner decision 2026-07-25: omission plus a mandatory diagnostic is the MeloPresto range-edge policy on all three projections."
+          "ratification_test": "RATIFIED (2026-07-25): omission plus a mandatory diagnostic is the MeloPresto range-edge policy on all three projections."
         },
         {
           "label": "Clamp to the nearest legal note number",
@@ -1613,7 +1613,7 @@
         "VEC-12",
         "VEC-38"
       ],
-      "notes": "Manifest C01 and C05. Verifier-C attempted specifically to falsify this and could not. A whole design rests on it: N2 is subject to the same range gate as N1."
+      "notes": "Manifest C01 and C05. Independent falsification review confirmed no wider note-number field exists in UMP. A whole design rests on it: N2 is subject to the same range gate as N1."
     },
     {
       "id": "REC-C02-01",
@@ -1703,7 +1703,7 @@
       "test_ids": [
         "VEC-40"
       ],
-      "notes": "Manifest C03 and OD-WIRE-TYPES. Contested: verifier-C explicitly falsified the gatherer's stronger claim that a float is unrepresentable. The surviving claim is about absence of a typed scalar and of a precision guarantee, not about illegality."
+      "notes": "Manifest C03 and OD-WIRE-TYPES. Contested: independent verification falsified the stronger claim that a float is unrepresentable. The surviving claim is about absence of a typed scalar and of a precision guarantee, not about illegality."
     },
     {
       "id": "REC-C03-03",
@@ -1945,7 +1945,7 @@
         "VEC-44",
         "VEC-45"
       ],
-      "notes": "Manifest D01. Verifier-D falsified the framing that applies the ten-character blacklist to patterns."
+      "notes": "Manifest D01. Independent verification falsified the framing that applies the ten-character blacklist to patterns."
     },
     {
       "id": "REC-D01-03",
@@ -2003,7 +2003,7 @@
       "test_ids": [
         "VEC-47"
       ],
-      "notes": "Manifest D01 and D04. Verifier-D falsified the transactional reading on five independent grounds. Consequence: OSC atomicity must be supplied by an explicit frame sequence number and a commit message, not assumed from bundling."
+      "notes": "Manifest D01 and D04. Independent verification falsified the transactional reading on five independent grounds. Consequence: OSC atomicity must be supplied by an explicit frame sequence number and a commit message, not assumed from bundling."
     },
     {
       "id": "REC-D01-05",
@@ -2124,7 +2124,7 @@
         "VEC-31",
         "VEC-32"
       ],
-      "notes": "Manifest D02. Ratified by the converged implementation plan after the owner directed that the whole native namespace be designed coherently rather than preserving the prototype layout."
+      "notes": "Manifest D02. Ratified by the implementation contract so that the whole native namespace is designed coherently rather than preserving the prototype layout."
     },
     {
       "id": "REC-D02-02",
@@ -2193,7 +2193,7 @@
         "VEC-43",
         "VEC-49"
       ],
-      "notes": "Manifest D02 and D03. The canonical strings remain readable in ordinary OSC tools while representing the full 11-limit-capable definition. This closes the former OSC namespace and wire-type owner decisions."
+      "notes": "Manifest D02 and D03. The canonical strings remain readable in ordinary OSC tools while representing the full 11-limit-capable definition. This closes the open OSC namespace and wire-type design items."
     },
     {
       "id": "REC-D04-01",
@@ -2345,7 +2345,7 @@
       "test_ids": [
         "VEC-52"
       ],
-      "notes": "Manifest E09. R6 quota satisfied across four named categories. Steinberg Cubase was rejected as an adopter because the only evidence located was a screenshot caption in a third party's blog. Verifier-E corrected the claim that a MIDI 2.0 plugin build exists: KORG states standalone only."
+      "notes": "Manifest E09. R6 quota satisfied across four named categories. Steinberg Cubase was rejected as an adopter because the only evidence located was a screenshot caption in a third party's blog. Independent verification corrected the claim that a MIDI 2.0 plugin build exists: KORG states standalone only."
     },
     {
       "id": "REC-E10-01",
@@ -2408,7 +2408,7 @@
       "test_ids": [
         "VEC-53"
       ],
-      "notes": "Manifest E10, and the lesson-and-anti-lesson closure for E01, E02, E05, E06, E07 and E08: E05 REAPER Default.ReaperOSC (address-bound typing adopted, normalised-float scaling vocabulary rejected), E06 TouchOSC (release-ledger discipline adopted), E07 Open Stage Control (pull-one, push-all and apply-without-echo named separately), E08 CNMAT odot (named-field frame as the atomic unit of transport), E01 MPE (declare the addressing frame at initialisation) and E02 MTS/MTS-ESP (carried with the explicit caveat that its table is note-number-keyed by construction). Comparator evidence informs design only. The two rejections came from verifier-E's challenge to the gatherer's lesson list."
+      "notes": "Manifest E10, and the lesson-and-anti-lesson closure for E01, E02, E05, E06, E07 and E08: E05 REAPER Default.ReaperOSC (address-bound typing adopted, normalised-float scaling vocabulary rejected), E06 TouchOSC (release-ledger discipline adopted), E07 Open Stage Control (pull-one, push-all and apply-without-echo named separately), E08 CNMAT odot (named-field frame as the atomic unit of transport), E01 MPE (declare the addressing frame at initialisation) and E02 MTS/MTS-ESP (carried with the explicit caveat that its table is note-number-keyed by construction). Comparator evidence informs design only. The two rejections came from independent review of the candidate lesson list."
     }
   ]
 }

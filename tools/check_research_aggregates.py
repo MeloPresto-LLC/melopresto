@@ -3,19 +3,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Guard the committed research aggregates.
 
-A failure on 2026-08-08 motivated this check, and it was silent for weeks because
-nothing looked: `research/tims_to_melopresto/reports/dcml-conversion-summary.json`, the
-file this project's own reports call the canonical aggregate, was last written
-at pull request 78 and then sat unchanged through 35 merges. Every reconversion
-from pull request 79 onward pointed the converter's required `--summary-output`
-at a scratch path under `/tmp`, so the committed file was never the target
-again. It went on publishing 239,841 named tokens and 31 adjudications attached
-against a true state of 240,029 and 675. Nothing compared it with the other two
-aggregates, which were being refreshed on every merge, so nothing noticed that
-the three disagreed.
-
-(The progress-ledger guard that used to live here moved to the melopresto-tracking
-repository with the ledger on 2026-09-02.)
+This check verifies that the committed conversion summaries under
+`research/tims_to_melopresto/reports/` stay consistent with one another and do
+not go stale when reconversions write summaries elsewhere.
 
 The checks below are deliberately cheap. They read committed JSON only and
 never need the restricted corpus or the derived partition, so they run in

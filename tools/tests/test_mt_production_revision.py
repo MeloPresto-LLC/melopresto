@@ -5,16 +5,25 @@ from __future__ import annotations
 
 import json
 import hashlib
+import os
 from pathlib import Path
+
+import pytest
 
 from tools.musicxml_to_melo.mt_production_revision import revise_score_sources
 
 
-PROJECT = Path("~/Developer/MeloPresto")
-EXECUTION = PROJECT / "Music-XML-to-MeloPresto/Choral/Option3/MT-Adjudicator/Execution"
+_EXTERNAL_ROOT = os.environ.get("MELO_EXTERNAL_CORPUS_ROOT")
+EXECUTION = (
+    Path(_EXTERNAL_ROOT) / "Music-XML-to-MeloPresto/Choral/Option3/MT-Adjudicator/Execution"
+    if _EXTERNAL_ROOT
+    else None
+)
 
 
 def test_revision_keeps_the_same_fixed_100_and_hides_source_answers() -> None:
+    if EXECUTION is None or not (EXECUTION / "PRODUCTION_100_SET.json").exists():
+        pytest.skip("MELO_EXTERNAL_CORPUS_ROOT is not set or execution fixtures are absent")
     parent = json.loads((EXECUTION / "PRODUCTION_100_SET.json").read_text())
     revision = json.loads((EXECUTION / "PRODUCTION_100_SET_V2.json").read_text())
     assert [item["work_id"] for item in revision["works"]] == [

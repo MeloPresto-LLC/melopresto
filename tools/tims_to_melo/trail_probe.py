@@ -19,7 +19,7 @@ sequence with a second-order Viterbi (emission = 1 - match score; transition
 = 0 to stay, small across a shared edge, proportional to P/L/R lattice
 distance otherwise, discounted through edge-segments; plus a momentum term
 penalizing changes of step vector). Stage 3 anchors at the flanking
-established-tonic cells and classifies the trail per the owner's taxonomy;
+established-tonic cells and classifies the trail under the v0.1 taxonomy;
 stage 4 writes a JSON detail file and a readable report.
 """
 
@@ -75,7 +75,7 @@ def cell_tones(cell: Cell) -> frozenset:
 def cell_label(cell: Cell) -> str:
     """Syllable of the cell root: capitalized major, lowercase minor.
 
-    Out-of-window roots stay as raw nGen coordinates pending a naming ruling.
+    Out-of-window roots stay as raw nGen coordinates pending a naming specification.
     """
     root, quality = cell
     if tables.in_scope(root):

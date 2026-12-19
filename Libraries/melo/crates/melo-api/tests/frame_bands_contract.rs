@@ -1,4 +1,4 @@
-//! Milestone 8 (octave-band elision): the JSON seam of the banded frame.
+//! Octave-band elision: the JSON seam of the banded frame.
 //! The unbanded op is untouched; the banded writer is additive and its
 //! false-options band is the unbanded frame's segments, field for field.
 

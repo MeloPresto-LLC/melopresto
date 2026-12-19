@@ -1,4 +1,4 @@
-<!-- Renamed from Specs/JiMS_MIDI_Spec.md on 2026-09-11 (owner decision 7a); body unchanged, historical, superseded by Specs/MeloPresto_RealTime_Export_Spec.md. -->
+<!-- Renamed from Specs/JiMS_MIDI_Spec.md on 2026-09-11; body unchanged, historical, superseded by Specs/MeloPresto_RealTime_Export_Spec.md. -->
 # JiMS MIDI Specification (jimmy ↔ MIDI 1.0 / MIDI 2.0)
 
 Status: **Historical DRAFT v0.1. Superseded by JiMS Real-Time Export Specification v1 (`Specs/MeloPresto_RealTime_Export_Spec.md`); not the current normative authority.**

@@ -5,15 +5,14 @@
 A MeloPresto chord name is a claim about notes, and a note class is a position on the
 stack of fifths, so two spellings that sound alike are different objects there.
 A surface that asserts a class the score never writes is therefore false on the
-staff even when every one of its pitches sounds. That is exactly the defect the
-fifty-two expansion corrections adopted under owner ruling 8a of 2026-08-06
-carry: each was verified by matching pitch classes rather than note classes, and
-twenty-three of them assert a class the score never writes.
+staff even when every one of its pitches sounds. That is the defect that
+arises when an expansion correction is verified by matching pitch classes
+rather than note classes, allowing it to assert a class the score never writes.
 
 This module is the check, and nothing more. It makes no musical judgement, and
 it never rewrites a record: it reports, per surface, which members the score
 writes in the annotated span, which sound only within one quarterbeat beside it
-(the alignment admission of owner decision 2a of 2026-08-05), which the score
+(the alignment admission), which the score
 never writes at all, and — where the score writes exactly one other spelling of
 the same pitch — what that staff spelling is. The note-class comparison itself is
 not reimplemented here; it is `tools.tims_to_melo.dispose.note_class_counterpart`,
@@ -47,7 +46,7 @@ from tools.tims_to_melo.dispose import (
 #: Every member is a note class the score writes inside the annotated span.
 EVERY_MEMBER_IN_SPAN = "every_member_in_span"
 #: Every member is written, but at least one only within one quarterbeat beside
-#: the span, which the alignment admission of owner decision 2a admits.
+#: the span, which the alignment admission admits.
 SURVIVES_UNDER_ALIGNMENT_ADMISSION = "survives_under_alignment_admission"
 #: At least one member is a note class the score writes nowhere in or beside the
 #: annotated span. The surface is false on the staff.
@@ -66,8 +65,7 @@ def staff_spelling(
     Returns the member itself where the span writes it; the unique other
     spelling of the same pitch class where the span writes exactly one; then,
     failing that, the same two tests just beside the span, which is the
-    alignment admission of owner decision 2a of 2026-08-05 and the order
-    `note_class_counterpart` already applies. Returns None where the score
+    alignment admission and the order `note_class_counterpart` already applies. Returns None where the score
     writes no spelling of the pitch, or more than one. A class seven chain
     positions away is a chromatic semitone away and therefore a different
     pitch, so it is never a spelling of this member.

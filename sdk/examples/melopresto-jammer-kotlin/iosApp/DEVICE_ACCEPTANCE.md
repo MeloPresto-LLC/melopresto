@@ -13,7 +13,7 @@ On December 2, 2026, a signed debug build on an iPhone 13 Pro Max running iOS 27
 4. Connect a MIDI 1.0 byte receiver and a MIDI 2.0 UMP receiver in turn. Confirm destination discovery, receiver/route choice, exact ordered note and expression packets, after-note-on timing, disconnection recovery and simultaneous local instrument sound. Exercise a third-party AUv3 with an editor and confirm its controls remain usable above the live button field.
 5. Measure touch-to-audible onset over at least 100 notes for built-in speaker and wired output separately, reporting median, 95th percentile, worst observation and audio underruns alongside comparable Android measurements. Repeat after route change, interruption, background/foreground and extended play; report Bluetooth/AirPlay separately if used. With Guided Access and Do Not Disturb configured, exercise a call and alarm on a test device and record any unavoidable iOS overlay or audio interruption and the app's recovery.
 
-Jim's by-eye, by-ear and by-hand acceptance remains pending after these automated and device checks. A failed or unavailable item is recorded as a gap, not a pass.
+Manual visual, listening, and tactile device acceptance remains pending after these automated and device checks. A failed or unavailable item is recorded as a gap, not a pass.
 
 ## Automated physical run on December 2, 2026
 

@@ -23,14 +23,14 @@ AM_MIDI2_SOURCE ?=
 am_ump_decode: am_ump_decode.cpp
 	@test -n "$(AM_MIDI2_SOURCE)" || (echo "set AM_MIDI2_SOURCE to an AM_MIDI2.0Lib source checkout" >&2; exit 2)
 	/usr/bin/g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wno-deprecated-declarations \
-		-I$(AM_MIDI2_SOURCE)/include $< -o $@ $(AM_MIDI2_SOURCE)/build-codex/liblibmidi2.a
+		-I$(AM_MIDI2_SOURCE)/include $< -o $@ $(AM_MIDI2_SOURCE)/build/liblibmidi2.a
 
 UAPMD_SOURCE ?=
 
 uapmd_umppi_decode: uapmd_umppi_decode.cpp
 	@test -n "$(UAPMD_SOURCE)" || (echo "set UAPMD_SOURCE to a UAPMD source checkout" >&2; exit 2)
 	/usr/bin/g++ -O2 -std=c++20 -Wall -Wextra -Werror \
-		-I$(UAPMD_SOURCE)/build-codex/_deps/midicci-src/include $< -o $@
+		-I$(UAPMD_SOURCE)/build/_deps/midicci-src/include $< -o $@
 
 mts_esp_master: mts_esp_master.cpp
 	/usr/bin/g++ -O2 -std=c++17 -Wall -Wextra -Werror $< -o $@

@@ -155,7 +155,7 @@ APPS = {
     "ob_xf": {"label": "OB-Xf AAP", "package": "org.androidaudioplugin.ports.juce.ob_xf", "preset": None, "gated": False},
     "dexed_as_loaded": {"label": "Dexed AAP", "package": "org.androidaudioplugin.ports.juce.dexed", "preset": None, "gated": False},
     # MeloPresto Synth, the AAP plug-in inside MeloPresto Jammer's own package (process :synth), with the
-    # sound it starts on (Pipes); held to the 1 cent of the plan's ruling 16 rather than the 5 cents of Rule 2.
+    # sound it starts on (Pipes); held to a 1-cent pitch tolerance rather than the 5-cent general threshold.
     "melopresto_synth": {"label": "MeloPresto Synth", "package": "com.melopresto.jammer", "preset": None, "tolerance_cents": 1.0},
     # MeloPresto Singer, the second plug-in of the same library, which sings each note on its syllable.
     "melopresto_singer": {"label": "MeloPresto Singer", "package": "com.melopresto.jammer", "preset": None, "tolerance_cents": 1.0},
@@ -208,7 +208,7 @@ def instances_of(instances, package):
     beside the chosen synthesizer's: MeloPresto Jammer starts it by itself on a new start with nothing stored, and
     again when a third-party synthesizer gives way."""
     return [instance for instance in instances if instance["facts"].get("package") == package]
-# Within this many cents the sounding pitch counts as the intended one (the plan's Rule 2).
+# Within this many cents the sounding pitch counts as the intended one.
 TOLERANCE_CENTS = 5.0
 # A stricter tolerance may be asked for with --tolerance; each result names the one it was judged by.
 
@@ -320,7 +320,7 @@ def crash_lines():
 def start_jammer(capture, fresh=True):
     refuse_retired_app(shell("pm list packages", check=False))
     if on_phone():
-        # The phone is the owner's: nothing is started over another app he may be using, nor over a lock screen.
+        # Avoid interrupting active device use: nothing is started over another foreground app or over a lock screen.
         window = shell("dumpsys window", check=False)
         front = (re.findall(r"mCurrentFocus=Window\{\S+ \S+ ([^}]*)\}", window) or [""])[-1]
         if "isKeyguardShowing=true" in window or (front and JAMMER not in front and "launcher" not in front.lower()):
@@ -328,7 +328,7 @@ def start_jammer(capture, fresh=True):
     shell(f"am force-stop {JAMMER}")
     if fresh and not on_phone():
         # A new start with no stored choice (MeloPresto Singer plays until a synthesizer is chosen) and no MIDI
-        # destination. Never on a phone: its data is the owner's.
+        # destination. Never on a phone: preserve existing user data on the device.
         shell(f"pm clear {JAMMER}")
     if on_phone():
         # Only this run's recording may be read: an earlier run of the same name left its files in the app's folder.
@@ -822,7 +822,7 @@ def note_spans(read):
 # milliseconds of being sent. The hosted thread renders, and takes words, when the output
 # stream wants a block: at most one callback of the stream and one block of 128 frames after
 # the note. On the emulator a callback is one burst of 960 frames (20 ms), so a note may wait
-# 22.7 ms; on the owner's phone 192 frames and 128 frames (6.7 ms). Some milliseconds more are
+# 22.7 ms; on the test phone 192 frames and 128 frames (6.7 ms). Some milliseconds more are
 # a thread waking late.
 HANDOVER_LIMIT_MS = 25.0
 # The notes sent after each state that are timed.

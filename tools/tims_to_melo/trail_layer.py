@@ -3,10 +3,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """The trails layer: fitted trails as first-class canonical corpus data.
 
-Owner instruction of 2026-08-06: a fitted trail must live beside the chord
-names in the canonical authority, not only inside a report file. This module
-turns the fitted artifacts of the trail fleet into `data/trails.json`, one
-record per fitted trail, of record schema `melo-trails/v1`.
+A fitted trail lives beside the chord names in the canonical authority, not
+only inside a report file. This module turns the fitted artifacts of the trail
+fleet into `data/trails.json`, one record per fitted trail, of record schema
+`melo-trails/v1`.
 
 What this module does NOT do: it never re-fits a trail. Trail fitting lives
 in `tools/tims_to_melo/trail_probe_v2.py`, segmentation in
@@ -44,8 +44,8 @@ Command line, consistent with the other tools in this directory::
         --summary-output <summary-path>
 
 Every path is explicit and has no default, so restricted local data can never
-accidentally default into Git. The concrete local paths for this workstream
-are named in `research/tims_to_melopresto/reports/trail-layer.md`.
+accidentally default into Git. The concrete local paths for this dataset are
+named in `research/tims_to_melopresto/reports/trail-layer.md`.
 """
 
 from __future__ import annotations
@@ -62,9 +62,7 @@ from typing import Any, Iterator, Optional, Sequence
 TRAIL_SCHEMA_VERSION = "melo-trails/v1"
 
 #: The v0.1 taxonomy: (a) closed circuit in window, (b) closed circuit with
-#: excursion, (c) drift, (d) hybrid, (e) open. "open" became the canonical
-#: fifth type by owner ruling 2a of 2026-08-06; it was the classifier's honest
-#: extra value before that.
+#: excursion, (c) drift, (d) hybrid, (e) open.
 TRAIL_TYPES = ("a", "b", "c", "d", "open")
 
 TRAIL_TYPE_NAMES = {

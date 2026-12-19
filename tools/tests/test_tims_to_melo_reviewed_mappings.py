@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Red-first tests: the three reviewed owner shape-root mappings of 2026-08-04.
+"""Red-first tests: the three reviewed shape-root mappings.
 
-Jim adjudicated the three label families that exhausted the adapter's
-`adapter_function_mapping_missing` class (evidence and rationale:
+Three label families exhausted the adapter's `adapter_function_mapping_missing`
+class and received explicit reviewed adjudications (evidence and rationale:
 `research/tims_to_melopresto/reports/adapter-label-mappings.md`):
 
 - `vii` in La-mode, minor quality — the subtonic minor triad So-Te-Re — takes

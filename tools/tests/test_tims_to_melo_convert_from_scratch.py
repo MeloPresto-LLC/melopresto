@@ -2,11 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """The converter is a CLI that turns an ms3/DCML corpus into named chords.
 
-Asked on 2026-08-08: do we have a command-line tool that names every chord in
-the input corpus? The pipeline named them, but the command could not be pointed
-at a corpus and asked for names — it updated an authority partition in place and
-failed on a directory that did not already contain one. A tool that can only
-refresh what it has already produced is not a tool you can hand someone.
+The converter CLI must work on a fresh output directory that does not already
+contain an existing authority partition.
 
 `_replace_corpus_rows` replaces this corpus's rows and retains every other
 corpus's, which is why it read the file first. Where there is no file, there is

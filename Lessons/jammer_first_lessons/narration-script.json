@@ -1,6 +1,6 @@
 {
  "generated_by": "Lessons/jammer_first_lessons/build_jammer_lessons.py",
- "use": "Edit lesson-text.txt, not this file. 'text' is the caption; 'speak' is the sentence the voice says; 'recording' names its file in narration/ (narrate_beats.py makes the missing ones in the owner's cloned voice).",
+ "use": "Edit lesson-text.txt, not this file. 'text' is the caption; 'speak' is the sentence the voice says; 'recording' names its file in narration/ (narrate_beats.py makes the missing ones in the narration voice).",
  "pronunciations": {
   "MeloPresto": "Mellow Presto",
   "MeloSinger": "Mellow Singer",

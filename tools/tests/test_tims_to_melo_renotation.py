@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Red-first tests: inferred enharmonic re-notation frames (owner decision 1a).
+"""Red-first tests: inferred enharmonic re-notation frames.
 
 A chord with no notated tonal event whose exact spelling crosses the 21-class
 field may be measured in the declared frame respelled twelve fifths over — the

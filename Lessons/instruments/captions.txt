@@ -6,9 +6,6 @@
 # build_instruments_page.py reads this file: change a sentence here and build again. No sentence of the page is
 # written anywhere else. A line that begins "#" is a note; the build ignores it. The page is silent: nothing here is
 # recorded, and a "spoken:" line is kept only for a later narration.
-#
-# The titles, captions and "# Shows:" lines below are copied unchanged from Jim's draft,
-# Plans/MeloPresto_Introduction_Scripts_DRAFT.txt, section 6, on 26 November 2026.
 
 [page.instruments]
 title: MeloPresto™: instruments
@@ -20,7 +17,7 @@ title: From a phone to a jammer
 [inst.phone]
 caption: A beginner starts with free lessons, on a free app, on a smartphone that's already in their pocket. That's the beginner's 'jammer' instrument.
 
-# Shows: your photograph of the prototype Thummer (Wikimedia Commons, CC BY-SA 4.0), its labels changed to
+# Shows: the photograph of the prototype Thummer (Wikimedia Commons, CC BY-SA 4.0), its labels changed to
 # MeloPresto's terms: left and right button-field, note-buttons. The page credits the photograph.
 [inst.thummer]
 caption: The Thummer was an early jammer, with a button-field for each hand.
@@ -33,7 +30,7 @@ caption: Sensors inside the Thummer follow its motion, and the motion shapes the
 [inst.joysticks]
 caption: Under each thumb the Thummer has a joystick. Listen to their expressive power: the thumbs shape each note while the fingers go on playing.
 
-# Said in the same step, after the clip "Thummer - Healy 01" ends (owner, 2026-11-28).
+# Said in the same step, after the clip "Thummer - Healy 01" ends.
 [inst.joysticks-after]
 caption: The Thummer is no longer available, but other jammers are. Let's look at a couple.
 
@@ -85,8 +82,8 @@ caption: Combine that with MeloPresto's free core lessons, free notation softwar
 
 
 # ============================================================================
-# The words on the pictures and in the small line under the caption. Claude wrote these to go with the drawings;
-# they are not from the draft script. Change any of them. Each is "name: words"; leave the names as they are.
+# The words on the pictures and in the small line under the caption.
+# Each is "name: words"; leave the names as they are.
 # ============================================================================
 [inst.words]
 name.striso: Striso

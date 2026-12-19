@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  JiMS MusicXML extension schema, namespace urn:jims:musicxml:3 (V3, 2026-08-16: change events — every staff-state carries an explicit reference including the new jims:none form, and a later staff-state may be followed, in the same attributes, by a Kernel-written jims:change summary of the key/mode/scale change it effects; V2 added first-class tonic-extent, renamed tonic-ambit on 2026-08-19 (owner: a per-song characteristic of the melody, an enumerated variable with exactly two values, distinct from a staff's range; a V3 revision: this schema names only tonic-ambit; the JiMS-MuseScore importer still reads the legacy spelling so earlier documents open, and every writer emits tonic-ambit); the repeated-staff-state container is unchanged from v1 and carries the M2 mid-score mode-change convention).
+  JiMS MusicXML extension schema, namespace urn:jims:musicxml:3 (V3: change events — every staff-state carries an explicit reference including the new jims:none form, and a later staff-state may be followed, in the same attributes, by a Kernel-written jims:change summary of the key/mode/scale change it effects; V2 added first-class tonic-ambit, originally spelled tonic-extent — a per-song characteristic of the melody, an enumerated variable with exactly two values, distinct from a staff's range; this V3 schema names only tonic-ambit while earlier importers still read the legacy spelling and writers emit tonic-ambit; the repeated-staff-state container is unchanged from v1 and carries the V2 mid-score mode-change convention).
 
   Transports the JiMS Kernel's JiMStaff v1 semantics (repository jims, crate
   jims-staff, contract jimstaff-v1, pinned at merge commit b6c4f9dcc4). This
@@ -74,7 +74,7 @@
           </xs:complexType>
         </xs:element>
         <xs:element name="tonic-ambit" minOccurs="0">
-          <xs:annotation><xs:documentation>The per-span tonic-ambit token (owner criterion 2026-08-13), derived at authoring and saved: tonic-bounded (authentic, two bounding tonic instances) or tonic-centered (plagal, three instances). First-class in JiMStaffStateV2; consumed by staff-frame derivation as the declared extent.</xs:documentation></xs:annotation>
+          <xs:annotation><xs:documentation>The per-span tonic-ambit token, derived at authoring and saved: tonic-bounded (authentic, two bounding tonic instances) or tonic-centered (plagal, three instances). First-class in JiMStaffStateV2; consumed by staff-frame derivation as the declared extent.</xs:documentation></xs:annotation>
           <xs:simpleType>
             <xs:restriction base="xs:string">
               <xs:enumeration value="tonic-bounded"/>
@@ -118,7 +118,7 @@
   </xs:simpleType>
 
   <xs:element name="change">
-    <xs:annotation><xs:documentation>V3 change event (owner decisions 2026-08-16): the Kernel-written, informative summary of the key/mode/scale change effected by the jims:staff-state immediately before it in the same attributes. Content is computed only by the Kernel's change_indicator from the two adjacent states and transported verbatim: kind once per member of kinds in fixed order (key, mode, scale), then the atomic children in the same order and only for the kinds present — key-change (lattice delta n-per/n-gen of Do0 to XxN and the TRUE direction of the reference shift), mode-change (old/new tonic identities as re-centred nGen with their canonical labels), scale-change (old/new collection rotation). The states remain the single source of truth; readers never diff states, validators only check agreement against Kernel-pinned vectors. The indicator terrain (dots, arrows, ordinates, precedence) is never serialized.</xs:documentation></xs:annotation>
+    <xs:annotation><xs:documentation>V3 change event: the Kernel-written, informative summary of the key/mode/scale change effected by the jims:staff-state immediately before it in the same attributes. Content is computed only by the Kernel's change_indicator from the two adjacent states and transported verbatim: kind once per member of kinds in fixed order (key, mode, scale), then the atomic children in the same order and only for the kinds present — key-change (lattice delta n-per/n-gen of Do0 to XxN and the TRUE direction of the reference shift), mode-change (old/new tonic identities as re-centred nGen with their canonical labels), scale-change (old/new collection rotation). The states remain the single source of truth; readers never diff states, validators only check agreement against Kernel-pinned vectors. The indicator terrain (dots, arrows, ordinates, precedence) is never serialized.</xs:documentation></xs:annotation>
     <xs:complexType>
       <xs:sequence>
         <xs:element name="kind" type="jims:change-kind" maxOccurs="3"/>

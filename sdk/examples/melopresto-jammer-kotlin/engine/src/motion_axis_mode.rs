@@ -35,7 +35,7 @@ impl Default for MotionAxisMode {
 
 /// Named Pitch Bend range presets, in cents, matching MeloPresto interval
 /// names, never a banned 12-edo-ism (see `Nomenclature.md`'s 12-edo-isms
-/// table). `±M2` is the owner-confirmed default (issue #10, "Pitch Bend
+/// table). `±M2` is the default Pitch Bend range (issue #10, "Pitch Bend
 /// Range Confirmed").
 pub(crate) const PITCH_BEND_RANGE_PRESETS_CENTS: &[(&str, f32)] = &[
     ("m2", 100.0),
@@ -73,7 +73,7 @@ fn full_tuning_continuum_cents() -> (f32, f32) {
 /// The jammist's whole choice of what the Roll motion axis does: the mode,
 /// the Pitch Bend range it bends by, and the Tuning Bend set-points it
 /// travels between. `Default` is the out-of-the-box Blue Axis behavior with
-/// every other number at its owner-confirmed default, so a jammist who never
+/// every other number at its default, so a jammist who never
 /// opens this control gets identical behavior to before this feature.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct MotionAxisConfig {
@@ -104,7 +104,7 @@ impl MotionAxisConfig {
     }
 
     /// `cents` held to a sane, finite, positive range; a non-finite or
-    /// non-positive value is refused in favor of the owner-confirmed default,
+    /// non-positive value is refused in favor of the default range,
     /// so a bad value from a debug bridge or a UI slider can never silence or
     /// invert the bend.
     pub(crate) fn with_pitch_bend_range_cents(self, cents: f32) -> Self {
@@ -213,7 +213,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_default_config_is_blue_axis_with_the_owner_confirmed_pitch_bend_range() {
+    fn the_default_config_is_blue_axis_with_the_default_pitch_bend_range() {
         let config = MotionAxisConfig::default();
         assert_eq!(config.mode, MotionAxisMode::BlueAxis);
         assert_eq!(config.pitch_bend_range_cents, 200.0);

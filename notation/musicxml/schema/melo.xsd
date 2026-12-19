@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  MeloPresto MusicXML extension schema, namespace urn:melopresto:musicxml:4 (V4, 2026-08-24: first-class opaque MeloPresto chord names inside timed MusicXML harmony events; V3 added change events and explicit melo:none references; V2 added first-class tonic-extent, renamed tonic-ambit on 2026-08-19).
+  MeloPresto MusicXML extension schema, namespace urn:melopresto:musicxml:4 (V4: first-class opaque MeloPresto chord names inside timed MusicXML harmony events; V3 added change events and explicit melo:none references; V2 added first-class tonic-ambit, originally spelled tonic-extent).
 
   Transports the MeloPresto Kernel's MeloPresto Staff v1 semantics (repository melopresto, crate
   melo-staff, contract melostaff-v1, pinned at merge commit b6c4f9dcc4). This
@@ -134,7 +134,7 @@
   </xs:simpleType>
 
   <xs:element name="change">
-    <xs:annotation><xs:documentation>V3 change event (owner decisions 2026-08-16): the Kernel-written, informative summary of the key/mode/scale change effected by the melo:staff-state immediately before it in the same attributes. Content is computed only by the Kernel's change_indicator from the two adjacent states and transported verbatim: kind once per member of kinds in fixed order (key, mode, scale), then the atomic children in the same order and only for the kinds present — key-change (lattice delta n-per/n-gen of Do0 to XxN and the TRUE direction of the reference shift), mode-change (old/new tonic identities as re-centred nGen with their canonical labels), scale-change (old/new collection rotation). The states remain the single source of truth; readers never diff states, validators only check agreement against Kernel-pinned vectors. The indicator terrain (dots, arrows, ordinates, precedence) is never serialized.</xs:documentation></xs:annotation>
+    <xs:annotation><xs:documentation>V3 change event: the Kernel-written, informative summary of the key/mode/scale change effected by the melo:staff-state immediately before it in the same attributes. Content is computed only by the Kernel's change_indicator from the two adjacent states and transported verbatim: kind once per member of kinds in fixed order (key, mode, scale), then the atomic children in the same order and only for the kinds present — key-change (lattice delta n-per/n-gen of Do0 to XxN and the TRUE direction of the reference shift), mode-change (old/new tonic identities as re-centred nGen with their canonical labels), scale-change (old/new collection rotation). The states remain the single source of truth; readers never diff states, validators only check agreement against Kernel-pinned vectors. The indicator terrain (dots, arrows, ordinates, precedence) is never serialized.</xs:documentation></xs:annotation>
     <xs:complexType>
       <xs:sequence>
         <xs:element name="kind" type="melo:change-kind" maxOccurs="3"/>

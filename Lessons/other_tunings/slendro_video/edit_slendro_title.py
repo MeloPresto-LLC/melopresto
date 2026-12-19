@@ -6,7 +6,7 @@
 The video (YouTube Short, https://www.youtube.com/shorts/u3JdMYRyG-E, 60.2 s, 1080 by 1920 at 60 frames a second,
 H.264 and AAC) is third-party media, so it never enters this repository. It lives in other_tunings/ in the third-party
 media folder, which this script is told about by --media or by the environment variable MELO_INTRO_MEDIA. It was
-downloaded once, with Jim's authorisation, by
+downloaded locally by
 
     yt-dlp -f "bv*[vcodec^=avc1]+ba[acodec^=mp4a]" -S "res,fps" --merge-output-format mp4 \
         -o "<media>/other_tunings/slendro_5tet_vs_traditional_original.%(ext)s" \

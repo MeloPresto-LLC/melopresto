@@ -48,7 +48,7 @@ allow = [
     "Unicode-3.0",
 ]
 
-# Owner-authorized FOSS MIDI parser for the SDK interchange boundary. Unlicense
+# Authorized FOSS MIDI parser for the SDK interchange boundary. Unlicense
 # permits use, modification and redistribution; preserve its notice in releases.
 exceptions = [
     { name = "midly", allow = ["Unlicense"] },

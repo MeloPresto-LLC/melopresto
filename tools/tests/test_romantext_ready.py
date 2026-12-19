@@ -3,6 +3,7 @@
 """Finite full-score checks against independently recorded Bach evidence."""
 
 import json
+import os
 from pathlib import Path
 
 from lxml import etree
@@ -10,13 +11,21 @@ import pytest
 
 from tools.musicxml_to_melo.ready_writer import convert_package
 
-ROOT = Path(__file__).resolve().parents[2]
+_MANIFEST_ENV = os.environ.get('MELO_SOURCE_TOOLCHAIN_MANIFEST_DIR')
+MANIFEST_DIR = Path(_MANIFEST_ENV) if _MANIFEST_ENV else None
+
+
+def _require_manifest_dir() -> Path:
+    if MANIFEST_DIR is None or not MANIFEST_DIR.is_dir():
+        pytest.skip('External source-toolchain manifest directory is absent; set MELO_SOURCE_TOOLCHAIN_MANIFEST_DIR')
+    return MANIFEST_DIR
 
 
 @pytest.mark.parametrize('work_id', ['bach-chorale-037', 'bach-chorale-207'])
 def test_frozen_bach_sources_reach_the_shared_final_writer(tmp_path, work_id):
     from tools.musicxml_to_melo.romantext_ready import build_package
-    policy = json.loads((ROOT / 'Plans/Source_to_Melo_Toolchain/policy-evidence.json').read_text())
+    manifest_dir = _require_manifest_dir()
+    policy = json.loads((manifest_dir / 'policy-evidence.json').read_text())
     pilot = next(p for p in policy['pilots'] if p['work_id'] == work_id)
     score = Path(pilot['artifacts']['score']['path'])
     analysis = Path(pilot['artifacts']['analysis']['path'])
@@ -34,7 +43,7 @@ def test_frozen_bach_sources_reach_the_shared_final_writer(tmp_path, work_id):
     # In 037 only G4 and G-sharp4 fall below A4. The line rises to F5.
     # In 207 the whole line lies from D4 through B-flat4 above its lower tonic.
     # Keep the independent musical expectation separate from frozen source evidence.
-    manifest = json.loads((ROOT / 'Plans/Source_to_Melo_Toolchain/pilot-manifest.json').read_text())
+    manifest = json.loads((manifest_dir / 'pilot-manifest.json').read_text())
     current = next(p for p in manifest['pilots'] if p['id'] == work_id.replace('-chorale', ''))
     assert current['notation_oracle']['tonic_ambit'] == 'tonic-bounded'
     assert set(root.xpath('//m:tonic-ambit/text()', namespaces=ns)) == {'tonic-bounded'}
@@ -48,7 +57,8 @@ def test_frozen_bach_sources_reach_the_shared_final_writer(tmp_path, work_id):
 
 def test_voice_and_multistaff_piano_use_the_same_complete_converter(tmp_path):
     from tools.musicxml_to_melo.romantext_ready import build_package
-    manifest = json.loads((ROOT / 'Plans/Source_to_Melo_Toolchain/pilot-manifest.json').read_text())
+    manifest_dir = _require_manifest_dir()
+    manifest = json.loads((manifest_dir / 'pilot-manifest.json').read_text())
     pilot = next(p for p in manifest['pilots'] if p['id'] == 'chausson-le-colibri')
     score, analysis = (Path(pilot['artifacts'][i]['path']) for i in (0, 1))
     if not score.exists() or not analysis.exists():

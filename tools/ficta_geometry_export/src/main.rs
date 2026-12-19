@@ -451,7 +451,7 @@ fn main() {
         format!("the White collection's only m5 should be Ti up to Fa, got {m5_pairs:?}"),
     );
     // Shifts of the White collection that contain a given note set.
-    // Collection names (owner ruling 2026-11-04). The names claim that the
+    // Collection names. The names claim that the
     // held tonic's tonic triad turns minor (shift -3, Do held) or major
     // (shift +3, La held); check that against the M3 vector.
     let do_n = n_gen_of("Do");

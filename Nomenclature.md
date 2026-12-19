@@ -84,21 +84,21 @@ The discipline applies recursively to itself. *Discipline*, *rule*, *convention*
 
 | Term | Definition | Source |
 |---|---|---|
-| **MeloPresto** | *[House]* MeloPresto Music System. The full MeloPresto brand precedes public product and system-concept descriptors. | Owner naming decisions, 6 September 2026 |
-| **TiMS** | *[House]* The West's **T**raditional **i**ncoherent **M**usic **S**ystem: conventional Western staff notation and the music theory built on it. The lowercase **i** means *incoherent*. For the comparison, see [§0.1](#01-foundational-principles). MeloPresto is a replacement for TiMS, not a pathway into it. | Jim, conversation 3 July 2026; brand references updated under the 6 September 2026 naming decision |
-| **Smarten-up** | *[House]* To expose the elegant deep structure of tonality by stripping away anything that is not isomorphic with it. The MeloPresto Music System always smartens-up; it never dumbs-down. | Owner wording, 24 and 25 November 2026 |
-| **MeloPresto Suite** | *[House]* The family of MeloPresto applications and related offerings. A descriptor does not itself establish a separate application or trademark. | Owner naming pattern, 6 September 2026 |
-| **MeloPresto Jammer** | *[House]* The instrument-only application. A device running the application is a jammer when used as the musical instrument. | Owner naming decisions, 6 September 2026 |
-| **jammer** | The generic musical instrument only. The theory, notation, nomenclature and overall system use MeloPresto followed by the appropriate descriptor. | Owner naming decisions, 6 September 2026 |
-| **jammist** | A person playing a jammer. This word does not label every learner, composer or user of the system. | Owner naming decisions, 6 September 2026 |
+| **MeloPresto** | *[House]* MeloPresto Music System. The full MeloPresto brand precedes public product and system-concept descriptors. | MeloPresto naming standard |
+| **TiMS** | *[House]* The West's **T**raditional **i**ncoherent **M**usic **S**ystem: conventional Western staff notation and the music theory built on it. The lowercase **i** means *incoherent*. For the comparison, see [§0.1](#01-foundational-principles). MeloPresto is a replacement for TiMS, not a pathway into it. | MeloPresto naming standard |
+| **Smarten-up** | *[House]* To expose the elegant deep structure of tonality by stripping away anything that is not isomorphic with it. The MeloPresto Music System always smartens-up; it never dumbs-down. | MeloPresto house style |
+| **MeloPresto Suite** | *[House]* The family of MeloPresto applications and related offerings. A descriptor does not itself establish a separate application or trademark. | MeloPresto naming standard |
+| **MeloPresto Jammer** | *[House]* The instrument-only application. A device running the application is a jammer when used as the musical instrument. | MeloPresto naming standard |
+| **jammer** | The generic musical instrument only. The theory, notation, nomenclature and overall system use MeloPresto followed by the appropriate descriptor. | MeloPresto naming standard |
+| **jammist** | A person playing a jammer. This word does not label every learner, composer or user of the system. | MeloPresto naming standard |
 | **MeloPresto Sound** | *[House]* The sampling/analysis app. Produces `.melosound` files. | MeloPresto Jammer Spec §1.4 |
-| **MeloPresto Learn** | *[House]* The likely category for first- and third-party MeloPresto Certified lessons and courseware; not necessarily one standalone application. | Owner naming decisions, 6 September 2026 |
-| **MeloPresto Core Lessons** | *[House]* MeloPresto LLC's free lessons, within MeloPresto Learn. They are designed to help novices reach competence radically faster, although true mastery will always take a lifetime. MeloPresto Journeyman certification marks completion of the Apprenticeship. Advisory Council members' own lessons build on or replace the Core Lessons. | Owner naming decision, 24 November 2026; Jim, conversation 30 November 2026 |
+| **MeloPresto Learn** | *[House]* The likely category for first- and third-party MeloPresto Certified lessons and courseware; not necessarily one standalone application. | MeloPresto naming standard |
+| **MeloPresto Core Lessons** | *[House]* MeloPresto LLC's free lessons, within MeloPresto Learn. They are designed to help novices reach competence radically faster, although true mastery will always take a lifetime. MeloPresto Journeyman certification marks completion of the Apprenticeship. Advisory Council members' own lessons build on or replace the Core Lessons. | MeloPresto naming standard |
 | **Jammer Shujaa** | *[House]* The music game app, built on MeloPresto. *Shujaa* (Swahili) = warrior, champion; cf. Kenya's *Mashujaa Day*. The Swahili name honors a non-Western tradition. | Jammer Shujaa Spec |
-| **`.meloscore`** | File format: a native MeloPresto Score document. Reuses the MuseScore ZIP score-container machinery, including its established internal score XML, style, image and settings members. A notation-editor document, distinct from the structured timed-note `.melosong` format. Existing `.mscz` and `.mscx` remain interoperable formats. | Owner decision, 2026-09-08; MeloPresto Score application identity |
+| **`.meloscore`** | File format: a native MeloPresto Score document. Reuses the MuseScore ZIP score-container machinery, including its established internal score XML, style, image and settings members. A notation-editor document, distinct from the structured timed-note `.melosong` format. Existing `.mscz` and `.mscx` remain interoperable formats. | MeloPresto Score application identity |
 | **`.melosong`** | File format: a song — an authored composition or a captured performance. JSON canonical (optional CBOR binary). Used by Jammer Shujaa, MeloPresto Jammer, and MeloPresto Learn for any timed-note content. The same file carries authored compositions, captured performances, improvisations over a frame, and composition templates, with pedagogical use determined by which fields are populated. | Jammer Shujaa Spec §7; `MeloPresto_Schema.md` |
-| **Canonical Scholarly MeloPresto Song Arrangement** | The maximum-level `.melosong` arrangement for a musical work: the compact performance data plus the fullest available harmonic interpretation, source evidence, competing claims, provenance, rights flags, and audit history. It is the canonical derivation source for lower-level arrangements of the same work, not necessarily the only legitimate arrangement in the ecosystem. | Conversation 12 July 2026; `MeloPresto_Schema.md` §8.1 |
-| **Leveled MeloPresto Song Arrangement** | A smaller `.melosong` arrangement derived from a Canonical Scholarly MeloPresto Song Arrangement and optimized for a declared learner or performer level. It carries the selected defensible interpretation path, the metadata needed to play and teach that level offline, and a derivation link back to the canonical scholarly source instead of embedding the full scholarly claim graph. | Conversation 12 July 2026; `MeloPresto_Schema.md` §8.1 |
+| **Canonical Scholarly MeloPresto Song Arrangement** | The maximum-level `.melosong` arrangement for a musical work: the compact performance data plus the fullest available harmonic interpretation, source evidence, competing claims, provenance, rights flags, and audit history. It is the canonical derivation source for lower-level arrangements of the same work, not necessarily the only legitimate arrangement in the ecosystem. | `MeloPresto_Schema.md` §8.1 |
+| **Leveled MeloPresto Song Arrangement** | A smaller `.melosong` arrangement derived from a Canonical Scholarly MeloPresto Song Arrangement and optimized for a declared learner or performer level. It carries the selected defensible interpretation path, the metadata needed to play and teach that level offline, and a derivation link back to the canonical scholarly source instead of embedding the full scholarly claim graph. | `MeloPresto_Schema.md` §8.1 |
 | **MeloPresto Progression** | The extractable harmonic progression of a `.melosong`: chord roots, chord tones, harmonic transitions, and any analysis metadata needed to render harmonic motion on the tonnetz or teach the song's theory. It is not necessarily a separate track; it is the canonical harmonic view integrated into the song structure and aligned to the song's own timing and section boundaries. | (new) |
 | **`.melosound`** | File format: a MeloPresto instrument sound — the spectral / partial / noise-profile data needed to drive modal synthesis. JSON envelope with base64-embedded SDIF spectral data; single file, no sidecar (per §0.2.1 — sidecar is the wrong pattern for 1:1 binary-plus-metadata). | MeloPresto Jammer Spec §8.3 |
 | **`.melopreset`** | File format: a complete snapshot of a jammer's state — references a `.melosound` plus tuning, timbre, envelope, and motion mapping. JSON. | MeloPresto Jammer Spec §8.2 |
@@ -112,11 +112,11 @@ The discipline applies recursively to itself. *Discipline*, *rule*, *convention*
 
 | Term | Definition | Source |
 |---|---|---|
-| **Novice** | Someone who may have taken lessons in singing or on a monophonic instrument (one that sounds one note at a time), but does not understand how music works well enough to compose, improvise, or perform their own music. | Jim, conversation 30 November 2026 |
-| **MeloPresto Apprentice** | Someone who was a Novice and is now on the way to becoming a MeloPresto Journeyman through the MeloPresto Music System's Apprentice-phase materials. | Jim, conversation 30 November 2026 |
-| **MeloPresto Journeyman** | Someone certified by MeloPresto as having completed the Apprenticeship, such that they can be expected to add value to a mixed ensemble of like-minded musicians by composing, improvising, and performing music within the MeloPresto Music System. Third-party lessons make it easy for MeloPresto Journeymen to use MeloPresto's uniquely simple exposure of Dynamic Tonality to explore the music of other genres, eras, and cultures. | Jim, conversation 30 November 2026 |
-| **MeloPresto Master** | A former MeloPresto Journeyman whose masterwork has been certified as such by MeloPresto. MeloPresto Masters deserve heightened respect and deference from the MeloPresto Community and are expected to contribute selflessly to it. | Jim, conversation 30 November 2026 |
-| **MeloPresto Researcher** | Someone—expected but not required to be a MeloPresto Master—who actively seeks to advance the State of the Art in music-making through any means. Composers, improvisers, and performers do so by creating works of art that transcend what was thought possible; scientists by systematic research that creates new falsifiable understanding of the world when seen through the lens provided by MeloPresto; and entrepreneurs by creating goods, services, or business models that reduce costs, accelerate learning, increase success rates, or broaden access. | Jim, conversation 30 November 2026 |
+| **Novice** | Someone who may have taken lessons in singing or on a monophonic instrument (one that sounds one note at a time), but does not understand how music works well enough to compose, improvise, or perform their own music. | MeloPresto naming standard |
+| **MeloPresto Apprentice** | Someone who was a Novice and is now on the way to becoming a MeloPresto Journeyman through the MeloPresto Music System's Apprentice-phase materials. | MeloPresto naming standard |
+| **MeloPresto Journeyman** | Someone certified by MeloPresto as having completed the Apprenticeship, such that they can be expected to add value to a mixed ensemble of like-minded musicians by composing, improvising, and performing music within the MeloPresto Music System. Third-party lessons make it easy for MeloPresto Journeymen to use MeloPresto's uniquely simple exposure of Dynamic Tonality to explore the music of other genres, eras, and cultures. | MeloPresto naming standard |
+| **MeloPresto Master** | A former MeloPresto Journeyman whose masterwork has been certified as such by MeloPresto. MeloPresto Masters deserve heightened respect and deference from the MeloPresto Community and are expected to contribute selflessly to it. | MeloPresto naming standard |
+| **MeloPresto Researcher** | Someone—expected but not required to be a MeloPresto Master—who actively seeks to advance the State of the Art in music-making through any means. Composers, improvisers, and performers do so by creating works of art that transcend what was thought possible; scientists by systematic research that creates new falsifiable understanding of the world when seen through the lens provided by MeloPresto; and entrepreneurs by creating goods, services, or business models that reduce costs, accelerate learning, increase success rates, or broaden access. | MeloPresto naming standard |
 
 ### File-extension naming convention
 
@@ -128,7 +128,7 @@ The canonical filename extensions are **.meloscore, .melosong, .melosound, .melo
 
 Every public product and system concept uses the full **MeloPresto [descriptor]** pattern: **MeloPresto Staff**, **MeloPresto Theory**, **MeloPresto Notation**, **MeloPresto Sound** and corresponding descriptions. **MeloPresto Score** names the notation application; **MeloPresto Notation** names the notation system. Do not coin public MeloStaff, MeloTheory, MeloScore or other shortened compound brands.
 
-Write the name as **MeloPresto™** followed by its descriptor: MeloPresto™ Music System, MeloPresto™ Theory, MeloPresto™ Notation. Include the ™ religiously on first use: the first time the name appears in a public page or document, it carries the ™. Do not write MeloPresto® until the mark is registered; a preliminary registration is not sufficient to use the ® sign. (Owner rule, 23 November 2026.)
+Write the name as **MeloPresto™** followed by its descriptor: MeloPresto™ Music System, MeloPresto™ Theory, MeloPresto™ Notation. Include the ™ religiously on first use: the first time the name appears in a public page or document, it carries the ™. Do not write MeloPresto® until the mark is registered; a preliminary registration is not sufficient to use the ® sign.
 
 **MeloPresto Jammer** is the instrument-only application. **MeloPresto Learn** is likely a category of first- and third-party **MeloPresto Certified** lessons and courseware. **Jammer Shujaa** is the game title.
 
@@ -136,7 +136,7 @@ Write the name as **MeloPresto™** followed by its descriptor: MeloPresto™ Mu
 
 Internal implementation identifiers may use `melo_note`, `meloNote`, `MeloNote` and equivalent language conventions when the MeloPresto distinction is useful. A MeloPresto note is a point on MeloPresto Theory's two-dimensional lattice. Internal abbreviated identifiers do not establish abbreviated public brands.
 
-The owner's public mark-placement pattern puts the mark after MeloPresto and before the descriptor. Plain names here omit trademark symbols. This convention does not assert registration status or create separate legal entities, product trademarks or certification rights; the applicable trademark and licensing records govern those matters.
+The public mark-placement pattern puts the mark after MeloPresto and before the descriptor. Plain names here omit trademark symbols. This convention does not assert registration status or create separate legal entities, product trademarks or certification rights; the applicable trademark and licensing records govern those matters.
 
 ---
 
@@ -275,16 +275,16 @@ The word "Diatonic" is optional: **Parallel Minor Notes** and **Parallel Major N
 
 The White Notes, the Parallel Minor Notes and the Parallel Major Notes are three NoteClass collections generated by one diatonic scale structure. Neither the Parallel Minor Notes nor the Parallel Major Notes is a new scale type, altered interval stack, tuning, or donor key. Their native modes and chord stacks are the same structural objects as the White Notes' at a different lattice placement.
 
-The **Parallel Notes** are the six notes outside the White Notes that enter as the diatonic scale is translated one fifth at a time with the tonic held (owner ruling 2026-11-04):
+The **Parallel Notes** are the six notes outside the White Notes that enter as the diatonic scale is translated one fifth at a time with the tonic held:
 
 - The **flatward Parallel Notes** are Te, Me and Le. They enter, in that order, at translations of one, two and three fifths flatward with Do held.
 - The **sharpward Parallel Notes** are Fi, Di and Si. They enter, in that order, at translations of one, two and three fifths sharpward with La held.
 
 No White Note is a Parallel Note. The Parallel Notes are not a diatonic collection, and neither are the three flatward Parallel Notes or the three sharpward Parallel Notes by themselves: the Parallel Minor Notes are the three flatward Parallel Notes plus four White Notes (Do, Re, Fa, So), and the Parallel Major Notes are the three sharpward Parallel Notes plus four White Notes (Re, La, Mi, Ti).
 
-The name "Grey Notes", formerly used for the Diatonic Parallel Minor Notes, is retired (owner ruling 2026-11-04). The retired name meant the seven-note collection, so its replacement is "Diatonic Parallel Minor Notes", never "Parallel Notes".
+The name "Grey Notes", formerly used for the Diatonic Parallel Minor Notes, is retired. The retired name meant the seven-note collection, so its replacement is "Diatonic Parallel Minor Notes", never "Parallel Notes".
 
-A MeloPresto Staff scale-dot change during a modulation into or out of the Parallel Minor Notes is canonical behavior (owner ruling 2026-08-13): the dot collection rotates and each dot re-evaluates its glyph — hollow platform notehead when it lands on a White Note, solid MeloPresto notehead otherwise — while the tonic indicator marks the current tonic. The Kernel derives this (`melo-staff`) from the collection's placement, and derives the Parallel Major Notes the same way, with the tonic indicator on La; see `Specs/MeloPresto_Learn_Spec.md` §3.3.
+A MeloPresto Staff scale-dot change during a modulation into or out of the Parallel Minor Notes is canonical behavior: the dot collection rotates and each dot re-evaluates its glyph — hollow platform notehead when it lands on a White Note, solid MeloPresto notehead otherwise — while the tonic indicator marks the current tonic. The Kernel derives this (`melo-staff`) from the collection's placement, and derives the Parallel Major Notes the same way, with the tonic indicator on La; see `Specs/MeloPresto_Learn_Spec.md` §3.3.
 
 ### Modes
 
@@ -312,7 +312,7 @@ MeloPresto de-emphasizes the major/minor framing as the primary mode taxonomy. A
 
 MeloPresto does not use the conventional Greek mode names — *Lydian, Ionian, Mixolydian, Dorian, Aeolian, Phrygian, Locrian* — anywhere in its documentation, code, comments, identifiers, or user-facing labels, except in parentheses as a gloss. They are pointlessly obscure: the names give no hint of which solfa syllable is the tonic, of brightness order, or of any structural property. They require memorization in a context where the MeloPresto native names (`Xx-mode`) directly encode the structural fact "the tonic is the *Xx*-th solfa syllable" — and from that, everything else (brightness rank, scale-degree pattern, parallel-mode comparisons) follows compositionally.
 
-Use **Fa-mode, Do-mode, So-mode, Re-mode, La-mode, Mi-mode, Ti-mode** in all contexts. The "major" and "natural minor" shorthand is admissible as a *parenthetical* convenience for readers familiar with the Western tradition (Do-mode = "major"; La-mode = "natural minor"), but the MeloPresto name is always primary. A Greek mode name is admissible in the same way: in parentheses after the MeloPresto name, as a gloss for readers who know it (Re-mode = "Dorian"). This restriction governs mode names only: in the collection names Parallel Minor Notes and Parallel Major Notes, "Minor" and "Major" are part of the MeloPresto name and need no parentheses (owner ruling 2026-11-04). In this document the Greek names appear only in this subsection, as the explicit list of names MeloPresto rejects — same exception clause as the parallel discipline against "semitone / whole tone / tritone" (see `Libraries.md` §1.3).
+Use **Fa-mode, Do-mode, So-mode, Re-mode, La-mode, Mi-mode, Ti-mode** in all contexts. The "major" and "natural minor" shorthand is admissible as a *parenthetical* convenience for readers familiar with the Western tradition (Do-mode = "major"; La-mode = "natural minor"), but the MeloPresto name is always primary. A Greek mode name is admissible in the same way: in parentheses after the MeloPresto name, as a gloss for readers who know it (Re-mode = "Dorian"). This restriction governs mode names only: in the collection names Parallel Minor Notes and Parallel Major Notes, "Minor" and "Major" are part of the MeloPresto name and need no parentheses. In this document the Greek names appear only in this subsection, as the explicit list of names MeloPresto rejects — same exception clause as the parallel discipline against "semitone / whole tone / tritone" (see `Libraries.md` §1.3).
 
 This is also a generative-naming win: `[scale name] [tonic]-mode` describes any mode of any scale (e.g., "diatonic La-mode," "double harmonic Re-mode," "harmonic minor Mi-mode"). The Greek names exist only for the diatonic scale's modes; they don't extend to any other scale family. The MeloPresto naming convention does.
 
@@ -575,9 +575,9 @@ The first entry tempers out the **syntonic comma 81/80**; the starling comma and
 
 **Note invariance** is playing identical note-button patterns — not just identical interval patterns! — across all octaves, keys, and tunings of the syntonic temperament. For example, when played on its default root So, the `So7` interval stack uses the same note-button pattern across those changes: So–Ti–Re–Fa. Applied to Re, as `Re:So7`, the same stack gives Re–Fi–La–Do. Applying the `So7` stack to Re preserves `So7`’s shape (interval-shape invariance) but changes its notes. That’s the *whole point* of the `Re:So7` chord name: it lets us apply the diatonic `So7` chord-shape — which Apprentices will soon have played a bajillion times, and hence internalized — to another root.
 
-**Dynamic Tonality** is enabled by MeloPresto and is not required by it. It is an optional capability of a synthesizer: the tuning can change while notes sound, and the partials of the timbre stay spectrally aligned with the notes of the tuning. (Owner decision, 25 November 2026.)
+**Dynamic Tonality** is enabled by MeloPresto and is not required by it. It is an optional capability of a synthesizer: the tuning can change while notes sound, and the partials of the timbre stay spectrally aligned with the notes of the tuning.
 
-*[House]* Write *align*, *aligned* and *alignment* for the relation between a timbre's partials and a tuning's notes, never *match*. (Owner decision, 25 November 2026.)
+*[House]* Write *align*, *aligned* and *alignment* for the relation between a timbre's partials and a tuning's notes, never *match*.
 
 Dynamic Tonality adds spectral alignment to the button-field's interval-shape invariance and note invariance. See MeloPresto Theory [§3.6](https://melopresto.com/papers/theory/#36-the-partial-to-vector-partial-to-mode-isomorphism-and-what-dynamic-tonality-adds).
 
@@ -585,7 +585,7 @@ The two definitions apply within the syntonic temperament. Across temperaments, 
 
 ### Temperaments and VTR width
 
-*[House]* Version 1 of MeloPresto supports the **syntonic temperament only** (owner decision, 14 November 2026). The other rank-2 regular temperaments of [2032, a modal synthesizer](https://www.dynamictonality.com/2032.htm) (hanson, magic, mavila, srutal, dbl-meantone) are intended for later versions.
+*[House]* Version 1 of MeloPresto supports the **syntonic temperament only**. The other rank-2 regular temperaments of [2032, a modal synthesizer](https://www.dynamictonality.com/2032.htm) (hanson, magic, mavila, srutal, dbl-meantone) are intended for later versions.
 
 The **valid tuning range (VTR)** depends on the specified intervals whose ordering must remain intact. MeloPresto carries the complete syntonic comma sequence through the 11-limit while its implemented generator control spans approximately 686¢–720¢ at a 1200¢ period. A larger set of ordering requirements can narrow a particular range; the comma sequence alone does not establish such a restriction. Harmonic-timbre consonance limits and dynamically aligned modal spectra must be distinguished. See MeloPresto Theory [§3.4](https://melopresto.com/papers/theory/#34-the-complete-syntonic-mapping-and-valid-tuning-ranges).
 
@@ -643,7 +643,7 @@ The tonnetz is *embedded as an index-2 sub-lattice of the MeloPresto button-fiel
 
 ## 10. Open Questions
 
-1. **Spec consistency sweep.** Pending Jim's go-ahead. Specs to update:
+1. **Spec consistency sweep.** Specs to update:
    - **MeloPresto Jammer Spec** — heavy use of "P5"/"P4" in §5.2 (WHOBAWI button geometry).
    - **MeloPresto Learn Spec** — "perfect fifths" in §3.4 and §7.2 (tonnetz section).
    - **Jammer Shujaa NLSpec** — "perfect fifth" in §22 glossary (Generator entry).

@@ -3,13 +3,13 @@
 
 # The Five-Position Displacement Sweep: A Class That Is Not a Spelling Class
 
-**Date:** 2026-08-07. **Workstream:** `TiMS_to_JiMS`. **Directive:** a displacement class the project has never audited exists. Every sweep so far has hunted seven stack-of-fifths positions, the chromatic semitone, and twelve, the enharmonic comma; five positions, the diatonic semitone, has never been swept. Sweep the whole Distant Listening Corpus for uniform five-position displacements between a label's machine expansion and the staff, in both directions, over named tokens as well as unnamed ones, report the hit count by tier and direction, and adopt only what the staff verifies outright.
+**Scope:** every prior displacement sweep has hunted seven stack-of-fifths positions (the chromatic semitone) and twelve (the enharmonic comma); five positions (the diatonic semitone) had not yet been swept. This audit sweeps the whole Distant Listening Corpus for uniform five-position displacements between a label's machine expansion and the staff, in both directions, over named tokens as well as unnamed ones, reports the hit count by tier and direction, and adopts only what the staff verifies outright.
 
 ## What five positions means, and why it is not the same kind of thing as seven or twelve
 
 A note class is a position on the stack of fifths. Two classes seven positions apart are a chromatic semitone apart — the augmented unison, written A1 — which is C and C-sharp: the same letter, one accidental changed, and in twelve-tone equal temperament two different pitches a semitone apart. Two classes twelve positions apart are the same pitch spelled differently — C-sharp and D-flat. Two classes five positions apart are a diatonic semitone apart — the minor second, written m2 — which is C and D-flat, or B and C: **different letters and different pitches.**
 
-That difference decides what a sweep of each kind can mean. The plus-seven and minus-seven sweeps of 2026-08-06 hunted a specific, well-understood defect: an applied-chord label whose machine expansion drops the sharpening of its tonicized degree, so that every member lands a chromatic semitone flat of what the staff plainly sounds. Correcting such a row restores an accidental the label meant and the expansion lost, and the corrected chord is the same chord the analyst named. The twelve-position class is the same story with spelling instead of pitch: analysis and score disagree over how to write one sound.
+That difference decides what a sweep of each kind can mean. The plus-seven and minus-seven sweeps hunted a specific, well-understood defect: an applied-chord label whose machine expansion drops the sharpening of its tonicized degree, so that every member lands a chromatic semitone flat of what the staff plainly sounds. Correcting such a row restores an accidental the label meant and the expansion lost, and the corrected chord is the same chord the analyst named. The twelve-position class is the same story with spelling instead of pitch: analysis and score disagree over how to write one sound.
 
 A uniform five-position displacement cannot be that. Moving a whole chord five positions transposes it by a minor second: F–D–A becomes G-flat–E-flat–B-flat, a different chord on different pitches. No accidental has been recovered and no spelling reconciled. If a label's expansion and the staff differ by a uniform five positions, the honest reading is that the two are describing different music at that point — a tonal frame measured from the wrong tonic, an annotation aligned to the wrong span, or a genuine disagreement about what the passage is — and not that the expansion has a repairable spelling error.
 
@@ -45,17 +45,8 @@ For all three reasons the sweep's output is a referral, not a correction batch. 
 
 ## What to do with it instead
 
-The 110 rows are worth an project decision of a different kind from the one the earlier sweeps invited. Two questions are worth asking of them, in this order: whether the local key claim or the annotation alignment is wrong in the runs, which is an upstream question about the corpus and might be reported to its maintainers rather than repaired here; and whether the three Rachmaninoff Op. 42 No. 8 rows whose labels the converter cannot expand into a name at all are unexpandable for the same reason the run around them is displaced. Neither question is a naming question, and neither is answered here.
+The 110 rows invite a different kind of disposition from the earlier sweeps. Two questions are worth asking of them, in this order: whether the local key claim or the annotation alignment is wrong in the runs, which is an upstream question about the corpus and might be reported to its maintainers rather than repaired here; and whether the three Rachmaninoff Op. 42 No. 8 rows whose labels the converter cannot expand into a name at all are unexpandable for the same reason the run around them is displaced. Neither question is a naming question, and neither is answered here.
 
 ## Reproduction
 
-The sweep is `Temp/surface-mappings/sweep.py` in the outer staging tree, run as
-
-```
-python3 Temp/surface-mappings/sweep.py \
-    --source-root ./local-corpora/distant_listening_corpus \
-    --adjudications research/tims_to_jims/adjudications.json \
-    --out Temp/surface-mappings/sweep-five.json
-```
-
-with the repository root on `PYTHONPATH`. Its full per-row detail — every hit's tier, label, staff spelling, expansion, corrected surface, and per-member verdicts before and after the move — is `Temp/surface-mappings/sweep-five.json`. The script is deliberately not committed as a tool: it is a one-shot audit of a class this report concludes is not a repair class, and committing it would suggest a maintained detector for something the project should not be detecting chord by chord. The same run also measured two populations this session needed, both against the corpus as it stood before this session's own records were added, and both reported where they are used: the three-token `bvii` family (`adapter-label-mappings.md`) and the 121 rows corpus-wide whose expansion is a diminished seventh by pitch class but not a spelled stack of three minor thirds.
+The sweep was run as a one-shot audit over `./local-corpora/distant_listening_corpus` and `research/tims_to_melopresto/adjudications.json`. The script is deliberately not committed as a maintained tool because this report concludes that uniform five-position displacements are not a chord-level repair class. The same run also measured two populations reported where they are used: the three-token `bvii` family (`adapter-label-mappings.md`) and the 121 rows corpus-wide whose expansion is a diminished seventh by pitch class but not a spelled stack of three minor thirds.

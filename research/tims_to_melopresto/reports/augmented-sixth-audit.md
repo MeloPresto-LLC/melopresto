@@ -30,7 +30,7 @@ The change adds 1,041 exact names to the canonical conversion and makes 219 addi
 
 ## Remaining cases
 
-Eleven augmented-sixth tokens require lattice positions outside the accepted 21-position JiMS symbolic field. The owner has explicitly deferred that out-of-bounds notation question until other failure classes have been studied.
+Eleven augmented-sixth tokens require lattice positions outside the accepted 21-position JiMS symbolic field. That out-of-bounds notation question is explicitly deferred until other failure classes have been studied.
 
 Three complete, in-field altered French-sixth sets remain direct exact-set questions: Grieg's `Fr6(#3)/IV`, Medtner's `Fr6(#2)/iv/ii`, and Schulhoff's `Fr7(#6)`. Their source alterations change the canonical French-sixth membership, so they should not be made to pass merely by applying the ordinary family template. They now belong in the seven-token direct no-legal-name review set.
 

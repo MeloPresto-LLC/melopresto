@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Checks Lessons/other_tunings/Other_Tunings.html in Google Chrome, against captions.txt, the One fingering page's
-// music.json, the owner's stage directions (written out below) and the notations' timing files (read here, not from
+// music.json, the stage directions (written out below) and the notations' timing files (read here, not from
 // the built page):
 // - the slider: every tuning has its mark, its name at the left of the track and its label at the right, all at one
 //   height, the tuning's width of the M5; each culture-instrument-author set reads as captions.txt gives it, the
@@ -50,7 +50,7 @@ for (const line of fs.readFileSync(path.join(HERE, "captions.txt"), "utf8").spli
 const bars = JSON.parse(fs.readFileSync(path.join(HERE, "..", "crescent_clef_satb", "music.json"), "utf8")).tuning_bars.bars;
 const expected = bars.map(b => ({ name: b.name, cents: b.generator_cents, label: (words[`tuning.${b.name}`] || {}).label || null,
   sets: ((words[`tuning.${b.name}`] || {}).cite || []).map(c => { const [culture, instrument, author, url] = c.split("|").map(s => s.trim()); return { culture, instrument, author, url }; }) }));
-// The owner's stage directions: each step's tuning at its start and at its end, and the media it plays.
+// Stage directions: each step's tuning at its start and at its end, and the media it plays.
 const STAGE = [
   ["tunings.slider", "12-edo", "12-edo", null], ["tunings.meantone", "12-edo", "31-edo", null], ["tunings.standard", "31-edo", "31-edo", "canon"],
   ["tunings.after", "31-edo", "31-edo", null], ["tunings.other", "31-edo", "31-edo", null], ["tunings.slendro", "31-edo", "5-edo", null],
@@ -406,5 +406,5 @@ async function controlsStopSound(browser) {
   console.log(report(result, "Other tunings"));
   if (failures.length) { console.log("FAIL\n  " + failures.join("\n  ")); process.exit(1); }
   for (const p of passes) console.log("PASS: " + p);
-  console.log(`PASS: the narrated play-through (${result.total.toFixed(1)} s): the sound starts ${result.firstSound.toFixed(2)} s after Play; every sentence said in its step and to its end; ${planned.join(" and ")} sound${planned.length === 1 ? "s" : ""} to ${planned.length === 1 ? "its" : "their"} end after ${planned.length === 1 ? "its" : "their"} step's sentence; no two sounds together; the longest stillness with silence ${result.longestStill.seconds.toFixed(2)} s; each step ends with the knob at the owner's tuning`);
+  console.log(`PASS: the narrated play-through (${result.total.toFixed(1)} s): the sound starts ${result.firstSound.toFixed(2)} s after Play; every sentence said in its step and to its end; ${planned.join(" and ")} sound${planned.length === 1 ? "s" : ""} to ${planned.length === 1 ? "its" : "their"} end after ${planned.length === 1 ? "its" : "their"} step's sentence; no two sounds together; the longest stillness with silence ${result.longestStill.seconds.toFixed(2)} s; each step ends with the knob at the target tuning`);
 })();

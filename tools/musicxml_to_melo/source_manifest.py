@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 
@@ -82,7 +83,13 @@ def validate_handoff(directory: Path, *, check_local: bool = False) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--manifest-directory', type=Path, default=Path(__file__).resolve().parents[2] / 'Plans/Source_to_Melo_Toolchain')
+    env_dir = os.environ.get('MELO_SOURCE_TOOLCHAIN_MANIFEST_DIR')
+    parser.add_argument(
+        '--manifest-directory',
+        type=Path,
+        default=Path(env_dir) if env_dir else None,
+        required=env_dir is None,
+    )
     parser.add_argument('--check-local', action='store_true')
     args = parser.parse_args()
     print(json.dumps(validate_handoff(args.manifest_directory, check_local=args.check_local), indent=2))

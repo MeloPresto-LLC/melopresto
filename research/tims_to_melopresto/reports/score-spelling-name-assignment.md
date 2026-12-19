@@ -35,4 +35,4 @@ The exact-surface audit now has 865 unnamed chords. The two Grieg augmented tria
 
 ## Reproduction
 
-The repair operation is `tools/tims_to_jims/score_spelling_repair.py`, invoked by the canonical Distant Listening Corpus converter before JiMS normalization. Its focused oracle is `tools/tests/test_tims_to_jims_score_spelling_repair.py`. The aggregate conversion result is `score-spelling-repair-summary.json`; the regenerated restricted authority is under `./Temp/augmented-triad-rerun/canonical/`.
+The repair operation is `tools/tims_to_jims/score_spelling_repair.py`, invoked by the canonical Distant Listening Corpus converter before JiMS normalization. Its focused oracle is `tools/tests/test_tims_to_jims_score_spelling_repair.py`. The aggregate conversion result is `score-spelling-repair-summary.json`; the regenerated restricted authority lives in the local derived partition.

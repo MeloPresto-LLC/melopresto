@@ -60,7 +60,7 @@ def test_the_widened_field_supersedes_a_documented_unknown_name() -> None:
 
 
 def test_a_chord_the_inner_field_already_names_is_never_superseded() -> None:
-    """Owner ruling 13b of 2026-08-06 survives the widening.
+    """Documented-nonfunctional adjudications on the inner field survive the widening.
 
     A chord adjudicated documented-nonfunctional while naming cleanly on the
     inner field was adjudicated on its musical merits, not blocked by the field
