@@ -62,4 +62,10 @@ class JammerNavigation(
         if (playMode.exitFromShift()) mode = if (wasStage) AppMode.StageFinish else AppMode.Menu
     }
 
+    /** Returns to the menu on a deliberate return request that does not require SHIFT (e.g. a VoiceOver custom action). */
+    fun returnToMenu() {
+        val wasStage = playMode.isStage
+        if (playMode.exit()) mode = if (wasStage) AppMode.StageFinish else AppMode.Menu
+    }
+
 }

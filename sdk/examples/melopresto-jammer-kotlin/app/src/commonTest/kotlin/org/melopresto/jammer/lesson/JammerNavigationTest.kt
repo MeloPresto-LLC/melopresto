@@ -45,6 +45,24 @@ class JammerNavigationTest {
     }
 
     @Test
+    fun returnToMenuLeavesPlayModeWhetherOrNotShiftIsActive() {
+        val transitions = mutableListOf<Boolean>()
+        val navigation = JammerNavigation(playModePort = PlayModePort { transitions += it })
+        navigation.openPlay()
+        assertEquals(PlayModePhase.Playing, navigation.playMode.phase)
+        navigation.returnToMenu()
+        assertEquals(AppMode.Menu, navigation.mode)
+        assertEquals(listOf(true, false), transitions)
+
+        navigation.openPlay()
+        navigation.onShiftModeChanged(true)
+        assertEquals(PlayModePhase.Shift, navigation.playMode.phase)
+        navigation.returnToMenu()
+        assertEquals(AppMode.Menu, navigation.mode)
+        assertEquals(listOf(true, false, true, false), transitions)
+    }
+
+    @Test
     fun playModePolicyIsEnteredOnceForAnInitiallyPlayingField() {
         val transitions = mutableListOf<Boolean>()
         val navigation = JammerNavigation(AppMode.Play, PlayModePort { transitions += it })
