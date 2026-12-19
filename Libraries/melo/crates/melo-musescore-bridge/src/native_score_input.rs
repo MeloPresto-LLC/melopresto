@@ -12,6 +12,7 @@ use serde_json::{json, Value};
 
 use crate::BridgeError;
 
+const MAX_COMMAND_BYTES: usize = 256;
 const SNAPSHOT_TAG: &[u8] = b"melo-score-snapshot-v1\0";
 const READY_TAG: &[u8] = b"melo-score-ready-v1";
 static NEXT_HANDLE: AtomicU64 = AtomicU64::new(1);
@@ -37,12 +38,19 @@ fn handle(request: &Value) -> Result<u64, BridgeError> {
 
 fn bytes(request: &Value) -> Result<Vec<u8>, BridgeError> {
     let value = request.get("bytes").ok_or_else(|| BridgeError::from("native Score input needs bytes"))?;
-    let bytes: Vec<u8> = serde_json::from_value(value.clone())
-        .map_err(|_| BridgeError::from("native Score input needs a byte array"))?;
-    if bytes.is_empty() || bytes.len() > 256 {
+    let invalid = || BridgeError::from("native Score input needs a byte array");
+    let input = value.as_array().ok_or_else(invalid)?;
+    if input.is_empty() || input.len() > MAX_COMMAND_BYTES {
         return Err(BridgeError::from("native Score input must be one Network MIDI UMP command of at most 256 bytes"));
     }
-    Ok(bytes)
+    input
+        .iter()
+        .map(|byte| {
+            byte.as_u64()
+                .and_then(|n| u8::try_from(n).ok())
+                .ok_or_else(invalid)
+        })
+        .collect()
 }
 
 /// The Kernel owns both sides' tuning interpretation. Score supplies the
@@ -202,6 +210,14 @@ mod tests {
     }
 
     fn negotiate(handle: u64, source: &mut NativeMidiCi, first: Vec<u8>) {
+        negotiate_with(source, first, |packet| score_feed(handle, packet).unwrap());
+    }
+
+    fn negotiate_with(
+        source: &mut NativeMidiCi,
+        first: Vec<u8>,
+        mut feed: impl FnMut(&[u8]) -> Value,
+    ) {
         let mut queue = VecDeque::from([(true, first)]);
         let mut turns = 0;
         while let Some((to_score, stream)) = queue.pop_front() {
@@ -209,7 +225,7 @@ mod tests {
             assert!(turns < 1000, "MIDI-CI negotiation did not settle");
             for packet in stream.chunks_exact(8) {
                 if to_score {
-                    let reply = score_feed(handle, packet).unwrap();
+                    let reply = feed(packet);
                     for response in reply["outgoing"].as_array().unwrap() {
                         queue.push_back((false, serde_json::from_value(response.clone()).unwrap()));
                     }
@@ -220,6 +236,90 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn command_checks_array_size_before_converting_bytes() {
+        for value in [
+            json!([]),
+            json!([256]),
+            json!([-1]),
+            json!([1.5]),
+            json!([[1]]),
+            json!("1"),
+        ] {
+            assert!(bytes(&json!({"bytes": value})).is_err());
+        }
+        let exact = vec![255u8; MAX_COMMAND_BYTES];
+        assert_eq!(bytes(&json!({"bytes": exact})).unwrap(), exact);
+        for size in [MAX_COMMAND_BYTES + 1, 65536] {
+            let error = bytes(&json!({"bytes": vec![false; size]})).unwrap_err();
+            assert!(error.to_string().contains("at most 256 bytes"));
+        }
+    }
+
+    #[test]
+    fn ump_types_and_partial_packets_cannot_skip_preparation() {
+        let mut session = development_session(&json!({"muid": 456})).unwrap();
+        let mut seed = 0x5eed_1234u32;
+        for header in 0..=u8::MAX {
+            let mut packet = [header; 16];
+            for byte in &mut packet[1..] {
+                seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                *byte = (seed >> 24) as u8;
+            }
+            let size = match header >> 4 {
+                3 | 4 => 8,
+                5 => 16,
+                _ => {
+                    assert!(session
+                        .ingest(&packet)
+                        .unwrap_err()
+                        .to_string()
+                        .contains("unsupported"));
+                    continue;
+                }
+            };
+            for end in 1..size {
+                assert!(session
+                    .ingest(&packet[..end])
+                    .unwrap_err()
+                    .to_string()
+                    .contains("truncated"));
+            }
+        }
+        assert!(!session.prepared && !session.ready);
+        assert!(confirm_session(&mut session).is_err());
+    }
+
+    #[test]
+    fn snapshot_must_match_its_fingerprint_and_the_negotiated_definition() {
+        let snapshot: DtSnapshotDto =
+            (&melo_api::realtime_export_conformance_snapshot(1, false).unwrap()).into();
+        let alternate: DtSnapshotDto =
+            (&melo_api::realtime_export_conformance_snapshot(1, true).unwrap()).into();
+        let mut inconsistent = snapshot.clone();
+        inconsistent.fingerprint.sha256[0] ^= 1;
+
+        for candidate in [alternate, inconsistent] {
+            let mut session = development_session(&json!({"muid": 456})).unwrap();
+            let mut source = NativeMidiCi::development(123, true).unwrap();
+            let discovery = source.begin().unwrap();
+            negotiate_with(&mut source, discovery, |p| session.ingest(p).unwrap());
+            let definition = source.send_definition(snapshot.definition.clone()).unwrap();
+            negotiate_with(&mut source, definition, |p| session.ingest(p).unwrap());
+            session.ci.verify_snapshot(&snapshot).unwrap();
+
+            let payload = [SNAPSHOT_TAG, &serde_json::to_vec(&candidate).unwrap()].concat();
+            let packets = melo_api::sysex8_encode_bytes(&payload, 0, 0).unwrap();
+            let (last, rest) = packets.split_last().unwrap();
+            for packet in rest {
+                assert!(session.ingest(packet).unwrap()["snapshot"].is_null());
+            }
+            assert!(session.ingest(last).is_err());
+            assert!(!session.prepared && !session.ready);
+            assert!(confirm_session(&mut session).is_err());
         }
     }
 

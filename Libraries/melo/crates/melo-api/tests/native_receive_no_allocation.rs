@@ -262,3 +262,60 @@ fn a_call_that_fails_part_way_commits_nothing() {
     assert_eq!(received(&mut receiver, &start).unwrap().len(), 1, "the note start was not committed before");
     assert_eq!(received(&mut receiver, &tuning).unwrap().len(), 1, "the tuning was not committed before");
 }
+
+#[test]
+fn controller_batches_and_framing_errors_allocate_nothing() {
+    let (_, mut receiver) = ports();
+    let mut seed = 0x5eed_2026u32;
+    let mut events = [UNUSED; 1];
+    for index in 0..4096 {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        let mut packet = [0x40, 0x10, 60, 1, 0, 0, 0, 0];
+        packet[4..].copy_from_slice(&seed.to_be_bytes());
+        let mut batch = packet.repeat(1 + index % 32);
+        let offset = batch.len() - packet.len();
+        arm();
+        let accepted = receiver.receive(&batch, &mut events);
+        let allocations = disarm();
+        assert_eq!((accepted, allocations), (Ok(0), 0));
+
+        let expected = match index % 3 {
+            0 => {
+                batch.truncate(offset + 1 + index % 7);
+                NativeMidiReceiveError::UmpTruncated { offset }
+            }
+            1 => {
+                batch[offset] = 0x30;
+                NativeMidiReceiveError::UmpTypeUnsupported { message_type: 3 }
+            }
+            _ => {
+                batch[offset + 1] = 0xf0;
+                NativeMidiReceiveError::Codec(melo_midi::MidiError::InvalidMessage)
+            }
+        };
+        arm();
+        let refused = receiver.receive(&batch, &mut events);
+        let allocations = disarm();
+        assert_eq!((refused, allocations), (Err(expected), 0));
+    }
+    // The port processes complete batches beyond the Score command limit.
+    let large = [0x40, 0x10, 60, 1, 0, 0, 0, 0].repeat(8193);
+    assert_eq!(count(&mut receiver, &large), (0, true));
+    let oversized =
+        melo_api::sysex8_encode_bytes(&[1; melo_midi::NATIVE_RECEIVER_PAYLOAD_CAPACITY + 1], 0, 0)
+            .unwrap()
+            .concat();
+    arm();
+    let result = receiver.receive(&oversized, &mut events);
+    let allocations = disarm();
+    assert_eq!(allocations, 0);
+    assert_eq!(
+        result,
+        Err(NativeMidiReceiveError::Codec(
+            melo_midi::MidiError::QueueFull {
+                max: melo_midi::NATIVE_RECEIVER_PAYLOAD_CAPACITY,
+            }
+        ))
+    );
+    assert_eq!(receiver.snapshot(), Some(&initial()));
+}

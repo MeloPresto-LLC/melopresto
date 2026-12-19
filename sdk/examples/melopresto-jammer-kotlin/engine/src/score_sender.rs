@@ -537,6 +537,34 @@ mod tests {
 
     #[cfg(feature = "score-pairing")]
     #[test]
+    fn invitation_rejects_incomplete_json_and_out_of_range_bytes() {
+        use serde_json::json;
+        let mut value = json!({
+            "version": 1, "host": "127.0.0.1:1234", "pairing_code": "782398",
+            "certificate_der": [1, 2], "pairing_secret": vec![1; 32],
+        });
+        let text = value.to_string();
+        for end in 0..text.len() {
+            assert!(Destination::from_invitation_json(&text[..end]).is_err());
+        }
+        let padded = format!("{text:20000}");
+        assert!(Destination::from_invitation_json(&padded).is_ok());
+        assert!(Destination::from_invitation_json(&(padded + " ")).is_err());
+        for index in 0..32 {
+            for invalid in [json!(-1), json!(256), json!(0.5), json!(null), json!("1")] {
+                value["pairing_secret"][index] = invalid;
+                let result = Destination::from_invitation_json(&value.to_string());
+                assert_eq!(
+                    result.err().unwrap(),
+                    crate::score_link_strings::INVALID_INVITATION
+                );
+            }
+            value["pairing_secret"][index] = json!(1);
+        }
+    }
+
+    #[cfg(feature = "score-pairing")]
+    #[test]
     fn invitation_decoder_checks_shape_version_endpoint_and_sizes() {
         use serde_json::json;
         let mut invitation = json!({
