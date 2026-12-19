@@ -50,6 +50,23 @@ private val MeloPrestoSynthPlugin = HostedSynthPlugin(BuildConfig.APPLICATION_ID
 
 private val OdinPlugin = HostedSynthPlugin("org.androidaudioplugin.ports.juce.odin2", "juceaap:4f44494e", "Odin2 AAP", "1.0.0", 90, true)
 
+/**
+ * MeloPresto Synth as an older sibling package (a release build beside the
+ * running debug build, say) would list it: same plug-in id as
+ * [MeloPrestoSynthPlugin], another package, a lower version. Discovery lists
+ * every co-installed package's copy.
+ */
+private val OldReleaseMeloPrestoSynthPlugin =
+    HostedSynthPlugin("com.melopresto.jammer.release", "urn:org.melopresto/synth", "MeloPresto Synth", "0.0.9", 9, true)
+
+/** A newer sibling package beside [OldReleaseMeloPrestoSynthPlugin], neither of them the running app's own package. */
+private val NewReleaseMeloPrestoSynthPlugin =
+    HostedSynthPlugin("com.melopresto.jammer.qa", "urn:org.melopresto/synth", "MeloPresto Synth", "0.3.0", 30, true)
+
+/** A third-party synth whose old and new packages are both co-installed; neither is MeloPresto Jammer's own package. */
+private val OldThirdPartyPlugin = HostedSynthPlugin("com.example.shared.old", "urn:example/shared", "Shared Synth", "1.0.0", 10, true)
+private val NewThirdPartyPlugin = HostedSynthPlugin("com.example.shared.new", "urn:example/shared", "Shared Synth", "2.0.0", 20, true)
+
 private const val KeyNumbersReply =
     """{"mode":"KeyNumbers","route":"key_number_only","profile":"odin2-aap-0-9","reason":"MIDI 1 is confirmed; no richer tuning facility is confirmed","setup":[],"after_note_on_step":[2097153]}"""
 
@@ -1527,6 +1544,43 @@ class SynthChooserTest {
         // A well-formed identity of a plug-in that is not installed is still named: it was a real choice.
         assertTrue(OutputChoiceStore.isPlugInIdentity(DexedPlugin.identity) && OutputChoiceStore.isPlugInIdentity(MeloPrestoSingerId) && OutputChoiceStore.isPlugInIdentity(OdinPlugin.identity))
     }
+
+    @Test
+    fun coInstalledOldAndNewPackagesOfMeloPrestoSynthShowOnlyTheRunningAppsOwnCopy() {
+        // The running app's own package (MeloPrestoSynthPlugin) ships the lowest version here, yet it is the
+        // one shown: its bytes are the ones this build measured, so it is preferred over any sibling package's.
+        connector.installed = listOf(MeloPrestoSingerPlugin, MeloPrestoSynthPlugin, OldReleaseMeloPrestoSynthPlugin, NewReleaseMeloPrestoSynthPlugin, DexedPlugin)
+        val state = chooser().state
+        assertEquals(
+            listOf(MeloPrestoSingerId, MeloPrestoSynthId, DexedPlugin.identity),
+            state.options.map { it.identity },
+            "the sibling packages' copies of MeloPresto Synth are not listed a second and third time",
+        )
+        assertEquals("MeloPresto Synth, version 0.1.0 (1)", state.options.single { it.identity == MeloPrestoSynthId }.label)
+    }
+
+    @Test
+    fun coInstalledOldAndNewPackagesOfAThirdPartySynthShowOnlyTheHighestVersion() {
+        // Neither package is MeloPresto Jammer's own: the highest versionCode wins.
+        connector.installed = listOf(MeloPrestoSingerPlugin, OldThirdPartyPlugin, NewThirdPartyPlugin, DexedPlugin)
+        val state = chooser().state
+        assertEquals(
+            listOf(MeloPrestoSingerId, NewThirdPartyPlugin.identity, DexedPlugin.identity),
+            state.options.map { it.identity },
+            "only the newer package's copy survives",
+        )
+        assertEquals("Shared Synth, version 2.0.0 (20)", state.options.single { it.identity == NewThirdPartyPlugin.identity }.label)
+        // Discovery's order does not change the result.
+        connector.installed = listOf(MeloPrestoSingerPlugin, NewThirdPartyPlugin, DexedPlugin, OldThirdPartyPlugin)
+        assertEquals(listOf(MeloPrestoSingerId, NewThirdPartyPlugin.identity, DexedPlugin.identity), chooser().state.options.map { it.identity })
+    }
+
+    @Test
+    fun distinctThirdPartySynthsWithDifferentPlugInIdsAreBothListed() {
+        connector.installed = listOf(MeloPrestoSingerPlugin, DexedPlugin, OdinPlugin)
+        val identities = chooser().state.options.map { it.identity }
+        assertEquals(listOf(MeloPrestoSingerId, DexedPlugin.identity, OdinPlugin.identity), identities, "distinct plug-in ids are never merged")
+    }
 }
 
 class HostedAudioFocusTest {
@@ -2122,5 +2176,48 @@ class OutputChoicesTest {
         assertEquals(StoredSynth(MeloPrestoSingerId, "MeloPresto Singer", -1), restarted.synth())
         assertNull(restarted.midiDestination())
         assertEquals(mapOf("format" to "jammer-outputs/4"), former.values)
+    }
+}
+
+/** [dedupeHostedSynthPlugins] on its own, away from the chooser and the connector. */
+class HostedSynthPluginDedupeTest {
+    @Test
+    fun aPlugInIdFoundOnceIsUntouched() {
+        assertEquals(listOf(DexedPlugin, OdinPlugin), dedupeHostedSynthPlugins(listOf(DexedPlugin, OdinPlugin)))
+    }
+
+    @Test
+    fun theRunningAppsOwnPackageWinsEvenAtTheLowestVersion() {
+        val deduped = dedupeHostedSynthPlugins(
+            listOf(NewReleaseMeloPrestoSynthPlugin, OldReleaseMeloPrestoSynthPlugin, MeloPrestoSynthPlugin),
+            ownPackageName = MeloPrestoSynthPlugin.packageName,
+        )
+        assertEquals(listOf(MeloPrestoSynthPlugin), deduped)
+    }
+
+    @Test
+    fun withNoOwnPackageAmongThemTheHighestVersionCodeWins() {
+        val deduped = dedupeHostedSynthPlugins(
+            listOf(OldReleaseMeloPrestoSynthPlugin, NewReleaseMeloPrestoSynthPlugin),
+            ownPackageName = "com.melopresto.jammer.debug",
+        )
+        assertEquals(listOf(NewReleaseMeloPrestoSynthPlugin), deduped)
+    }
+
+    @Test
+    fun aTieInVersionCodeIsBrokenByPackageNameWhicheverOrderDiscoveryGaveThem() {
+        val lower = HostedSynthPlugin("com.example.a", "urn:example/tied", "Tied Synth", "1.0.0", 5, true)
+        val higher = HostedSynthPlugin("com.example.b", "urn:example/tied", "Tied Synth", "1.0.0", 5, true)
+        assertEquals(listOf(higher), dedupeHostedSynthPlugins(listOf(lower, higher), ownPackageName = "com.melopresto.jammer.debug"))
+        assertEquals(listOf(higher), dedupeHostedSynthPlugins(listOf(higher, lower), ownPackageName = "com.melopresto.jammer.debug"))
+    }
+
+    @Test
+    fun everyOtherPlugInIdPassesThroughUnchangedBesideTheMergedOne() {
+        val deduped = dedupeHostedSynthPlugins(
+            listOf(OldReleaseMeloPrestoSynthPlugin, DexedPlugin, NewReleaseMeloPrestoSynthPlugin, OdinPlugin),
+            ownPackageName = "com.melopresto.jammer.debug",
+        )
+        assertEquals(listOf(NewReleaseMeloPrestoSynthPlugin, DexedPlugin, OdinPlugin), deduped)
     }
 }
