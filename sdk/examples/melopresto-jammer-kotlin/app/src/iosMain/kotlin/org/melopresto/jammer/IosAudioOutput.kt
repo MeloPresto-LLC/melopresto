@@ -226,6 +226,17 @@ class IosAudioOutput(libraryJson: String) {
     }
 }
 
+/** Latest CoreMotion attitude sample exposed to the silent Tuning Axis preview. */
+data class IosMotionPreviewSample(
+    val timestampNs: Long,
+    val valid: Boolean,
+    val qw: Float,
+    val qx: Float,
+    val qy: Float,
+    val qz: Float,
+    val screenQuarterTurns: Int,
+)
+
 /** App-level destination for canonical events; Swift may forward them to a selected host. */
 interface IosNoteEventSink : JammerShiftPort {
     fun onNoteOn(note: Int, velocity: Float, capturedNs: Long)
@@ -234,6 +245,9 @@ interface IosNoteEventSink : JammerShiftPort {
     fun setPlayModeActive(active: Boolean)
     /** Forwards to the Swift coordinator's own [IosAudioOutput]; see [JammerMotionAxisPort.setMotionAxisConfig]. */
     fun setMotionAxisConfig(config: MotionAxisConfig): Boolean
+    /** Starts or stops silent CoreMotion sampling while the Tuning Axis preview is visible. */
+    fun setTuningPreviewActive(active: Boolean)
+    fun latestTuningPreviewSample(): IosMotionPreviewSample?
 }
 
 /**

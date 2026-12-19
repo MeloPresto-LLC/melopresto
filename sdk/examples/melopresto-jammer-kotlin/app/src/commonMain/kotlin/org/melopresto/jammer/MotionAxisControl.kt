@@ -3,14 +3,15 @@
 
 package org.melopresto.jammer
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,13 +37,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
@@ -63,8 +67,9 @@ private fun RadioRow(
     modifier: Modifier = Modifier,
     description: String? = null,
 ) {
+    val multiLine = description != null
     Row(
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = if (multiLine) Alignment.Top else Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) { contentDescription = label }
@@ -72,19 +77,23 @@ private fun RadioRow(
             .heightIn(min = 48.dp)
             .padding(vertical = 4.dp),
     ) {
-        RadioButton(selected = selected, onClick = null)
+        RadioButton(
+            selected = selected,
+            onClick = null,
+            modifier = if (multiLine) Modifier.padding(top = 2.dp) else Modifier,
+        )
         Column(Modifier.padding(start = 8.dp)) {
             Text(label, color = JammerPalette.Rosewood, modifier = Modifier.clearAndSetSemantics {})
-            if (description != null) Text(description, color = JammerPalette.Rosewood, fontSize = 14.sp)
+            if (description != null) Text(description, color = JammerPalette.Rosewood, fontSize = 14.sp, lineHeight = 20.sp)
         }
     }
 }
 
-internal const val MotionAxisSubtitle = "When playing, tilt left or right to bend...:"
+internal const val MotionAxisSubtitle = "When playing, tilt left or right to bend:"
 internal val motionAxisDisplayOrder = listOf(MotionAxisMode.PitchBend, MotionAxisMode.BlueAxis, MotionAxisMode.TuningBend)
 
 internal fun motionAxisDescription(mode: MotionAxisMode): String = when (mode) {
-    MotionAxisMode.BlueAxis -> "Bends the Blue Notes: Me, Te, Fi"
+    MotionAxisMode.BlueAxis -> "Bends the Blue Notes: Me, Te, Fi."
     MotionAxisMode.PitchBend -> "Bends all sounding notes together."
     MotionAxisMode.TuningBend -> "Tempers the M5, changing the pitches of all other notes."
 }
@@ -143,6 +152,7 @@ internal data class TuningAxisReading(
     val value: String,
     val left: String,
     val right: String,
+    val m5Cents: Float = DefaultM5Cents,
 ) {
     val description: String
         get() = "Tuning Axis. $value. Left: $left. Right: $right.".replace("¢", " cents")
@@ -166,21 +176,20 @@ internal fun tuningAxisReading(
         value = "M5: ${formatGeneratorCents(m5)}",
         left = formatGeneratorCents(left),
         right = formatGeneratorCents(right),
+        m5Cents = m5,
     )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TuningAxisReadingText(state: MotionAxisState, liveTilt: @Composable () -> Float?) {
-    val config = state.config
-    val reading = tuningAxisReading(config.tuningBendBoundsCents, state.continuum, liveTilt(), config.centerFifthCents)
+private fun TuningAxisReadingText(reading: TuningAxisReading) {
     val ink = JammerPalette.Rosewood
     FlowRow(
         modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = reading.description },
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Left: ${reading.left}  ·  Right: ${reading.right}", color = ink, fontSize = 16.sp)
-        Text(reading.value, color = ink, fontSize = 16.sp)
+        Text("Left: ${reading.left}  ·  Right: ${reading.right}", color = ink, fontSize = 15.sp)
+        Text(reading.value, color = ink, fontSize = 15.sp)
     }
 }
 
@@ -203,16 +212,17 @@ private fun TuningLabels(marks: List<TuningLandmark>, scale: ClosedFloatingPoint
         modifier = Modifier.fillMaxWidth(),
     ) { measurables, constraints ->
         val width = constraints.maxWidth
-        val gap = 4.dp.roundToPx()
+        val gap = if (above) 8.dp.roundToPx() else 12.dp.roundToPx()
+        val rowGap = 2.dp.roundToPx()
         val ticks = marks.map {
             val fraction = (it.cents - scale.start) / (scale.endInclusive - scale.start)
             tuningTickX(fraction, width, TuningThumbSize.roundToPx())
         }
         val labels = marks.indices.map { measurables[it].measure(Constraints()) }
         val cells = tuningLabelCells(ticks, labels.map { it.width }, width, gap)
-        val rowHeight = labels.maxOf { it.height } + gap
+        val rowHeight = labels.maxOf { it.height } + rowGap
         val height = (cells.maxOf { it.row } + 1) * rowHeight
-        val reach = 20.dp.roundToPx()
+        val reach = TuningThumbSize.roundToPx() / 2 - 10.dp.roundToPx()
         val leaders = cells.mapIndexed { i, cell ->
             measurables[marks.size + i].measure(Constraints.fixed(1.dp.roundToPx(), reach + cell.row * rowHeight))
         }
@@ -222,7 +232,7 @@ private fun TuningLabels(marks: List<TuningLandmark>, scale: ClosedFloatingPoint
                 val leader = leaders[i]
                 val y = if (above) height + reach - leader.height else -reach
                 leader.place(cell.tick - leader.width / 2, y)
-                val top = if (above) y - gap - label.height else cell.row * rowHeight + gap
+                val top = if (above) y - rowGap - label.height else cell.row * rowHeight + rowGap
                 if (label.width <= width) {
                     label.place(cell.x, top)
                 } else {
@@ -238,24 +248,45 @@ private fun TuningLabels(marks: List<TuningLandmark>, scale: ClosedFloatingPoint
 
 @Composable
 private fun TuningThumb(enabled: Boolean) {
-    val color = if (enabled) {
-        JammerPalette.Rosewood
+    if (enabled) {
+        Box(Modifier.size(12.dp, 36.dp).background(JammerPalette.Rosewood, RoundedCornerShape(6.dp)))
     } else {
-        JammerPalette.Rosewood.copy(alpha = 0.6f).compositeOver(JammerPalette.BrassBright)
+        // Keep the locked accessibility targets without painting drag handles.
+        Spacer(Modifier.size(0.dp))
     }
-    Box(Modifier.size(12.dp, 36.dp).background(color, RoundedCornerShape(6.dp)))
+}
+
+@Composable
+private fun TuningLiveMarker(m5Cents: Float, scale: ClosedFloatingPointRange<Float>, modifier: Modifier = Modifier) {
+    val span = (scale.endInclusive - scale.start).takeIf { it > 0f } ?: return
+    val fraction = ((m5Cents - scale.start) / span).coerceIn(0f, 1f)
+    Canvas(modifier.fillMaxWidth().height(TuningThumbSize)) {
+        val x = tuningTickX(fraction, size.width.roundToInt(), TuningThumbSize.roundToPx()).toFloat()
+        val top = size.height / 2f - 8.dp.toPx()
+        val bottom = size.height / 2f + 8.dp.toPx()
+        // A light keyline keeps the needle visible over the custom range and its handles.
+        drawLine(JammerPalette.Bone, Offset(x, top), Offset(x, bottom), strokeWidth = 4.dp.toPx())
+        drawLine(JammerPalette.Rosewood, Offset(x, top), Offset(x, bottom), strokeWidth = 2.dp.toPx())
+        val pointer = Path().apply {
+            moveTo(x - 6.dp.toPx(), top - 8.dp.toPx())
+            lineTo(x + 6.dp.toPx(), top - 8.dp.toPx())
+            lineTo(x, top)
+            close()
+        }
+        drawPath(pointer, JammerPalette.Rosewood)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TuningAxisSlider(state: MotionAxisState, sliderModifier: Modifier) {
+private fun TuningAxisSlider(state: MotionAxisState, sliderModifier: Modifier, m5Cents: Float) {
     val (edos, ratios) = remember(state) { state.port.tuningAxisLandmarks().partition { it.name.endsWith("-edo") } }
     val ink = JammerPalette.Rosewood
     val enabled = state.sliderEnabled
     // The handles correspond to physical left and right tilt in every locale.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         // Inset the endpoints so a drag can start outside the system back gesture area.
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
             TuningLabels(edos, state.scale, above = true)
             val colors = SliderDefaults.colors(
                 activeTrackColor = ink,
@@ -263,7 +294,7 @@ private fun TuningAxisSlider(state: MotionAxisState, sliderModifier: Modifier) {
                 disabledActiveTrackColor = ink.copy(alpha = 0.42f),
                 disabledInactiveTrackColor = ink.copy(alpha = 0.18f),
             )
-            Box(Modifier.fillMaxWidth().height(60.dp).then(if (enabled) sliderModifier else Modifier)) {
+            Box(Modifier.fillMaxWidth().height(TuningThumbSize).then(if (enabled) sliderModifier else Modifier)) {
                 // Material expands both thumb semantics by 10 dp on each side.
                 // Keep its track and insets, and expose only our two disjoint targets.
                 RangeSlider(
@@ -278,6 +309,7 @@ private fun TuningAxisSlider(state: MotionAxisState, sliderModifier: Modifier) {
                         .focusProperties { canFocus = false }.clearAndSetSemantics {},
                 )
                 TuningHandles(state, Modifier.align(Alignment.Center)) { TuningThumb(enabled) }
+                TuningLiveMarker(m5Cents, state.scale, Modifier.align(Alignment.Center))
                 if (enabled) Spacer(Modifier.matchParentSize().tuningDrags(state))
             }
             TuningLabels(ratios, state.scale, above = false)
@@ -328,19 +360,18 @@ internal class MotionAxisState(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TuningBendRangeChoices(state: MotionAxisState) {
-    BoxWithConstraints(
-        Modifier.padding(start = 20.dp, top = 4.dp, bottom = 4.dp)
+    FlowRow(
+        Modifier.padding(vertical = 4.dp)
             .fillMaxWidth()
             .border(1.dp, JammerPalette.Rosewood.copy(alpha = 0.7f), RoundedCornerShape(8.dp))
-            .padding(horizontal = 12.dp, vertical = 4.dp),
+            .padding(horizontal = 8.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        if (maxWidth >= 360.dp) {
-            Row(Modifier.selectableGroup()) { TuningBendOptions(state, Modifier.weight(1f)) }
-        } else {
-            Column(Modifier.selectableGroup()) { TuningBendOptions(state, Modifier.fillMaxWidth()) }
-        }
+        TuningBendOptions(state, Modifier.width(IntrinsicSize.Max))
     }
 }
 
@@ -373,12 +404,17 @@ internal fun MotionAxisControl(
     val pitchBendPresets = remember(state) { state.port.pitchBendRangePresets() }
 
     Column(modifier = modifier) {
-        Text("Motion Axis", color = JammerPalette.Rosewood, fontSize = 18.sp)
+        Text(
+            "Motion Axis",
+            color = JammerPalette.Rosewood,
+            fontSize = 18.sp,
+            modifier = Modifier.semantics { heading() },
+        )
         Text(MotionAxisSubtitle, color = JammerPalette.Rosewood, fontSize = 14.sp)
         MotionAxisModePicker(
             selected = config.mode,
             onSelect = { mode -> state.select(config.copy(mode = mode)) },
-            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+            modifier = Modifier.padding(vertical = 4.dp),
         )
         when (config.mode) {
             MotionAxisMode.BlueAxis -> Unit
@@ -393,6 +429,12 @@ internal fun MotionAxisControl(
                 },
             )
             MotionAxisMode.TuningBend -> Column {
+                val reading = tuningAxisReading(
+                    config.tuningBendBoundsCents,
+                    state.continuum,
+                    liveTilt(),
+                    config.centerFifthCents,
+                )
                 Text(
                     "Tuning Bend range",
                     color = JammerPalette.Rosewood,
@@ -400,9 +442,21 @@ internal fun MotionAxisControl(
                     modifier = Modifier.padding(top = 4.dp),
                 )
                 TuningBendRangeChoices(state)
-                Text("Tuning Axis", color = JammerPalette.Rosewood, fontSize = 18.sp)
-                TuningAxisSlider(state, sliderModifier)
-                TuningAxisReadingText(state, liveTilt)
+                Text(
+                    "Tuning Axis",
+                    color = JammerPalette.Rosewood,
+                    fontSize = 18.sp,
+                    modifier = Modifier.padding(top = 4.dp).semantics { heading() },
+                )
+                TuningAxisReadingText(reading)
+                if (!state.sliderEnabled) {
+                    Text(
+                        "Choose Custom range to adjust endpoints.",
+                        color = JammerPalette.Rosewood,
+                        fontSize = 13.sp,
+                    )
+                }
+                TuningAxisSlider(state, sliderModifier, m5Cents = reading.m5Cents)
             }
         }
     }

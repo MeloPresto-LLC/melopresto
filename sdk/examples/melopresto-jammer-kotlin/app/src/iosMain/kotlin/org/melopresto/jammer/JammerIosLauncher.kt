@@ -4,16 +4,20 @@
 package org.melopresto.jammer
 
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.ComposeUIViewController
-import platform.UIKit.UIScreen
-import platform.UIKit.UIViewController
+import kotlinx.coroutines.delay
+import platform.Foundation.NSBundle
 import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSUserDefaults
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.remember
+import platform.UIKit.UIScreen
+import platform.UIKit.UIViewController
 import org.melopresto.jammer.lesson.AppMode
 import org.melopresto.jammer.lesson.JammerNavigation
 import org.melopresto.jammer.lesson.PlayModePort
@@ -101,8 +105,10 @@ fun JammerIosViewController(
                 steps = if (finishing) iosAfterStageSteps else iosBeforeStageSteps,
                 onHome = { navigation.leaveStagePage(); appMode = navigation.mode },
                 onStart = { navigation.startStagePlay(); appMode = navigation.mode },
+                useSystemSafeAreaInsets = false,
             )
         } else {
+            val appVersion = remember { iosAppVersion() }
             JammerMenuContent(
                 state = JammerMenuState(
                     fingerWidthMm = selectedFingerWidthMm,
@@ -123,12 +129,15 @@ fun JammerIosViewController(
                     selectedMidiRoute = midiState.selectedRoute,
                     midiStatus = midiState.status,
                     midiNotice = midiState.notice,
+                    midiEmptyHint = MidiTabStrings.iosEmptyHint,
                     scoreAddress = midiState.scoreAddress,
                     scoreUsesInvitation = midiState.scoreUsesInvitation,
                     scoreComputers = midiState.scoreComputers,
                     selectedScoreComputer = midiState.selectedScoreComputer,
                     scorePairingCode = midiState.scorePairingCode,
                     scoreDiscoveryStatus = midiState.scoreDiscoveryStatus,
+                    openSourceNotices = JammerAboutNotices.Ios,
+                    appVersion = appVersion,
                 ),
                 actions = JammerMenuActions(
                     play = { navigation.openPlay(); appMode = navigation.mode },
@@ -150,6 +159,7 @@ fun JammerIosViewController(
                     chooseScoreComputer = midiBridge::chooseScoreComputer,
                     chooseReceivingSynth = midiBridge::chooseReceivingSynth,
                     chooseMidiRoute = midiBridge::chooseRoute,
+                    openBluetoothMidi = midiBridge::openBluetoothMidi,
                 ),
                 calibrationContent = if (calibrating) {{
                     FingertipWidthPress(
@@ -164,10 +174,50 @@ fun JammerIosViewController(
                         calibrating = false
                     }
                 }} else null,
-                motionAxisContent = { MotionAxisControl(motionAxis) },
+                motionAxisContent = { MotionAxisControl(motionAxis, liveTilt = { iosTuningPreviewTilt(noteSink) }) },
+                useSystemSafeAreaInsets = false,
             )
         }
     }
+}
+
+@Composable
+private fun iosTuningPreviewTilt(noteSink: IosNoteEventSink): Float? {
+    DisposableEffect(noteSink) {
+        noteSink.setTuningPreviewActive(true)
+        onDispose { noteSink.setTuningPreviewActive(false) }
+    }
+    val tilt by produceState<Float?>(null, noteSink) {
+        val calculator = TuningTiltCalculator()
+        while (true) {
+            val sample = noteSink.latestTuningPreviewSample()
+            val nowNs = (NSProcessInfo.processInfo.systemUptime * 1_000_000_000.0).toLong()
+            value = if (sample == null) {
+                calculator.reset()
+                null
+            } else {
+                calculator.read(
+                    valid = sample.valid,
+                    timestampNs = sample.timestampNs,
+                    qw = sample.qw,
+                    qx = sample.qx,
+                    qy = sample.qy,
+                    qz = sample.qz,
+                    screenQuarterTurns = sample.screenQuarterTurns,
+                    nowNs = nowNs,
+                )
+            }
+            delay(33)
+        }
+    }
+    return tilt
+}
+
+private fun iosAppVersion(): String? {
+    val info = NSBundle.mainBundle.infoDictionary ?: return null
+    val shortVersion = info["CFBundleShortVersionString"] as? String ?: return null
+    val build = info["CFBundleVersion"] as? String
+    return if (build.isNullOrBlank()) "Version $shortVersion" else "Version $shortVersion ($build)"
 }
 
 private val iosBeforeStageSteps = listOf(

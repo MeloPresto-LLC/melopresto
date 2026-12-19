@@ -10,16 +10,20 @@ struct MeloPrestoJammerApp: App {
     var body: some Scene {
         WindowGroup {
             JammerRootView()
-                .background { Color(uiColor: jammerPlateColor).ignoresSafeArea() }
+                .ignoresSafeArea()
                 .statusBarHidden(true)
         }
     }
 }
 
-private var jammerPlateColor: UIColor {
-    let argb = UInt32(bitPattern: JammerIosLauncherKt.jammerIosPlateColorArgb())
-    func component(_ shift: UInt32) -> CGFloat { CGFloat((argb >> shift) & 0xff) / 255 }
+private func jammerColor(argb: Int32) -> UIColor {
+    let bits = UInt32(bitPattern: argb)
+    func component(_ shift: UInt32) -> CGFloat { CGFloat((bits >> shift) & 0xff) / 255 }
     return UIColor(red: component(16), green: component(8), blue: component(0), alpha: component(24))
+}
+
+private var jammerPlateColor: UIColor {
+    jammerColor(argb: JammerIosLauncherKt.jammerIosPlateColorArgb())
 }
 
 private struct JammerRootView: UIViewControllerRepresentable {
@@ -76,6 +80,11 @@ private struct JammerRootView: UIViewControllerRepresentable {
         }
         sound.hideSynthesizerEditor = { [weak container] in container?.hideEditor() }
         sound.presentScoreInvitationPaste = { [weak container] controller in
+            guard let container, container.viewIfLoaded?.window != nil,
+                  container.presentedViewController == nil else { return }
+            container.present(controller, animated: true)
+        }
+        sound.presentBluetoothMidi = { [weak container] controller in
             guard let container, container.viewIfLoaded?.window != nil,
                   container.presentedViewController == nil else { return }
             container.present(controller, animated: true)
@@ -342,8 +351,6 @@ private final class JammerEditorContainer: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        // Fill the surrounding plate, not the interactive field. Expanding the
-        // stack would move usable note-buttons under the system cutouts.
         view.backgroundColor = jammerPlateColor
         stack.axis = .vertical
         stack.translatesAutoresizingMaskIntoConstraints = false

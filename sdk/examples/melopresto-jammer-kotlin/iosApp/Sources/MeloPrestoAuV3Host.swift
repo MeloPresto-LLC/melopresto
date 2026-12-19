@@ -135,6 +135,9 @@ final class MeloPrestoAuV3Host: ObservableObject {
             .map(Instrument.init)
             .filter { ids.insert($0.id).inserted }
             .sorted { lhs, rhs in
+                let lhsBuiltIn = MeloPrestoIsBuiltInInstrument(lhs.component)
+                let rhsBuiltIn = MeloPrestoIsBuiltInInstrument(rhs.component)
+                if lhsBuiltIn != rhsBuiltIn { return lhsBuiltIn }
                 let comparison = lhs.name.localizedStandardCompare(rhs.name)
                 if comparison == .orderedSame { return lhs.id < rhs.id }
                 return comparison == .orderedAscending

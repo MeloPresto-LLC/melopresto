@@ -3,6 +3,7 @@
 
 package org.melopresto.jammer
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -25,6 +26,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected as semanticsSelected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -93,20 +101,19 @@ internal fun JammerSynthesizerChoices(outputs: JammerOutputs, onSynthScreen: () 
                 Text("Synthesizer screen")
             }
         }
-        OutputDropdown(
-            label = "Presets",
-            options = synth.presetNames.indices.toList(),
-            selected = synth.presetIndex.takeIf { it in synth.presetNames.indices },
-            optionLabel = { synth.presetNames[it] },
-            emptyLabel = when {
-                synth.presetsLoading -> "Loading presets…"
-                synth.presetNames.isEmpty() -> "No presets available here"
-                else -> "Synthesizer default"
-            },
-            enabled = !synth.presetsLoading && synth.presetNames.isNotEmpty(),
-            onChoose = { outputs.chooseSynth(synth.chosen, it) },
-            modifier = Modifier.padding(top = 8.dp),
-        )
+        if (synth.presetsLoading) {
+            Text("Loading presets…", color = ChoiceText, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
+        } else if (synth.presetNames.isNotEmpty()) {
+            OutputDropdown(
+                label = "Presets",
+                options = synth.presetNames.indices.toList(),
+                selected = synth.presetIndex.takeIf { it in synth.presetNames.indices },
+                optionLabel = { synth.presetNames[it] },
+                emptyLabel = "Synthesizer default",
+                onChoose = { outputs.chooseSynth(synth.chosen, it) },
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
         Text(synth.status, color = ChoiceText, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
         synth.notice?.let { Text(it, color = ChoiceNotice, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp)) }
         // Shown only while no synthesizer can sound: the one control that starts the chosen one again.
@@ -161,12 +168,24 @@ internal fun <T> OutputDropdown(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = JammerPalette.Rosewood,
                 unfocusedBorderColor = JammerPalette.Rosewood,
-                disabledBorderColor = JammerPalette.Rosewood,
-                disabledTextColor = JammerPalette.Rosewood.copy(alpha = 0.65f),
-                disabledLabelColor = JammerPalette.Rosewood.copy(alpha = 0.65f),
+                disabledBorderColor = JammerPalette.Rosewood.copy(alpha = 0.45f),
+                disabledTextColor = JammerPalette.Rosewood,
+                disabledLabelColor = JammerPalette.Rosewood,
             ),
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-            modifier = Modifier.menuAnchor().fillMaxWidth(),
+            trailingIcon = if (enabled) {
+                { ExposedDropdownMenuDefaults.TrailingIcon(expanded) }
+            } else null,
+            modifier = Modifier
+                .menuAnchor()
+                .fillMaxWidth()
+                .semantics {
+                    role = Role.DropdownList
+                    stateDescription = when {
+                        !enabled -> "Unavailable"
+                        expanded -> "Expanded"
+                        else -> "Collapsed"
+                    }
+                },
         )
         ExposedDropdownMenu(
             expanded = expanded,
@@ -174,12 +193,24 @@ internal fun <T> OutputDropdown(
             modifier = Modifier.heightIn(max = 320.dp),
         ) {
             options.forEach { option ->
+                val isSelected = option == selected
                 DropdownMenuItem(
-                    text = { Text(optionLabel(option)) },
+                    text = {
+                        Text(
+                            optionLabel(option),
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                        )
+                    },
+                    trailingIcon = if (isSelected) {
+                        { Text("✓", Modifier.clearAndSetSemantics {}, color = JammerPalette.Rosewood, fontWeight = FontWeight.Bold) }
+                    } else null,
                     onClick = {
                         requested = false
                         onChoose(option)
                     },
+                    modifier = Modifier
+                        .background(if (isSelected) JammerPalette.BrassBright.copy(alpha = 0.35f) else Color.Transparent)
+                        .semantics { semanticsSelected = isSelected },
                 )
             }
         }
