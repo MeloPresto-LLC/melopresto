@@ -1,0 +1,27 @@
+{
+  "schema_version": "melo-controller-profile/v1",
+  "profile_id": "musikraken",
+  "display_name": "MusiKraken",
+  "maker": "MusiKraken",
+  "platform": "iOS app - MIDI output",
+  "date_checked": "2026-12-19",
+  "modes": [
+    {
+      "mode_id": "midi1_mpe",
+      "display_name": "MIDI 1.0 + MPE",
+      "output_route": "midi1",
+      "default": true,
+      "facts": [
+        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "spec-documented", "source": "https://www.musikraken.com/keyboard.html"},
+        {"domain": "microtuning", "key": "mpe", "value": true, "evidence_status": "spec-documented", "source": "https://www.musikraken.com/keyboard.html"},
+        {"domain": "protocols", "key": "midi2", "value": false, "evidence_status": "spec-documented", "source": "https://www.musikraken.com/keyboard.html"}
+      ]
+    }
+  ],
+  "caveats": [
+    "MIDI 2.0 output is described by the developer's own page as in progress, not yet shipped."
+  ],
+  "source_evidence": [
+    "https://www.musikraken.com/keyboard.html"
+  ]
+}

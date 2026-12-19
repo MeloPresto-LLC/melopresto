@@ -1,0 +1,72 @@
+{
+  "schema_version": "melo-controller-profile/v1",
+  "profile_id": "expressive-e-osmose",
+  "display_name": "Expressive E Osmose",
+  "maker": "Expressive E",
+  "platform": "Hardware keyboard - USB MIDI (2 ports) and 5-pin DIN MIDI OUT",
+  "date_checked": "2026-12-19",
+  "modes": [
+    {
+      "mode_id": "external_mpe",
+      "display_name": "External MIDI Mode: MPE (default)",
+      "output_route": "midi1_usb_port1",
+      "default": true,
+      "facts": [
+        {"domain": "microtuning", "key": "mpe", "value": true, "evidence_status": "spec-documented", "source": "https://files.kraftmusic.com/media/ownersmanual/Expressive_E_Osmose_User_Manual.pdf#pp.1506-1534"},
+        {"domain": "ordering", "key": "note_identity", "value": "channel_and_key", "evidence_status": "spec-documented", "source": "https://files.kraftmusic.com/media/ownersmanual/Expressive_E_Osmose_User_Manual.pdf#pp.1506-1534"},
+        {"domain": "controls", "key": "pressure_destination", "value": "velocity_and_channel_pressure", "evidence_status": "spec-documented", "source": "https://files.kraftmusic.com/media/ownersmanual/Expressive_E_Osmose_User_Manual.pdf#p.1514"},
+        {"domain": "controls", "key": "timbre_cc", "value": 74, "evidence_status": "spec-documented", "source": "https://files.kraftmusic.com/media/ownersmanual/Expressive_E_Osmose_User_Manual.pdf#p.1515"},
+        {"domain": "protocols", "key": "midi2", "value": false, "evidence_status": "spec-documented", "source": "https://expressivee.happyfox.com/kb/article/162-will-osmose-support-midi-20/"}
+      ],
+      "notes": "USB MIDI Port 1 ('Osmose Play/Port 1') and the DIN MIDI output both carry the configuration chosen in External MIDI Mode. The Pressure axis sends Velocity (MPE Strike) on Note On and Channel Pressure (MPE Pressure) while held; Aftertouch sends CC74 (MPE Timbre/Slide); left-right Note Bending sends Pitch Bend (MPE Glide). Channel 1 is the MPE global channel; channels 2-16 each carry one voice."
+    },
+    {
+      "mode_id": "external_classic_keyboard",
+      "display_name": "External MIDI Mode: Classic Keyboard",
+      "output_route": "midi1_usb_port1",
+      "default": false,
+      "facts": [
+        {"domain": "ordering", "key": "note_identity", "value": "key", "evidence_status": "spec-documented", "source": "https://files.kraftmusic.com/media/ownersmanual/Expressive_E_Osmose_User_Manual.pdf#p.1534"}
+      ],
+      "notes": "Legacy single-channel preset. Pressure sends Velocity only; Aftertouch sends Channel Pressure; Note Bending is deactivated."
+    },
+    {
+      "mode_id": "external_poly_aftertouch",
+      "display_name": "External MIDI Mode: Poly Aftertouch",
+      "output_route": "midi1_usb_port1",
+      "default": false,
+      "facts": [
+        {"domain": "ordering", "key": "note_identity", "value": "key", "evidence_status": "spec-documented", "source": "https://files.kraftmusic.com/media/ownersmanual/Expressive_E_Osmose_User_Manual.pdf#p.1534"}
+      ],
+      "notes": "Behaves like Classic Keyboard but sends polyphonic aftertouch."
+    },
+    {
+      "mode_id": "external_multi_channel",
+      "display_name": "External MIDI Mode: Multi-Channel",
+      "output_route": "midi1_usb_port1",
+      "default": false,
+      "facts": [
+        {"domain": "ordering", "key": "note_identity", "value": "channel_and_key", "evidence_status": "spec-documented", "source": "https://files.kraftmusic.com/media/ownersmanual/Expressive_E_Osmose_User_Manual.pdf#p.1542"}
+      ],
+      "notes": "Behaves like the MPE preset but without a reserved global channel; global messages such as CC1 are copied to every active channel instead."
+    },
+    {
+      "mode_id": "internal_mpe_plus",
+      "display_name": "Internal EaganMatrix engine (MPE+)",
+      "output_route": "midi1_usb_port2",
+      "default": false,
+      "facts": [
+        {"domain": "microtuning", "key": "mpe", "value": true, "evidence_status": "spec-documented", "source": "https://files.kraftmusic.com/media/ownersmanual/Expressive_E_Osmose_User_Manual.pdf#pp.1420-1421,1850-1851"}
+      ],
+      "notes": "USB MIDI Port 2 ('Osmose Haken/Port 2'), off by default, carries the internal EaganMatrix synthesis engine's own state in Haken Audio's MPE+ format, the same engine and format family used by the Haken Audio Continuum. Internally the Osmose does not use MIDI Velocity at all; in External MIDI Mode, Velocity is derived from the Pressure axis's position."
+    }
+  ],
+  "caveats": [
+    "Sound Engine mode (internal synthesis) and External MIDI mode run in parallel at all times; switching between them with the Mode button changes which one the player controls directly, not whether either is transmitting.",
+    "The manual makes no mention of MIDI 2.0; Expressive E's support site states MIDI 2.0 is not currently supported, pending more MIDI 2.0 hardware in the market."
+  ],
+  "source_evidence": [
+    "https://files.kraftmusic.com/media/ownersmanual/Expressive_E_Osmose_User_Manual.pdf",
+    "https://expressivee.happyfox.com/kb/article/162-will-osmose-support-midi-20/"
+  ]
+}

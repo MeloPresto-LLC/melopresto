@@ -21,6 +21,10 @@ this repository's conformance records (`sdk/realtime-export/profiles/`, `sdk/con
 A row's absence is not a claim that a synthesizer fails; it means no
 measurement of it is recorded yet. See "How to test and add a synth" below.
 
+See [`COMPATIBLE_CONTROLLERS.md`](COMPATIBLE_CONTROLLERS.md) for the other
+side of this coin: what real-time controllers send, rather than what
+synthesizers accept.
+
 | Synthesizer | Platform / Route | Verified Pitch Carriers | Status & Date | Caveats | Profile & Evidence |
 |---|---|---|---|---|---|
 | Actuate 1 | VST3 plug-in (hosted) | None confirmed by a microtuning fact in these records | Legacy protocol — measured 2026-11-23 | None recorded for this route | [actuate-1.json](sdk/realtime-export/profiles/actuate-1.json); [stage1-facts.json](sdk/conformance/realtime-export/results/stage1-facts.json) |

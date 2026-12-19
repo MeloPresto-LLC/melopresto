@@ -1,0 +1,46 @@
+{
+  "schema_version": "melo-controller-profile/v1",
+  "profile_id": "haken-continuum",
+  "display_name": "Haken Audio Continuum",
+  "maker": "Haken Audio",
+  "platform": "Hardware continuous-surface controller - MIDI output",
+  "date_checked": "2026-12-19",
+  "modes": [
+    {
+      "mode_id": "pre_mpe_xyz",
+      "display_name": "Multi-channel X/Y/Z (pre-MPE)",
+      "output_route": "midi1",
+      "default": false,
+      "facts": [
+        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "spec-documented", "source": "https://www.hakenaudio.com/mpe"},
+        {"domain": "ordering", "key": "note_identity", "value": "channel_and_key", "evidence_status": "spec-documented", "source": "https://www.hakenaudio.com/mpe"}
+      ],
+      "notes": "The Continuum's own multi-channel X/Y/Z per-note MIDI scheme predates, and helped inform the design of, the later MPE standard."
+    },
+    {
+      "mode_id": "mpe",
+      "display_name": "MPE",
+      "output_route": "midi1",
+      "default": true,
+      "facts": [
+        {"domain": "microtuning", "key": "mpe", "value": true, "evidence_status": "spec-documented", "source": "https://www.hakenaudio.com/mpe"}
+      ]
+    },
+    {
+      "mode_id": "mpe_plus",
+      "display_name": "MPE+",
+      "output_route": "midi1",
+      "default": false,
+      "facts": [
+        {"domain": "microtuning", "key": "mpe", "value": true, "evidence_status": "spec-documented", "source": "https://www.hakenaudio.com/mpe"}
+      ],
+      "notes": "MPE+ is Haken Audio's own extension beyond the standard MPE Recommended Practice; it is documented only by Haken Audio, not by the MIDI Association. Expressive E's Osmose uses the same EaganMatrix engine and MPE+ format on its internal output port."
+    }
+  ],
+  "caveats": [
+    "Haken Audio is credited here as a pioneering expressive-controller design whose multi-dimensional per-note MIDI work preceded and informed MPE."
+  ],
+  "source_evidence": [
+    "https://www.hakenaudio.com/mpe"
+  ]
+}

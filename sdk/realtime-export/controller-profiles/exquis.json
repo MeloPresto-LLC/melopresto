@@ -1,0 +1,52 @@
+{
+  "schema_version": "melo-controller-profile/v1",
+  "profile_id": "exquis",
+  "display_name": "Intuitive Instruments Exquis",
+  "maker": "Intuitive Instruments (Dualo)",
+  "platform": "Hardware isomorphic pad grid - USB MIDI",
+  "date_checked": "2026-12-19",
+  "modes": [
+    {
+      "mode_id": "mpe",
+      "display_name": "MPE",
+      "output_route": "midi1_usb",
+      "default": true,
+      "facts": [
+        {"domain": "microtuning", "key": "mpe", "value": true, "evidence_status": "spec-documented", "source": "https://dualo.com/en/exquis"},
+        {"domain": "ordering", "key": "note_identity", "value": "channel_and_key", "evidence_status": "spec-documented", "source": "https://dualo.com/en/exquis"},
+        {"domain": "controls", "key": "x_axis_destination", "value": "pitch_bend", "evidence_status": "spec-documented", "source": "https://dualo.com/en/exquis"},
+        {"domain": "controls", "key": "timbre_cc", "value": 74, "evidence_status": "spec-documented", "source": "https://dualo.com/en/exquis"},
+        {"domain": "controls", "key": "pressure_destination", "value": "aftertouch", "evidence_status": "spec-documented", "source": "https://dualo.com/en/exquis"}
+      ],
+      "notes": "Channel 1 carries global data; channels 2 and up carry individual notes. X motion sends Pitch Bend, Y motion sends CC74, pressure sends aftertouch."
+    },
+    {
+      "mode_id": "single_channel_poly_at",
+      "display_name": "Single-channel polyphonic aftertouch",
+      "output_route": "midi1_usb",
+      "default": false,
+      "facts": [
+        {"domain": "ordering", "key": "note_identity", "value": "key", "evidence_status": "spec-documented", "source": "https://dualo.com/en/exquis"}
+      ]
+    },
+    {
+      "mode_id": "developer",
+      "display_name": "Developer Mode (raw pad IDs)",
+      "output_route": "midi1_usb",
+      "default": false,
+      "facts": [
+        {"domain": "identity", "key": "raw_pad_ids", "value": true, "evidence_status": "spec-documented", "source": "https://dualo.com/download/16645"},
+        {"domain": "protocols", "key": "sysex", "value": true, "evidence_status": "spec-documented", "source": "https://dualo.com/download/16645"}
+      ],
+      "notes": "Enabled by the SysEx message F0 00 21 7E 7F 00 <mask> F7. Once enabled, the 61 physical pads (IDs 0-60) are sent as raw MIDI note numbers on channel 16, independent of the active musical layout."
+    }
+  ],
+  "caveats": [
+    "No MIDI 2.0 output is documented."
+  ],
+  "source_evidence": [
+    "https://dualo.com/en/exquis",
+    "https://dualo.com/download/16645",
+    "https://dualo.com/en/help-faq/"
+  ]
+}

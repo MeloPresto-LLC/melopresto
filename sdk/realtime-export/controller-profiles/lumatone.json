@@ -1,0 +1,32 @@
+{
+  "schema_version": "melo-controller-profile/v1",
+  "profile_id": "lumatone",
+  "display_name": "Lumatone",
+  "maker": "Lumatone",
+  "platform": "Hardware hex-grid keyboard (280 keys) - USB MIDI, SysEx configuration",
+  "date_checked": "2026-12-19",
+  "modes": [
+    {
+      "mode_id": "standard",
+      "display_name": "Per-key assignable MIDI channel and note",
+      "output_route": "midi1_usb",
+      "default": true,
+      "facts": [
+        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "spec-documented", "source": "https://static1.squarespace.com/static/5d2dc6df0c51af000126cfe1/t/67db4de4e63f083a35b25942/1742425595571/Lumatone+Manual+1.21.pdf"},
+        {"domain": "protocols", "key": "sysex", "value": true, "evidence_status": "spec-documented", "source": "https://static1.squarespace.com/static/5d2dc6df0c51af000126cfe1/t/67db4de4e63f083a35b25942/1742425595571/Lumatone+Manual+1.21.pdf"},
+        {"domain": "identity", "key": "per_pad_note", "value": true, "evidence_status": "spec-documented", "source": "https://static1.squarespace.com/static/5d2dc6df0c51af000126cfe1/t/67db4de4e63f083a35b25942/1742425595571/Lumatone+Manual+1.21.pdf"},
+        {"domain": "controls", "key": "aftertouch", "value": true, "evidence_status": "spec-documented", "source": "https://static1.squarespace.com/static/5d2dc6df0c51af000126cfe1/t/67db4de4e63f083a35b25942/1742425595571/Lumatone+Manual+1.21.pdf"},
+        {"domain": "protocols", "key": "midi2", "value": false, "evidence_status": "spec-documented", "source": "https://static1.squarespace.com/static/5d2dc6df0c51af000126cfe1/t/67db4de4e63f083a35b25942/1742425595571/Lumatone+Manual+1.21.pdf"}
+      ],
+      "notes": "Each of the 280 hexagonal keys has its own independently configurable MIDI channel and note number, set by a .LTN mapping file; this is pitch-agnostic, not derived from any uniform isomorphic formula. Optional polyphonic aftertouch. SysEx configures layout and LED color. MIDI 2.0 is a stated roadmap item, not present in firmware 1.6.1."
+    }
+  ],
+  "caveats": [
+    "Microtonality is reached through the receiving synthesizer's own tuning file (Scala .scl/.kbm, TUN, or H-Pi's UTE/microTune format), not by tuning data the Lumatone itself transmits over MIDI.",
+    "No MPE and no 2D grid-coordinate message is documented; each key's channel and note are independently fixed by its mapping."
+  ],
+  "source_evidence": [
+    "https://static1.squarespace.com/static/5d2dc6df0c51af000126cfe1/t/67db4de4e63f083a35b25942/1742425595571/Lumatone+Manual+1.21.pdf",
+    "https://www.lumatone.io/support/software"
+  ]
+}

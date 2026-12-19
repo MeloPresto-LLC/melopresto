@@ -1,0 +1,62 @@
+{
+  "schema_version": "melo-controller-profile/v1",
+  "profile_id": "linnstrument",
+  "display_name": "Roger Linn Design LinnStrument",
+  "maker": "Roger Linn Design",
+  "platform": "Hardware grid controller - USB MIDI, DIN MIDI",
+  "date_checked": "2026-12-19",
+  "modes": [
+    {
+      "mode_id": "one_channel",
+      "display_name": "One Channel",
+      "output_route": "midi1_usb",
+      "default": false,
+      "facts": [
+        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "spec-documented", "source": "https://github.com/rogerlinndesign/linnstrument-firmware/blob/master/midi.md"},
+        {"domain": "ordering", "key": "note_identity", "value": "key", "evidence_status": "spec-documented", "source": "https://github.com/rogerlinndesign/linnstrument-firmware/blob/master/midi.md"}
+      ]
+    },
+    {
+      "mode_id": "channel_per_note",
+      "display_name": "Channel Per Note (MPE)",
+      "output_route": "midi1_usb",
+      "default": true,
+      "facts": [
+        {"domain": "microtuning", "key": "mpe", "value": true, "evidence_status": "spec-documented", "source": "https://github.com/rogerlinndesign/linnstrument-firmware/blob/master/midi.md"},
+        {"domain": "ordering", "key": "note_identity", "value": "channel_and_key", "evidence_status": "spec-documented", "source": "https://github.com/rogerlinndesign/linnstrument-firmware/blob/master/midi.md"},
+        {"domain": "controls", "key": "x_axis_destination", "value": "pitch_bend", "evidence_status": "spec-documented", "source": "https://github.com/rogerlinndesign/linnstrument-firmware/blob/master/midi.md"},
+        {"domain": "controls", "key": "y_axis_destination", "value": "cc", "evidence_status": "spec-documented", "source": "https://github.com/rogerlinndesign/linnstrument-firmware/blob/master/midi.md"},
+        {"domain": "controls", "key": "pressure_destination", "value": "poly_at_cc_or_channel_pressure", "evidence_status": "spec-documented", "source": "https://github.com/rogerlinndesign/linnstrument-firmware/blob/master/midi.md"}
+      ],
+      "notes": "X (left-right) sends Pitch Bend; Y (front-back) sends CC74 or CC1 depending on configuration; Z (pressure) sends Polyphonic Aftertouch, Channel Aftertouch, or a CC depending on configuration."
+    },
+    {
+      "mode_id": "channel_per_row",
+      "display_name": "Channel Per Row",
+      "output_route": "midi1_usb",
+      "default": false,
+      "facts": [
+        {"domain": "identity", "key": "channel_row_note_column", "value": true, "evidence_status": "spec-documented", "source": "https://github.com/rogerlinndesign/linnstrument-firmware/blob/master/midi.md"}
+      ],
+      "notes": "Each of the 8 rows is assigned its own fixed MIDI channel; within a row, the note number still follows the pitch mapping of the active scale/layout."
+    },
+    {
+      "mode_id": "user_firmware",
+      "display_name": "User Firmware Mode (raw grid)",
+      "output_route": "midi1_usb",
+      "default": false,
+      "facts": [
+        {"domain": "identity", "key": "channel_row_note_column", "value": true, "evidence_status": "spec-documented", "source": "https://github.com/rogerlinndesign/linnstrument-firmware/blob/master/user_firmware_mode.md"},
+        {"domain": "identity", "key": "raw_pad_ids", "value": true, "evidence_status": "spec-documented", "source": "https://github.com/rogerlinndesign/linnstrument-firmware/blob/master/user_firmware_mode.md"}
+      ],
+      "notes": "Entered by sending NRPN 245 = 1. MIDI channel = row (1-8); MIDI note number = raw column index (0-25 or 0-16, model dependent), with no pitch mapping applied. Z sends Polyphonic Aftertouch; X sends a 14-bit CC pair (32+column)/(0+column); Y sends CC (64+column)."
+    }
+  ],
+  "caveats": [
+    "No MIDI 2.0 output is documented in the firmware's own MIDI reference."
+  ],
+  "source_evidence": [
+    "https://github.com/rogerlinndesign/linnstrument-firmware/blob/master/midi.md",
+    "https://github.com/rogerlinndesign/linnstrument-firmware/blob/master/user_firmware_mode.md"
+  ]
+}

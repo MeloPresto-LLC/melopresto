@@ -1,0 +1,40 @@
+{
+  "schema_version": "melo-controller-profile/v1",
+  "profile_id": "c-thru-axis-49",
+  "display_name": "C-Thru Music AXiS-49",
+  "maker": "C-Thru Music",
+  "platform": "Hardware isomorphic keyboard (harmonic table layout) - DIN MIDI OUT",
+  "date_checked": "2026-12-19",
+  "modes": [
+    {
+      "mode_id": "standard",
+      "display_name": "Standard MIDI 1.0 output",
+      "output_route": "midi1_din",
+      "default": true,
+      "facts": [
+        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "spec-documented", "source": "https://www.c-thru-music.com/docs/pdf/AXiS-49_User_Guide.pdf"},
+        {"domain": "ordering", "key": "note_identity", "value": "key", "evidence_status": "spec-documented", "source": "https://www.c-thru-music.com/docs/pdf/AXiS-49_User_Guide.pdf"}
+      ],
+      "notes": "All 98 keys transmit on MIDI channel 1 only. The 98 physical keys reach up to 120 distinct MIDI note numbers through an octave-shift control, not through additional channels."
+    },
+    {
+      "mode_id": "selfless",
+      "display_name": "Selfless mode (raw pad index)",
+      "output_route": "midi1_din",
+      "default": false,
+      "facts": [
+        {"domain": "identity", "key": "raw_pad_ids", "value": true, "evidence_status": "third-party-documented", "source": "https://www.dynamictonality.com/about.htm"},
+        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "third-party-documented", "source": "https://www.dynamictonality.com/about.htm"}
+      ],
+      "notes": "Sends the physical pad's raw index (1-98) as the MIDI note number on channel 1, bypassing the standard harmonic-table pitch mapping. Documented by the Dynamic Tonality project and by users, not by C-Thru Music's own manual."
+    }
+  ],
+  "caveats": [
+    "The official user guide documents only MIDI 1.0, channel 1, note-per-key output; it does not describe MPE, MIDI 2.0, OSC, or any 2D coordinate message."
+  ],
+  "source_evidence": [
+    "https://www.c-thru-music.com/docs/pdf/AXiS-49_User_Guide.pdf",
+    "https://www.c-thru-music.com/cgi/?page=layout_49map",
+    "https://www.dynamictonality.com/about.htm"
+  ]
+}

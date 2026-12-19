@@ -1,0 +1,36 @@
+{
+  "schema_version": "melo-controller-profile/v1",
+  "profile_id": "musix-pro",
+  "display_name": "Musix Pro",
+  "maker": "Shiverware",
+  "platform": "iOS app - MIDI and OSC output",
+  "date_checked": "2026-12-19",
+  "modes": [
+    {
+      "mode_id": "midi1",
+      "display_name": "Standard MIDI",
+      "output_route": "midi1",
+      "default": true,
+      "facts": [
+        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "spec-documented", "source": "https://shiverware.com/musixpro/oscmidi.html"}
+      ]
+    },
+    {
+      "mode_id": "osc_grid",
+      "display_name": "OSC Location Grid",
+      "output_route": "osc",
+      "default": false,
+      "facts": [
+        {"domain": "protocols", "key": "osc", "value": true, "evidence_status": "spec-documented", "source": "https://shiverware.com/musixpro/oscmidi.html"},
+        {"domain": "identity", "key": "lattice_coordinates", "value": true, "evidence_status": "spec-documented", "source": "https://shiverware.com/musixpro/oscmidi.html"}
+      ],
+      "notes": "Sends explicit row/column pad coordinates as OSC address arguments: /Musix/grid/{Row}/{Col}/... with arguments Note, X, Y, TouchId, DirectHit."
+    }
+  ],
+  "caveats": [
+    "No MPE or MIDI 2.0 output is documented."
+  ],
+  "source_evidence": [
+    "https://shiverware.com/musixpro/oscmidi.html"
+  ]
+}

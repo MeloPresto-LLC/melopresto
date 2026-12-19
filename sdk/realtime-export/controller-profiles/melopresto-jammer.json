@@ -1,0 +1,142 @@
+{
+  "schema_version": "melo-controller-profile/v1",
+  "profile_id": "melopresto-jammer",
+  "display_name": "MeloPresto Jammer",
+  "maker": "MeloPresto",
+  "platform": "Isomorphic lattice performance app (Android, iOS, browser) - MIDI 1.0, MIDI 2.0, OSC, VST3, CLAP, and MTS-ESP output, chosen per destination",
+  "date_checked": "2026-12-19",
+  "modes": [
+    {
+      "mode_id": "native_midi2",
+      "display_name": "NativeMidi2 (MeloPresto Support)",
+      "output_route": "midi2_sysex8",
+      "default": false,
+      "facts": [
+        {"domain": "protocols", "key": "midi2", "value": true, "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"},
+        {"domain": "microtuning", "key": "melo_native_midi2", "value": true, "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"},
+        {"domain": "identity", "key": "lattice_coordinates", "value": true, "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"},
+        {"domain": "ordering", "key": "note_identity", "value": "channel_and_key", "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"}
+      ],
+      "notes": "Each note start carries its exact signed lattice pair (n_per, n_gen) without the Blue Axis bend; the transitory Blue Axis, arousal, motion-vibrato and tremolo values are sent apart as an ExpressionSnapshot whenever they change, so a held note is bent by the receiver as it is held. The whole tuning state (DtDefinition, DtTuning, DtSnapshot) is sent once as a SysEx8 message ahead of the notes, and again on any change. Native structures are carried on one UMP stream; the state message is a separate stream. Implemented by melo_api::NativeMidi2Port (Libraries/melo/crates/melo-api/src/native_midi.rs). Currently unavailable in a public build: the MIDI Association's free SysEx8 identifier (0x007C) excludes custom public use, and development builds use the private research identifier 0x007D instead, so this mode reports OrganizationIdentityMissing until MeloPresto configures its own owned organization identifier."
+    },
+    {
+      "mode_id": "legacy_midi2",
+      "display_name": "LegacyMidi2",
+      "output_route": "midi2_ump",
+      "default": false,
+      "facts": [
+        {"domain": "protocols", "key": "midi2", "value": true, "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"}
+      ],
+      "notes": "Uses whichever standard MIDI 2.0 facilities (including per-note pitch and per-note controls) the destination's confirmed facts support; this mode does not carry lattice coordinates, only a pitch-mapped note number."
+    },
+    {
+      "mode_id": "legacy_midi1_mpe",
+      "display_name": "LegacyMidi1Mpe",
+      "output_route": "midi1",
+      "default": true,
+      "facts": [
+        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "bench-measured", "source": "sdk/conformance/realtime-export/android-aap/results/usb-midi.json"},
+        {"domain": "microtuning", "key": "mpe", "value": true, "evidence_status": "bench-measured", "source": "sdk/conformance/realtime-export/android-aap/results/usb-midi.json"},
+        {"domain": "microtuning", "key": "mpe_pitch_bend_range_semitones", "value": 48, "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"},
+        {"domain": "ordering", "key": "note_identity", "value": "channel_and_key", "evidence_status": "bench-measured", "source": "sdk/conformance/realtime-export/android-aap/results/usb-midi.json"},
+        {"domain": "ordering", "key": "mpe_pitch_bend_follows_note_on", "value": true, "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"}
+      ],
+      "notes": "MIDI note number N1 = 62 + 12*n_per + 7*n_gen, with the fractional remainder carried as MPE per-note pitch bend; values outside 0-127 are omitted with a diagnostic, never clamped or wrapped. The MPE Configuration Message is sent only when the destination's mpe_enable fact is configuration_message, and the bend-range RPN 0 message only when mpe_pitch_bend_range_settable is true. Bench-measured: on 19 December 2026, MeloPresto Jammer on an Android phone sent this mode over its USB cable (phone acting as a USB MIDI peripheral) to a Mac; all 15 note messages of a 5-note quarter-comma-meantone test run matched the session crate's own record of what it meant to send, with pitch within 0.093 cents of the lattice pitch when checked by ear through Surge XT 1.3.4 (CLAP)."
+    },
+    {
+      "mode_id": "legacy_midi1_mts",
+      "display_name": "LegacyMidi1Mts",
+      "output_route": "midi1",
+      "default": false,
+      "facts": [
+        {"domain": "microtuning", "key": "mts", "value": true, "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"}
+      ],
+      "notes": "Uses the MIDI Tuning Standard only where the destination's confirmed capability and setup support it."
+    },
+    {
+      "mode_id": "legacy_midi1_basic",
+      "display_name": "LegacyMidi1Basic",
+      "output_route": "midi1",
+      "default": false,
+      "facts": [
+        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "bench-measured", "source": "sdk/conformance/realtime-export/android-aap/results/usb-midi.json"},
+        {"domain": "ordering", "key": "note_identity", "value": "key", "evidence_status": "bench-measured", "source": "sdk/conformance/realtime-export/android-aap/results/usb-midi.json"}
+      ],
+      "notes": "Key numbers alone, with one of two honest policies: PolyphonicQuantized preserves chords but quantizes pitch to the nearest semitone, while MonophonicResidualBend preserves one monophonic residual pitch through channel pitch bend but cannot preserve independent polyphonic pitch. Bench-measured as part of the same 19 December 2026 Android-to-Mac USB MIDI run as LegacyMidi1Mpe above."
+    },
+    {
+      "mode_id": "native_osc",
+      "display_name": "NativeOsc",
+      "output_route": "osc",
+      "default": false,
+      "facts": [
+        {"domain": "protocols", "key": "osc", "value": true, "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"},
+        {"domain": "identity", "key": "lattice_coordinates", "value": true, "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"}
+      ],
+      "notes": "Carries the same whole-state records as NativeMidi2, addressed by OSC. A UDP route may carry the state only when the complete encoded message fits the route's configured safe datagram size; otherwise a confirmed stream transport is required or this mode is unavailable. Message ordering comes from the selected transport, not from OSC itself."
+    },
+    {
+      "mode_id": "legacy_osc_mapped",
+      "display_name": "LegacyOscMapped",
+      "output_route": "osc",
+      "default": false,
+      "facts": [
+        {"domain": "protocols", "key": "osc", "value": true, "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"}
+      ],
+      "notes": "Sends directly to documented third-party receiver addresses; for SuperCollider this means direct /s_new, /n_set and /n_free messages, with no MeloPresto-to-SuperCollider adapter process in between."
+    },
+    {
+      "mode_id": "vst3_tuning_expression",
+      "display_name": "Vst3TuningExpression",
+      "output_route": "vst3",
+      "default": false,
+      "facts": [
+        {"domain": "microtuning", "key": "vst3_tuning_expression", "value": true, "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"},
+        {"domain": "ordering", "key": "note_identity", "value": "note_id", "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"}
+      ],
+      "notes": "Selected first among the VST3 tuning modes when the hosted plug-in's VST3 Note On 'tuning' field is zero and its VST3 tuning note expression carries the whole pitch offset with every Note On, so a held note can still be given a new pitch."
+    },
+    {
+      "mode_id": "vst3_note_on_tuning",
+      "display_name": "Vst3NoteOnTuning",
+      "output_route": "vst3",
+      "default": false,
+      "facts": [
+        {"domain": "microtuning", "key": "vst3_note_on_tuning", "value": true, "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"},
+        {"domain": "ordering", "key": "note_identity", "value": "note_id", "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"}
+      ],
+      "notes": "Selected when the plug-in's VST3 Note On 'tuning' field itself carries the offset; a held note cannot then be given a new pitch."
+    },
+    {
+      "mode_id": "clap_tuning_expression",
+      "display_name": "ClapTuningExpression",
+      "output_route": "clap",
+      "default": false,
+      "facts": [
+        {"domain": "microtuning", "key": "clap_tuning_expression", "value": true, "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"},
+        {"domain": "ordering", "key": "note_identity", "value": "note_id", "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"}
+      ],
+      "notes": "A CLAP Note On, then a CLAP tuning note expression addressed by note_id that carries the whole pitch offset; selected only when a profile confirms the plug-in follows it."
+    },
+    {
+      "mode_id": "mts_esp_master",
+      "display_name": "MtsEspMaster",
+      "output_route": "mts_esp",
+      "default": false,
+      "facts": [
+        {"domain": "microtuning", "key": "mts_esp_master", "value": true, "evidence_status": "spec-documented", "source": "Specs/MeloPresto_RealTime_Export_Spec.md"}
+      ],
+      "notes": "Registers as the one MTS-ESP master before the first note, setting every table to 12-edo, and deregisters when it stops; it never displaces a master already registered. Each note is sent on the MIDI channel of its accidental class (0 for natural, 1/2 for single flat/sharp, 3/4 for double flat/sharp from Re), and a key's table entry is written before that key's Note On. Selected only after the tuning and MPE modes above, and only when the destination confirms mts_esp_client and mts_esp_per_channel and the host reports mts_esp_master_available; as of the measurements in Specs/MeloPresto_RealTime_Export_Spec.md, every synthesizer profile this repository has measured is reached by an earlier mode first, so no shipped profile currently selects this mode."
+    }
+  ],
+  "caveats": [
+    "Mode selection is automatic per destination, from that destination's own confirmed facts; a user never hand-picks a wire format.",
+    "Only the Android-to-Mac USB MIDI run cited above (LegacyMidi1Mpe and LegacyMidi1Basic) was bench-measured for this record; every other mode's description is read directly from the specification, not independently re-measured here."
+  ],
+  "source_evidence": [
+    "Specs/MeloPresto_RealTime_Export_Spec.md",
+    "Specs/MeloPresto_RealTime_Export_Class_Contract.md",
+    "Libraries/melo/crates/melo-api/src/native_midi.rs",
+    "sdk/conformance/realtime-export/android-aap/results/usb-midi.json"
+  ]
+}

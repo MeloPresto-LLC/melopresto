@@ -1,0 +1,28 @@
+{
+  "schema_version": "melo-controller-profile/v1",
+  "profile_id": "kb-1",
+  "display_name": "KB-1 Keyboard Suite",
+  "maker": "Kai Aras / Numerical Audio",
+  "platform": "iOS app - standalone and AUv3 MIDI plug-in; USB, Bluetooth LE, Inter-App, and wireless MIDI",
+  "date_checked": "2026-12-19",
+  "modes": [
+    {
+      "mode_id": "mpe",
+      "display_name": "MPE (Expressive MIDI)",
+      "output_route": "midi1",
+      "default": true,
+      "facts": [
+        {"domain": "microtuning", "key": "mpe", "value": true, "evidence_status": "spec-documented", "source": "https://numericalaudio.com/kb1"},
+        {"domain": "controls", "key": "x_axis_destination", "value": "pitch_bend", "evidence_status": "spec-documented", "source": "https://numericalaudio.com/kb1"},
+        {"domain": "controls", "key": "y_axis_destination", "value": "cc_slide", "evidence_status": "spec-documented", "source": "https://numericalaudio.com/kb1"}
+      ],
+      "notes": "Named 'Glide' (horizontal motion, bends and vibrato via Pitch Bend) and 'Slide' (vertical motion, mapped to a target parameter such as brightness or loudness via CC) on numericalaudio.com/kb1. Velocity is derived from Y-axis touch position. Runs standalone, with up to 5 independent keyboards per session, or as an AUv3 MIDI plug-in, over Inter-App Audio, USB, Bluetooth LE, or wireless MIDI."
+    }
+  ],
+  "caveats": [
+    "Layout names Classic, Uniform, String, Scale, and Chord are confirmed on numericalaudio.com/kb1, but exact per-layout MIDI CC mappings and pitch-bend range are not detailed on that page; no manual or FAQ page beyond it was found."
+  ],
+  "source_evidence": [
+    "https://numericalaudio.com/kb1"
+  ]
+}
