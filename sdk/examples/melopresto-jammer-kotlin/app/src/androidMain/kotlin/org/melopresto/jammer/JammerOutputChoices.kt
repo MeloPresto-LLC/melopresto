@@ -166,7 +166,7 @@ internal fun JammerMidiChoices(outputs: JammerOutputs) {
 /** One current choice, with a scrollable menu of the discovered destinations. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun <T> OutputDropdown(
+internal fun <T> OutputDropdown(
     label: String,
     options: List<T>,
     selected: T?,

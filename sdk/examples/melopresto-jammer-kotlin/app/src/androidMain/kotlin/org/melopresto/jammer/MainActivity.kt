@@ -484,13 +484,19 @@ private fun ScorePairing(engine: JammerAudioEngine) {
     }
     Text(ScoreLinkStrings.pairingTitle, color = JammerPalette.Rosewood)
     Text(discoveryMessage, color = JammerPalette.Rosewood)
-    computers.forEach { computer ->
-        Button(onClick = {
+    OutputDropdown(
+        label = ScoreLinkStrings.discoveredComputersLabel,
+        options = computers,
+        selected = selected,
+        optionLabel = { it.name },
+        emptyLabel = ScoreLinkStrings.chooseComputer,
+        enabled = computers.isNotEmpty(),
+        onChoose = { computer ->
             selected = computer
             codeConfirmed = false
             localError = null
-        }) { Text(computer.name) }
-    }
+        },
+    )
     selected?.let { computer ->
         val code = computer.pairingCode
         Text(
