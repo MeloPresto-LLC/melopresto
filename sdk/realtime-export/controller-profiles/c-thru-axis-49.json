@@ -23,18 +23,19 @@
       "output_route": "midi1_din",
       "default": false,
       "facts": [
-        {"domain": "identity", "key": "raw_pad_ids", "value": true, "evidence_status": "third-party-documented", "source": "https://www.dynamictonality.com/about.htm"},
-        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "third-party-documented", "source": "https://www.dynamictonality.com/about.htm"}
+        {"domain": "identity", "key": "raw_pad_ids", "value": true, "evidence_status": "spec-documented", "source": "https://www.c-thru-music.com/cgi/?page=spec_49-selfless"},
+        {"domain": "protocols", "key": "midi1", "value": true, "evidence_status": "spec-documented", "source": "https://www.c-thru-music.com/cgi/?page=spec_49-selfless"}
       ],
-      "notes": "Sends the physical pad's raw index (1-98) as the MIDI note number on channel 1, bypassing the standard harmonic-table pitch mapping. Documented by the Dynamic Tonality project and by users, not by C-Thru Music's own manual."
+      "notes": "C-Thru Music's own Selfless-mode page states 'Selfless mode numbers the AXiS-49 keys MIDI 01-98', sent on channel 1, bypassing the standard harmonic-table pitch mapping. Set by holding a Transpose key while plugging the unit in; the mode is remembered when unplugged. Documented on C-Thru Music's own site, though on a separate web page rather than in the PDF user guide, and also described independently by the Dynamic Tonality project."
     }
   ],
   "caveats": [
-    "The official user guide documents only MIDI 1.0, channel 1, note-per-key output; it does not describe MPE, MIDI 2.0, OSC, or any 2D coordinate message."
+    "The official PDF user guide documents only MIDI 1.0, channel 1, note-per-key output; it does not describe Selfless mode, MPE, MIDI 2.0, OSC, or any 2D coordinate message. Selfless mode is documented on a separate page of C-Thru Music's own website."
   ],
   "source_evidence": [
     "https://www.c-thru-music.com/docs/pdf/AXiS-49_User_Guide.pdf",
     "https://www.c-thru-music.com/cgi/?page=layout_49map",
+    "https://www.c-thru-music.com/cgi/?page=spec_49-selfless",
     "https://www.dynamictonality.com/about.htm"
   ]
 }

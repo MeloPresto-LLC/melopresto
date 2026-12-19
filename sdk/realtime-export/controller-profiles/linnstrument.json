@@ -36,9 +36,9 @@
       "output_route": "midi1_usb",
       "default": false,
       "facts": [
-        {"domain": "identity", "key": "channel_row_note_column", "value": true, "evidence_status": "spec-documented", "source": "https://github.com/rogerlinndesign/linnstrument-firmware/blob/master/midi.md"}
+        {"domain": "ordering", "key": "note_identity", "value": "channel_and_key", "evidence_status": "spec-documented", "source": "https://github.com/rogerlinndesign/linnstrument-firmware/blob/master/midi.md"}
       ],
-      "notes": "Each of the 8 rows is assigned its own fixed MIDI channel; within a row, the note number still follows the pitch mapping of the active scale/layout."
+      "notes": "Each of the 8 rows is assigned its own fixed MIDI channel, so each row can carry its own Pitch Bend, Channel Pressure, and CC; within a row, the note number is still the pitch from the active scale/layout, not the column index. This is not a 2D coordinate encoding: the column is not recoverable from the note number alone."
     },
     {
       "mode_id": "user_firmware",

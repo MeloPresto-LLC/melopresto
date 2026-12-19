@@ -24,9 +24,9 @@
       "output_route": "midi1",
       "default": false,
       "facts": [
-        {"domain": "identity", "key": "raw_pad_ids", "value": true, "evidence_status": "spec-documented", "source": "https://hpi.zentral.zone/usermanuals/tpx2s4s6-usermanual.pdf"}
+        {"domain": "identity", "key": "channel_note_pair", "value": true, "evidence_status": "spec-documented", "source": "https://hpi.zentral.zone/usermanuals/tpx2s4s6-usermanual.pdf"}
       ],
-      "notes": "Each key sends a fixed channel-and-note pair with two keys (channels) assigned per octave, rather than a pitch-bend-carrying allocation."
+      "notes": "Each octave uses two fixed MIDI channels (CHANNEL A and CHANNEL B), the same channel-and-note pairing the keyboard would otherwise read on MIDI IN for that octave; the manual states this is 'the raw MIDI Note and Channel data' with no tuning-table lookup and no Pitch Bend, unlike the tuned output's dynamically allocated channel plus Pitch Bend MSB/LSB."
     }
   ],
   "caveats": [

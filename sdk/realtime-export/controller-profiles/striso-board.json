@@ -23,13 +23,13 @@
       "default": true,
       "facts": [
         {"domain": "microtuning", "key": "mpe", "value": true, "evidence_status": "spec-documented", "source": "https://www.striso.org/"},
-        {"domain": "microtuning", "key": "mpe_pitch_bend_range_semitones", "value": 48, "evidence_status": "spec-documented", "source": "https://www.striso.org/"},
+        {"domain": "microtuning", "key": "mpe_pitch_bend_range_semitones", "value": 48, "evidence_status": "spec-documented", "source": "https://github.com/striso/striso-control-firmware/blob/main/config.h"},
         {"domain": "ordering", "key": "note_identity", "value": "channel_and_key", "evidence_status": "spec-documented", "source": "https://www.striso.org/"},
-        {"domain": "resolution", "key": "voice_count", "value": 6, "evidence_status": "spec-documented", "source": "https://www.striso.org/"},
-        {"domain": "controls", "key": "pressure_destination", "value": "channel_pressure_poly_at_or_cc", "evidence_status": "spec-documented", "source": "https://www.striso.org/"},
-        {"domain": "controls", "key": "timbre_cc", "value": 74, "evidence_status": "spec-documented", "source": "https://www.striso.org/"}
+        {"domain": "resolution", "key": "voice_count", "value": 6, "evidence_status": "spec-documented", "source": "https://github.com/striso/striso-control-firmware/blob/main/config.h"},
+        {"domain": "controls", "key": "pressure_destination", "value": "channel_pressure_poly_at_or_cc", "evidence_status": "spec-documented", "source": "https://github.com/striso/striso-control-firmware/blob/main/config.h"},
+        {"domain": "controls", "key": "timbre_cc", "value": 74, "evidence_status": "spec-documented", "source": "https://github.com/striso/striso-control-firmware/blob/main/config.h"}
       ],
-      "notes": "Default 6 voices; pitch-bend range is user-selectable among 12, 24, 48 or 96 semitones (default 48). Pressure maps to Channel Pressure, Polyphonic Aftertouch, or a CC depending on configuration. Left-right motion sends Pitch Bend; front-back motion sends CC74, with optional CC73/CC72."
+      "notes": "The firmware's default preset (config.h) ships with 6 voices (adjustable 1-15) and a 48-semitone pitch-bend range (selectable among 12, 24, 48 or 96). Pressure maps to Channel Pressure by default, selectable to Polyphonic Aftertouch or a CC. Left-right motion sends Pitch Bend; front-back motion sends CC74 by default, with optional continuous velocity on CC73 and release velocity on CC72."
     },
     {
       "mode_id": "button",
@@ -44,11 +44,13 @@
     }
   ],
   "caveats": [
-    "No MIDI 2.0 or OSC output is documented."
+    "No MIDI 2.0 or OSC output is documented.",
+    "striso.org states only the MPE-protocol-limited maximum polyphony of 15 notes (one per MPE member channel, channels 2-16); the 6-voice default above, and the pitch-bend-range, pressure, and CC74 defaults, come from the firmware's own default preset in config.h, which also allows 1-15 voices."
   ],
   "source_evidence": [
     "https://www.striso.org/",
     "https://github.com/striso/striso-control-firmware",
+    "https://github.com/striso/striso-control-firmware/blob/main/config.h",
     "https://github.com/striso/striso-control-firmware/raw/main/doc/quick_start_guide.pdf"
   ]
 }

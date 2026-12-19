@@ -74,6 +74,7 @@ IDENTITY_LABELS: list[tuple[tuple[str, str], str]] = [
     (("identity", "lattice_coordinates"), "Explicit lattice/grid coordinates"),
     (("identity", "raw_pad_ids"), "Raw pad/key indices"),
     (("identity", "channel_row_note_column"), "Channel = row, note = column"),
+    (("identity", "channel_note_pair"), "Fixed channel+note pair, no tuning lookup"),
     (("identity", "invertible_note_encoding"), "Invertible single-note encoding of two coordinates"),
     (("identity", "per_string_note"), "Per-string note identity"),
     (("identity", "per_pad_note"), "Per-pad independent note assignment"),
@@ -329,7 +330,7 @@ on both sides, for example:
 - `(microtuning, vst3_note_on_tuning)`, `(microtuning, vst3_tuning_expression)`, `(microtuning, clap_tuning_expression)`: a hosted plug-in route where the controller's chosen tuning mechanism must be one the plug-in's own profile confirms.
 - `(microtuning, melo_native_midi2)`, `(microtuning, midi2_note_on_pitch)`, `(microtuning, midi2_per_note_pitch_bend)`, `(microtuning, midi2_registered_per_note_pitch)`: MIDI 2.0 per-note pitch mechanisms that both ends must confirm.
 - `(ordering, note_identity)`: whether notes are told apart by MIDI channel and key, by a note identifier, or by key alone must agree on both sides for overlapping notes to behave as expected.
-- `(ordering, mpe_pitch_bend_follows_note_on)`: whether a per-note pitch bend may arrive before its Note On.
+- `(ordering, mpe_pitch_bend_follows_note_on)`: on the synth side, this records whether that receiver needs (or was measured needing) its per-note pitch bend to arrive after the Note On (true) or tolerates or needs it before (false). A controller's value at the same key records the order its own output places them in by default; an adaptive sender may place the bend before the Note On instead whenever a specific destination's own fact says it needs that, so the recorded value describes the controller's default case, not one wire order guaranteed for every destination.
 
 A controller's `identity` domain facts (lattice coordinates, raw pad indices,
 channel/row/note/column encodings, invertible note encodings, per-string or
