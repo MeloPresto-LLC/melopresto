@@ -29,6 +29,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import java.util.Locale
@@ -167,12 +168,14 @@ private fun SharedPreferences.tuningRange() = TuningRangePreference(
     getFloat("tuning_low_cents", Float.NaN),
     getFloat("tuning_high_cents", Float.NaN),
     getBoolean("tuning_custom", false),
+    getFloat("tuning_center_fifth_cents", DefaultM5Cents),
 )
 
 private fun SharedPreferences.saveTuningRange(range: TuningRangePreference) {
     edit().putFloat("tuning_low_cents", range.low)
         .putFloat("tuning_high_cents", range.high)
         .putBoolean("tuning_custom", range.selected)
+        .putFloat("tuning_center_fifth_cents", range.centerFifthCents)
         .apply()
 }
 
@@ -343,7 +346,13 @@ private fun JammerApp() {
         when (appMode) {
             AppMode.Menu -> JammerMenu(
                 motionAxisContent = motionAxis?.let { state ->
-                    { MotionAxisControl(state, liveTilt = { tuningPreviewTilt(motionSample) }) }
+                    {
+                        MotionAxisControl(
+                            state,
+                            sliderModifier = Modifier.systemGestureExclusion(),
+                            liveTilt = { tuningPreviewTilt(motionSample) },
+                        )
+                    }
                 },
                 outputs = outputs,
                 audioEngine = audioEngine,

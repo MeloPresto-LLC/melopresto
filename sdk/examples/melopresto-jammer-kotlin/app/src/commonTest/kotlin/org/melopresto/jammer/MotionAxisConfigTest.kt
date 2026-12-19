@@ -31,11 +31,11 @@ class MotionAxisConfigTest {
     @Test
     fun tuningBendJsonOmitsBoundsForTheFullContinuumAndCarriesThemWhenBounded() {
         val full = MotionAxisConfig(mode = MotionAxisMode.TuningBend).toJson()
-        assertEquals("""{"mode":"tuning_bend","pitch_bend_range_cents":200.0}""", full)
+        assertEquals("""{"mode":"tuning_bend","pitch_bend_range_cents":200.0,"center_fifth_cents":700.0}""", full)
         assertTrue("tuning_bend_bounds_cents" !in full)
 
-        val bounded = MotionAxisConfig(mode = MotionAxisMode.TuningBend, tuningBendBoundsCents = 720f to 694.74f).toJson()
-        assertEquals("""{"mode":"tuning_bend","pitch_bend_range_cents":200.0,"tuning_bend_bounds_cents":[720.0,694.74]}""", bounded)
+        val bounded = MotionAxisConfig(mode = MotionAxisMode.TuningBend, centerFifthCents = 704f, tuningBendBoundsCents = 720f to 694.74f).toJson()
+        assertEquals("""{"mode":"tuning_bend","pitch_bend_range_cents":200.0,"center_fifth_cents":704.0,"tuning_bend_bounds_cents":[720.0,694.74]}""", bounded)
     }
 
     @Test

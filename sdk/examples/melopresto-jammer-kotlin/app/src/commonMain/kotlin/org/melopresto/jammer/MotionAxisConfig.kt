@@ -16,7 +16,14 @@ enum class MotionAxisMode(internal val wireName: String) {
 }
 
 /** Keep the last custom endpoints even while the full continuum is selected. */
-internal data class TuningRangePreference(val low: Float, val high: Float, val selected: Boolean)
+internal data class TuningRangePreference(
+    val low: Float,
+    val high: Float,
+    val selected: Boolean,
+    val centerFifthCents: Float = DefaultM5Cents,
+)
+
+internal const val DefaultM5Cents = 700f
 
 /**
  * The jammist's whole choice of what the Roll motion axis does, shared by
@@ -29,23 +36,32 @@ data class MotionAxisConfig(
     val mode: MotionAxisMode = MotionAxisMode.BlueAxis,
     val pitchBendRangeCents: Float = DefaultPitchBendRangeCents,
     val tuningBendBoundsCents: Pair<Float, Float>? = null,
+    val centerFifthCents: Float = DefaultM5Cents,
 ) {
     /** A null range restores the full sweep. Explicit endpoints keep Custom range selected. */
     internal fun withTuningRange(
         range: ClosedFloatingPointRange<Float>?,
         continuum: ClosedFloatingPointRange<Float>,
-    ): MotionAxisConfig = copy(
-        mode = MotionAxisMode.TuningBend,
-        tuningBendBoundsCents = range?.let {
+    ): MotionAxisConfig {
+        val bounds = range?.let {
             minOf(it.start, it.endInclusive).coerceIn(continuum) to
                 maxOf(it.start, it.endInclusive).coerceIn(continuum)
-        },
-    )
+        }
+        val limits = bounds?.let { it.first..it.second } ?: continuum
+        return copy(
+            mode = MotionAxisMode.TuningBend,
+            tuningBendBoundsCents = bounds,
+            centerFifthCents = centerFifthCents.coerceIn(limits),
+        )
+    }
 
     /** The JSON `melo_api`'s motion-axis config parser reads. */
     fun toJson(): String = buildString {
         append("{\"mode\":\"").append(mode.wireName).append('"')
         append(",\"pitch_bend_range_cents\":").append(pitchBendRangeCents)
+        if (mode == MotionAxisMode.TuningBend) {
+            append(",\"center_fifth_cents\":").append(centerFifthCents)
+        }
         val bounds = tuningBendBoundsCents
         if (bounds != null) {
             append(",\"tuning_bend_bounds_cents\":[")
