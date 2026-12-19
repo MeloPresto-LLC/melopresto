@@ -19,6 +19,8 @@ pub mod score_tls;
 pub mod score_host;
 #[cfg(all(feature = "score-tls", not(target_os = "ios")))]
 pub mod score_link;
+#[cfg(all(feature = "score-tls", not(target_os = "ios")))]
+pub mod compat_baseline;
 mod melo_support;
 pub mod continuous;
 pub mod continuous_midi1;

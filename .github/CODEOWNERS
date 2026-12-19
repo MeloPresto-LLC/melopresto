@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 MeloPresto LLC
+# SPDX-License-Identifier: CC-BY-4.0
+#
+# Requests review automatically on matching pull requests. MeloPresto is
+# currently maintained by a single owner; this file is the seam where
+# per-area owners get added as the contributor base grows. Later, more
+# specific patterns below should list the narrower owner — GitHub uses the
+# last matching pattern, so put more specific paths after this default.
+
+* @JimPlamondon

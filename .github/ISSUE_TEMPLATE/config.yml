@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 MeloPresto LLC
+# SPDX-License-Identifier: CC-BY-4.0
+blank_issues_enabled: false
+contact_links:
+  - name: MeloPresto Score issues
+    url: https://github.com/MeloPresto-LLC/melopresto-score/issues
+    about: Problems or requests specific to the MeloPresto Score application belong in its own repository.
+  - name: Security vulnerability
+    url: https://github.com/MeloPresto-LLC/melopresto/blob/main/SUPPORT.md
+    about: Keep suspected security vulnerabilities out of public issues — see Support for the reporting channel.

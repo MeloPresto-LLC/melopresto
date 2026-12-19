@@ -33,7 +33,11 @@ use subtle::ConstantTimeEq;
 /// The link's own protocol version. Bump this when the handshake, pairing
 /// code derivation, or framing changes in a way either side must detect.
 pub const LINK_PROTOCOL_VERSION: u16 = 1;
-const MIN_SUPPORTED_LINK_PROTOCOL_VERSION: u16 = 1;
+/// The oldest peer link-protocol version this side still negotiates with.
+/// `pub` so the 2x2 Jammer-by-Score compatibility contract
+/// (`tests/compatibility_2x2.rs`, `docs/RELEASE.md`) can exercise it
+/// directly instead of duplicating the number.
+pub const MIN_SUPPORTED_LINK_PROTOCOL_VERSION: u16 = 1;
 
 /// A session stays open while idle; this is the default in req. (e) — 30
 /// minutes since the last application activity, distinct from the transport
