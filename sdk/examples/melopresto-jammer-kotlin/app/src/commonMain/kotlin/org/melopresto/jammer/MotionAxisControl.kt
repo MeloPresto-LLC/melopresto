@@ -6,12 +6,13 @@ package org.melopresto.jammer
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,10 +20,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 
@@ -83,20 +86,48 @@ fun TuningAxisSlider(
     }
 }
 
-/** A row of three chips, one per [MotionAxisMode], at most one selected at a time. */
+/**
+ * One row of a radio-button group: a [RadioButton] plus its label, both
+ * driven by the row's own `selectable` semantics (`Role.RadioButton`) so a
+ * screen reader announces the row, not just the dot (issue #17).
+ */
+@Composable
+private fun RadioRow(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+            .padding(vertical = 4.dp),
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(label, modifier = Modifier.padding(start = 8.dp))
+    }
+}
+
+/**
+ * A radio-button group, one row per [MotionAxisMode]: a small, mutually
+ * exclusive set of choices, so each row carries `Role.RadioButton`
+ * semantics rather than a tappable chip's (issue #17).
+ */
 @Composable
 fun MotionAxisModePicker(
     selected: MotionAxisMode,
     onSelect: (MotionAxisMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = modifier.selectableGroup()) {
         for (mode in MotionAxisMode.entries) {
-            FilterChip(
+            RadioRow(
+                label = motionAxisModeLabel(mode),
                 selected = mode == selected,
                 onClick = { onSelect(mode) },
-                label = { Text(motionAxisModeLabel(mode)) },
-                modifier = Modifier.testTag("MotionAxisModeChip_${mode.wireName}"),
+                modifier = Modifier.testTag("MotionAxisModeRadio_${mode.wireName}"),
             )
         }
     }
@@ -108,6 +139,18 @@ fun motionAxisModeLabel(mode: MotionAxisMode): String = when (mode) {
     MotionAxisMode.PitchBend -> "Pitch Bend"
     MotionAxisMode.TuningBend -> "Tuning Bend"
 }
+
+/**
+ * The Pitch Bend range drop-down's options, one per preset, in MeloPresto
+ * interval names (issue #17: a longer single-choice list gets a drop-down,
+ * not a row of chips).
+ */
+fun pitchBendRangeMenuOptions(presets: List<PitchBendRangePreset>): List<JammerMenuOption> =
+    presets.map { JammerMenuOption(it.name, "±${it.name}") }
+
+/** Which Pitch Bend range preset is currently selected, by its cents value. */
+fun selectedPitchBendRangeId(presets: List<PitchBendRangePreset>, cents: Float): String? =
+    presets.firstOrNull { it.cents == cents }?.name
 
 /**
  * The whole motion-axis assignment control (issue #10): the three-way mode
@@ -140,25 +183,26 @@ fun MotionAxisControl(
         )
         when (config.mode) {
             MotionAxisMode.BlueAxis -> Unit
-            MotionAxisMode.PitchBend -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (preset in pitchBendPresets) {
-                    FilterChip(
-                        selected = config.pitchBendRangeCents == preset.cents,
-                        onClick = { apply(config.copy(pitchBendRangeCents = preset.cents)) },
-                        label = { Text("±${preset.name}") },
-                        modifier = Modifier.testTag("PitchBendRangeChip_${preset.name}"),
-                    )
-                }
-            }
+            MotionAxisMode.PitchBend -> MenuChoice(
+                label = "Pitch Bend range",
+                options = pitchBendRangeMenuOptions(pitchBendPresets),
+                selectedId = selectedPitchBendRangeId(pitchBendPresets, config.pitchBendRangeCents),
+                emptyLabel = "Choose a Pitch Bend range",
+                onChoose = { id ->
+                    pitchBendPresets.firstOrNull { it.name == id }
+                        ?.let { apply(config.copy(pitchBendRangeCents = it.cents)) }
+                },
+            )
             MotionAxisMode.TuningBend -> Column {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(
+                Column(Modifier.selectableGroup()) {
+                    RadioRow(
+                        label = "Full continuum",
                         selected = config.tuningBendBoundsCents == null,
                         onClick = { apply(config.copy(tuningBendBoundsCents = null)) },
-                        label = { Text("Full continuum") },
-                        modifier = Modifier.testTag("TuningBendFullContinuumChip"),
+                        modifier = Modifier.testTag("TuningBendFullContinuumRadio"),
                     )
-                    FilterChip(
+                    RadioRow(
+                        label = "5-edo ↔ 19-edo",
                         selected = config.tuningBendBoundsCents != null,
                         onClick = {
                             if (config.tuningBendBoundsCents == null) {
@@ -167,8 +211,7 @@ fun MotionAxisControl(
                                 apply(config.copy(tuningBendBoundsCents = atLeft to atRight))
                             }
                         },
-                        label = { Text("5-edo ↔ 19-edo") },
-                        modifier = Modifier.testTag("TuningBendBoundedChip"),
+                        modifier = Modifier.testTag("TuningBendBoundedRadio"),
                     )
                 }
                 // The Tuning Axis slider shows the travel the Roll motion

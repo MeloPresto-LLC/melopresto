@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
@@ -358,14 +359,19 @@ private fun AboutChoices() {
             color = JammerPalette.Rosewood,
             fontSize = 16.sp,
             textDecoration = TextDecoration.Underline,
-            modifier = Modifier.clickable { uriHandler.openUri("https://www.melopresto.com/privacy/") }.testTag("about.privacy"),
+            modifier = Modifier
+                .clickable(role = Role.Button) { uriHandler.openUri("https://www.melopresto.com/privacy/") }
+                .testTag("about.privacy"),
         )
         Text(
             "Terms of Service",
             color = JammerPalette.Rosewood,
             fontSize = 16.sp,
             textDecoration = TextDecoration.Underline,
-            modifier = Modifier.padding(top = 12.dp).clickable { uriHandler.openUri("https://www.melopresto.com/terms/") }.testTag("about.terms"),
+            modifier = Modifier
+                .padding(top = 12.dp)
+                .clickable(role = Role.Button) { uriHandler.openUri("https://www.melopresto.com/terms/") }
+                .testTag("about.terms"),
         )
         Text(
             "Open-source notices",
@@ -396,7 +402,7 @@ private fun AboutChoices() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MenuChoice(
+internal fun MenuChoice(
     label: String,
     options: List<JammerMenuOption>,
     selectedId: String?,
