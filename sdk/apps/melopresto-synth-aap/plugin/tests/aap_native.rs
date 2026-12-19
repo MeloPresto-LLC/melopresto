@@ -264,13 +264,14 @@ fn block(i: &Instance, words: &[u32]) -> (Vec<f32>, Vec<f32>) {
     (l, r)
 }
 
-/// Hand the stated state over in one block and wait (up to two seconds,
-/// rendering nothing) for the native worker to prepare the synthesizer and
-/// install the port. Preparing stops every note and restarts the motion
-/// vibrato and the tremolo, as MeloPresto Jammer's own preparation does.
+/// Hand the stated state over in one block and wait (up to ten seconds, generous for a loaded
+/// runner, rendering nothing) for the native worker to prepare the synthesizer and install the
+/// port. Preparing stops every note and restarts the motion vibrato and the tremolo, as MeloPresto
+/// Jammer's own preparation does.
 fn connect(i: &Instance, state: &[u32]) {
     block(i, state);
-    for _ in 0..1000 {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while std::time::Instant::now() < deadline {
         if i.with_audio(|a| a.native_ready()) {
             return;
         }
@@ -619,23 +620,28 @@ fn started(ops: &[SynthOp]) -> Vec<f32> {
 }
 
 /// Renders empty blocks, gathering their operations, until the installed port states `revision`
-/// (at most two seconds): what was kept while the worker held the instance is read meanwhile.
+/// (at most ten seconds, generous for a loaded runner): what was kept while the worker held the
+/// instance is read meanwhile. Sleeps between renders, rather than only yielding, so that a tight
+/// polling loop does not starve the native worker thread (which installs the state off the audio
+/// thread) of CPU time on a busy machine.
 fn wait_for_state_rendering(i: &Instance, revision: u64, played: &mut Vec<SynthOp>) -> bool {
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
     while std::time::Instant::now() < deadline {
         if i.with_audio(|a| a.native_state().map(|s| s.revision)) == Some(revision) {
             return true;
         }
         block(i, &[]);
         played.extend(ops(i));
-        std::thread::yield_now();
+        std::thread::sleep(std::time::Duration::from_millis(2));
     }
     false
 }
 
-/// Waits (rendering nothing) until the installed port states `revision`.
+/// Waits (rendering nothing, at most ten seconds, generous for a loaded runner) until the
+/// installed port states `revision`.
 fn wait_for_state(i: &Instance, revision: u64) -> bool {
-    for _ in 0..1000 {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while std::time::Instant::now() < deadline {
         if i.with_audio(|a| a.native_state().map(|s| s.revision)) == Some(revision) {
             return true;
         }
@@ -840,8 +846,11 @@ fn unreadable_state() -> Vec<u32> {
     .collect()
 }
 
+/// Waits (at most ten seconds, generous for a loaded runner) until the worker has refused `count`
+/// states.
 fn wait_for_refusals(i: &Instance, count: u64) -> bool {
-    for _ in 0..1000 {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while std::time::Instant::now() < deadline {
         if i.native().refused_states.load(Ordering::Relaxed) >= count {
             return true;
         }

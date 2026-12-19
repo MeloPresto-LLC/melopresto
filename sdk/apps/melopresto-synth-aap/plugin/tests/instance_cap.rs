@@ -78,7 +78,10 @@ fn an_instance_a_call_still_holds_at_release_keeps_its_place_until_the_call_leav
     let _ = melopresto_synth_aap::plugin::freed_on_for_tests();
     drop(call);
     assert!(until_none_served(), "the last call to leave did not have it freed");
-    assert_eq!(instances_left_allocated(), 0);
+    assert!(
+        until_left_allocated(0),
+        "instances_left_allocated did not reach 0 after the place was freed"
+    );
     let freed = melopresto_synth_aap::plugin::freed_on_for_tests();
     assert_eq!(freed.len(), 1);
     assert_ne!(freed[0], std::thread::current().id(), "freed on the thread that made the call");
@@ -101,6 +104,20 @@ unsafe impl Send for Plugin {}
 fn until_none_served() -> bool {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
     while live_instances() != 0 {
+        if std::time::Instant::now() >= deadline {
+            return false;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+    true
+}
+
+/// Waits (at most 5 s) until `instances_left_allocated()` reads `count`: the reaper thread frees
+/// the instance (which `live_instances()` reflects at once) and only afterwards lowers this count,
+/// a separate step `until_none_served` does not wait for.
+fn until_left_allocated(count: usize) -> bool {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while melopresto_synth_aap::plugin::instances_left_allocated() != count {
         if std::time::Instant::now() >= deadline {
             return false;
         }
@@ -171,7 +188,10 @@ fn a_call_arriving_during_a_release_that_gives_up_still_sees_the_instance_freed(
     assert_eq!(instances_left_allocated(), 1);
     drop(t);
     assert!(until_none_served(), "the instance was left for ever: the last call out freed nothing");
-    assert_eq!(instances_left_allocated(), 0);
+    assert!(
+        until_left_allocated(0),
+        "instances_left_allocated did not reach 0 after the place was freed"
+    );
     let freed = freed_on_for_tests();
     assert_eq!(freed.len(), 1, "freed {} times", freed.len());
     assert_ne!(freed[0], std::thread::current().id(), "freed on the thread that made the calls");
