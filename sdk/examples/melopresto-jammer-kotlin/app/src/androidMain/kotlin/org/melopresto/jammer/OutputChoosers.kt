@@ -299,6 +299,8 @@ internal class JammerSynthChooser(
     private val inBackground: (() -> Unit) -> Unit = { work -> Thread(work, "melo-hosted-synth-abandoned").apply { isDaemon = true }.start() },
     /** A monotonic clock, in milliseconds: how long a notice has been on the screen is measured on it. */
     private val nowMs: () -> Long = { System.nanoTime() / 1_000_000 },
+    /** Receives the engine's own account of each route it chooses (profile and reason); it is for logs and never shown. */
+    private val diagnostics: (String) -> Unit = {},
 ) {
     private var plugins: List<HostedSynthPlugin> = emptyList()
     private var setupIdentity: String? = store.pendingSynthSetup()
@@ -726,6 +728,7 @@ internal class JammerSynthChooser(
         before = null
         output = next
         playing = plugin to selection
+        diagnostics("${plugin.displayName}: mode=${selection.mode} route=${selection.route} profile=${selection.profile ?: "none"} reason=${selection.reason}")
         presetNames = instance.presetNames
         startOutput(next, generation)
         settled()
@@ -809,17 +812,7 @@ internal class JammerSynthChooser(
         }
         if (waitingForStream) return "The sound output has not started. ${chosen.label} starts when it does; notes are silent until then."
         val (plugin, selection) = playing ?: return HostedSynthNotice.NoSynthesizerPlays
-        val name = plugin.displayName
-        return when (selection.route) {
-            RouteMpe -> "$name plays. Each note is sent its own pitch, as this build was measured to follow${selection.profileWords()}."
-            RouteKeyNumbers ->
-                "$name plays. It is sent key numbers alone, because " +
-                    (if (selection.profile == null) "this build has not been measured" else "this build was measured to have no way to be sent each note's pitch${selection.profileWords()}") +
-                    ". Every note sounds at the nearest key of 12-edo (the octave in 12 equal steps)."
-            RouteMeloPrestoSupport ->
-                "$name plays. It is sent each note's lattice position, the tuning and the motion values (MeloPresto Support)${selection.profileWords()}."
-            else -> "$name plays (${selection.mode}: ${selection.reason})."
-        }
+        return HostedSynthNotice.ready(plugin.displayName, selection.route.ifEmpty { selection.mode })
     }
 }
 
@@ -827,6 +820,19 @@ internal class JammerSynthChooser(
 internal object HostedSynthNotice {
     /** The status while no synthesizer plays and none is starting. */
     const val NoSynthesizerPlays = "No synthesizer plays. Notes are silent; each is still recorded and sent to a chosen MIDI destination."
+
+    /**
+     * The status while [name] plays, in the words the iOS build uses for the
+     * same capability. [route] is the engine's name for how each note is sent
+     * (its route, or else its mode).
+     */
+    fun ready(name: String, route: String): String = when (route) {
+        RouteMeloPrestoSupport, "NativeMidi2" -> "$name is ready — full microtonal pitch and tuning support."
+        RouteMidi2AbsolutePitch, "LegacyMidi2" -> "$name is ready — per-note microtonal pitch (MIDI 2.0)."
+        RouteMpe, "LegacyMidi1Mpe" -> "$name is ready — per-note pitch (MPE)."
+        RouteKeyNumbers, "LegacyMidi1Basic" -> "$name is ready — 12-edo key numbers only."
+        else -> "$name is ready."
+    }
 
     fun notInstalled(label: String) = "$label is no longer installed."
     fun stopped(label: String) = "$label stopped."
@@ -858,13 +864,24 @@ internal object HostedSynthNotice {
     private fun reason(error: Throwable) = error.message ?: error.javaClass.simpleName
 }
 
+/** The plain words the MIDI tab gives for what a destination is sent. */
+internal object MidiDestinationNotice {
+    /** One or two sentences for [route] (the engine's route, or else its mode): what is sent and how the notes sound. */
+    fun sends(route: String): String = when (route) {
+        RouteMpe, "LegacyMidi1Mpe" -> "Sends each note with its own pitch (MPE)."
+        RouteMidi2AbsolutePitch, "LegacyMidi2" ->
+            "Sends each note with its own MIDI 2.0 pitch. Performer controls are sent as channel controls for mapping in the synthesizer."
+        RouteKeyNumbers, "LegacyMidi1Basic", "KeyNumbers" -> "Sends key numbers only. Every note sounds at the nearest key of 12-edo."
+        RouteMeloPrestoSupport, "NativeMidi2" -> "Sends each note's pitch and the tuning for full microtonal support."
+        else -> "Sends the notes to the destination."
+    }
+}
+
 /** The engine's words for the route the shared selection chose; they are put into words for the jammist here, never decided here. */
 private const val RouteMpe = "mpe"
 private const val RouteMidi2AbsolutePitch = "midi2_absolute_pitch"
 private const val RouteKeyNumbers = "key_number_only"
 private const val RouteMeloPrestoSupport = "melopresto_support"
-
-private fun HostedSynthSelection.profileWords(): String = profile?.let { " (profile $it)" }.orEmpty()
 
 /**
  * A plug-in's line on the menu: its name and its package's version. Two installed plug-ins of one
@@ -955,6 +972,8 @@ internal class JammerMidiDestinationChooser(
      */
     private val startOutput: (JammerMidiPortOutput, () -> Unit) -> Unit,
     private val changed: () -> Unit = {},
+    /** Receives the engine's own account of each route it chooses (profile, reason, receiver); it is for logs and never shown. */
+    private val diagnostics: (String) -> Unit = {},
 ) {
     private var destinations: List<MidiPortDestination> = emptyList()
     private var chosen: StoredMidiDestination? = store.midiDestination()
@@ -1136,6 +1155,10 @@ internal class JammerMidiDestinationChooser(
         }
         output = next
         sending = destination to selection
+        diagnostics(
+            "${destination.label}: mode=${selection.mode} route=${selection.route} profile=${selection.profile ?: "none"} " +
+                "receiver=${selection.receiverInEffect ?: "none"} decidedByPortName=${selection.decidedByPortName} reason=${selection.reason}",
+        )
         selection.storedReceiverNotUsed?.let {
             notice = "The receiver stored for ${destination.label} was not used ($it). The destination's name decided the receiver."
         }
@@ -1153,24 +1176,8 @@ internal class JammerMidiDestinationChooser(
 
     private fun status(): String {
         opening?.let { return "Opening ${it.label}." }
-        val (destination, selection) = sending ?: return chosen?.let { "${it.label} is selected but is not sending." }
+        val (_, selection) = sending ?: return chosen?.let { "${it.label} is selected but is not sending." }
             ?: "No MIDI destination is chosen."
-        val profile = selection.profile?.let { " (profile $it)" }.orEmpty()
-        val sent = when (selection.route) {
-            RouteMpe -> "${destination.label} is sent each note with its own pitch$profile."
-            RouteMidi2AbsolutePitch -> "${destination.label} is sent each note with its own MIDI 2.0 pitch$profile. Performer controls are sent as channel controls for mapping in the synthesizer."
-            RouteKeyNumbers ->
-                "${destination.label} is sent key numbers alone$profile. There every note sounds at the nearest key of 12-edo (the octave in 12 equal steps)."
-            else -> "${destination.label} is sent the notes (${selection.mode})."
-        }
-        val receiverName = when {
-            selection.profile == null && selection.route == RouteKeyNumbers -> "Key numbers alone"
-            else -> routes.firstOrNull { it.receiver == selection.receiverInEffect }?.synthName
-                ?: routes.firstOrNull { it.receiver == selection.receiverInEffect }?.label
-                ?: routes.firstOrNull { it.profileId == selection.profile }?.synthName
-        }
-        val inEffect = receiverName?.let { ": $it" }.orEmpty()
-        val decided = if (selection.decidedByPortName) " The destination's name decided the receiver$inEffect." else ""
-        return "$sent$decided Reason: ${selection.reason}."
+        return MidiDestinationNotice.sends(selection.route.ifEmpty { selection.mode })
     }
 }

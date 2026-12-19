@@ -75,8 +75,7 @@ class SynthScreenWithoutAScreenTest {
             val state = chooser.state
             // The words the page then shows, by the branch held above.
             assertEquals(
-                "$name has no screen of its own. $name plays. It is sent each note's lattice position, the tuning and " +
-                    "the motion values (MeloPresto Support) (profile $profile).",
+                "$name has no screen of its own. $name is ready — full microtonal pitch and tuning support.",
                 "${state.chosenName} has no screen of its own. ${state.status}",
             )
         }

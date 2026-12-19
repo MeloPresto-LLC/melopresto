@@ -61,5 +61,39 @@ class FieldFitTest {
         }
     }
 
+    @Test
+    fun androidPaneKeepsEveryContourInsideAndTouchesFollowTheFit() {
+        assumeTrue(System.getProperty("uniffi.component.melo_uniffi.libraryOverride") != null)
+        // A 1080 x 2400 px window at 420 dpi, edge to edge, as the Android field fills it.
+        val size = IntSize(1080, 2400)
+        val pxPerMm = 420.0 / 25.4
+        for (mirrored in listOf(false, true)) {
+            val pane = whobawiPaneLayoutJson(1080.0, 2400.0, pxPerMm, 18.0, mirrored, 0, 0)
+            val cells = JSONObject(pane).getJSONArray("cells")
+            val contours = List(cells.length()) { index ->
+                val vertices = cells.getJSONObject(index).getJSONArray("button_vertices")
+                List(vertices.length()) { vertices.getJSONObject(it).offset() }
+            }
+            // The Kernel's own contours overhang the pane, which is what the fit removes.
+            assertTrue(contours.flatten().minOf { it.y } < 0f || contours.flatten().maxOf { it.y } > size.height)
+            val fit = FieldFit(size, contours)
+            assertTrue(fit.scale < 1f)
+            for (contour in contours) for (vertex in contour) {
+                val point = fit.display(vertex)
+                assertTrue(point.x in 2.99f..(size.width - 2.99f))
+                assertTrue(point.y in 2.99f..(size.height - 2.99f))
+            }
+            // The touch mapping the Android field uses reaches the note drawn under the finger.
+            val layout = JammerLayout(layoutJson = pane, fit = fit)
+            for (index in contours.indices) {
+                val cell = cells.getJSONObject(index)
+                val shown = fit.display(cell.getJSONObject("center").offset())
+                val hit = layout.hitButton(shown)
+                val expected = cell.getJSONObject("lattice_point")
+                assertEquals(JammerButton(expected.getInt("nPer"), expected.getInt("nGen")), hit)
+            }
+        }
+    }
+
     private fun JSONObject.offset() = Offset(getDouble("x").toFloat(), getDouble("y").toFloat())
 }
