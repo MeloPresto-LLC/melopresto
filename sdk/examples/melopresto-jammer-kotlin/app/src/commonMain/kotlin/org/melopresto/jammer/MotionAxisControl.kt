@@ -3,100 +3,46 @@
 
 package org.melopresto.jammer
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Slider
+import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
-
-/**
- * The Tuning Axis slider, always parallel to the pane's WIDER side:
- * horizontal in landscape, vertical in portrait, on both Android and iOS
- * (issue #10). Orientation follows [tuningAxisOrientationFor] from the
- * pane's own measured size, so no platform orientation API is needed.
- */
-@Composable
-fun TuningAxisSlider(
-    value: Float,
-    onValueChange: (Float) -> Unit,
-    valueRange: ClosedFloatingPointRange<Float>,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) {
-    BoxWithConstraints(modifier = modifier) {
-        val orientation = tuningAxisOrientationFor(maxWidth.value, maxHeight.value)
-        when (orientation) {
-            TuningAxisOrientation.Horizontal -> Slider(
-                value = value,
-                onValueChange = onValueChange,
-                valueRange = valueRange,
-                enabled = enabled,
-                modifier = Modifier.fillMaxWidth().testTag("TuningAxisSlider"),
-            )
-            TuningAxisOrientation.Vertical -> Slider(
-                value = value,
-                onValueChange = onValueChange,
-                valueRange = valueRange,
-                enabled = enabled,
-                modifier = Modifier
-                    .testTag("TuningAxisSlider")
-                    .graphicsLayer { rotationZ = -90f }
-                    .layout { measurable, constraints ->
-                        // A vertical slider is a horizontal one rotated a
-                        // quarter turn: measure it with width/height
-                        // swapped, then report the swapped-back size to the
-                        // parent so it lays out in the tall, narrow space
-                        // portrait actually offers.
-                        val rotatedConstraints = Constraints(
-                            minWidth = constraints.minHeight,
-                            maxWidth = constraints.maxHeight,
-                            minHeight = constraints.minWidth,
-                            maxHeight = constraints.maxWidth,
-                        )
-                        val placeable = measurable.measure(rotatedConstraints)
-                        layout(placeable.height, placeable.width) {
-                            placeable.place(
-                                x = -(placeable.width - placeable.height) / 2,
-                                y = -(placeable.height - placeable.width) / 2,
-                            )
-                        }
-                    },
-            )
-        }
-    }
-}
 
 /**
  * One row of a radio-button group: a [RadioButton] plus its label, both
@@ -192,7 +138,7 @@ internal data class TuningAxisReading(
         get() = "Tuning Axis. $value. Left: $left. Right: $right. $TiltInstruction".replace("¢", " cents")
 }
 
-/** Only the continuum is sorted. Named bounds follow the physical direction of tilt. */
+/** Tilt interpolates within the selected bounds, independently of the slider scale. */
 internal fun tuningAxisReading(
     bounds: Pair<Float, Float>?,
     continuum: Pair<Float, Float>,
@@ -206,54 +152,120 @@ internal fun tuningAxisReading(
     return TuningAxisReading(
         fraction = fraction,
         value = if (live == null) "Center fifth: $fifth" else "Fifth: $fifth",
-        left = (if (bounds == null) "" else "5-edo ") + formatGeneratorCents(left),
-        right = (if (bounds == null) "" else "19-edo ") + formatGeneratorCents(right),
+        left = formatGeneratorCents(left),
+        right = formatGeneratorCents(right),
     )
 }
 
 @Composable
-private fun TuningAxisMeter(
-    bounds: Pair<Float, Float>?,
-    continuum: Pair<Float, Float>,
-    liveTilt: @Composable () -> Float?,
-) {
-    val reading = tuningAxisReading(bounds, continuum, liveTilt())
+private fun TuningAxisReadingText(state: MotionAxisState, liveTilt: @Composable () -> Float?) {
+    val reading = tuningAxisReading(state.config.tuningBendBoundsCents, state.continuum, liveTilt())
     val ink = JammerPalette.Rosewood
-    Column(
-        Modifier.fillMaxWidth().padding(top = 12.dp).testTag("TuningAxisMeter")
-            .semantics(mergeDescendants = true) { contentDescription = reading.description },
-    ) {
-        Column(Modifier.clearAndSetSemantics {}) {
-            Text("Tuning Axis", color = ink, fontSize = 18.sp)
-            Text(TiltInstruction, color = ink, fontSize = 14.sp)
-            Text(reading.value, color = ink, fontSize = 16.sp, modifier = Modifier.padding(top = 6.dp))
-            Canvas(Modifier.fillMaxWidth().height(36.dp).padding(horizontal = 8.dp)) {
-                val y = 24.dp.toPx()
-                val tick = 6.dp.toPx()
-                val stroke = 3.dp.toPx()
-                drawLine(ink, Offset(0f, y), Offset(size.width, y), stroke)
-                for (x in listOf(0f, size.width)) {
-                    drawLine(ink, Offset(x, y - tick), Offset(x, y + tick), stroke)
-                }
-                val x = size.width * reading.fraction
-                val halfWidth = 8.dp.toPx()
-                drawPath(Path().apply {
-                    moveTo(x - halfWidth, 3.dp.toPx())
-                    lineTo(x + halfWidth, 3.dp.toPx())
-                    lineTo(x, y - 4.dp.toPx())
-                    close()
-                }, ink)
+    Column(Modifier.clearAndSetSemantics { contentDescription = reading.description }) {
+        Text("Left: ${reading.left}  ·  Right: ${reading.right}", color = ink, fontSize = 16.sp)
+        Text(reading.value, color = ink, fontSize = 16.sp)
+        Text(TiltInstruction, color = ink, fontSize = 14.sp)
+    }
+}
+
+private val ThumbWidth = 12.dp
+
+/** The track begins and ends at the thumb centers. */
+internal fun tuningTickX(fraction: Float, width: Int, thumbWidth: Int): Int =
+    (thumbWidth / 2f + fraction.coerceIn(0f, 1f) * (width - thumbWidth)).roundToInt()
+
+/** Keep each label in its own cell, wrapping at large font scales. */
+internal fun tuningLabelCells(ticks: List<Int>, width: Int, gap: Int): List<IntRange> =
+    ticks.mapIndexed { index, x ->
+        val left = if (index == 0) 0 else (ticks[index - 1] + x + gap) / 2
+        val right = if (index == ticks.lastIndex) width else (x + ticks[index + 1] - gap) / 2
+        left until right
+    }
+
+@Composable
+private fun TuningLabels(marks: List<TuningLandmark>, scale: ClosedFloatingPointRange<Float>, above: Boolean) {
+    if (marks.isEmpty()) return
+    val fractions = marks.map { (it.cents - scale.start) / (scale.endInclusive - scale.start) }
+    Layout(
+        content = {
+            marks.forEach { mark ->
+                Text(
+                    mark.name, color = JammerPalette.Rosewood, fontSize = 13.sp, lineHeight = 16.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.clearAndSetSemantics {
+                        contentDescription = "${mark.name}, ${formatGeneratorCents(mark.cents).removeSuffix("¢")} cents"
+                    },
+                )
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Absolute.SpaceBetween) {
-                Text(reading.left, color = ink, fontSize = 14.sp, textAlign = TextAlign.Left, modifier = Modifier.weight(1f))
-                Text(reading.right, color = ink, fontSize = 14.sp, textAlign = TextAlign.Right, modifier = Modifier.weight(1f))
+        },
+        modifier = Modifier.fillMaxWidth().drawBehind {
+            val edge = if (above) size.height else 0f
+            val length = 18.dp.toPx() * if (above) 1 else -1
+            fractions.forEach {
+                val x = tuningTickX(it, size.width.roundToInt(), ThumbWidth.roundToPx()).toFloat()
+                drawLine(JammerPalette.Rosewood, Offset(x, edge), Offset(x, edge + length), 2.dp.toPx())
             }
+        },
+    ) { measurables, constraints ->
+        val width = constraints.maxWidth
+        val ticks = fractions.map { tuningTickX(it, width, ThumbWidth.roundToPx()) }
+        val cells = tuningLabelCells(ticks, width, 4.dp.roundToPx())
+        val labels = measurables.mapIndexed { index, measurable ->
+            measurable.measure(Constraints(maxWidth = cells[index].count().coerceAtLeast(1)))
+        }
+        val inset = 3.dp.roundToPx()
+        val height = labels.maxOf { it.height } + inset
+        layout(width, height) {
+            labels.forEachIndexed { index, label ->
+                val cell = cells[index]
+                val x = (ticks[index] - label.width / 2).coerceIn(cell.first, maxOf(cell.first, cell.last + 1 - label.width))
+                label.place(x, if (above) height - label.height - inset else inset)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TuningThumb() {
+    Box(Modifier.size(ThumbWidth, 36.dp).background(JammerPalette.Rosewood, RoundedCornerShape(6.dp)))
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TuningAxisSlider(state: MotionAxisState) {
+    val (edos, ratios) = remember(state) { state.port.notableTuningLandmarks().partition { it.name.endsWith("-edo") } }
+    val ink = JammerPalette.Rosewood
+    // The handles correspond to physical left and right tilt in every locale.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        // Inset the endpoints so a drag can start outside the system back gesture area.
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            TuningLabels(edos, state.scale, above = true)
+            RangeSlider(
+                value = state.handles,
+                onValueChange = state::selectRange,
+                valueRange = state.scale,
+                startThumb = { TuningThumb() },
+                endThumb = { TuningThumb() },
+                colors = SliderDefaults.colors(
+                    thumbColor = ink, activeTrackColor = ink, inactiveTrackColor = ink.copy(alpha = 0.28f),
+                ),
+                modifier = Modifier.fillMaxWidth().height(60.dp).testTag("TuningAxisSlider"),
+            )
+            TuningLabels(ratios, state.scale, above = false)
         }
     }
 }
 
 /** Keep the last accepted assignment for the lifetime of the audio engine. */
 internal class MotionAxisState(val port: JammerMotionAxisPort) {
+    val continuum = port.tuningBendContinuumCents()
+    val scale = minOf(continuum.first, continuum.second)..maxOf(continuum.first, continuum.second)
+    val handles get() = config.tuningBendBoundsCents?.let { it.first..it.second } ?: scale
+
+    fun selectRange(range: ClosedFloatingPointRange<Float>?) {
+        select(config.withTuningRange(range, scale))
+    }
+
     var config by mutableStateOf(MotionAxisConfig())
         private set
 
@@ -270,7 +282,6 @@ internal fun MotionAxisControl(
     liveTilt: @Composable () -> Float? = { null },
 ) {
     val config = state.config
-    val continuum = remember(state) { state.port.tuningBendContinuumCents() }
     val pitchBendPresets = remember(state) { state.port.pitchBendRangePresets() }
 
     Column(modifier = modifier) {
@@ -294,10 +305,6 @@ internal fun MotionAxisControl(
                 },
             )
             MotionAxisMode.TuningBend -> Column {
-                // `Full continuum` and `5-edo ↔ 19-edo` are sub-options of
-                // Tuning Bend, not siblings of the three modes above, so
-                // they get their own heading, indent, and bordered group
-                // (issue #19) rather than reading as one five-way choice.
                 Text(
                     "Tuning Bend range",
                     color = JammerPalette.Rosewood,
@@ -315,23 +322,19 @@ internal fun MotionAxisControl(
                     RadioRow(
                         label = "Full continuum",
                         selected = config.tuningBendBoundsCents == null,
-                        onClick = { state.select(config.copy(tuningBendBoundsCents = null)) },
+                        onClick = { state.selectRange(null) },
                         modifier = Modifier.testTag("TuningBendFullContinuumRadio"),
                     )
                     RadioRow(
-                        label = "5-edo ↔ 19-edo",
+                        label = "Custom range",
                         selected = config.tuningBendBoundsCents != null,
-                        onClick = {
-                            if (config.tuningBendBoundsCents == null) {
-                                val atLeft = state.port.edoGeneratorCents(5)
-                                val atRight = state.port.edoGeneratorCents(19)
-                                state.select(config.copy(tuningBendBoundsCents = atLeft to atRight))
-                            }
-                        },
-                        modifier = Modifier.testTag("TuningBendBoundedRadio"),
+                        onClick = { state.selectRange(state.handles) },
+                        modifier = Modifier.testTag("TuningBendCustomRangeRadio"),
                     )
                 }
-                TuningAxisMeter(config.tuningBendBoundsCents, continuum, liveTilt)
+                Text("Tuning Axis", color = JammerPalette.Rosewood, fontSize = 18.sp)
+                TuningAxisSlider(state)
+                TuningAxisReadingText(state, liveTilt)
             }
         }
     }

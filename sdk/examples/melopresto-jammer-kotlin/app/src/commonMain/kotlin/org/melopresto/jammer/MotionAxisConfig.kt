@@ -27,6 +27,18 @@ data class MotionAxisConfig(
     val pitchBendRangeCents: Float = DefaultPitchBendRangeCents,
     val tuningBendBoundsCents: Pair<Float, Float>? = null,
 ) {
+    /** A null range restores the full sweep. Explicit endpoints keep Custom range selected. */
+    internal fun withTuningRange(
+        range: ClosedFloatingPointRange<Float>?,
+        continuum: ClosedFloatingPointRange<Float>,
+    ): MotionAxisConfig = copy(
+        mode = MotionAxisMode.TuningBend,
+        tuningBendBoundsCents = range?.let {
+            minOf(it.start, it.endInclusive).coerceIn(continuum) to
+                maxOf(it.start, it.endInclusive).coerceIn(continuum)
+        },
+    )
+
     /** The JSON `melo_api`'s motion-axis config parser reads. */
     fun toJson(): String = buildString {
         append("{\"mode\":\"").append(mode.wireName).append('"')

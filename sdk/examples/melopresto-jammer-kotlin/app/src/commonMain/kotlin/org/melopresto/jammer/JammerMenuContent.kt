@@ -36,7 +36,9 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,6 +57,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 /** One platform-discovered choice. Musical policy is decided by Rust. */
 data class JammerMenuOption(val id: String, val label: String)
@@ -65,9 +68,8 @@ internal fun fingerWidthLabel(fingerWidthMm: Double): String {
 }
 
 internal object MidiTabStrings {
-    const val destinationExplanation =
-        "Choose a device or app to receive Jammer’s live MIDI and UMP output. " +
-            "For installed synthesizers, go to Play → Synthesizer."
+    const val synthNote = "Find synths in Play → Synthesizer."
+    const val scan = "Scan for MIDI devices"
     const val noDestination = "No MIDI destination is chosen."
 
     fun visibleStatus(hasDestination: Boolean, status: String): String? =
@@ -114,6 +116,7 @@ data class JammerMenuState(
     val selectedMidiRoute: String? = null,
     val midiStatus: String = MidiTabStrings.noDestination,
     val midiNotice: String? = null,
+    val scoreDestinationId: String? = null,
     val scoreAddress: String? = null,
     val scoreUsesInvitation: Boolean = false,
     val scoreComputers: List<JammerMenuOption> = emptyList(),
@@ -132,6 +135,7 @@ data class JammerMenuActions(
     val chooseSynthesizer: (String) -> Unit,
     val choosePreset: (String) -> Unit,
     val openSynthesizerScreen: () -> Unit,
+    val scanMidiDevices: () -> Unit,
     val chooseMidiDestination: (String?) -> Unit,
     val chooseReceivingSynth: (String) -> Unit,
     val chooseMidiRoute: (String) -> Unit,
@@ -148,7 +152,7 @@ private enum class JammerMenuTab(val label: String) {
     About("About"),
 }
 
-/** The Android menu's controls, driven by each platform's discovered outputs. */
+/** The shared menu controls, driven by each platform's discovered outputs. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun JammerMenuContent(
@@ -156,7 +160,6 @@ fun JammerMenuContent(
     actions: JammerMenuActions,
     calibrationContent: (@Composable () -> Unit)? = null,
     synthesizerContent: (@Composable () -> Unit)? = null,
-    midiContent: (@Composable () -> Unit)? = null,
     motionAxisContent: (@Composable () -> Unit)? = null,
 ) {
     var selectedTab by remember { mutableStateOf(JammerMenuTab.Play) }
@@ -178,7 +181,7 @@ fun JammerMenuContent(
             indicator = {
                 TabRowDefaults.SecondaryIndicator(
                     modifier = Modifier.tabIndicatorOffset(selectedTab.ordinal, matchContentSize = false),
-                    height = 4.dp,
+                    height = 8.dp,
                     color = JammerPalette.Rosewood,
                 )
             },
@@ -195,10 +198,11 @@ fun JammerMenuContent(
                 )
             }
         }
+        val tabScroll = key(selectedTab) { rememberScrollState() }
         Column(
             Modifier.fillMaxWidth()
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(tabScroll)
                 .padding(20.dp),
         ) {
             when (selectedTab) {
@@ -242,15 +246,7 @@ fun JammerMenuContent(
                 JammerMenuTab.Motion -> {
                     motionAxisContent?.invoke()
                 }
-                JammerMenuTab.Midi -> {
-                    Text(
-                        MidiTabStrings.destinationExplanation,
-                        color = JammerPalette.Rosewood,
-                        fontSize = 14.sp,
-                        modifier = Modifier.padding(bottom = 8.dp).testTag("midi.destinationExplanation"),
-                    )
-                    if (midiContent != null) midiContent() else DefaultMidiChoices(state, actions)
-                }
+                JammerMenuTab.Midi -> MidiChoices(state, actions)
                 JammerMenuTab.About -> AboutChoices()
             }
         }
@@ -291,6 +287,19 @@ private fun DefaultSynthesizerAndScoreChoices(state: JammerMenuState, actions: J
         }
         state.synthesizerNotice?.let {
             Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+        }
+        state.scoreDestinationId?.let { id ->
+            val selected = state.selectedMidiDestination == id
+            Button(
+                onClick = { actions.chooseMidiDestination(if (selected) null else id) },
+                modifier = Modifier.padding(top = 8.dp),
+            ) {
+                Text(if (selected) ScoreLinkStrings.disconnect else ScoreLinkStrings.pairingTitle)
+            }
+            if (selected) {
+                MidiStatus(true, state.midiStatus)
+                state.midiNotice?.let { Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp) }
+            }
         }
         if (state.scoreAddress != null) {
             if (state.scoreComputers.isNotEmpty()) {
@@ -358,32 +367,59 @@ private fun DefaultSynthesizerAndScoreChoices(state: JammerMenuState, actions: J
     }
 }
 
-/**
- * The default MIDI-tab controls, built from [JammerMenuState] directly. Used
- * when the platform launcher supplies no [JammerMenuContent.midiContent] of
- * its own (iOS today). The receiving-synth and route choices stay hidden
- * while Score owns the connection (`state.scoreAddress != null`): Score
- * negotiates its own routing once connected, on the Play tab.
- */
+/** A saved Score connection and the None action are not discovered ports. */
+internal class MidiDiscovery(state: JammerMenuState) {
+    private val ports = state.midiDestinations.filter { it.id.isNotEmpty() && it.id != state.scoreDestinationId }
+    val options = if (ports.isEmpty()) emptyList() else listOf(JammerMenuOption("", "None")) + ports
+    val selected = ports.firstOrNull { it.id == state.selectedMidiDestination }?.id
+    val status = when (ports.size) {
+        0 -> "No external MIDI devices found."
+        1 -> "1 MIDI destination found."
+        else -> "${ports.size} MIDI destinations found."
+    }
+}
+
 @Composable
-private fun DefaultMidiChoices(state: JammerMenuState, actions: JammerMenuActions) {
-    Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
+private fun MidiChoices(state: JammerMenuState, actions: JammerMenuActions) {
+    val discovery = MidiDiscovery(state)
+    LaunchedEffect(Unit) { actions.scanMidiDevices() }
+    var scanComplete by remember { mutableStateOf(false) }
+    LaunchedEffect(scanComplete) {
+        if (scanComplete) {
+            delay(1200)
+            scanComplete = false
+        }
+    }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(discovery.status, color = JammerPalette.Rosewood, modifier = Modifier.testTag("midi.discovery"))
+        Button(
+            onClick = {
+                actions.scanMidiDevices()
+                scanComplete = true
+            },
+            modifier = Modifier.fillMaxWidth().testTag("midi.scan"),
+        ) {
+            Text(if (scanComplete) "Scan complete" else MidiTabStrings.scan)
+        }
+        if (discovery.options.isEmpty()) {
+            Text(MidiTabStrings.synthNote, color = JammerPalette.Rosewood, fontSize = 14.sp)
+            return@Column
+        }
         MenuChoice(
             label = "MIDI destination",
-            options = listOf(JammerMenuOption("", "None")) + state.midiDestinations,
-            selectedId = state.selectedMidiDestination ?: "",
+            options = discovery.options,
+            selectedId = discovery.selected.orEmpty(),
             emptyLabel = "None",
             onChoose = { actions.chooseMidiDestination(it.ifEmpty { null }) },
         )
-        if (state.scoreAddress == null && state.selectedMidiDestination != null) {
-            if (state.receivingSynths.size > 1) {
+        if (discovery.selected != null) {
+            if (state.receivingSynths.isNotEmpty()) {
                 MenuChoice(
                     label = "Receiving synth",
                     options = state.receivingSynths,
                     selectedId = state.selectedReceivingSynth,
                     emptyLabel = "Choose a receiving synth",
                     onChoose = actions.chooseReceivingSynth,
-                    modifier = Modifier.padding(top = 14.dp),
                 )
             }
             MenuChoice(
@@ -393,10 +429,10 @@ private fun DefaultMidiChoices(state: JammerMenuState, actions: JammerMenuAction
                 emptyLabel = "Choose a route",
                 enabled = state.midiRoutes.isNotEmpty(),
                 onChoose = actions.chooseMidiRoute,
-                modifier = Modifier.padding(top = 14.dp),
             )
         }
-        MidiStatus(hasDestination = !state.selectedMidiDestination.isNullOrEmpty(), status = state.midiStatus)
+        if (state.scoreAddress != null) return@Column
+        MidiStatus(hasDestination = discovery.selected != null, status = state.midiStatus)
         state.midiNotice?.let {
             Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
         }

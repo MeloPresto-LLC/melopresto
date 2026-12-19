@@ -102,6 +102,7 @@ fun JammerIosViewController(
                     presets = synthState.presets,
                     selectedPreset = synthState.selectedPreset,
                     midiDestinations = midiState.destinations,
+                    scoreDestinationId = midiState.destinations.firstOrNull { it.id == "melo-native-score" }?.id,
                     selectedMidiDestination = midiState.selectedDestination,
                     receivingSynths = midiState.receivingSynths,
                     selectedReceivingSynth = midiState.selectedReceivingSynth,
@@ -129,6 +130,7 @@ fun JammerIosViewController(
                         appMode = navigation.mode
                         synthBridge.openSynthesizerScreen()
                     },
+                    scanMidiDevices = midiBridge::refresh,
                     chooseMidiDestination = midiBridge::chooseDestination,
                     connectScore = midiBridge::connectScore,
                     openScoreInvitationPaste = midiBridge::openScoreInvitationPaste,

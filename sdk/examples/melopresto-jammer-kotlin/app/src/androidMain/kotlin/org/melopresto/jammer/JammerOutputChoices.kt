@@ -118,50 +118,19 @@ internal fun JammerSynthesizerChoices(outputs: JammerOutputs, onSynthScreen: () 
     }
 }
 
-/**
- * The MIDI tab's controls: one external MIDI destination, the route
- * supported by the receiver behind it, and MIDI status. This draws what
- * [JammerOutputs] states and passes each tap on; it decides nothing.
- */
-@Composable
-internal fun JammerMidiChoices(outputs: JammerOutputs) {
-    Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
-        val midi = outputs.midiState
-        OutputDropdown(
-            label = "MIDI destination",
-            options = midi.options,
-            selected = midi.options.firstOrNull { it.identity == midi.chosen },
-            optionLabel = { it.label },
-            emptyLabel = "None",
-            onChoose = { outputs.chooseMidiDestination(it.identity) },
-        )
-        if (midi.chosen != null) {
-            if (midi.receivingSynths.size > 1) {
-                OutputDropdown(
-                    label = "Receiving synth",
-                    options = midi.receivingSynths,
-                    selected = midi.receivingSynths.firstOrNull { it.profileId == midi.receivingSynthSelected },
-                    optionLabel = { it.label },
-                    emptyLabel = "Choose a receiving synth",
-                    onChoose = { outputs.chooseMidiReceivingSynth(it.profileId) },
-                    modifier = Modifier.padding(top = 14.dp),
-                )
-            }
-            OutputDropdown(
-                label = "Route",
-                options = midi.routes,
-                selected = midi.routes.firstOrNull { it.receiver == midi.routeSelected },
-                optionLabel = { it.label },
-                emptyLabel = "Choose a route",
-                enabled = midi.routes.isNotEmpty(),
-                onChoose = { outputs.chooseMidiRoute(it.receiver) },
-                modifier = Modifier.padding(top = 14.dp),
-            )
-        }
-        MidiStatus(hasDestination = midi.chosen != null, status = midi.status)
-        midi.notice?.let { Text(it, color = ChoiceNotice, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp)) }
-    }
-}
+/** Map the Android chooser to the same menu controls as Core MIDI. */
+internal fun JammerMenuState.withMidiChoices(midi: MidiDestinationChooserState): JammerMenuState = copy(
+    midiDestinations = midi.options.mapNotNull { option ->
+        option.identity?.let { JammerMenuOption(it, option.label) }
+    },
+    selectedMidiDestination = midi.chosen,
+    receivingSynths = midi.receivingSynths.map { JammerMenuOption(it.profileId.orEmpty(), it.label) },
+    selectedReceivingSynth = midi.receivingSynthSelected.orEmpty(),
+    midiRoutes = midi.routes.map { JammerMenuOption(it.receiver, it.label) },
+    selectedMidiRoute = midi.routeSelected,
+    midiStatus = midi.status,
+    midiNotice = midi.notice,
+)
 
 /** One current choice, with a scrollable menu of the discovered destinations. */
 @OptIn(ExperimentalMaterial3Api::class)

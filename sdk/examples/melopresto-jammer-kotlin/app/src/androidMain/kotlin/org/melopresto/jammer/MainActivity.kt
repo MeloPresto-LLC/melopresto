@@ -390,8 +390,9 @@ private fun JammerMenu(
     val context = LocalContext.current
     var calibration by remember(context, displayCalibrationKey()) { mutableStateOf(InstrumentCalibration.load(context)) }
     var calibrating by remember { mutableStateOf(false) }
+    val menu = JammerMenuState(fingerWidthMm = calibration.fingerWidthMm, mirrored = calibration.mirrored)
     JammerMenuContent(
-        state = JammerMenuState(fingerWidthMm = calibration.fingerWidthMm, mirrored = calibration.mirrored),
+        state = outputs?.let { menu.withMidiChoices(it.midiState) } ?: menu,
         actions = JammerMenuActions(
             play = onPlay,
             stagePlay = onStagePlay,
@@ -401,6 +402,7 @@ private fun JammerMenu(
             chooseSynthesizer = { outputs?.chooseSynth(it) },
             choosePreset = { preset -> outputs?.synthState?.chosen?.let { outputs.chooseSynth(it, preset.toInt()) } },
             openSynthesizerScreen = onSynthScreen,
+            scanMidiDevices = { outputs?.scanMidiDevices() },
             chooseMidiDestination = { outputs?.chooseMidiDestination(it) },
             chooseReceivingSynth = { outputs?.chooseMidiReceivingSynth(it.ifEmpty { null }) },
             chooseMidiRoute = { outputs?.chooseMidiRoute(it) },
@@ -424,9 +426,6 @@ private fun JammerMenu(
                 ScorePairing(audioEngine)
             }
             outputs?.let { JammerSynthesizerChoices(it, onSynthScreen) }
-        },
-        midiContent = {
-            outputs?.let { JammerMidiChoices(it) }
         },
         motionAxisContent = motionAxisContent,
     )

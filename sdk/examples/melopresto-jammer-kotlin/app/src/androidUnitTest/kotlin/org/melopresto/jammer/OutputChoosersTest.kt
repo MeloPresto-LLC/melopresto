@@ -1691,6 +1691,28 @@ class MidiDestinationChooserTest {
     ).apply { refresh() }
 
     @Test
+    fun scanningRefreshesTheMenuWhenDestinationsAppearAndDisappear() {
+        val ports = connector.present
+        connector.present = emptyList()
+        val chooser = chooser()
+        val scan = chooser::refresh
+        fun results() = MidiDiscovery(JammerMenuState(18.0, false).withMidiChoices(chooser.state))
+        assertTrue(results().options.isEmpty())
+        connector.present = ports
+        scan()
+        assertEquals("2 MIDI destinations found.", results().status)
+        assertEquals(listOf("") + ports.map { it.identity }, results().options.map { it.id })
+        chooser.choose(ports.first().identity)
+        scan()
+        assertEquals(ports.first().identity, results().selected)
+        assertEquals(1, connector.pending.size)
+        connector.present = emptyList()
+        scan()
+        assertTrue(results().options.isEmpty())
+        assertNull(results().selected)
+    }
+
+    @Test
     fun eachWritablePortIsListedWithItsNameAndItsNumberAndNoneIsChosenAtFirst() {
         val state = chooser().state
         assertEquals(

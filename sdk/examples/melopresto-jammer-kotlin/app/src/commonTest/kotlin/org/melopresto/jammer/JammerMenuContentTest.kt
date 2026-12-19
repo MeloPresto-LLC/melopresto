@@ -6,6 +6,7 @@ package org.melopresto.jammer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class JammerMenuContentTest {
     @Test
@@ -16,12 +17,29 @@ class JammerMenuContentTest {
     }
 
     @Test
-    fun midiExplanationDirectsPlayersToBothOutputChoices() {
-        assertEquals(
-            "Choose a device or app to receive Jammer’s live MIDI and UMP output. " +
-                "For installed synthesizers, go to Play → Synthesizer.",
-            MidiTabStrings.destinationExplanation,
-        )
+    fun noPortsLeavesOnlyTheScanActionAndSynthesizerNote() {
+        val none = JammerMenuOption("", "None")
+        val score = JammerMenuOption("score", "Score")
+        for (options in listOf(emptyList(), listOf(none), listOf(none, score))) {
+            val discovery = MidiDiscovery(JammerMenuState(18.0, false, midiDestinations = options, scoreDestinationId = score.id))
+            assertTrue(discovery.options.isEmpty())
+            assertNull(discovery.selected)
+            assertEquals("No external MIDI devices found.", discovery.status)
+        }
+        assertEquals("Scan for MIDI devices", MidiTabStrings.scan)
+        assertEquals("Find synths in Play → Synthesizer.", MidiTabStrings.synthNote)
+    }
+
+    @Test
+    fun aDiscoveredPortEnablesChoiceAndOnlyASelectedPortShowsRouting() {
+        val keys = JammerMenuOption("keys", "Keys")
+        val menu = JammerMenuState(18.0, false, midiDestinations = listOf(keys))
+        val discovery = MidiDiscovery(menu)
+        assertEquals(listOf(JammerMenuOption("", "None"), keys), discovery.options)
+        assertEquals("1 MIDI destination found.", discovery.status)
+        assertNull(discovery.selected)
+        assertEquals(keys.id, MidiDiscovery(menu.copy(selectedMidiDestination = keys.id)).selected)
+        assertNull(MidiDiscovery(menu.copy(selectedMidiDestination = "removed")).selected)
     }
 
     @Test
