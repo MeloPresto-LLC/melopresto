@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -242,9 +243,7 @@ private fun TuningThumb(enabled: Boolean) {
     } else {
         JammerPalette.Rosewood.copy(alpha = 0.6f).compositeOver(JammerPalette.BrassBright)
     }
-    Box(Modifier.size(TuningThumbSize), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(12.dp, 36.dp).background(color, RoundedCornerShape(6.dp)))
-    }
+    Box(Modifier.size(12.dp, 36.dp).background(color, RoundedCornerShape(6.dp)))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -265,16 +264,20 @@ private fun TuningAxisSlider(state: MotionAxisState, sliderModifier: Modifier) {
                 disabledInactiveTrackColor = ink.copy(alpha = 0.18f),
             )
             Box(Modifier.fillMaxWidth().height(60.dp).then(if (enabled) sliderModifier else Modifier)) {
+                // Material expands both thumb semantics by 10 dp on each side.
+                // Keep its track and insets, and expose only our two disjoint targets.
                 RangeSlider(
                     value = state.handles,
                     enabled = enabled,
                     onValueChange = { if (enabled) state.selectRange(it) },
                     valueRange = state.scale,
-                    startThumb = { TuningThumb(enabled) },
-                    endThumb = { TuningThumb(enabled) },
+                    startThumb = { Spacer(Modifier.size(TuningThumbSize)) },
+                    endThumb = { Spacer(Modifier.size(TuningThumbSize)) },
                     track = { SliderDefaults.Track(it, enabled = enabled, colors = colors, thumbTrackGapSize = 0.dp) },
-                    modifier = Modifier.fillMaxWidth().align(Alignment.Center).testTag("TuningAxisSlider"),
+                    modifier = Modifier.fillMaxWidth().align(Alignment.Center).testTag("TuningAxisSlider")
+                        .focusProperties { canFocus = false }.clearAndSetSemantics {},
                 )
+                TuningHandles(state, Modifier.align(Alignment.Center)) { TuningThumb(enabled) }
                 if (enabled) Spacer(Modifier.matchParentSize().tuningDrags(state))
             }
             TuningLabels(ratios, state.scale, above = false)

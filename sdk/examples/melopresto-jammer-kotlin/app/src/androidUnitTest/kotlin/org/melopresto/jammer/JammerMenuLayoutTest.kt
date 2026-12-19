@@ -37,6 +37,6 @@ class JammerMenuLayoutTest {
     fun rangeSliderAndBothThumbsUseTheSameEnabledState() {
         val slider = source("MotionAxisControl").substringAfter("private fun TuningAxisSlider(").substringBefore("\n}")
         slider.assertOrder("val enabled = state.sliderEnabled", "RangeSlider(", "enabled = enabled",
-            "startThumb = { TuningThumb(enabled)", "endThumb = { TuningThumb(enabled)")
+            ".clearAndSetSemantics {}", "TuningHandles(state, Modifier.align(Alignment.Center)) { TuningThumb(enabled) }")
     }
 }

@@ -194,6 +194,49 @@ class MotionAxisControlTest {
     }
 
     @Test
+    fun narrowTargetsShareTheMidpointAndKeepBothPaintedCentersInside() {
+        // The review captured x=244 and 319 on a track container starting at x=95.
+        val width = 890
+        val target = 126 // 48 dp at 2.625 px/dp
+        val left = 244 - 95
+        for (gap in 0..target) {
+            val (start, end) = tuningHandleTargets(left, left + gap, width, target)
+            val mid = (start.center + end.center) / 2f
+            if (gap >= 2) {
+                assertEquals(left, start.center)
+                assertEquals(left + gap, end.center)
+            }
+            assertEquals(mid, start.right)
+            assertEquals(mid, end.left)
+            for (box in listOf(start, end)) {
+                assertTrue(box.left < box.center && box.center < box.right)
+                assertTrue(box.right - box.left >= target)
+            }
+        }
+    }
+
+    @Test
+    fun tuningTargetsAreNormallyCenteredAndClampOnlyAtTheContainerEdges() {
+        val (start, end) = tuningHandleTargets(24, 276, 300, 48)
+        assertEquals(TuningHandleTarget(24, 0f, 48f), start)
+        assertEquals(TuningHandleTarget(276, 252f, 300f), end)
+        val (low, lowNeighbor) = tuningHandleTargets(24, 26, 300, 48)
+        assertEquals(TuningHandleTarget(24, 0f, 25f), low)
+        assertEquals(TuningHandleTarget(26, 25f, 73f), lowNeighbor)
+        val (highNeighbor, high) = tuningHandleTargets(274, 276, 300, 48)
+        assertEquals(TuningHandleTarget(274, 227f, 275f), highNeighbor)
+        assertEquals(TuningHandleTarget(276, 275f, 300f), high)
+    }
+
+    @Test
+    fun dragsInTheShiftedTargetsKeepTheirGrabOffsets() {
+        // Centers at 164 and 184 px give targets of 126..174 and 174..222.
+        fun drag(x: Float, dx: Float) = TuningDrag(690f..720f, 704f..706f, 348, 48, x, dx).move(dx)
+        assertEquals(703f..706f, drag(130f, -10f))
+        assertEquals(704f..707f, drag(218f, 10f))
+    }
+
+    @Test
     fun coincidentHandlesSeparateInEitherDirectionAndNeverCross() {
         fun drag(dx: Float) = TuningDrag(690f..720f, 705f..705f, 348, 48, 174f, dx)
         val right = drag(10f)
