@@ -81,12 +81,13 @@ class JammerAudioEngine private constructor(
             return loaded
         }
 
-        /** The kernel's diatonic Valid Tuning Range, in generator cents. Needs no live engine. */
-        fun tuningBendContinuumCents(): Pair<Float, Float> {
-            if (!ensureLoaded()) return 685.71f to 720f
-            val value = Json.parseToJsonElement(nativeTuningBendContinuumJson()).jsonObject
-            return value["min_cents"]!!.jsonPrimitive.float to value["max_cents"]!!.jsonPrimitive.float
+        private val tuningContinuum by lazy {
+            if (ensureLoaded()) parseTuningContinuum(nativeTuningBendContinuumJson())
+            else TuningContinuum(685.71f to 720f, emptyList())
         }
+
+        fun tuningBendContinuumCents(): Pair<Float, Float> = tuningContinuum.bounds
+        fun notableTuningLandmarks(): List<TuningLandmark> = tuningContinuum.landmarks
 
         /** The named Pitch Bend range presets the UI offers. Needs no live engine. */
         fun pitchBendRangePresets(): List<PitchBendRangePreset> {
@@ -480,6 +481,7 @@ class JammerAudioEngine private constructor(
 class JammerAudioEngineMotionAxisPort(private val engine: JammerAudioEngine) : JammerMotionAxisPort {
     override fun setMotionAxisConfig(config: MotionAxisConfig): Boolean = engine.setMotionAxisConfig(config)
     override fun tuningBendContinuumCents(): Pair<Float, Float> = JammerAudioEngine.tuningBendContinuumCents()
+    override fun notableTuningLandmarks() = JammerAudioEngine.notableTuningLandmarks()
     override fun edoGeneratorCents(stepsPerOctave: Int): Float = JammerAudioEngine.edoGeneratorCents(stepsPerOctave)
     override fun pitchBendRangePresets(): List<PitchBendRangePreset> = JammerAudioEngine.pitchBendRangePresets()
 }

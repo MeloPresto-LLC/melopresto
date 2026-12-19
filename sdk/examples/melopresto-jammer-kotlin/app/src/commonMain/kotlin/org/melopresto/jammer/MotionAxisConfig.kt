@@ -15,6 +15,9 @@ enum class MotionAxisMode(internal val wireName: String) {
     TuningBend("tuning_bend"),
 }
 
+/** Keep the last custom endpoints even while the full continuum is selected. */
+internal data class TuningRangePreference(val low: Float, val high: Float, val selected: Boolean)
+
 /**
  * The jammist's whole choice of what the Roll motion axis does, shared by
  * Android and iOS. [tuningBendBoundsCents] of `null` sweeps the kernel's
@@ -27,6 +30,18 @@ data class MotionAxisConfig(
     val pitchBendRangeCents: Float = DefaultPitchBendRangeCents,
     val tuningBendBoundsCents: Pair<Float, Float>? = null,
 ) {
+    /** A null range restores the full sweep. Explicit endpoints keep Custom range selected. */
+    internal fun withTuningRange(
+        range: ClosedFloatingPointRange<Float>?,
+        continuum: ClosedFloatingPointRange<Float>,
+    ): MotionAxisConfig = copy(
+        mode = MotionAxisMode.TuningBend,
+        tuningBendBoundsCents = range?.let {
+            minOf(it.start, it.endInclusive).coerceIn(continuum) to
+                maxOf(it.start, it.endInclusive).coerceIn(continuum)
+        },
+    )
+
     /** The JSON `melo_api`'s motion-axis config parser reads. */
     fun toJson(): String = buildString {
         append("{\"mode\":\"").append(mode.wireName).append('"')

@@ -139,13 +139,28 @@ impl MotionAxisConfig {
     }
 }
 
-/// The kernel's diatonic Valid Tuning Range (generator cents), as the UI
-/// control's own bounds: `{"min_cents":685.71...,"max_cents":720.0}`. A
-/// Tuning Bend control derives its slider/preset bounds from here and never
-/// hardcodes them.
+/// The four equal divisions and two ratio-based fifths in ascending order.
+fn notable_tuning_landmarks() -> [(&'static str, f64); 6] {
+    use melo_api::edo_generator_cents;
+    [
+        ("7-edo", edo_generator_cents(7)),
+        ("19-edo", edo_generator_cents(19)),
+        // Four fifths span two octaves and a pure 5:4 major third.
+        ("¼-comma meantone", 300.0 * 5.0_f64.log2()),
+        ("12-edo", edo_generator_cents(12)),
+        ("Pythagorean", 1200.0 * 1.5_f64.log2()),
+        ("5-edo", edo_generator_cents(5)),
+    ]
+}
+
+/// Send both platforms the same slider limits and unrounded tick positions.
 pub(crate) fn full_tuning_continuum_cents_json() -> String {
     let (min, max) = full_tuning_continuum_cents();
-    format!(r#"{{"min_cents":{min},"max_cents":{max}}}"#)
+    let landmarks = notable_tuning_landmarks().map(|(name, cents)| serde_json::json!({
+        "name": name,
+        "cents": cents,
+    }));
+    serde_json::json!({"min_cents": min, "max_cents": max, "landmarks": landmarks}).to_string()
 }
 
 /// Parses a UI control's whole choice from JSON:

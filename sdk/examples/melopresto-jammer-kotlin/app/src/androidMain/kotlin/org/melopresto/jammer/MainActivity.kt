@@ -9,10 +9,12 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.Paint
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.util.Log
@@ -53,6 +55,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -160,6 +163,19 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private fun SharedPreferences.tuningRange() = TuningRangePreference(
+    getFloat("tuning_low_cents", Float.NaN),
+    getFloat("tuning_high_cents", Float.NaN),
+    getBoolean("tuning_custom", false),
+)
+
+private fun SharedPreferences.saveTuningRange(range: TuningRangePreference) {
+    edit().putFloat("tuning_low_cents", range.low)
+        .putFloat("tuning_high_cents", range.high)
+        .putBoolean("tuning_custom", range.selected)
+        .apply()
+}
+
 @Composable
 private fun JammerApp() {
     val context = LocalContext.current
@@ -171,6 +187,16 @@ private fun JammerApp() {
         audioEngine?.let { JammerOutputs(context.applicationContext, it, activityIntent) }
     }
     val motionSample = remember { JammerMotionSampleHolder() }
+    val motionAxis = remember(audioEngine) {
+        audioEngine?.let { engine ->
+            val preferences = context.getSharedPreferences("instrument-calibration", Context.MODE_PRIVATE)
+            MotionAxisState(
+                JammerAudioEngineMotionAxisPort(engine),
+                preferences.tuningRange(),
+                preferences::saveTuningRange,
+            )
+        }
+    }
     // Blue Axis haptics live entirely here in the UI: the Vibrator is an OS
     // service the kernel must never see. Rust owns the tilt-to-position math,
     // the tuning bend, and the decision that the cue applies; this runs the
@@ -316,6 +342,9 @@ private fun JammerApp() {
         }
         when (appMode) {
             AppMode.Menu -> JammerMenu(
+                motionAxisContent = motionAxis?.let { state ->
+                    { MotionAxisControl(state, liveTilt = { tuningPreviewTilt(motionSample) }) }
+                },
                 outputs = outputs,
                 audioEngine = audioEngine,
                 onSynthScreen = { navigation.openSynthScreen(); appMode = navigation.mode },
@@ -371,6 +400,7 @@ private fun Context.blueAxisVibrator(): Vibrator? =
 
 @Composable
 private fun JammerMenu(
+    motionAxisContent: (@Composable () -> Unit)?,
     outputs: JammerOutputs?,
     audioEngine: JammerAudioEngine?,
     onPlay: () -> Unit,
@@ -381,8 +411,9 @@ private fun JammerMenu(
     val context = LocalContext.current
     var calibration by remember(context, displayCalibrationKey()) { mutableStateOf(InstrumentCalibration.load(context)) }
     var calibrating by remember { mutableStateOf(false) }
+    val menu = JammerMenuState(fingerWidthMm = calibration.fingerWidthMm, mirrored = calibration.mirrored)
     JammerMenuContent(
-        state = JammerMenuState(fingerWidthMm = calibration.fingerWidthMm, mirrored = calibration.mirrored),
+        state = outputs?.let { menu.withMidiChoices(it.midiState) } ?: menu,
         actions = JammerMenuActions(
             play = onPlay,
             stagePlay = onStagePlay,
@@ -392,6 +423,7 @@ private fun JammerMenu(
             chooseSynthesizer = { outputs?.chooseSynth(it) },
             choosePreset = { preset -> outputs?.synthState?.chosen?.let { outputs.chooseSynth(it, preset.toInt()) } },
             openSynthesizerScreen = onSynthScreen,
+            scanMidiDevices = { outputs?.scanMidiDevices() },
             chooseMidiDestination = { outputs?.chooseMidiDestination(it) },
             chooseReceivingSynth = { outputs?.chooseMidiReceivingSynth(it.ifEmpty { null }) },
             chooseMidiRoute = { outputs?.chooseMidiRoute(it) },
@@ -416,13 +448,21 @@ private fun JammerMenu(
             }
             outputs?.let { JammerSynthesizerChoices(it, onSynthScreen) }
         },
-        midiContent = {
-            outputs?.let { JammerMidiChoices(it) }
-        },
-        motionAxisContent = audioEngine?.let { engine ->
-            { MotionAxisControl(port = remember(engine) { JammerAudioEngineMotionAxisPort(engine) }) }
-        },
+        motionAxisContent = motionAxisContent,
     )
+}
+
+/** Sample only while the meter is visible, on the same thread as the sensor listener. */
+@Composable
+private fun tuningPreviewTilt(sample: JammerMotionSampleHolder): Float? {
+    val tilt by produceState<Float?>(null, sample) {
+        val preview = TuningTiltPreview()
+        while (true) {
+            value = preview.read(sample, SystemClock.elapsedRealtimeNanos())
+            delay(33)
+        }
+    }
+    return tilt
 }
 
 internal enum class ScorePanel { Idle, Discovering, Connected }

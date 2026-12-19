@@ -4,6 +4,7 @@
 package org.melopresto.jammer
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,6 +47,7 @@ import kotlin.time.TimeSource
 internal const val FingertipPressCaption = "Hold one hand's index and middle fingers together, side-by-side, and press this box with both fingers together"
 
 /** Measures one hand with the same gesture, three-press average, and drawing on Android and iOS. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FingertipWidthPress(
     pxPerMm: Double,
@@ -95,8 +99,14 @@ fun FingertipWidthPress(
     }
     LaunchedEffect(result) { result?.let { delay(1200); onMeasured(it) } }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val panel = remember { BringIntoViewRequester() }
+    LaunchedEffect(panel) { panel.bringIntoView() }
+    Column(
+        modifier = Modifier.bringIntoViewRequester(panel),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         val boxHeight = with(density) { (printWidthPx * 2.2f).toDp() }
+        Text(FingertipPressCaption, style = MaterialTheme.typography.bodyLarge)
         Box {
             Canvas(
                 Modifier.fillMaxWidth().height(boxHeight)
@@ -130,7 +140,6 @@ fun FingertipWidthPress(
                     .semantics { contentDescription = "Presses to go: $remaining" },
             )
         }
-        Text(FingertipPressCaption, style = MaterialTheme.typography.bodyLarge)
         if (remaining > 0) Text(
             if (remaining == 1) "1 press to go" else "$remaining presses to go",
             style = MaterialTheme.typography.titleMedium,

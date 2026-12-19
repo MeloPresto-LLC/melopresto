@@ -197,11 +197,12 @@ class IosAudioOutput(libraryJson: String) {
         fun midiPortOptionsJson(profilesJson: String): String =
             ownedString(melo_ios_audio_midi_port_options_json(profilesJson))
 
-        /** The kernel's diatonic Valid Tuning Range, in generator cents. Needs no live engine. */
-        fun tuningBendContinuumCents(): Pair<Float, Float> {
-            val value = Json.parseToJsonElement(ownedString(melo_ios_audio_tuning_bend_continuum_json())).jsonObject
-            return value["min_cents"]!!.jsonPrimitive.float to value["max_cents"]!!.jsonPrimitive.float
+        private val tuningContinuum by lazy {
+            parseTuningContinuum(ownedString(melo_ios_audio_tuning_bend_continuum_json()))
         }
+
+        fun tuningBendContinuumCents(): Pair<Float, Float> = tuningContinuum.bounds
+        fun notableTuningLandmarks(): List<TuningLandmark> = tuningContinuum.landmarks
 
         /** The named Pitch Bend range presets the UI offers. Needs no live engine. */
         fun pitchBendRangePresets(): List<PitchBendRangePreset> =
@@ -238,12 +239,13 @@ interface IosNoteEventSink : JammerShiftPort {
 /**
  * [JammerMotionAxisPort] over an [IosNoteEventSink]: the one method that
  * needs a live engine (`setMotionAxisConfig`) forwards to the Swift
- * coordinator's own [IosAudioOutput]; the three kernel facts need no
+ * coordinator's own [IosAudioOutput]; the kernel facts need no
  * handle, so they call the native engine directly.
  */
 class IosNoteEventSinkMotionAxisPort(private val sink: IosNoteEventSink) : JammerMotionAxisPort {
     override fun setMotionAxisConfig(config: MotionAxisConfig): Boolean = sink.setMotionAxisConfig(config)
     override fun tuningBendContinuumCents(): Pair<Float, Float> = IosAudioOutput.tuningBendContinuumCents()
+    override fun notableTuningLandmarks() = IosAudioOutput.notableTuningLandmarks()
     override fun edoGeneratorCents(stepsPerOctave: Int): Float = IosAudioOutput.edoGeneratorCents(stepsPerOctave)
     override fun pitchBendRangePresets(): List<PitchBendRangePreset> = IosAudioOutput.pitchBendRangePresets()
 }

@@ -276,6 +276,8 @@ internal class JammerOutputs(
     /** The sound output could not be opened: the chooser says that no synthesizer can sound, and offers "Retry". */
     fun soundOutputFailed() = synths.soundOutputFailed()
 
+    fun scanMidiDevices() = midi.refresh()
+
     fun chooseMidiDestination(identity: String?) = midi.choose(identity)
 
     fun chooseMidiRoute(route: String) = midi.chooseRoute(route)

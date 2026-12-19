@@ -14,15 +14,10 @@ final class NativeScoreTests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         XCUIDevice.shared.orientation = .portrait
-        let route = "MeloPresto™ Score (native MIDI 2.0)"
         let visibleAddress = try visibleText("MeloPresto™ Score on your computer", in: app)
         if !app.descendants(matching: .any)["score.address"].exists && visibleAddress == nil {
-            try tapVisible("MIDI destination", in: app)
-            try tapVisible(route, in: app)
+            try tapVisible("Pair Jammer with MeloPresto™ Score", in: app)
         }
-        // Score's own connection controls live on the Play tab, separate from
-        // the MIDI tab's destination picker (issue #11).
-        try tapVisible("Play", in: app)
         let tagged = app.descendants(matching: .any)["score.address"].firstMatch
         let address = tagged.exists ? tagged : app.textFields.firstMatch
         if try visibleText(host, in: app) == nil {
@@ -80,9 +75,7 @@ final class NativeScoreTests: XCTestCase {
         app.launch()
         XCUIDevice.shared.orientation = .portrait
         if try visibleText("Pairing invitation from your computer", in: app) == nil {
-            // Tap the value inside the outlined selector, not its floating label.
-            try tapVisible("None", in: app)
-            try tapVisible("MeloPresto™ Score (native MIDI 2.0)", in: app)
+            try tapVisible("Pair Jammer with MeloPresto™ Score", in: app)
         }
         try tapVisible("Paste invitation", in: app)
         XCTAssertTrue(
