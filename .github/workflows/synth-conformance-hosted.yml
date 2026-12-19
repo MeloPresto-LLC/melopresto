@@ -1,0 +1,260 @@
+# SPDX-FileCopyrightText: 2026 MeloPresto LLC
+# SPDX-License-Identifier: Apache-2.0
+name: Hosted synthesizer conformance
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/synth-conformance-hosted.yml'
+      - 'sdk/conformance/realtime-export/hosted-synth/**'
+
+permissions:
+  contents: read
+
+env:
+  CARGO_PROFILE_DEV_DEBUG: '0'
+  CARGO_INCREMENTAL: '0'
+
+jobs:
+  linux:
+    name: FluidSynth conformance (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+
+      - name: Ensure stable Rust toolchain
+        run: |
+          set -euo pipefail
+          if ! command -v cargo >/dev/null 2>&1; then
+            if command -v rustup >/dev/null 2>&1; then
+              rustup toolchain install stable --profile minimal
+              rustup default stable
+            else
+              curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+              echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+              export PATH="$HOME/.cargo/bin:$PATH"
+            fi
+          fi
+          rustc --version
+          cargo --version
+
+      - name: Install FluidSynth and General MIDI SoundFont
+        id: synth
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y fluidsynth fluid-soundfont-gm
+
+          fs_bin="$(command -v fluidsynth)"
+          "$fs_bin" --version
+
+          sf2="/usr/share/sounds/sf2/FluidR3_GM.sf2"
+          if [ ! -f "$sf2" ]; then
+            sf2="$(find /usr/share/sounds -type f -name '*.sf2' | head -n 1 || true)"
+          fi
+          if [ -z "$sf2" ] || [ ! -f "$sf2" ]; then
+            echo "Error: no SoundFont (.sf2) found under /usr/share/sounds" >&2
+            exit 1
+          fi
+          ls -lh "$sf2"
+          echo "fluidsynth=$fs_bin" >> "$GITHUB_OUTPUT"
+          echo "soundfont=$sf2" >> "$GITHUB_OUTPUT"
+
+      - name: Run hosted synthesizer conformance harness
+        run: |
+          set -euo pipefail
+          out_dir="$RUNNER_TEMP/synth-conformance"
+          mkdir -p "$out_dir"
+          python sdk/conformance/realtime-export/hosted-synth/run_hosted_synth_conformance.py \
+            --fluidsynth "${{ steps.synth.outputs.fluidsynth }}" \
+            --soundfont "${{ steps.synth.outputs.soundfont }}" \
+            --out "$out_dir"
+
+      - name: Upload conformance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: synth-conformance-ubuntu-24.04
+          path: ${{ runner.temp }}/synth-conformance
+          if-no-files-found: warn
+
+  windows:
+    name: FluidSynth conformance (windows-2025)
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+
+      - name: Ensure stable Rust toolchain
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            $cargoBin = Join-Path $env:USERPROFILE ".cargo\bin"
+            if (Test-Path (Join-Path $cargoBin "cargo.exe")) {
+              $env:PATH = "$cargoBin;$env:PATH"
+              Add-Content -Path $env:GITHUB_PATH -Value $cargoBin
+            } elseif (Get-Command rustup -ErrorAction SilentlyContinue) {
+              & rustup toolchain install stable --profile minimal
+              if ($LASTEXITCODE -ne 0) { throw "rustup toolchain install failed ($LASTEXITCODE)" }
+              & rustup default stable
+              if ($LASTEXITCODE -ne 0) { throw "rustup default failed ($LASTEXITCODE)" }
+            } else {
+              $rustupInit = Join-Path $env:RUNNER_TEMP "rustup-init.exe"
+              & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $rustupInit "https://win.rustup.rs/x86_64"
+              if ($LASTEXITCODE -ne 0) { throw "Failed to download rustup-init.exe ($LASTEXITCODE)" }
+              & $rustupInit -y --profile minimal --default-toolchain stable
+              if ($LASTEXITCODE -ne 0) { throw "rustup-init failed ($LASTEXITCODE)" }
+              $env:PATH = "$cargoBin;$env:PATH"
+              Add-Content -Path $env:GITHUB_PATH -Value $cargoBin
+            }
+          }
+          & rustc --version
+          if ($LASTEXITCODE -ne 0) { throw "rustc --version failed ($LASTEXITCODE)" }
+          & cargo --version
+          if ($LASTEXITCODE -ne 0) { throw "cargo --version failed ($LASTEXITCODE)" }
+
+      - name: Install FluidSynth and General MIDI SoundFont
+        id: synth
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          # 1. Download and verify pinned official FluidSynth Windows x64 release.
+          $fsVersion = "v2.6.4"
+          $fsZipName = "fluidsynth-$fsVersion-win10-x64-cpp11.zip"
+          $fsUrl = "https://github.com/FluidSynth/fluidsynth/releases/download/$fsVersion/$fsZipName"
+          $fsExpectedSha256 = "c61d0a5df1228b67efed6d7265ca51075153f6d7edb5d38bbb5fc4b806282ac4"
+
+          $fsWork = Join-Path $env:RUNNER_TEMP "fluidsynth-dist"
+          $fsZip = Join-Path $env:RUNNER_TEMP $fsZipName
+          New-Item -ItemType Directory -Force -Path $fsWork | Out-Null
+
+          & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $fsZip $fsUrl
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download FluidSynth from $fsUrl ($LASTEXITCODE)" }
+
+          $fsActualSha256 = (Get-FileHash -Path $fsZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($fsActualSha256 -ne $fsExpectedSha256) {
+            throw "FluidSynth zip SHA-256 mismatch: expected $fsExpectedSha256, got $fsActualSha256"
+          }
+
+          Expand-Archive -Path $fsZip -DestinationPath $fsWork -Force
+          $fsExeItem = Get-ChildItem -Path $fsWork -Recurse -Filter "fluidsynth.exe" | Select-Object -First 1
+          if (-not $fsExeItem) {
+            throw "fluidsynth.exe not found after extracting $fsZip"
+          }
+          $fsBinDir = $fsExeItem.DirectoryName
+          $fsExe = $fsExeItem.FullName
+          $env:PATH = "$fsBinDir;$env:PATH"
+          Add-Content -Path $env:GITHUB_PATH -Value $fsBinDir
+          & $fsExe --version
+          if ($LASTEXITCODE -ne 0) { throw "fluidsynth.exe --version failed ($LASTEXITCODE)" }
+
+          # 2. Download Debian fluid-soundfont-gm .deb (data.tar.xz) and extract FluidR3_GM.sf2 with 7z.
+          $sevenZip = Get-Command 7z -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -First 1
+          if (-not $sevenZip -and (Test-Path "C:\Program Files\7-Zip\7z.exe")) {
+            $sevenZip = "C:\Program Files\7-Zip\7z.exe"
+          }
+          if (-not $sevenZip) {
+            throw "7z executable not found on runner"
+          }
+
+          $sfWork = Join-Path $env:RUNNER_TEMP "soundfont-dist"
+          $debExtract = Join-Path $sfWork "deb"
+          $tarExtract = Join-Path $sfWork "tar"
+          New-Item -ItemType Directory -Force -Path $debExtract, $tarExtract | Out-Null
+
+          $debPath = Join-Path $sfWork "fluid-soundfont-gm.deb"
+          $debUrls = @(
+            "https://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont-gm_3.1-6_all.deb",
+            "https://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont-gm_3.1-5.3_all.deb"
+          )
+          $downloaded = $false
+          foreach ($url in $debUrls) {
+            & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $debPath $url
+            if ($LASTEXITCODE -eq 0 -and (Test-Path $debPath)) {
+              $downloaded = $true
+              break
+            }
+          }
+          if (-not $downloaded) {
+            throw "Failed to download fluid-soundfont-gm .deb from Debian mirrors"
+          }
+
+          & $sevenZip x -y "-o$debExtract" $debPath | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "7z failed extracting .deb ($LASTEXITCODE)" }
+
+          $dataTarXz = Join-Path $debExtract "data.tar.xz"
+          if (-not (Test-Path $dataTarXz)) {
+            throw "Expected data.tar.xz not found inside .deb archive"
+          }
+          & $sevenZip x -y "-o$debExtract" $dataTarXz | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "7z failed extracting data.tar.xz ($LASTEXITCODE)" }
+
+          $dataTar = Join-Path $debExtract "data.tar"
+          if (-not (Test-Path $dataTar)) {
+            throw "Expected data.tar not found after decompressing data.tar.xz"
+          }
+          & $sevenZip x -y "-o$tarExtract" $dataTar | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "7z failed extracting data.tar ($LASTEXITCODE)" }
+
+          $sf2Item = Get-ChildItem -Path $tarExtract -Recurse -Filter "*.sf2" | Select-Object -First 1
+          if (-not $sf2Item) {
+            throw "No .sf2 SoundFont found after extracting fluid-soundfont-gm"
+          }
+          if ($sf2Item.Length -le 1048576) {
+            throw "SoundFont $($sf2Item.FullName) is unexpectedly small ($($sf2Item.Length) bytes)"
+          }
+          $headerBytes = New-Object byte[] 4
+          $stream = [System.IO.File]::OpenRead($sf2Item.FullName)
+          try {
+            $read = $stream.Read($headerBytes, 0, 4)
+            if ($read -ne 4) { throw "Could not read 4-byte RIFF header from $($sf2Item.FullName)" }
+          } finally {
+            $stream.Dispose()
+          }
+          $headerAscii = [System.Text.Encoding]::ASCII.GetString($headerBytes)
+          if ($headerAscii -ne "RIFF") {
+            throw "SoundFont header check failed: expected 'RIFF', got '$headerAscii'"
+          }
+          Write-Host "Verified SoundFont: $($sf2Item.FullName) ($($sf2Item.Length) bytes, header=$headerAscii)"
+
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "fluidsynth=$fsExe"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "soundfont=$($sf2Item.FullName)"
+
+      - name: Run hosted synthesizer conformance harness
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $outDir = Join-Path $env:RUNNER_TEMP "synth-conformance"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          & python sdk/conformance/realtime-export/hosted-synth/run_hosted_synth_conformance.py `
+            --fluidsynth "${{ steps.synth.outputs.fluidsynth }}" `
+            --soundfont "${{ steps.synth.outputs.soundfont }}" `
+            --out "$outDir"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload conformance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: synth-conformance-windows-2025
+          path: ${{ runner.temp }}/synth-conformance
+          if-no-files-found: warn
