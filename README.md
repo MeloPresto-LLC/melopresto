@@ -4,7 +4,7 @@
 
 The [Rust Kernel](Libraries/melo/) provides the musical model, tuning, geometry and synthesis used by the [SDK](sdk/), [browser Jammer](sdk/examples/melopresto-jammer/) and [Jammer for iOS and Android](sdk/examples/melopresto-jammer-kotlin/). See the [specifications](Specs/), [notation studies](Notations/) and [sound catalog](Sounds/library/).
 
-[Convert a MusicXML exercise](docs/CONVERT.md), compare [three exchange formats](notation/examples/) or explore the [TiMS research](research/tims_to_melopresto/). The [MeloPresto Score application](https://github.com/MeloPresto-LLC/melopresto-score) has its own source and build instructions. See [Support](SUPPORT.md) for where to report problems, or [the release process](docs/RELEASE.md) for branching, signed tags, release channels and the Jammer-by-Score compatibility contract.
+[Convert a MusicXML exercise](docs/CONVERT.md), compare [three exchange formats](notation/examples/) or explore the [TiMS research](research/tims_to_melopresto/). The [MeloPresto Score application](https://github.com/MeloPresto-LLC/melopresto-score) has its own source and build instructions. See [COMPATIBLE_SYNTHS.md](COMPATIBLE_SYNTHS.md) for the synthesizers tested with MeloPresto's real-time microtonal pitch export, [Support](SUPPORT.md) for where to report problems, or [the release process](docs/RELEASE.md) for branching, signed tags, release channels and the Jammer-by-Score compatibility contract.
 
 ## Build and test
 
