@@ -323,15 +323,29 @@ int main(int argc, char** argv)
         std::stable_sort(evs.begin(), evs.end(), [](const Ev& a, const Ev& b) { return a.seconds < b.seconds || (a.seconds == b.seconds && a.order < b.order); });
         const int64_t frames = static_cast<int64_t>(sr * t.seconds);
         std::vector<float> mono; mono.reserve(static_cast<size_t>(frames)); float peak = 0.f; bool ok = true;
+        bool hadControlChange = false;
         for (int64_t pos = 0; pos < frames && ok; pos += block) {
             const uint32_t n = static_cast<uint32_t>(std::min<int64_t>(block, frames - pos));
             g_blockEvents.clear();
+            bool blockHasControlChange = false;
+            bool blockHasNoteOrBend = false;
             for (Ev& e : evs) {
                 const int64_t at = static_cast<int64_t>(e.seconds * sr);
                 if (at >= pos && at < pos + n) {
                     clap_event_header* h = e.isMidi ? &e.midi.header : e.isExpr ? &e.expr.header : &e.note.header;
                     h->time = static_cast<uint32_t>(at - pos); g_blockEvents.push_back(h);
+                    if (e.isMidi) {
+                        const uint8_t status = static_cast<uint8_t>(e.midi.data[0] & 0xF0);
+                        if (status == 0xB0) { blockHasControlChange = true; }
+                        if ((status == 0x90 && e.midi.data[2] > 0) || status == 0xE0) { blockHasNoteOrBend = true; }
+                    }
                 }
+            }
+            if (hadControlChange && blockHasNoteOrBend) {
+                // Give plug-ins that apply MPE setup messages on the main loop
+                // (such as OB-Xf 1.1) wall-clock settle time before the first note.
+                for (int i = 0; i < 20; ++i) { serviceMainThread(plugin, 0.005, false); }
+                hadControlChange = false;
             }
             for (auto& p : outStore) { for (auto& c : p) { std::fill(c.begin(), c.end(), 0.f); } }
             clap_process proc {}; proc.steady_time = pos; proc.frames_count = n; proc.transport = nullptr;
@@ -341,6 +355,7 @@ int main(int argc, char** argv)
             ok = plugin->process(plugin, &proc) != CLAP_PROCESS_ERROR;
             const float* l = outStore[0][0].data(); const float* r = outCh[0] > 1 ? outStore[0][1].data() : l;
             for (uint32_t i = 0; i < n; ++i) { const float v = 0.5f * (l[i] + r[i]); mono.push_back(std::isfinite(v) ? v : 0.f); peak = std::max(peak, std::fabs(v)); }
+            if (blockHasControlChange) { hadControlChange = true; }
             serviceMainThread(plugin, 0.0, true);
         }
         plugin->stop_processing(plugin);

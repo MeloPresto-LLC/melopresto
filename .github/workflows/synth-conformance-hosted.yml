@@ -10,6 +10,7 @@ on:
       - 'sdk/conformance/realtime-export/hosted-synth/**'
       - 'sdk/conformance/realtime-export/probe/CMakeLists.txt'
       - 'sdk/conformance/realtime-export/probe/clap_pitch_probe.cpp'
+      - 'sdk/realtime-export/session/examples/hosted_clap_bytes.rs'
 
 permissions:
   contents: read
@@ -862,7 +863,7 @@ jobs:
         run: |
           set -euo pipefail
           work="$RUNNER_TEMP/clap-plugins"
-          mkdir -p "$work/surge-xt" "$work/dexed"
+          mkdir -p "$work/surge-xt" "$work/dexed" "$work/six-sines" "$work/ob-xf"
 
           # 1. Surge XT 1.3.4 (Surge Synth Team, GPL-3.0).
           # SHA-256 pinned from the official release 1.3.4 archive, whose MD5
@@ -933,6 +934,86 @@ jobs:
           echo "Found Dexed CLAP: $dexed_clap"
           ldd "$dexed_clap" | grep 'not found' || true
 
+          # 3. Six Sines v1.2.1 (BaconPaul, GPL-3.0, build 18ecb36).
+          # SHA-256 and byte length pinned from the official GitHub release asset.
+          six_sines_url="https://github.com/baconpaul/six-sines/releases/download/v1.2.1/six-sines-Linux-2026-07-20-18ecb36.zip"
+          six_sines_archive="$work/six-sines-Linux-2026-07-20-18ecb36.zip"
+          six_sines_expected_bytes="28862299"
+          six_sines_expected_sha256="9b5353eebfec3e462c80ed8c0f53c965e6262bb38537518159cce71de7eace41"
+
+          curl --fail --location --retry 3 --retry-delay 5 --silent --show-error \
+            --output "$six_sines_archive" "$six_sines_url"
+
+          six_sines_actual_bytes="$(stat -c '%s' "$six_sines_archive")"
+          if [ "$six_sines_actual_bytes" != "$six_sines_expected_bytes" ]; then
+            echo "Error: Six Sines archive size mismatch: expected $six_sines_expected_bytes, got $six_sines_actual_bytes" >&2
+            exit 1
+          fi
+          six_sines_actual_sha256="$(sha256sum "$six_sines_archive" | awk '{print $1}')"
+          if [ "$six_sines_actual_sha256" != "$six_sines_expected_sha256" ]; then
+            echo "Error: Six Sines archive SHA-256 mismatch: expected $six_sines_expected_sha256, got $six_sines_actual_sha256" >&2
+            exit 1
+          fi
+          echo "Verified Six Sines v1.2.1 Linux archive (bytes=$six_sines_actual_bytes, sha256=$six_sines_actual_sha256)"
+
+          unzip -q -o "$six_sines_archive" -d "$work/six-sines"
+          six_sines_clap="$(find "$work/six-sines" -type f -iname '*six*sines*.clap' | head -n 1 || true)"
+          if [ -z "$six_sines_clap" ]; then
+            six_sines_clap="$(find "$work/six-sines" -type f -iname '*.clap' | head -n 1 || true)"
+          fi
+          if [ -z "$six_sines_clap" ]; then
+            six_sines_clap="$(find "$work/six-sines" -type d -iname '*.clap' | head -n 1 || true)"
+          fi
+          if [ -z "$six_sines_clap" ] || [ ! -e "$six_sines_clap" ]; then
+            echo "Error: Six Sines CLAP plug-in not found after extracting $six_sines_archive" >&2
+            find "$work/six-sines" -maxdepth 4 -ls >&2
+            exit 1
+          fi
+          echo "Found Six Sines CLAP: $six_sines_clap"
+          if [ -f "$six_sines_clap" ]; then
+            ldd "$six_sines_clap" | grep 'not found' || true
+          fi
+
+          # 4. OB-Xf Nightly 1.1 (Surge Synth Team, GPL-3.0, build 2026-12-15-3d8505d).
+          # OB-Xf v1.0.3 does not follow MPE (see hosted_selection.rs); use the
+          # SHA-256-pinned Nightly 1.1 asset matching receiver profile ob-xf-nightly-clap.
+          obxf_url="https://github.com/surge-synthesizer/OB-Xf/releases/download/Nightly/ob-xf-Linux-2026-12-15-3d8505d.zip"
+          obxf_archive="$work/ob-xf-Linux-2026-12-15-3d8505d.zip"
+          obxf_expected_sha256="8f70b81870b73e0caf58d2681c099280b8f1fcee6bc8f69e27f0d41226d10430"
+
+          curl --fail --location --retry 3 --retry-delay 5 --silent --show-error \
+            --output "$obxf_archive" "$obxf_url"
+
+          obxf_actual_bytes="$(stat -c '%s' "$obxf_archive")"
+          if [ "$obxf_actual_bytes" -le 0 ]; then
+            echo "Error: OB-Xf archive is empty ($obxf_actual_bytes bytes)" >&2
+            exit 1
+          fi
+          obxf_actual_sha256="$(sha256sum "$obxf_archive" | awk '{print $1}')"
+          if [ "$obxf_actual_sha256" != "$obxf_expected_sha256" ]; then
+            echo "Error: OB-Xf archive SHA-256 mismatch: expected $obxf_expected_sha256, got $obxf_actual_sha256" >&2
+            exit 1
+          fi
+          echo "Verified OB-Xf Nightly Linux archive (bytes=$obxf_actual_bytes, sha256=$obxf_actual_sha256)"
+
+          unzip -q -o "$obxf_archive" -d "$work/ob-xf"
+          obxf_clap="$(find "$work/ob-xf" -type f -iname '*ob*xf*.clap' | head -n 1 || true)"
+          if [ -z "$obxf_clap" ]; then
+            obxf_clap="$(find "$work/ob-xf" -type f -iname '*.clap' | head -n 1 || true)"
+          fi
+          if [ -z "$obxf_clap" ]; then
+            obxf_clap="$(find "$work/ob-xf" -type d -iname '*.clap' | head -n 1 || true)"
+          fi
+          if [ -z "$obxf_clap" ] || [ ! -e "$obxf_clap" ]; then
+            echo "Error: OB-Xf CLAP plug-in not found after extracting $obxf_archive" >&2
+            find "$work/ob-xf" -maxdepth 4 -ls >&2
+            exit 1
+          fi
+          echo "Found OB-Xf CLAP: $obxf_clap"
+          if [ -f "$obxf_clap" ]; then
+            ldd "$obxf_clap" | grep 'not found' || true
+          fi
+
           echo "surge_clap=$surge_clap" >> "$GITHUB_OUTPUT"
           echo "surge_url=$surge_url" >> "$GITHUB_OUTPUT"
           echo "surge_sha256=$surge_actual_sha256" >> "$GITHUB_OUTPUT"
@@ -941,6 +1022,14 @@ jobs:
           echo "dexed_clap=$dexed_clap" >> "$GITHUB_OUTPUT"
           echo "dexed_url=$dexed_url" >> "$GITHUB_OUTPUT"
           echo "dexed_sha256=$dexed_actual_sha256" >> "$GITHUB_OUTPUT"
+          echo "six_sines_clap=$six_sines_clap" >> "$GITHUB_OUTPUT"
+          echo "six_sines_url=$six_sines_url" >> "$GITHUB_OUTPUT"
+          echo "six_sines_sha256=$six_sines_actual_sha256" >> "$GITHUB_OUTPUT"
+          echo "six_sines_bytes=$six_sines_actual_bytes" >> "$GITHUB_OUTPUT"
+          echo "obxf_clap=$obxf_clap" >> "$GITHUB_OUTPUT"
+          echo "obxf_url=$obxf_url" >> "$GITHUB_OUTPUT"
+          echo "obxf_sha256=$obxf_actual_sha256" >> "$GITHUB_OUTPUT"
+          echo "obxf_bytes=$obxf_actual_bytes" >> "$GITHUB_OUTPUT"
 
       - name: Run hosted CLAP conformance harness
         env:
@@ -954,6 +1043,14 @@ jobs:
           DEXED_CLAP_PATH: ${{ steps.plugins.outputs.dexed_clap }}
           DEXED_DOWNLOAD_URL: ${{ steps.plugins.outputs.dexed_url }}
           DEXED_ARCHIVE_SHA256: ${{ steps.plugins.outputs.dexed_sha256 }}
+          SIX_SINES_CLAP_PATH: ${{ steps.plugins.outputs.six_sines_clap }}
+          SIX_SINES_DOWNLOAD_URL: ${{ steps.plugins.outputs.six_sines_url }}
+          SIX_SINES_ARCHIVE_SHA256: ${{ steps.plugins.outputs.six_sines_sha256 }}
+          SIX_SINES_ARCHIVE_BYTES: ${{ steps.plugins.outputs.six_sines_bytes }}
+          OBXF_CLAP_PATH: ${{ steps.plugins.outputs.obxf_clap }}
+          OBXF_DOWNLOAD_URL: ${{ steps.plugins.outputs.obxf_url }}
+          OBXF_ARCHIVE_SHA256: ${{ steps.plugins.outputs.obxf_sha256 }}
+          OBXF_ARCHIVE_BYTES: ${{ steps.plugins.outputs.obxf_bytes }}
         run: |
           set -euo pipefail
           out_dir="$RUNNER_TEMP/synth-conformance-clap"
@@ -1005,6 +1102,42 @@ jobs:
                               "mode": "LegacyMidi1Mpe",
                           },
                           "expected_profile": "dexed-1-midi-port",
+                          "expected_mode": "LegacyMidi1Mpe",
+                      },
+                  ],
+              },
+              {
+                  "id": "six-sines",
+                  "display_name": "Six Sines",
+                  "expected_version": "1.2.1",
+                  "path": os.environ["SIX_SINES_CLAP_PATH"],
+                  "download_url": os.environ["SIX_SINES_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["SIX_SINES_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["SIX_SINES_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "profile_id": "six-sines-1-clap",
+                  "routes": [
+                      {"kind": "clap_tuning_expression"},
+                  ],
+              },
+              {
+                  "id": "ob-xf",
+                  "display_name": "OB-Xf",
+                  "expected_version": "1.1.0",
+                  "path": os.environ["OBXF_CLAP_PATH"],
+                  "download_url": os.environ["OBXF_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["OBXF_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["OBXF_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "profile_id": "ob-xf-nightly-clap",
+                  "routes": [
+                      {
+                          "kind": "hosted_clap_bytes_mpe",
+                          "plugin_name": "OB-Xf",
+                          "plugin_version": "1.1.0",
+                          "takes_note_events": False,
+                          "takes_midi_bytes": True,
+                          "expected_profile": "ob-xf-nightly-clap",
                           "expected_mode": "LegacyMidi1Mpe",
                       },
                   ],
@@ -1137,7 +1270,9 @@ jobs:
           $work = Join-Path $env:RUNNER_TEMP "clap-plugins"
           $surgeDir = Join-Path $work "surge-xt"
           $dexedDir = Join-Path $work "dexed"
-          New-Item -ItemType Directory -Force -Path $surgeDir, $dexedDir | Out-Null
+          $sixSinesDir = Join-Path $work "six-sines"
+          $obxfDir = Join-Path $work "ob-xf"
+          New-Item -ItemType Directory -Force -Path $surgeDir, $dexedDir, $sixSinesDir, $obxfDir | Out-Null
 
           # 1. Surge XT 1.3.4 (Surge Synth Team, GPL-3.0).
           # SHA-256 pinned from the official release 1.3.4 archive, whose MD5
@@ -1198,6 +1333,66 @@ jobs:
           }
           Write-Host "Found Dexed CLAP: $($dexedItem.FullName)"
 
+          # 3. Six Sines v1.2.1 (BaconPaul, GPL-3.0, build 18ecb36).
+          # SHA-256 and byte length pinned from the official GitHub release asset.
+          $sixSinesUrl = "https://github.com/baconpaul/six-sines/releases/download/v1.2.1/six-sines-Windows-2026-07-20-18ecb36.zip"
+          $sixSinesZip = Join-Path $work "six-sines-Windows-2026-07-20-18ecb36.zip"
+          $sixSinesExpectedBytes = 22398434
+          $sixSinesExpectedSha256 = "9f7c7fa5cb1c5e11b53c0a9306ee443149cc7bc0a109380dbbe1578f3a7b6e5d"
+
+          & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $sixSinesZip $sixSinesUrl
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download Six Sines from $sixSinesUrl ($LASTEXITCODE)" }
+
+          $sixSinesActualBytes = (Get-Item -Path $sixSinesZip).Length
+          if ($sixSinesActualBytes -ne $sixSinesExpectedBytes) {
+            throw "Six Sines archive size mismatch: expected $sixSinesExpectedBytes, got $sixSinesActualBytes"
+          }
+          $sixSinesActualSha256 = (Get-FileHash -Path $sixSinesZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($sixSinesActualSha256 -ne $sixSinesExpectedSha256) {
+            throw "Six Sines archive SHA-256 mismatch: expected $sixSinesExpectedSha256, got $sixSinesActualSha256"
+          }
+          Write-Host "Verified Six Sines v1.2.1 Windows archive (bytes=$sixSinesActualBytes, sha256=$sixSinesActualSha256)"
+
+          Expand-Archive -Path $sixSinesZip -DestinationPath $sixSinesDir -Force
+          $sixSinesItem = Get-ChildItem -Path $sixSinesDir -Recurse -File -Filter "*.clap" | Where-Object { $_.Name -ilike "*six*sines*" } | Select-Object -First 1
+          if (-not $sixSinesItem) {
+            $sixSinesItem = Get-ChildItem -Path $sixSinesDir -Recurse -File -Filter "*.clap" | Select-Object -First 1
+          }
+          if (-not $sixSinesItem) {
+            throw "Six Sines CLAP plug-in not found after extracting $sixSinesZip"
+          }
+          Write-Host "Found Six Sines CLAP: $($sixSinesItem.FullName)"
+
+          # 4. OB-Xf Nightly 1.1 (Surge Synth Team, GPL-3.0, build 2026-12-15-3d8505d).
+          # OB-Xf v1.0.3 does not follow MPE (see hosted_selection.rs); use the
+          # SHA-256-pinned Nightly 1.1 asset matching receiver profile ob-xf-nightly-clap.
+          $obxfUrl = "https://github.com/surge-synthesizer/OB-Xf/releases/download/Nightly/ob-xf-Windows-2026-12-15-3d8505d.zip"
+          $obxfZip = Join-Path $work "ob-xf-Windows-2026-12-15-3d8505d.zip"
+          $obxfExpectedSha256 = "9f31e56b8c680e24b5b8649b03be8246ca81a6658dc6a9cf659480f763a8985d"
+
+          & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $obxfZip $obxfUrl
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download OB-Xf from $obxfUrl ($LASTEXITCODE)" }
+
+          $obxfActualBytes = (Get-Item -Path $obxfZip).Length
+          if ($obxfActualBytes -le 0) {
+            throw "OB-Xf archive is empty ($obxfActualBytes bytes)"
+          }
+          $obxfActualSha256 = (Get-FileHash -Path $obxfZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($obxfActualSha256 -ne $obxfExpectedSha256) {
+            throw "OB-Xf archive SHA-256 mismatch: expected $obxfExpectedSha256, got $obxfActualSha256"
+          }
+          Write-Host "Verified OB-Xf Nightly Windows archive (bytes=$obxfActualBytes, sha256=$obxfActualSha256)"
+
+          Expand-Archive -Path $obxfZip -DestinationPath $obxfDir -Force
+          $obxfItem = Get-ChildItem -Path $obxfDir -Recurse -File -Filter "*.clap" | Where-Object { $_.Name -ilike "*ob*xf*" } | Select-Object -First 1
+          if (-not $obxfItem) {
+            $obxfItem = Get-ChildItem -Path $obxfDir -Recurse -File -Filter "*.clap" | Select-Object -First 1
+          }
+          if (-not $obxfItem) {
+            throw "OB-Xf CLAP plug-in not found after extracting $obxfZip"
+          }
+          Write-Host "Found OB-Xf CLAP: $($obxfItem.FullName)"
+
           Add-Content -Path $env:GITHUB_OUTPUT -Value "surge_clap=$($surgeItem.FullName)"
           Add-Content -Path $env:GITHUB_OUTPUT -Value "surge_url=$surgeUrl"
           Add-Content -Path $env:GITHUB_OUTPUT -Value "surge_sha256=$surgeActualSha256"
@@ -1206,6 +1401,14 @@ jobs:
           Add-Content -Path $env:GITHUB_OUTPUT -Value "dexed_clap=$($dexedItem.FullName)"
           Add-Content -Path $env:GITHUB_OUTPUT -Value "dexed_url=$dexedUrl"
           Add-Content -Path $env:GITHUB_OUTPUT -Value "dexed_sha256=$dexedActualSha256"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "six_sines_clap=$($sixSinesItem.FullName)"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "six_sines_url=$sixSinesUrl"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "six_sines_sha256=$sixSinesActualSha256"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "six_sines_bytes=$sixSinesActualBytes"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "obxf_clap=$($obxfItem.FullName)"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "obxf_url=$obxfUrl"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "obxf_sha256=$obxfActualSha256"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "obxf_bytes=$obxfActualBytes"
 
       - name: Run hosted CLAP conformance harness
         env:
@@ -1219,6 +1422,14 @@ jobs:
           DEXED_CLAP_PATH: ${{ steps.plugins.outputs.dexed_clap }}
           DEXED_DOWNLOAD_URL: ${{ steps.plugins.outputs.dexed_url }}
           DEXED_ARCHIVE_SHA256: ${{ steps.plugins.outputs.dexed_sha256 }}
+          SIX_SINES_CLAP_PATH: ${{ steps.plugins.outputs.six_sines_clap }}
+          SIX_SINES_DOWNLOAD_URL: ${{ steps.plugins.outputs.six_sines_url }}
+          SIX_SINES_ARCHIVE_SHA256: ${{ steps.plugins.outputs.six_sines_sha256 }}
+          SIX_SINES_ARCHIVE_BYTES: ${{ steps.plugins.outputs.six_sines_bytes }}
+          OBXF_CLAP_PATH: ${{ steps.plugins.outputs.obxf_clap }}
+          OBXF_DOWNLOAD_URL: ${{ steps.plugins.outputs.obxf_url }}
+          OBXF_ARCHIVE_SHA256: ${{ steps.plugins.outputs.obxf_sha256 }}
+          OBXF_ARCHIVE_BYTES: ${{ steps.plugins.outputs.obxf_bytes }}
         run: |
           $ErrorActionPreference = 'Stop'
           $outDir = Join-Path $env:RUNNER_TEMP "synth-conformance-clap"
@@ -1271,6 +1482,42 @@ jobs:
                               "mode": "LegacyMidi1Mpe",
                           },
                           "expected_profile": "dexed-1-midi-port",
+                          "expected_mode": "LegacyMidi1Mpe",
+                      },
+                  ],
+              },
+              {
+                  "id": "six-sines",
+                  "display_name": "Six Sines",
+                  "expected_version": "1.2.1",
+                  "path": os.environ["SIX_SINES_CLAP_PATH"],
+                  "download_url": os.environ["SIX_SINES_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["SIX_SINES_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["SIX_SINES_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "profile_id": "six-sines-1-clap",
+                  "routes": [
+                      {"kind": "clap_tuning_expression"},
+                  ],
+              },
+              {
+                  "id": "ob-xf",
+                  "display_name": "OB-Xf",
+                  "expected_version": "1.1.0",
+                  "path": os.environ["OBXF_CLAP_PATH"],
+                  "download_url": os.environ["OBXF_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["OBXF_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["OBXF_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "profile_id": "ob-xf-nightly-clap",
+                  "routes": [
+                      {
+                          "kind": "hosted_clap_bytes_mpe",
+                          "plugin_name": "OB-Xf",
+                          "plugin_version": "1.1.0",
+                          "takes_note_events": False,
+                          "takes_midi_bytes": True,
+                          "expected_profile": "ob-xf-nightly-clap",
                           "expected_mode": "LegacyMidi1Mpe",
                       },
                   ],
