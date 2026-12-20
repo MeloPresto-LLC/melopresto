@@ -27,6 +27,21 @@ Supported routes per plug-in:
     `select_hosted_plugin` with `HostedPluginReport::clap` and emits MIDI 1.0
     MPE packets via `MidiPortOutput`), scheduling the exact emitted packets
     and `after_note_on` flags through `clap_pitch_probe ... bytes`.
+  - `channel_pitch_bend`: verifies whole-plug-in MIDI 1.0 channel pitch bend
+    for legacy CLAP plug-ins that follow neither CLAP tuning note expression
+    nor MPE (such as Odin 2, whose profile declares
+    `channel_pitch_bend_range_semitones == 12`). Verifies hosted route
+    selection via `hosted_clap_bytes` (`LegacyMidi1Basic` / `MidiBytes`),
+    encodes channel-0 pitch bend + Note On/Off schedules through MeloPresto's
+    production `melo_midi::BasicMidi1Encoder` (`MonophonicResidualBend`),
+    renders each shift through `clap_pitch_probe ... bytes`, and verifies
+    untuned A4, +50 cents, negative and +M2 (+200 cents) shifts, full-scale
+    bend range, and note lifecycle.
+  - `clap_mpe_probe`: runs `clap_pitch_probe` in built-in `mpe` mode (`k0`..`k3`,
+    two simultaneous notes on channels 1 and 2 bent +50 and -31.2 cents) to
+    measure whether independent per-channel MPE pitch bend is followed
+    (commonly paired with `"required": false` and `"expected_followed": false`
+    to record profile-matching non-support telemetry).
   - Any route spec may set `"required": false` to record telemetry as
     informational without affecting the plug-in's `overall_pass`.
 
@@ -42,8 +57,10 @@ import json
 import math
 import os
 import platform
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -91,6 +108,96 @@ NOTE_HOLD_S = 1.500
 RESET_AFTER_OFF_S = 0.050
 
 DEFAULT_CLAP_HEADERS_COMMIT = "a47f6badb49d948fd009998f28309cdab78979c9"
+
+# Temporary Rust helper linking MeloPresto's production melo-midi and
+# melo-realtime-export crates to encode MIDI 1.0 channel pitch bend via
+# BasicMidi1Encoder (BasicMidi1Policy::MonophonicResidualBend).
+BASIC_MIDI1_BEND_HELPER_MAIN_RS = """\
+// SPDX-FileCopyrightText: 2026 MeloPresto LLC
+// SPDX-License-Identifier: Apache-2.0
+
+use std::io::{self, BufRead};
+
+use melo_midi::{BasicMidi1Encoder, BasicMidi1Policy};
+use melo_realtime_export::{LatticePoint, SoundingPitch, VoiceId};
+
+fn format_hex(bytes: &[u8]) -> String {
+    bytes
+        .iter()
+        .map(|b| format!("{b:02X}"))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn main() {
+    let stdin = io::stdin();
+    for (idx, line) in stdin.lock().lines().enumerate() {
+        let line = match line {
+            Ok(text) => text,
+            Err(err) => {
+                eprintln!("line {}: stdin error: {err}", idx + 1);
+                std::process::exit(2);
+            }
+        };
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let parts: Vec<&str> = trimmed.split_whitespace().collect();
+        if parts.len() != 3 {
+            eprintln!("line {}: expected 'pitch_bend_range_semitones frequency_hz strength'", idx + 1);
+            std::process::exit(2);
+        }
+        let pitch_bend_range: u8 = parts[0].parse().unwrap_or_else(|e| {
+            eprintln!("line {}: invalid pitch_bend_range: {e}", idx + 1);
+            std::process::exit(2);
+        });
+        let hz: f64 = parts[1].parse().unwrap_or_else(|e| {
+            eprintln!("line {}: invalid frequency_hz: {e}", idx + 1);
+            std::process::exit(2);
+        });
+        let strength: f32 = parts[2].parse().unwrap_or_else(|e| {
+            eprintln!("line {}: invalid strength: {e}", idx + 1);
+            std::process::exit(2);
+        });
+        let pitch = SoundingPitch::from_frequency_hz(hz).unwrap_or_else(|e| {
+            eprintln!("line {}: invalid SoundingPitch: {e}", idx + 1);
+            std::process::exit(1);
+        });
+        let mut encoder = BasicMidi1Encoder::<4>::new(BasicMidi1Policy::MonophonicResidualBend {
+            pitch_bend_range,
+        })
+        .unwrap_or_else(|e| {
+            eprintln!("line {}: BasicMidi1Encoder::new failed: {e}", idx + 1);
+            std::process::exit(1);
+        });
+        let voice = VoiceId::new(1).expect("nonzero voice");
+        // LatticePoint(0, 1) with transpose (0, 0) projects via project_midi1
+        // to MIDI key 69 (A4: 62 + 12*0 + 7*1 = 69).
+        let on_batch = encoder
+            .note_on(voice, LatticePoint::new(0, 1), LatticePoint::new(0, 0), pitch, strength)
+            .unwrap_or_else(|e| {
+                eprintln!("line {}: BasicMidi1Encoder::note_on failed: {e}", idx + 1);
+                std::process::exit(1);
+            });
+        let off_batch = encoder.note_off(voice).unwrap_or_else(|e| {
+            eprintln!("line {}: BasicMidi1Encoder::note_off failed: {e}", idx + 1);
+            std::process::exit(1);
+        });
+        let on_msgs: Vec<String> = on_batch
+            .as_slice()
+            .iter()
+            .map(|m| format_hex(m.bytes()))
+            .collect();
+        let off_msgs: Vec<String> = off_batch
+            .as_slice()
+            .iter()
+            .map(|m| format_hex(m.bytes()))
+            .collect();
+        println!("{} | {}", on_msgs.join(";"), off_msgs.join(";"));
+    }
+}
+"""
 
 
 def load_f32_mono(path: Path) -> list[float]:
@@ -164,6 +271,7 @@ def inspect_clap_profile(repo_root: Path, profile_id: str) -> dict[str, Any]:
             "mpe_enable": facts.get("microtuning.mpe_enable"),
             "mpe_pitch_bend_range_semitones": facts.get("microtuning.mpe_pitch_bend_range_semitones"),
             "mpe_pitch_bend_follows_note_on": facts.get("ordering.mpe_pitch_bend_follows_note_on"),
+            "channel_pitch_bend_range_semitones": facts.get("microtuning.channel_pitch_bend_range_semitones"),
         },
         "passed": raw.get("profile_id") == profile_id,
     }
@@ -361,6 +469,202 @@ def schedule_production_midi_to_bytes_file(
         "note_start_packets": start_pkts,
         "note_end_packets": end_pkts,
         "reset_packet_count": len(reset_pkts),
+        "note_on_s": note_on_s,
+        "note_off_s": note_off_s,
+    }
+
+
+def encode_basic_midi1_bend_production(
+    repo_root: Path,
+    pitch_bend_range_semitones: int,
+    frequencies_hz: list[float],
+    strength: float,
+    logs_dir: Path,
+    cargo_env: dict[str, str],
+) -> list[dict[str, list[list[int]]]]:
+    """Compile and run a throwaway Rust helper calling melo_midi::BasicMidi1Encoder.
+
+    Encodes each target frequency using BasicMidi1Policy::MonophonicResidualBend
+    with the receiver profile's measured channel_pitch_bend_range_semitones on
+    MIDI key 69 (A4, LatticePoint(0, 1)), returning the exact emitted MIDI 1.0
+    note_on and note_off message byte sequences for every frequency in one pass.
+    """
+    cargo_exe = hosted.resolve_executable("cargo")
+    if not cargo_exe:
+        raise RuntimeError("cargo executable not found on PATH")
+
+    melo_midi_path = hosted.cargo_toml_path(repo_root / "Libraries" / "melo" / "crates" / "melo-midi")
+    melo_export_path = hosted.cargo_toml_path(repo_root / "Libraries" / "melo" / "crates" / "melo-realtime-export")
+
+    tmp_dir = Path(tempfile.mkdtemp(prefix="melo-basic-bend-helper-"))
+    try:
+        helper_dir = tmp_dir / "helper"
+        src_dir = helper_dir / "src"
+        src_dir.mkdir(parents=True, exist_ok=True)
+        target_dir = tmp_dir / "target"
+
+        cargo_toml = (
+            "# SPDX-FileCopyrightText: 2026 MeloPresto LLC\n"
+            "# SPDX-License-Identifier: Apache-2.0\n\n"
+            "[package]\n"
+            'name = "melo-basic-bend-encode-helper"\n'
+            'version = "0.1.0"\n'
+            'edition = "2021"\n\n'
+            "[workspace]\n\n"
+            "[dependencies]\n"
+            f"melo-midi = {{ path = {json.dumps(melo_midi_path)} }}\n"
+            f"melo-realtime-export = {{ path = {json.dumps(melo_export_path)} }}\n"
+        )
+        (helper_dir / "Cargo.toml").write_text(cargo_toml, encoding="utf-8")
+        (src_dir / "main.rs").write_text(BASIC_MIDI1_BEND_HELPER_MAIN_RS, encoding="utf-8")
+
+        helper_env = dict(cargo_env)
+        helper_env["CARGO_TARGET_DIR"] = str(target_dir)
+        helper_env.pop("CARGO_BUILD_TARGET", None)
+
+        build_cmd = [cargo_exe, "build", "-q", "--manifest-path", str(helper_dir / "Cargo.toml")]
+        build_proc = subprocess.run(
+            build_cmd,
+            cwd=str(helper_dir),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=helper_env,
+            check=False,
+        )
+        hosted.write_command_log(
+            logs_dir / "basic_bend_helper_build.log",
+            build_cmd,
+            helper_dir,
+            build_proc.returncode,
+            build_proc.stdout,
+            build_proc.stderr,
+        )
+        if build_proc.returncode != 0:
+            raise RuntimeError(
+                f"BasicMidi1Encoder helper build failed (exit {build_proc.returncode}): "
+                f"{build_proc.stderr.strip()}"
+            )
+
+        exe_suffix = ".exe" if os.name == "nt" else ""
+        exe_name = f"melo-basic-bend-encode-helper{exe_suffix}"
+        exe_path = target_dir / "debug" / exe_name
+        if not exe_path.is_file():
+            matches = [p for p in target_dir.rglob(exe_name) if p.is_file()]
+            if matches:
+                exe_path = matches[0]
+            else:
+                raise RuntimeError(f"Expected BasicMidi1Encoder helper binary not found under {target_dir}")
+
+        stdin_lines = [
+            f"{pitch_bend_range_semitones} {hz:.12f} {strength:.6f}"
+            for hz in frequencies_hz
+        ]
+        stdin_text = "\n".join(stdin_lines) + "\n"
+        run_cmd = [str(exe_path)]
+        run_proc = subprocess.run(
+            run_cmd,
+            cwd=str(helper_dir),
+            input=stdin_text,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        hosted.write_command_log(
+            logs_dir / "basic_bend_helper_encode.log",
+            run_cmd,
+            helper_dir,
+            run_proc.returncode,
+            run_proc.stdout,
+            run_proc.stderr,
+            stdin_text=stdin_text,
+        )
+        if run_proc.returncode != 0:
+            raise RuntimeError(
+                f"BasicMidi1Encoder helper encode failed (exit {run_proc.returncode}): "
+                f"{run_proc.stderr.strip()}"
+            )
+
+        output_lines = [ln.strip() for ln in run_proc.stdout.splitlines() if ln.strip()]
+        if len(output_lines) != len(frequencies_hz):
+            raise RuntimeError(
+                f"BasicMidi1Encoder helper returned {len(output_lines)} lines for "
+                f"{len(frequencies_hz)} frequencies"
+            )
+
+        def parse_msg_group(group_text: str) -> list[list[int]]:
+            msgs: list[list[int]] = []
+            for part in group_text.split(";"):
+                toks = part.strip().split()
+                if toks:
+                    msgs.append([int(tok, 16) for tok in toks])
+            return msgs
+
+        results: list[dict[str, list[list[int]]]] = []
+        for ln in output_lines:
+            if "|" not in ln:
+                raise RuntimeError(f"Unexpected BasicMidi1Encoder helper line: {ln}")
+            on_text, off_text = ln.split("|", 1)
+            on_msgs = parse_msg_group(on_text)
+            off_msgs = parse_msg_group(off_text)
+            if len(on_msgs) < 2 or len(off_msgs) < 1:
+                raise RuntimeError(f"Incomplete BasicMidi1Encoder output: {ln}")
+            results.append({"note_on": on_msgs, "note_off": off_msgs})
+        return results
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
+def schedule_basic_midi1_bend_to_bytes_file(
+    encoded: dict[str, list[list[int]]],
+    bytes_path: Path,
+    pitch_bend_range_semitones: int,
+    label: str,
+) -> dict[str, Any]:
+    """Write BasicMidi1Encoder MonophonicResidualBend packets into a bytes-mode file."""
+    on_msgs = encoded["note_on"]
+    off_msgs = encoded["note_off"]
+    note_on_s = 0.100
+    note_off_s = round(note_on_s + NOTE_HOLD_S, 3)
+
+    scheduled: list[tuple[float, list[int]]] = []
+    # on_msgs is [pitch_bend, note_on]; place pre-Note-On pitch bend cleanly
+    # before Note On.
+    count_on = len(on_msgs)
+    for idx, raw_bytes in enumerate(on_msgs):
+        steps_before_note = (count_on - 1) - idx
+        t = note_on_s - steps_before_note * PRE_NOTE_BEND_GAP_S
+        scheduled.append((t, raw_bytes))
+
+    # off_msgs is [note_off, center_bend_reset]; place note_off at note_off_s
+    # and center-bend reset after RESET_AFTER_OFF_S.
+    scheduled.append((note_off_s, off_msgs[0]))
+    for idx, raw_bytes in enumerate(off_msgs[1:]):
+        scheduled.append((note_off_s + RESET_AFTER_OFF_S + idx * 0.001, raw_bytes))
+
+    lines = [
+        "# Generated by run_hosted_clap_conformance.py from melo_midi::BasicMidi1Encoder",
+        f"# policy=MonophonicResidualBend range_semitones={pitch_bend_range_semitones} case={label}",
+    ]
+    for t, raw_bytes in scheduled:
+        hex_bytes = " ".join(f"{b:02X}" for b in raw_bytes)
+        lines.append(f"{t:.8f} {hex_bytes}")
+    bytes_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    bend_msg = next((m for m in on_msgs if len(m) == 3 and (m[0] & 0xF0) == 0xE0), None)
+    bend_wire_value = (bend_msg[1] | (bend_msg[2] << 7)) if bend_msg is not None else None
+    bend_wire_offset = (bend_wire_value - 8192) if bend_wire_value is not None else None
+
+    return {
+        "bytes_file": bytes_path.name,
+        "note_on_packets": on_msgs,
+        "note_off_packets": off_msgs,
+        "pitch_bend_hex": " ".join(f"{b:02X}" for b in bend_msg) if bend_msg is not None else None,
+        "pitch_bend_wire_value": bend_wire_value,
+        "pitch_bend_wire_offset": bend_wire_offset,
         "note_on_s": note_on_s,
         "note_off_s": note_off_s,
     }
@@ -780,6 +1084,203 @@ def _parse_partial_ratio(ratio_text: str) -> tuple[int, int]:
     """Parse a 'num/den' partial ratio string into integer (num, den)."""
     num_s, den_s = ratio_text.split("/", 1)
     return int(num_s), int(den_s)
+
+
+def _find_peaks_near_hz(
+    mono: list[float],
+    sample_rate: int,
+    start_s: float,
+    end_s: float,
+    reference_hz: float = REFERENCE_A4_HZ,
+    span_cents: float = SPECTRAL_SEARCH_SPAN_CENTS,
+    max_peaks: int = 2,
+    min_relative_to_band_top: float = 0.15,
+    min_separation_cents: float = 8.0,
+) -> list[dict[str, Any]]:
+    """Find up to `max_peaks` prominent spectral peaks within +/- span_cents of reference_hz."""
+    i0 = max(0, int(round(start_s * sample_rate)))
+    i1 = min(len(mono), int(round(end_s * sample_rate)))
+    segment = mono[i0:i1]
+    n = len(segment)
+    if n < 2048:
+        return []
+    mean = sum(segment) / n
+    inv = 2.0 * math.pi / (n - 1)
+    windowed = [(segment[i] - mean) * (0.5 - 0.5 * math.cos(inv * i)) for i in range(n)]
+    if sum(v * v for v in windowed) <= 0.0:
+        return []
+
+    nfft = 1 << max(16, (n - 1).bit_length())
+    mags = _rfft_magnitudes(windowed, nfft)
+    df = sample_rate / float(nfft)
+    span_factor = 2.0 ** (span_cents / 1200.0)
+    f_lo = max(SPECTRAL_GLOBAL_BAND_HZ[0], reference_hz / span_factor)
+    f_hi = min(sample_rate * 0.49, reference_hz * span_factor)
+    k_lo = max(1, int(math.floor(f_lo / df)))
+    k_hi = min(len(mags) - 2, int(math.ceil(f_hi / df)))
+    if k_hi < k_lo:
+        return []
+
+    band_sorted = sorted(mags[k_lo : k_hi + 1])
+    median_mag = band_sorted[len(band_sorted) // 2]
+
+    candidates: list[tuple[float, int, float]] = []
+    for k in range(k_lo, k_hi + 1):
+        mk = mags[k]
+        if mk >= mags[k - 1] and mk >= mags[k + 1] and (mk > mags[k - 1] or mk > mags[k + 1]):
+            prom_db = 20.0 * math.log10(mk / max(median_mag, 1e-30))
+            if prom_db >= MIN_PARTIAL_PROMINENCE_DB:
+                candidates.append((mk, k, prom_db))
+
+    if not candidates:
+        return []
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    top_mag = candidates[0][0]
+    selected: list[dict[str, Any]] = []
+    for mk, k, prom_db in candidates:
+        if len(selected) >= max_peaks:
+            break
+        if mk < top_mag * min_relative_to_band_top:
+            break
+        hz = _refine_peak_frequency(windowed, sample_rate, mags, k, df, f_lo, f_hi)
+        if any(abs(1200.0 * math.log2(hz / prev["frequency_hz"])) <= min_separation_cents for prev in selected):
+            continue
+        cents = 1200.0 * math.log2(hz / reference_hz)
+        selected.append({
+            "frequency_hz": round(hz, 4),
+            "cents_from_reference": round(cents, 2) + 0.0,
+            "relative_amplitude": round(mk / top_mag, 4),
+            "prominence_db": round(prom_db, 2),
+        })
+    return selected
+
+
+def evaluate_shifted_partial(
+    untuned_est: dict[str, Any],
+    tuned_mono: list[float],
+    sample_rate: int,
+    pitch_window: tuple[float, float],
+    tail_window: tuple[float, float],
+    requested_shift_cents: float,
+    pitch_bend_wire_offset: int | None = None,
+    expected_bend_range_semitones: int | None = None,
+) -> dict[str, Any]:
+    """Evaluate a shifted render against an already-measured untuned partial.
+
+    Centers the spectral search on `untuned_raw_peak_hz * 2**(shift/1200)` with
+    a +/- 250-cent window so harmonic partials (including a strong 2x octave
+    harmonic) stay well outside the tracked band. For positive octave shifts
+    (>= +1150 cents), also verifies that no prominent peak remains at the
+    untuned fundamental so an unbent note's 2x harmonic cannot falsely match.
+    """
+    active = hosted.window_levels_dbfs(tuned_mono, sample_rate, *pitch_window)
+    tail = hosted.window_levels_dbfs(tuned_mono, sample_rate, *tail_window)
+    lifecycle_ok, attenuation_db = hosted.evaluate_lifecycle(active, tail)
+
+    untuned_raw_hz = untuned_est.get("raw_peak_hz")
+    if untuned_est.get("peak_found") and untuned_raw_hz is not None:
+        p_num, p_den = _parse_partial_ratio(str(untuned_est["partial_ratio"]))
+        expected_partial_hz = float(untuned_raw_hz) * (2.0 ** (requested_shift_cents / 1200.0))
+        tuned_est = estimate_pitch_spectral_partial(
+            tuned_mono,
+            sample_rate,
+            start_s=pitch_window[0],
+            end_s=pitch_window[1],
+            reference_hz=REFERENCE_A4_HZ,
+            tracked_partial=(p_num, p_den, expected_partial_hz),
+            search_span_cents=SPECTRAL_SEARCH_SPAN_CENTS,
+        )
+    else:
+        p_num, p_den = 1, 1
+        expected_partial_hz = REFERENCE_A4_HZ * (2.0 ** (requested_shift_cents / 1200.0))
+        tuned_est = estimate_pitch_spectral_partial(
+            tuned_mono,
+            sample_rate,
+            start_s=pitch_window[0],
+            end_s=pitch_window[1],
+            reference_hz=REFERENCE_A4_HZ,
+        )
+
+    measured_shift_cents: float | None = None
+    shift_error_cents: float | None = None
+    shift_ok = False
+    if (
+        untuned_est.get("peak_found")
+        and tuned_est.get("peak_found")
+        and untuned_raw_hz is not None
+        and tuned_est.get("raw_peak_hz") is not None
+    ):
+        measured_shift_cents = 1200.0 * math.log2(
+            float(tuned_est["raw_peak_hz"]) / float(untuned_raw_hz)
+        )
+        shift_error_cents = measured_shift_cents - requested_shift_cents
+        shift_ok = abs(shift_error_cents) <= SHIFT_TOLERANCE_CENTS
+
+    # Guard positive octave shifts against an unbent note whose 2nd harmonic
+    # sits at 2 * untuned_raw_hz.
+    octave_alias_guard: dict[str, Any] | None = None
+    octave_alias_guard_ok = True
+    if requested_shift_cents >= 1150.0 and untuned_est.get("peak_found") and untuned_raw_hz is not None:
+        residual_probe = estimate_pitch_spectral_partial(
+            tuned_mono,
+            sample_rate,
+            start_s=pitch_window[0],
+            end_s=pitch_window[1],
+            reference_hz=REFERENCE_A4_HZ,
+            tracked_partial=(p_num, p_den, float(untuned_raw_hz)),
+            search_span_cents=50.0,
+        )
+        residual_rel_amp = float(residual_probe.get("relative_amplitude_to_strongest") or 0.0)
+        residual_present = bool(
+            residual_probe.get("peak_found") and residual_rel_amp >= DIRECT_PARTIAL_MIN_RELATIVE_AMP
+        )
+        octave_alias_guard_ok = not residual_present
+        octave_alias_guard = {
+            "checked_untuned_hz": round(float(untuned_raw_hz), 4),
+            "residual_untuned_peak_present": residual_present,
+            "residual_probe": residual_probe,
+            "passed": octave_alias_guard_ok,
+        }
+
+    implied_bend_range_semitones: float | None = None
+    bend_range_ok: bool | None = None
+    if (
+        measured_shift_cents is not None
+        and pitch_bend_wire_offset is not None
+        and abs(pitch_bend_wire_offset) >= 2048
+    ):
+        normalized_bend = pitch_bend_wire_offset / 8192.0
+        implied_bend_range_semitones = abs(measured_shift_cents / normalized_bend) / 100.0
+        if expected_bend_range_semitones is not None:
+            bend_range_ok = abs(implied_bend_range_semitones - float(expected_bend_range_semitones)) <= 0.10
+
+    passed = bool(
+        lifecycle_ok
+        and shift_ok
+        and octave_alias_guard_ok
+        and (bend_range_ok is None or bend_range_ok)
+    )
+
+    out: dict[str, Any] = {
+        "passed": passed,
+        "requested_shift_cents": requested_shift_cents,
+        "target_tuned_hz": round(REFERENCE_A4_HZ * (2.0 ** (requested_shift_cents / 1200.0)), 4),
+        "tuned_raw_peak_hz": tuned_est.get("raw_peak_hz"),
+        "tuned_estimation": tuned_est,
+        "measured_shift_cents": round(measured_shift_cents, 3) + 0.0 if measured_shift_cents is not None else None,
+        "shift_error_cents": round(shift_error_cents, 3) + 0.0 if shift_error_cents is not None else None,
+        "shift_within_tolerance": shift_ok,
+        "lifecycle_passed": lifecycle_ok,
+        "active": active,
+        "release_tail": tail,
+        "attenuation_db": attenuation_db,
+    }
+    if octave_alias_guard is not None:
+        out["octave_alias_guard"] = octave_alias_guard
+    if implied_bend_range_semitones is not None:
+        out["implied_bend_range_semitones"] = round(implied_bend_range_semitones, 4)
+        out["bend_range_within_tolerance"] = bend_range_ok
+    return out
 
 
 def evaluate_pitch_pair(
@@ -1315,6 +1816,343 @@ def run_hosted_clap_bytes_mpe_route(
     return route_report, tuned_probe
 
 
+def _shift_cents_to_a4_hz(shift_cents: float) -> float:
+    """Convert a cent offset from A4 (440 Hz) to Hz, keeping exact octaves exact."""
+    if shift_cents == 0.0:
+        return REFERENCE_A4_HZ
+    if shift_cents == 1200.0:
+        return REFERENCE_A4_HZ * 2.0
+    if shift_cents == -1200.0:
+        return REFERENCE_A4_HZ * 0.5
+    return REFERENCE_A4_HZ * (2.0 ** (shift_cents / 1200.0))
+
+
+def run_channel_pitch_bend_route(
+    repo_root: Path,
+    probe_exe: str,
+    plugin_path: Path,
+    plugin_index: int,
+    route_spec: dict[str, Any],
+    profile_check: dict[str, Any] | None,
+    plugin_out_dir: Path,
+    cargo_env: dict[str, str],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Verify whole-plug-in MIDI 1.0 channel pitch bend via BasicMidi1Encoder.
+
+    Drives legacy CLAP plug-ins that follow neither CLAP tuning note expression
+    nor MPE (such as Odin 2 with a +/-12 semitone channel pitch bend range):
+      1. Confirms the shipped receiver profile's channel_pitch_bend_range_semitones
+         and (when configured) verifies that `hosted_clap_bytes` selects
+         `LegacyMidi1Basic` / `MidiBytes` rather than CLAP tuning or MPE.
+      2. Encodes untuned A4, +50 cents, negative shift, +M2 (+200 cents),
+         half-scale (+600 cents), and full-scale (+/-1200 cents) schedules via
+         MeloPresto's production `melo_midi::BasicMidi1Encoder`
+         (`BasicMidi1Policy::MonophonicResidualBend`).
+      3. Renders each schedule offline through `clap_pitch_probe ... bytes` and
+         verifies untuned A4 (+/-10 cents), every requested shift (+/-5 cents),
+         measured bend range (confirming a range mismatch fails), and note
+         lifecycle attenuation.
+    """
+    logs_dir = plugin_out_dir / "logs"
+    bytes_dir = plugin_out_dir / "bytes"
+    bytes_dir.mkdir(parents=True, exist_ok=True)
+
+    profile_range = (
+        profile_check.get("facts", {}).get("channel_pitch_bend_range_semitones")
+        if profile_check
+        else None
+    )
+    expected_range = int(
+        route_spec.get("expected_pitch_bend_range_semitones")
+        or profile_range
+        or 12
+    )
+    profile_range_ok = profile_range is None or int(profile_range) == expected_range
+
+    # Optionally verify that MeloPresto's hosted CLAP selector chooses
+    # LegacyMidi1Basic / MidiBytes for this plug-in's profile.
+    hosted_selection_check: dict[str, Any] | None = None
+    hosted_selection_ok = True
+    if route_spec.get("plugin_name"):
+        sel_name = str(route_spec["plugin_name"])
+        sel_version = str(route_spec.get("plugin_version") or "1.0")
+        takes_note_events = bool(route_spec.get("takes_note_events", False))
+        takes_midi_bytes = bool(route_spec.get("takes_midi_bytes", True))
+        expected_profile = route_spec.get("expected_profile")
+        expected_mode = route_spec.get("expected_mode", "LegacyMidi1Basic")
+        sel_events = [
+            {"op": "setup"},
+            {"op": "note_start", "voice": 1, "frequency_hz": REFERENCE_A4_HZ, "strength": 0.9},
+            {"op": "note_end", "voice": 1},
+            {"op": "reset"},
+        ]
+        sel_resp = run_hosted_clap_bytes_request(
+            repo_root,
+            sel_name,
+            sel_version,
+            takes_note_events,
+            takes_midi_bytes,
+            sel_events,
+            logs_dir / "hosted_clap_bytes_selection.log",
+            cargo_env,
+        )
+        mode_ok = sel_resp.get("mode") == expected_mode
+        prof_ok = expected_profile is None or sel_resp.get("profile") == expected_profile
+        transport_ok = sel_resp.get("note_transport") == "MidiBytes"
+        no_refusals = all(ev.get("refused") is None for ev in sel_resp.get("events", []))
+        hosted_selection_ok = bool(mode_ok and prof_ok and transport_ok and no_refusals)
+        hosted_selection_check = {
+            "plugin_request": {
+                "name": sel_name,
+                "version": sel_version,
+                "takes_note_events": takes_note_events,
+                "takes_midi_bytes": takes_midi_bytes,
+            },
+            "selected_profile": sel_resp.get("profile"),
+            "selected_mode": sel_resp.get("mode"),
+            "selected_note_transport": sel_resp.get("note_transport"),
+            "expected_profile": expected_profile,
+            "expected_mode": expected_mode,
+            "passed": hosted_selection_ok,
+        }
+
+    # Assemble all shift cases to encode in a single BasicMidi1Encoder helper run.
+    full_scale_cents = float(expected_range * 100)
+    half_scale_cents = full_scale_cents * 0.5
+    default_extra_specs: list[dict[str, Any]] = [
+        {"name": "minus_50c", "shift_cents": -50.0, "verify_bend_range": False},
+        {"name": "plus_m2_200c", "shift_cents": 200.0, "verify_bend_range": False},
+        {"name": f"plus_{int(half_scale_cents)}c", "shift_cents": half_scale_cents, "verify_bend_range": True},
+        {
+            "name": f"full_scale_minus_{int(full_scale_cents)}c",
+            "shift_cents": -full_scale_cents,
+            "verify_bend_range": True,
+        },
+        {
+            "name": f"full_scale_plus_{int(full_scale_cents)}c",
+            "shift_cents": full_scale_cents,
+            "verify_bend_range": True,
+        },
+    ]
+    extra_specs = route_spec.get("extra_shifts") or default_extra_specs
+
+    all_cases: list[dict[str, Any]] = [
+        {"name": "untuned_0c", "shift_cents": 0.0, "verify_bend_range": False},
+        {"name": "plus_50c", "shift_cents": TARGET_SHIFT_CENTS, "verify_bend_range": False},
+        *extra_specs,
+    ]
+    frequencies_hz = [_shift_cents_to_a4_hz(float(c["shift_cents"])) for c in all_cases]
+    encoded_list = encode_basic_midi1_bend_production(
+        repo_root=repo_root,
+        pitch_bend_range_semitones=expected_range,
+        frequencies_hz=frequencies_hz,
+        strength=0.9,
+        logs_dir=logs_dir,
+        cargo_env=cargo_env,
+    )
+
+    schedules: dict[str, dict[str, Any]] = {}
+    monos: dict[str, list[float]] = {}
+    probes: dict[str, dict[str, Any]] = {}
+    artifacts_bytes: dict[str, str] = {}
+    artifacts_renders: dict[str, str] = {}
+    artifacts_logs: list[str] = [
+        "logs/basic_bend_helper_build.log",
+        "logs/basic_bend_helper_encode.log",
+    ]
+    if hosted_selection_check is not None:
+        artifacts_logs.append("logs/hosted_clap_bytes_selection.log")
+
+    for case, encoded in zip(all_cases, encoded_list):
+        cname = str(case["name"])
+        bytes_path = bytes_dir / f"channel_bend_{cname}.bytes"
+        sched = schedule_basic_midi1_bend_to_bytes_file(
+            encoded=encoded,
+            bytes_path=bytes_path,
+            pitch_bend_range_semitones=expected_range,
+            label=cname,
+        )
+        render_dir = plugin_out_dir / "renders" / f"channel_pitch_bend_{cname}"
+        log_rel = f"logs/probe_channel_bend_{cname}.log"
+        pdata = invoke_clap_probe(
+            probe_exe,
+            plugin_path,
+            render_dir,
+            plugin_index,
+            ["bytes", str(bytes_path)],
+            plugin_out_dir / log_rel,
+        )
+        tests = pdata.get("tests", [])
+        if not tests or not tests[0].get("ok"):
+            raise RuntimeError(f"CLAP probe bytes render ({cname}) failed in probe.json")
+        schedules[cname] = sched
+        probes[cname] = pdata
+        monos[cname] = load_f32_mono(render_dir / "b0_recorded_bytes.f32")
+        artifacts_bytes[cname] = f"bytes/channel_bend_{cname}.bytes"
+        artifacts_renders[cname] = f"renders/channel_pitch_bend_{cname}/b0_recorded_bytes.f32"
+        artifacts_logs.append(log_rel)
+
+    sr = int(probes["untuned_0c"].get("sample_rate", PROBE_SAMPLE_RATE_HZ))
+    u_on, u_off = schedules["untuned_0c"]["note_on_s"], schedules["untuned_0c"]["note_off_s"]
+    t_on, t_off = schedules["plus_50c"]["note_on_s"], schedules["plus_50c"]["note_off_s"]
+
+    # Primary check: untuned A4 (+/-10c) and +50c shift (+/-5c) + note lifecycle.
+    primary_result = evaluate_pitch_pair(
+        untuned_mono=monos["untuned_0c"],
+        tuned_mono=monos["plus_50c"],
+        sample_rate=sr,
+        untuned_pitch_window=(round(u_on + 0.25, 3), round(u_on + 0.85, 3)),
+        tuned_pitch_window=(round(t_on + 0.25, 3), round(t_on + 0.85, 3)),
+        untuned_tail_window=(round(u_off + 1.20, 3), round(u_off + 1.90, 3)),
+        tuned_tail_window=(round(t_off + 1.20, 3), round(t_off + 1.90, 3)),
+        requested_shift_cents=TARGET_SHIFT_CENTS,
+    )
+
+    untuned_est = primary_result["untuned_estimation"]
+    extra_results: dict[str, Any] = {}
+    range_measurements: dict[str, float] = {}
+    bend_range_checks_ok: list[bool] = []
+
+    for case in extra_specs:
+        cname = str(case["name"])
+        shift_c = float(case["shift_cents"])
+        verify_range = bool(case.get("verify_bend_range", False))
+        sched = schedules[cname]
+        c_on, c_off = sched["note_on_s"], sched["note_off_s"]
+        ev = evaluate_shifted_partial(
+            untuned_est=untuned_est,
+            tuned_mono=monos[cname],
+            sample_rate=sr,
+            pitch_window=(round(c_on + 0.25, 3), round(c_on + 0.85, 3)),
+            tail_window=(round(c_off + 1.20, 3), round(c_off + 1.90, 3)),
+            requested_shift_cents=shift_c,
+            pitch_bend_wire_offset=sched.get("pitch_bend_wire_offset") if verify_range else None,
+            expected_bend_range_semitones=expected_range if verify_range else None,
+        )
+        ev["schedule"] = sched
+        extra_results[cname] = ev
+        if verify_range:
+            if ev.get("implied_bend_range_semitones") is not None:
+                range_measurements[cname] = float(ev["implied_bend_range_semitones"])
+            bend_range_checks_ok.append(bool(ev.get("passed") and ev.get("bend_range_within_tolerance")))
+
+    bend_range_passed = bool(
+        profile_range_ok
+        and bend_range_checks_ok
+        and all(bend_range_checks_ok)
+    )
+    all_extras_passed = all(bool(r.get("passed")) for r in extra_results.values())
+    overall_route_passed = bool(
+        profile_range_ok
+        and hosted_selection_ok
+        and primary_result["passed"]
+        and all_extras_passed
+        and bend_range_passed
+    )
+
+    mean_measured_range = (
+        round(sum(range_measurements.values()) / len(range_measurements), 4)
+        if range_measurements
+        else None
+    )
+
+    route_report: dict[str, Any] = {
+        "route": "channel_pitch_bend",
+        "input_driver": "melo_midi::BasicMidi1Encoder (MonophonicResidualBend) -> clap_pitch_probe (mode: bytes)",
+        "channel_pitch_bend_range_semitones": expected_range,
+        "profile_pitch_bend_range_semitones": profile_range,
+        "profile_range_ok": profile_range_ok,
+        "hosted_selection_check": hosted_selection_check,
+        "sample_rate_hz": sr,
+        "untuned_schedule": schedules["untuned_0c"],
+        "tuned_schedule": schedules["plus_50c"],
+        **primary_result,
+        "extra_shifts": extra_results,
+        "bend_range_verification": {
+            "expected_semitones": expected_range,
+            "tolerance_semitones": 0.10,
+            "measured_by_case_semitones": range_measurements,
+            "mean_measured_semitones": mean_measured_range,
+            "passed": bend_range_passed,
+        },
+        "artifacts": {
+            "bytes": artifacts_bytes,
+            "renders": artifacts_renders,
+            "logs": artifacts_logs,
+        },
+    }
+    route_report["passed"] = overall_route_passed
+    return route_report, probes["plus_50c"]
+
+
+def run_clap_mpe_probe_route(
+    probe_exe: str,
+    plugin_path: Path,
+    plugin_index: int,
+    plugin_out_dir: Path,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Run clap_pitch_probe built-in MPE mode (`k0`..`k3`) to test two-voice MPE.
+
+    Each built-in MPE test sounds key 69 simultaneously on member channel 1
+    (+50 cents) and member channel 2 (-31.2 cents). Independent per-channel MPE
+    is followed only if both shifted pitches appear simultaneously within
+    SHIFT_TOLERANCE_CENTS.
+    """
+    render_dir = plugin_out_dir / "renders" / "clap_mpe_probe"
+    log_path = plugin_out_dir / "logs" / "probe_clap_mpe.log"
+    probe_data = invoke_clap_probe(probe_exe, plugin_path, render_dir, plugin_index, ["mpe"], log_path)
+
+    sr = int(probe_data.get("sample_rate", PROBE_SAMPLE_RATE_HZ))
+    tests_measured: dict[str, Any] = {}
+    any_followed = False
+
+    for test_entry in probe_data.get("tests", []):
+        tname = str(test_entry.get("name", ""))
+        f32_path = render_dir / f"{tname}.f32"
+        if not tname or not f32_path.is_file():
+            continue
+        mono = load_f32_mono(f32_path)
+        peaks = _find_peaks_near_hz(
+            mono,
+            sr,
+            start_s=0.30,
+            end_s=0.90,
+            reference_hz=REFERENCE_A4_HZ,
+            span_cents=SPECTRAL_SEARCH_SPAN_CENTS,
+            max_peaks=2,
+        )
+        cents_vals = [float(p["cents_from_reference"]) for p in peaks]
+        has_plus50 = any(abs(c - 50.0) <= SHIFT_TOLERANCE_CENTS for c in cents_vals)
+        has_minus31 = any(abs(c - (-31.2)) <= SHIFT_TOLERANCE_CENTS for c in cents_vals)
+        both_present = bool(has_plus50 and has_minus31)
+        if both_present:
+            any_followed = True
+        tests_measured[tname] = {
+            "what": test_entry.get("what"),
+            "ok": bool(test_entry.get("ok")),
+            "expected_mpe_shifts_cents": [50.0, -31.2],
+            "detected_peaks": peaks,
+            "has_plus50_peak": has_plus50,
+            "has_minus31_peak": has_minus31,
+            "two_voice_mpe_followed": both_present,
+        }
+
+    route_report: dict[str, Any] = {
+        "route": "clap_mpe_probe",
+        "input_driver": "clap_pitch_probe_builtin (mode: mpe)",
+        "sample_rate_hz": sr,
+        "mpe_followed": any_followed,
+        "followed": any_followed,
+        "passed": any_followed,
+        "tests": tests_measured,
+        "artifacts": {
+            "probe_json": "renders/clap_mpe_probe/probe.json",
+            "log": "logs/probe_clap_mpe.log",
+        },
+    }
+    return route_report, probe_data
+
+
 def run_plugin_conformance(
     repo_root: Path,
     probe_exe: str,
@@ -1373,6 +2211,7 @@ def run_plugin_conformance(
                     route_report, probe_data = run_clap_tuning_expression_route(
                         probe_exe, plugin_path, plugin_index, plugin_out_dir
                     )
+                    route_report["followed"] = bool(route_report.get("shift_within_tolerance", False))
                 elif kind == "midi_port_bytes_mpe":
                     route_report, probe_data = run_midi_port_bytes_mpe_route(
                         repo_root,
@@ -1393,10 +2232,30 @@ def run_plugin_conformance(
                         plugin_out_dir,
                         cargo_env,
                     )
+                elif kind == "channel_pitch_bend":
+                    route_report, probe_data = run_channel_pitch_bend_route(
+                        repo_root,
+                        probe_exe,
+                        plugin_path,
+                        plugin_index,
+                        route_spec,
+                        profile_check,
+                        plugin_out_dir,
+                        cargo_env,
+                    )
+                elif kind == "clap_mpe_probe":
+                    route_report, probe_data = run_clap_mpe_probe_route(
+                        probe_exe, plugin_path, plugin_index, plugin_out_dir
+                    )
                 else:
                     raise ValueError(f"Unsupported CLAP conformance route kind: {kind}")
 
                 route_report["required"] = required
+                if "expected_followed" in route_spec:
+                    expected_followed = bool(route_spec["expected_followed"])
+                    observed_followed = bool(route_report.get("followed", route_report.get("passed")))
+                    route_report["expected_followed"] = expected_followed
+                    route_report["matches_profile_expectation"] = observed_followed == expected_followed
                 if not descriptor_meta and probe_data:
                     descriptor_meta = {
                         "name": probe_data.get("name"),
@@ -1480,6 +2339,8 @@ def run_plugin_conformance(
         is_required = route.get("required", True)
         if is_required:
             status = "PASS" if route.get("passed") else "FAIL"
+        elif "expected_followed" in route:
+            status = "INFO"
         else:
             status = "INFO-PASS" if route.get("passed") else "INFO-FAIL"
         rname = route.get("route")
@@ -1504,6 +2365,39 @@ def run_plugin_conformance(
                 f"(target +{TARGET_SHIFT_CENTS:.1f}c +/- {SHIFT_TOLERANCE_CENTS:.1f}c), "
                 f"lifecycle={'ok' if (route['untuned_lifecycle_passed'] and route['tuned_lifecycle_passed']) else 'fail'}"
             )
+            if "bend_range_verification" in route:
+                br = route["bend_range_verification"]
+                mean_r = br.get("mean_measured_semitones")
+                r_str = f"{mean_r:.3f}" if mean_r is not None else "n/a"
+                detail += f", bend_range={r_str}st (expected {br.get('expected_semitones')}st, {'ok' if br.get('passed') else 'fail'})"
+            if "extra_shifts" in route:
+                parts = []
+                for ex_name, ex_val in route["extra_shifts"].items():
+                    ex_s = ex_val.get("measured_shift_cents")
+                    ex_s_str = f"{ex_s:+.2f}c" if ex_s is not None else "n/a"
+                    parts.append(f"{ex_name}={ex_s_str}({'ok' if ex_val.get('passed') else 'fail'})")
+                detail += f", extras=[{', '.join(parts)}]"
+            if "expected_followed" in route:
+                detail += (
+                    f", expected_followed={route['expected_followed']}, "
+                    f"observed_followed={route.get('followed')}, "
+                    f"matches_profile={route.get('matches_profile_expectation')}"
+                )
+        elif rname == "clap_mpe_probe":
+            per_test = []
+            for tname, tval in route.get("tests", {}).items():
+                peaks_c = [f"{p['cents_from_reference']:+.2f}c" for p in tval.get("detected_peaks", [])]
+                per_test.append(f"{tname}=[{', '.join(peaks_c) or 'none'}]")
+            detail = (
+                f"driver={route.get('input_driver')}, "
+                f"mpe_followed={route.get('mpe_followed')}, "
+                f"tests=({'; '.join(per_test)})"
+            )
+            if "expected_followed" in route:
+                detail += (
+                    f", expected_followed={route['expected_followed']}, "
+                    f"matches_profile={route.get('matches_profile_expectation')}"
+                )
         else:
             detail = str(route.get("error", "unknown failure"))
         print(f"  [{status}] {rname}: {detail}")
