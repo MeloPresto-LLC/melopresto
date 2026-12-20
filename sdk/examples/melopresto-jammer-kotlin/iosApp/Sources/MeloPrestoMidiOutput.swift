@@ -145,11 +145,48 @@ final class MeloPrestoMidiOutput: ObservableObject {
         send(releasePackets)
     }
 
+    /// Delay added to a packet marked `afterNoteOn` so its Core MIDI host
+    /// timestamp clears transport and audio-sample quantization rather than
+    /// collapsing onto the Note On it follows. One host clock tick (~42 ns on
+    /// Apple Silicon) rounds to zero on Network MIDI / RTP-MIDI's 10 kHz
+    /// (100 us) clock, on BLE MIDI's 1 ms clock, and at 44.1/48 kHz audio
+    /// sample rates (~21-23 us/sample). 3 ms (30 RTP-MIDI ticks, 144 samples
+    /// at 48 kHz) survives wire quantization and low-latency audio buffer
+    /// periods (up to 128 samples at 48 kHz) while remaining inaudibly close
+    /// to note onset.
+    nonisolated static let afterNoteOnDelayNanos: UInt64 = 3_000_000
+
+    nonisolated static func ticks(forNanoseconds nanoseconds: UInt64, numer: UInt32, denom: UInt32) -> MIDITimeStamp {
+        guard numer != 0, denom != 0 else { return nanoseconds }
+        let (product, overflow) = nanoseconds.multipliedReportingOverflow(by: UInt64(denom))
+        if overflow {
+            return (nanoseconds / UInt64(numer)) * UInt64(denom)
+        }
+        return product / UInt64(numer)
+    }
+
+    nonisolated static let afterNoteOnDelayTicks: MIDITimeStamp = {
+        var timebase = mach_timebase_info()
+        mach_timebase_info(&timebase)
+        return ticks(forNanoseconds: afterNoteOnDelayNanos, numer: timebase.numer, denom: timebase.denom)
+    }()
+
+    nonisolated static func steppedTimestamp(
+        now: MIDITimeStamp,
+        last: MIDITimeStamp,
+        afterNoteOn: Bool,
+        delayTicks: MIDITimeStamp = afterNoteOnDelayTicks
+    ) -> MIDITimeStamp {
+        let prior = (afterNoteOn && last != 0) ? last &+ delayTicks : last
+        return max(now, prior)
+    }
+
     private func nextTimestamp(afterNoteOn: Bool) -> MIDITimeStamp {
-        // Core MIDI timestamps use host clock ticks. A marked message must be
-        // later than the preceding message even on a receiver that sorts them.
-        let prior = afterNoteOn ? lastTimestamp + 1 : lastTimestamp
-        lastTimestamp = max(mach_absolute_time(), prior)
+        lastTimestamp = Self.steppedTimestamp(
+            now: mach_absolute_time(),
+            last: lastTimestamp,
+            afterNoteOn: afterNoteOn
+        )
         return lastTimestamp
     }
 
