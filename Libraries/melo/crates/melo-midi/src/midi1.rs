@@ -92,14 +92,26 @@ pub(crate) fn nearest_midi_note(pitch: SoundingPitch) -> (u8, f64) {
     (note, 1200.0 * (pitch.frequency_hz() / note_hz).log2())
 }
 
+/// Tiny tolerance around the +/-1.0 normalized pitch-bend endpoints so an
+/// exact full-scale bend survives frequency-to-cents floating-point round-trips
+/// without admitting genuinely out-of-range bends.
+pub(crate) const PITCH_BEND_ENDPOINT_TOLERANCE: f64 = 1e-9;
+
+pub(crate) fn clamp_normalized_pitch_bend(normalized: f64) -> Result<f64> {
+    if !normalized.is_finite()
+        || normalized < -(1.0 + PITCH_BEND_ENDPOINT_TOLERANCE)
+        || normalized > 1.0 + PITCH_BEND_ENDPOINT_TOLERANCE
+    {
+        return Err(MidiError::NoteOutOfRange);
+    }
+    Ok(normalized.clamp(-1.0, 1.0))
+}
+
 fn pitch_bend_14(cents: f64, pitch_bend_range: u8) -> Result<u16> {
     if pitch_bend_range == 0 || !cents.is_finite() {
         return Err(MidiError::InvalidMessage);
     }
-    let normalized = cents / (f64::from(pitch_bend_range) * 100.0);
-    if !(-1.0..=1.0).contains(&normalized) {
-        return Err(MidiError::NoteOutOfRange);
-    }
+    let normalized = clamp_normalized_pitch_bend(cents / (f64::from(pitch_bend_range) * 100.0))?;
     // Center-split scale, matching pitch_bend_32/native: 8192 steps below
     // center reach wire 0, 8191 above reach 16383.
     let scale = if normalized < 0.0 { 8192.0 } else { 8191.0 };
@@ -403,12 +415,64 @@ impl MtsBulkDump {
 
 #[cfg(test)]
 mod tests {
-    use super::pitch_bend_14;
+    use super::{
+        absolute_midi_note, pitch_bend_14, BasicMidi1Encoder, BasicMidi1Policy, MidiError,
+    };
+    use melo_realtime_export::{LatticePoint, SoundingPitch, VoiceId};
 
     #[test]
     fn pitch_bend_14_reaches_both_wire_endpoints() {
         assert_eq!(pitch_bend_14(-200.0, 2).unwrap(), 0);
         assert_eq!(pitch_bend_14(200.0, 2).unwrap(), 16383);
         assert_eq!(pitch_bend_14(0.0, 2).unwrap(), 8192);
+    }
+
+    #[test]
+    fn pitch_bend_14_accepts_frequency_round_trip_at_full_scale_endpoints() {
+        // Full-scale downward M2 (-200 cents from A4 = 440 Hz), including both
+        // direct f64 calculation and 12-decimal formatted round-trip.
+        for hz in [
+            440.0 * 2.0_f64.powf(-200.0 / 1200.0),
+            391.995_435_981_749,
+        ] {
+            let pitch = SoundingPitch::from_frequency_hz(hz).unwrap();
+            let residual_cents = (absolute_midi_note(pitch) - 69.0) * 100.0;
+            assert_eq!(pitch_bend_14(residual_cents, 2).unwrap(), 0);
+
+            let mut encoder = BasicMidi1Encoder::<4>::new(
+                BasicMidi1Policy::MonophonicResidualBend {
+                    pitch_bend_range: 2,
+                },
+            )
+            .unwrap();
+            let batch = encoder
+                .note_on(
+                    VoiceId::new(1).unwrap(),
+                    LatticePoint::new(0, 1),
+                    LatticePoint::new(0, 0),
+                    pitch,
+                    0.9,
+                )
+                .unwrap();
+            assert_eq!(batch.as_slice()[0].bytes(), &[0xE0, 0x00, 0x00]);
+        }
+
+        // Full-scale upward M2 (+200 cents from A4 = 440 Hz).
+        for hz in [
+            440.0 * 2.0_f64.powf(200.0 / 1200.0),
+            493.883_301_256_124,
+        ] {
+            let pitch = SoundingPitch::from_frequency_hz(hz).unwrap();
+            let residual_cents = (absolute_midi_note(pitch) - 69.0) * 100.0;
+            assert_eq!(pitch_bend_14(residual_cents, 2).unwrap(), 16383);
+        }
+    }
+
+    #[test]
+    fn pitch_bend_14_rejects_genuinely_out_of_range_bends() {
+        assert_eq!(pitch_bend_14(-201.0, 2), Err(MidiError::NoteOutOfRange));
+        assert_eq!(pitch_bend_14(-250.0, 2), Err(MidiError::NoteOutOfRange));
+        assert_eq!(pitch_bend_14(201.0, 2), Err(MidiError::NoteOutOfRange));
+        assert_eq!(pitch_bend_14(600.0, 2), Err(MidiError::NoteOutOfRange));
     }
 }

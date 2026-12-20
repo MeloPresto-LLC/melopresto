@@ -236,8 +236,12 @@ bool load(const std::string& path, Plug& plug, int wantIndex)
         }
         plug.rawHandle = handle;
         plug.rawModuleExit = exitProc;
-        VST3::Hosting::PluginFactory factory(Steinberg::owned(rawFactory));
-        if (!initFromFactory(factory, plug, wantIndex)) {
+        bool initialized = false;
+        {
+            VST3::Hosting::PluginFactory factory(Steinberg::owned(rawFactory));
+            initialized = initFromFactory(factory, plug, wantIndex);
+        }
+        if (!initialized) {
             plug.close();
             return false;
         }
@@ -711,30 +715,36 @@ int main(int argc, char** argv)
         json += " \"event_input_buses\": " + std::to_string(plug.component->getBusCount(kEvent, kInput)) + ",\n";
         json += " \"audio_output_buses\": " + std::to_string(plug.component->getBusCount(kAudio, kOutput)) + ",\n";
         json += " \"parameter_count\": " + std::to_string(plug.controller ? plug.controller->getParameterCount() : -1) + ",\n";
-        FUnknownPtr<INoteExpressionController> nec(plug.controller);
-        json += std::string(" \"has_note_expression_controller\": ") + (nec ? "true" : "false") + ",\n \"note_expressions\": [";
-        if (nec) {
-            const int32 count = nec->getNoteExpressionCount(0, 0);
-            for (int32 i = 0; i < count; ++i) {
-                NoteExpressionTypeInfo info {};
-                if (nec->getNoteExpressionInfo(0, 0, i, info) != kResultOk) { continue; }
-                json += std::string(i ? "," : "") + "\n  {\"type_id\": " + std::to_string(info.typeId) + ", \"title\": \""
-                        + esc(Vst::StringConvert::convert(info.title)) + "\", \"min\": " + std::to_string(info.valueDesc.minimum)
-                        + ", \"max\": " + std::to_string(info.valueDesc.maximum) + ", \"steps\": " + std::to_string(info.valueDesc.stepCount) + "}";
+        // Keep interface queries scoped so their IPtr handles are released
+        // before plug.close() terminates the plug-in and unloads its module.
+        {
+            FUnknownPtr<INoteExpressionController> nec(plug.controller);
+            json += std::string(" \"has_note_expression_controller\": ") + (nec ? "true" : "false") + ",\n \"note_expressions\": [";
+            if (nec) {
+                const int32 count = nec->getNoteExpressionCount(0, 0);
+                for (int32 i = 0; i < count; ++i) {
+                    NoteExpressionTypeInfo info {};
+                    if (nec->getNoteExpressionInfo(0, 0, i, info) != kResultOk) { continue; }
+                    json += std::string(i ? "," : "") + "\n  {\"type_id\": " + std::to_string(info.typeId) + ", \"title\": \""
+                            + esc(Vst::StringConvert::convert(info.title)) + "\", \"min\": " + std::to_string(info.valueDesc.minimum)
+                            + ", \"max\": " + std::to_string(info.valueDesc.maximum) + ", \"steps\": " + std::to_string(info.valueDesc.stepCount) + "}";
+                }
             }
+            json += "],\n";
         }
-        json += "],\n";
-        FUnknownPtr<IMidiMapping> mm(plug.controller);
-        json += std::string(" \"has_midi_mapping\": ") + (mm ? "true" : "false") + ",\n";
-        if (mm) {
-            ParamID pid = 0;
-            const bool pb = mm->getMidiControllerAssignment(0, 0, kPitchBend, pid) == kResultOk;
-            json += std::string(" \"pitch_bend_mapped_to_parameter\": ") + (pb ? std::to_string(pid) : "null") + ",\n";
-            ParamID q = 0;
-            const bool pb2 = mm->getMidiControllerAssignment(0, 2, kPitchBend, q) == kResultOk;
-            const bool c101 = mm->getMidiControllerAssignment(0, 0, 101, q) == kResultOk;
-            const bool c6 = mm->getMidiControllerAssignment(0, 0, 6, q) == kResultOk;
-            json += std::string(" \"pitch_bend_mapped_on_channel_2\": ") + (pb2 ? "true" : "false") + ",\n \"cc101_mapped\": " + (c101 ? "true" : "false") + ",\n \"cc6_mapped\": " + (c6 ? "true" : "false") + ",\n";
+        {
+            FUnknownPtr<IMidiMapping> mm(plug.controller);
+            json += std::string(" \"has_midi_mapping\": ") + (mm ? "true" : "false") + ",\n";
+            if (mm) {
+                ParamID pid = 0;
+                const bool pb = mm->getMidiControllerAssignment(0, 0, kPitchBend, pid) == kResultOk;
+                json += std::string(" \"pitch_bend_mapped_to_parameter\": ") + (pb ? std::to_string(pid) : "null") + ",\n";
+                ParamID q = 0;
+                const bool pb2 = mm->getMidiControllerAssignment(0, 2, kPitchBend, q) == kResultOk;
+                const bool c101 = mm->getMidiControllerAssignment(0, 0, 101, q) == kResultOk;
+                const bool c6 = mm->getMidiControllerAssignment(0, 0, 6, q) == kResultOk;
+                json += std::string(" \"pitch_bend_mapped_on_channel_2\": ") + (pb2 ? "true" : "false") + ",\n \"cc101_mapped\": " + (c101 ? "true" : "false") + ",\n \"cc6_mapped\": " + (c6 ? "true" : "false") + ",\n";
+            }
         }
         json += " \"sample_rate\": 48000,\n \"tests\": [";
         bool first = true;

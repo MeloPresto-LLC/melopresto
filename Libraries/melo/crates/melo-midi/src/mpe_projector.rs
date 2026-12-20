@@ -17,7 +17,8 @@
 //! It allocates nothing (`RT-001`).
 
 use crate::midi1::{
-    append_expression, append_rpn, nearest_midi_note, normalized_unipolar_7, pitch_bend_message, velocity_7,
+    append_expression, append_rpn, clamp_normalized_pitch_bend, nearest_midi_note,
+    normalized_unipolar_7, pitch_bend_message, velocity_7,
 };
 use crate::{Midi1Batch, Midi1Message, MidiError, Result};
 use melo_realtime_export::{ExpressionSnapshot, SoundingPitch, VoiceId};
@@ -309,10 +310,8 @@ impl MpeProjector {
         if !cents.is_finite() {
             return Err(MidiError::InvalidMessage);
         }
-        let normalized = cents / f64::from(self.policy.pitch_bend_range_cents);
-        if !(-1.0..=1.0).contains(&normalized) {
-            return Err(MidiError::NoteOutOfRange);
-        }
+        let normalized =
+            clamp_normalized_pitch_bend(cents / f64::from(self.policy.pitch_bend_range_cents))?;
         let scale = if normalized < 0.0 { 8192.0 } else { 8191.0 };
         Ok((8192.0 + normalized * scale).round().clamp(0.0, 16383.0) as u16)
     }
