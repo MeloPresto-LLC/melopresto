@@ -10,7 +10,10 @@ on:
       - 'sdk/conformance/realtime-export/hosted-synth/**'
       - 'sdk/conformance/realtime-export/probe/CMakeLists.txt'
       - 'sdk/conformance/realtime-export/probe/clap_pitch_probe.cpp'
+      - 'sdk/conformance/realtime-export/probe/vst3_pitch_probe.cpp'
       - 'sdk/realtime-export/session/examples/hosted_clap_bytes.rs'
+      - 'sdk/realtime-export/session/examples/hosted_vst3_selection.rs'
+      - 'sdk/realtime-export/presets/js80p-melo-mpe.js80p'
 
 permissions:
   contents: read
@@ -1729,4 +1732,740 @@ jobs:
         with:
           name: synth-conformance-clap-windows-2025
           path: ${{ runner.temp }}/synth-conformance-clap
+          if-no-files-found: warn
+
+  vst3-linux:
+    name: VST3 plug-in conformance (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+
+      - name: Ensure stable Rust toolchain
+        run: |
+          set -euo pipefail
+          if ! command -v cargo >/dev/null 2>&1; then
+            if command -v rustup >/dev/null 2>&1; then
+              rustup toolchain install stable --profile minimal
+              rustup default stable
+            else
+              curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+              echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+              export PATH="$HOME/.cargo/bin:$PATH"
+            fi
+          fi
+          rustc --version
+          cargo --version
+
+      - name: Install headless VST3 runtime libraries
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y \
+            libasound2-dev \
+            libcairo2 \
+            libfontconfig1 \
+            libfreetype6 \
+            libgl1 \
+            libglu1-mesa \
+            libx11-6 \
+            libxcb-cursor0 \
+            libxcb-render0 \
+            libxcb-util1 \
+            libxcb-xkb1 \
+            libxcb1 \
+            libxcursor1 \
+            libxext6 \
+            libxinerama1 \
+            libxkbcommon-x11-0 \
+            libxkbcommon0 \
+            libxrandr2
+
+      - name: Fetch pinned Steinberg VST 3 SDK and build vst3_pitch_probe
+        id: probe
+        run: |
+          set -euo pipefail
+          # Steinberg VST 3 SDK v3.8.1_build_84 (Steinberg Media Technologies GmbH, MIT).
+          vst3_tag="v3.8.1_build_84"
+          vst3_pin="3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96"
+          vst3_dir="$RUNNER_TEMP/vst3sdk"
+          rm -rf "$vst3_dir"
+
+          fetched=0
+          for attempt in 1 2 3; do
+            rm -rf "$vst3_dir"
+            if git clone --branch "$vst3_tag" --depth 1 https://github.com/steinbergmedia/vst3sdk.git "$vst3_dir"; then
+              fetched=1
+              break
+            fi
+            echo "VST 3 SDK clone attempt $attempt failed; retrying in 5s..." >&2
+            sleep 5
+          done
+          if [ "$fetched" -ne 1 ]; then
+            echo "Error: failed to clone steinbergmedia/vst3sdk at $vst3_tag" >&2
+            exit 1
+          fi
+          actual_commit="$(git -C "$vst3_dir" rev-parse HEAD)"
+          if [ "$actual_commit" != "$vst3_pin" ]; then
+            echo "Error: VST 3 SDK commit mismatch: expected $vst3_pin, got $actual_commit" >&2
+            exit 1
+          fi
+
+          subs_fetched=0
+          for attempt in 1 2 3; do
+            if git -C "$vst3_dir" submodule update --init --depth 1 base cmake pluginterfaces public.sdk; then
+              subs_fetched=1
+              break
+            fi
+            echo "VST 3 SDK submodule fetch attempt $attempt failed; retrying in 5s..." >&2
+            sleep 5
+          done
+          if [ "$subs_fetched" -ne 1 ]; then
+            echo "Error: failed to fetch VST 3 SDK submodules" >&2
+            exit 1
+          fi
+          for entry in \
+            'base fcf9da0bd27a16f7f03773a3a39822f28f5c8477' \
+            'cmake 054c9143cbb8d47fc4694e473f2ee3b4d951a8f5' \
+            'pluginterfaces 4f547e8e102b47de4a8b8aaf343c73b700786372' \
+            'public.sdk 586dc5e6c8012c3e4b01c79389375cbe96bdb1da'; do
+            sub="${entry%% *}"
+            expected="${entry#* }"
+            got="$(git -C "$vst3_dir/$sub" rev-parse HEAD)"
+            if [ "$got" != "$expected" ]; then
+              echo "Error: VST 3 SDK submodule $sub commit mismatch: expected $expected, got $got" >&2
+              exit 1
+            fi
+          done
+
+          probe_build="$RUNNER_TEMP/vst3-probe-build"
+          cmake -S sdk/conformance/realtime-export/probe -B "$probe_build" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DMELO_BUILD_VST3_PROBE=ON \
+            -DMELO_VST3_SDK="$vst3_dir"
+          cmake --build "$probe_build" --target vst3_pitch_probe --parallel "$(nproc)"
+
+          probe_bin="$probe_build/bin/Release/vst3_pitch_probe"
+          if [ ! -x "$probe_bin" ]; then
+            echo "Error: vst3_pitch_probe binary not found at $probe_bin" >&2
+            exit 1
+          fi
+          ls -lh "$probe_bin"
+          echo "probe=$probe_bin" >> "$GITHUB_OUTPUT"
+          echo "vst3_sdk_version=$vst3_tag" >> "$GITHUB_OUTPUT"
+          echo "vst3_sdk_commit=$vst3_pin" >> "$GITHUB_OUTPUT"
+
+      - name: Download and verify VST3 synthesizer plug-ins
+        id: plugins
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/vst3-plugins"
+          mkdir -p "$work/ripplerx" "$work/js80p"
+
+          # 1. RipplerX v1.5.20 (Tilr, GPL-3.0).
+          # SHA-256 and byte length pinned from the official GitHub release asset.
+          ripplerx_url="https://github.com/tiagolr/ripplerx/releases/download/v1.5.20/ripplerx-linux-v1.5.20.zip"
+          ripplerx_archive="$work/ripplerx-linux-v1.5.20.zip"
+          ripplerx_expected_bytes="6361099"
+          ripplerx_expected_sha256="e39e0296d120c3eb4a844dfa3a72b8ed8f6091c3bacdde03d1172d985e69570f"
+
+          curl --fail --location --retry 3 --retry-delay 5 --silent --show-error \
+            --output "$ripplerx_archive" "$ripplerx_url"
+
+          ripplerx_actual_bytes="$(stat -c '%s' "$ripplerx_archive")"
+          if [ "$ripplerx_actual_bytes" != "$ripplerx_expected_bytes" ]; then
+            echo "Error: RipplerX archive size mismatch: expected $ripplerx_expected_bytes, got $ripplerx_actual_bytes" >&2
+            exit 1
+          fi
+          ripplerx_actual_sha256="$(sha256sum "$ripplerx_archive" | awk '{print $1}')"
+          if [ "$ripplerx_actual_sha256" != "$ripplerx_expected_sha256" ]; then
+            echo "Error: RipplerX archive SHA-256 mismatch: expected $ripplerx_expected_sha256, got $ripplerx_actual_sha256" >&2
+            exit 1
+          fi
+          echo "Verified RipplerX v1.5.20 Linux archive (bytes=$ripplerx_actual_bytes, sha256=$ripplerx_actual_sha256)"
+
+          unzip -q -o "$ripplerx_archive" -d "$work/ripplerx"
+          ripplerx_vst3="$(find "$work/ripplerx" -type d -iname 'RipplerX.vst3' | head -n 1 || true)"
+          if [ -z "$ripplerx_vst3" ] || [ ! -d "$ripplerx_vst3" ]; then
+            echo "Error: RipplerX.vst3 bundle directory not found after extracting $ripplerx_archive" >&2
+            find "$work/ripplerx" -maxdepth 5 -ls >&2
+            exit 1
+          fi
+          ripplerx_so="$(find "$ripplerx_vst3" -type f -iname '*.so' | head -n 1 || true)"
+          echo "Found RipplerX VST3 bundle: $ripplerx_vst3 (binary: ${ripplerx_so:-none})"
+          if [ -n "$ripplerx_so" ] && [ -f "$ripplerx_so" ]; then
+            ldd "$ripplerx_so" | grep 'not found' || true
+          fi
+
+          # 2. JS80P 4.1.1 (Attila M. Magyar, GPL-3.0).
+          # SSE2 x86_64 single-file VST3 chosen for broad runner CPU portability
+          # (identical synthesis engine to AVX per upstream README); SHA-256
+          # matches official release checksum list js80p-4_1_1.sha256.
+          js80p_url="https://github.com/attilammagyar/js80p/releases/download/v4.1.1/js80p-4_1_1-linux-x86_64-sse2-vst3_single.zip"
+          js80p_archive="$work/js80p-4_1_1-linux-x86_64-sse2-vst3_single.zip"
+          js80p_expected_bytes="4572286"
+          js80p_expected_sha256="c7466a8d8e69404652b09183feb192623625ff73e7db1991e8513f7149771af7"
+
+          curl --fail --location --retry 3 --retry-delay 5 --silent --show-error \
+            --output "$js80p_archive" "$js80p_url"
+
+          js80p_actual_bytes="$(stat -c '%s' "$js80p_archive")"
+          if [ "$js80p_actual_bytes" != "$js80p_expected_bytes" ]; then
+            echo "Error: JS80P archive size mismatch: expected $js80p_expected_bytes, got $js80p_actual_bytes" >&2
+            exit 1
+          fi
+          js80p_actual_sha256="$(sha256sum "$js80p_archive" | awk '{print $1}')"
+          if [ "$js80p_actual_sha256" != "$js80p_expected_sha256" ]; then
+            echo "Error: JS80P archive SHA-256 mismatch: expected $js80p_expected_sha256, got $js80p_actual_sha256" >&2
+            exit 1
+          fi
+          echo "Verified JS80P 4.1.1 Linux SSE2 archive (bytes=$js80p_actual_bytes, sha256=$js80p_actual_sha256)"
+
+          unzip -q -o "$js80p_archive" -d "$work/js80p"
+          js80p_vst3="$(find "$work/js80p" -type f -iname 'js80p.vst3' | head -n 1 || true)"
+          if [ -z "$js80p_vst3" ] || [ ! -f "$js80p_vst3" ]; then
+            echo "Error: js80p.vst3 single-file plug-in not found after extracting $js80p_archive" >&2
+            find "$work/js80p" -maxdepth 4 -ls >&2
+            exit 1
+          fi
+          echo "Found JS80P VST3 single file: $js80p_vst3"
+          ldd "$js80p_vst3" | grep 'not found' || true
+
+          echo "ripplerx_vst3=$ripplerx_vst3" >> "$GITHUB_OUTPUT"
+          echo "ripplerx_url=$ripplerx_url" >> "$GITHUB_OUTPUT"
+          echo "ripplerx_sha256=$ripplerx_actual_sha256" >> "$GITHUB_OUTPUT"
+          echo "ripplerx_bytes=$ripplerx_actual_bytes" >> "$GITHUB_OUTPUT"
+          echo "js80p_vst3=$js80p_vst3" >> "$GITHUB_OUTPUT"
+          echo "js80p_url=$js80p_url" >> "$GITHUB_OUTPUT"
+          echo "js80p_sha256=$js80p_actual_sha256" >> "$GITHUB_OUTPUT"
+          echo "js80p_bytes=$js80p_actual_bytes" >> "$GITHUB_OUTPUT"
+
+      - name: Run hosted VST3 conformance harness
+        env:
+          VST3_PROBE_BIN: ${{ steps.probe.outputs.probe }}
+          VST3_SDK_VERSION: ${{ steps.probe.outputs.vst3_sdk_version }}
+          VST3_SDK_COMMIT: ${{ steps.probe.outputs.vst3_sdk_commit }}
+          RIPPLERX_VST3_PATH: ${{ steps.plugins.outputs.ripplerx_vst3 }}
+          RIPPLERX_DOWNLOAD_URL: ${{ steps.plugins.outputs.ripplerx_url }}
+          RIPPLERX_ARCHIVE_SHA256: ${{ steps.plugins.outputs.ripplerx_sha256 }}
+          RIPPLERX_ARCHIVE_BYTES: ${{ steps.plugins.outputs.ripplerx_bytes }}
+          JS80P_VST3_PATH: ${{ steps.plugins.outputs.js80p_vst3 }}
+          JS80P_DOWNLOAD_URL: ${{ steps.plugins.outputs.js80p_url }}
+          JS80P_ARCHIVE_SHA256: ${{ steps.plugins.outputs.js80p_sha256 }}
+          JS80P_ARCHIVE_BYTES: ${{ steps.plugins.outputs.js80p_bytes }}
+        run: |
+          set -euo pipefail
+          out_dir="$RUNNER_TEMP/synth-conformance-vst3"
+          manifest="$RUNNER_TEMP/vst3-plugins/manifest.json"
+          mkdir -p "$out_dir"
+          python - "$manifest" <<'PY'
+          import json, os, sys
+          js80p_preset = "sdk/realtime-export/presets/js80p-melo-mpe.js80p"
+          js80p_scale_note = (
+              "js80p-melo-mpe.js80p maps Pitch Wheel via F1=[0.00, 0.99] and "
+              "F2=[0.01, 1.00] (0.99x) to reserve +/-12 cents of vibrato "
+              "headroom for LFO 7 (effective range 11.88 semitones)."
+          )
+          manifest = [
+              {
+                  "id": "ripplerx",
+                  "display_name": "RipplerX",
+                  "expected_version": "1.5.20",
+                  "path": os.environ["RIPPLERX_VST3_PATH"],
+                  "download_url": os.environ["RIPPLERX_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["RIPPLERX_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["RIPPLERX_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "profile_id": "ripplerx-1",
+                  "routes": [
+                      {
+                          "kind": "vst3_channel_pitch_bend",
+                          "expected_pitch_bend_range_semitones": 2,
+                          "plugin_name": "RipplerX",
+                          "plugin_version": "1.5.20",
+                          "lists_tuning_expression": False,
+                          "maps_midi_pitch_bend": True,
+                          "expected_profile": "ripplerx-1",
+                          "expected_mode": "LegacyMidi1Basic",
+                          "expected_note_transport": "NoteEvents",
+                          "extra_shifts": [
+                              {"name": "minus_50c", "shift_cents": -50.0, "verify_bend_range": False},
+                              {"name": "plus_100c", "shift_cents": 100.0, "verify_bend_range": True},
+                              {"name": "full_scale_minus_200c", "shift_cents": -200.0, "verify_bend_range": True},
+                              {"name": "full_scale_plus_m2_200c", "shift_cents": 200.0, "verify_bend_range": True},
+                          ],
+                          "unreachable_shifts": [
+                              {"name": "plus_600c_unreachable", "shift_cents": 600.0},
+                          ],
+                      },
+                      {
+                          "kind": "vst3_native_tuning_probe",
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                      {
+                          "kind": "vst3_mpe_probe",
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                  ],
+              },
+              {
+                  "id": "js80p",
+                  "display_name": "JS80P",
+                  "expected_version": "4.1.1",
+                  "path": os.environ["JS80P_VST3_PATH"],
+                  "download_url": os.environ["JS80P_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["JS80P_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["JS80P_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "profile_id": "js80p-4",
+                  "routes": [
+                      {
+                          "kind": "vst3_midi_port_bytes_mpe",
+                          "port_name": "JS80P",
+                          "port_version": "4.1.1",
+                          "port_route": "midi-port",
+                          "receiver": {
+                              "kind": "profile_route",
+                              "profile_id": "js80p-4",
+                              "mode": "LegacyMidi1Mpe",
+                          },
+                          "expected_profile": "js80p-4",
+                          "expected_mode": "LegacyMidi1Mpe",
+                          "state_file": js80p_preset,
+                      },
+                      {
+                          "kind": "vst3_channel_pitch_bend",
+                          "expected_pitch_bend_range_semitones": 12,
+                          "expected_effective_bend_range_semitones": 11.88,
+                          "state_file": js80p_preset,
+                          "extra_shifts": [
+                              {"name": "minus_50c", "shift_cents": -50.0, "verify_bend_range": False},
+                              {"name": "plus_m2_200c", "shift_cents": 200.0, "verify_bend_range": False},
+                              {
+                                  "name": "plus_600c",
+                                  "shift_cents": 600.0,
+                                  "expected_shift_cents": 594.0,
+                                  "verify_bend_range": True,
+                                  "preset_scale_note": js80p_scale_note,
+                              },
+                              {
+                                  "name": "full_scale_minus_1200c",
+                                  "shift_cents": -1200.0,
+                                  "expected_shift_cents": -1188.0,
+                                  "verify_bend_range": True,
+                                  "preset_scale_note": js80p_scale_note,
+                              },
+                              {
+                                  "name": "full_scale_plus_1200c",
+                                  "shift_cents": 1200.0,
+                                  "expected_shift_cents": 1188.0,
+                                  "verify_bend_range": True,
+                                  "preset_scale_note": js80p_scale_note,
+                              },
+                          ],
+                      },
+                      {
+                          "kind": "vst3_native_tuning_probe",
+                          "tag": "vst3_default_patch_probe",
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                      {
+                          "kind": "vst3_mpe_probe",
+                          "state_file": js80p_preset,
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                  ],
+              },
+          ]
+          with open(sys.argv[1], "w", encoding="utf-8") as fh:
+              json.dump(manifest, fh, indent=2)
+          PY
+
+          python sdk/conformance/realtime-export/hosted-synth/run_hosted_vst3_conformance.py \
+            --probe "$VST3_PROBE_BIN" \
+            --plugins-manifest "$manifest" \
+            --vst3-sdk-version "$VST3_SDK_VERSION" \
+            --vst3-sdk-commit "$VST3_SDK_COMMIT" \
+            --out "$out_dir"
+
+      - name: Upload conformance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: synth-conformance-vst3-ubuntu-24.04
+          path: ${{ runner.temp }}/synth-conformance-vst3
+          if-no-files-found: warn
+
+  vst3-windows:
+    name: VST3 plug-in conformance (windows-2025)
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+
+      - name: Ensure stable Rust toolchain
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            $cargoBin = Join-Path $env:USERPROFILE ".cargo\bin"
+            if (Test-Path (Join-Path $cargoBin "cargo.exe")) {
+              $env:PATH = "$cargoBin;$env:PATH"
+              Add-Content -Path $env:GITHUB_PATH -Value $cargoBin
+            } elseif (Get-Command rustup -ErrorAction SilentlyContinue) {
+              & rustup toolchain install stable --profile minimal
+              if ($LASTEXITCODE -ne 0) { throw "rustup toolchain install failed ($LASTEXITCODE)" }
+              & rustup default stable
+              if ($LASTEXITCODE -ne 0) { throw "rustup default failed ($LASTEXITCODE)" }
+            } else {
+              $rustupInit = Join-Path $env:RUNNER_TEMP "rustup-init.exe"
+              & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $rustupInit "https://win.rustup.rs/x86_64"
+              if ($LASTEXITCODE -ne 0) { throw "Failed to download rustup-init.exe ($LASTEXITCODE)" }
+              & $rustupInit -y --profile minimal --default-toolchain stable
+              if ($LASTEXITCODE -ne 0) { throw "rustup-init failed ($LASTEXITCODE)" }
+              $env:PATH = "$cargoBin;$env:PATH"
+              Add-Content -Path $env:GITHUB_PATH -Value $cargoBin
+            }
+          }
+          & rustc --version
+          if ($LASTEXITCODE -ne 0) { throw "rustc --version failed ($LASTEXITCODE)" }
+          & cargo --version
+          if ($LASTEXITCODE -ne 0) { throw "cargo --version failed ($LASTEXITCODE)" }
+
+      - name: Fetch pinned Steinberg VST 3 SDK and build vst3_pitch_probe
+        id: probe
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+
+          # Steinberg VST 3 SDK v3.8.1_build_84 (Steinberg Media Technologies GmbH, MIT).
+          $vst3Tag = "v3.8.1_build_84"
+          $vst3Pin = "3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96"
+          $vst3Dir = Join-Path $env:RUNNER_TEMP "vst3sdk"
+
+          $fetched = $false
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
+            if (Test-Path $vst3Dir) { Remove-Item -Recurse -Force $vst3Dir }
+            & git -c core.longpaths=true clone --branch $vst3Tag --depth 1 https://github.com/steinbergmedia/vst3sdk.git $vst3Dir
+            if ($LASTEXITCODE -eq 0) {
+              $fetched = $true
+              break
+            }
+            Write-Host "VST 3 SDK clone attempt $attempt failed; retrying in 5s..."
+            Start-Sleep -Seconds 5
+          }
+          if (-not $fetched) {
+            throw "Failed to clone steinbergmedia/vst3sdk at $vst3Tag"
+          }
+          $actualCommit = (& git -C $vst3Dir rev-parse HEAD).Trim()
+          if ($actualCommit -ne $vst3Pin) {
+            throw "VST 3 SDK commit mismatch: expected $vst3Pin, got $actualCommit"
+          }
+
+          $subsFetched = $false
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
+            & git -C $vst3Dir -c core.longpaths=true submodule update --init --depth 1 base cmake pluginterfaces public.sdk
+            if ($LASTEXITCODE -eq 0) {
+              $subsFetched = $true
+              break
+            }
+            Write-Host "VST 3 SDK submodule fetch attempt $attempt failed; retrying in 5s..."
+            Start-Sleep -Seconds 5
+          }
+          if (-not $subsFetched) {
+            throw "Failed to fetch VST 3 SDK submodules"
+          }
+
+          $expectedSubs = @{
+            "base"           = "fcf9da0bd27a16f7f03773a3a39822f28f5c8477"
+            "cmake"          = "054c9143cbb8d47fc4694e473f2ee3b4d951a8f5"
+            "pluginterfaces" = "4f547e8e102b47de4a8b8aaf343c73b700786372"
+            "public.sdk"     = "586dc5e6c8012c3e4b01c79389375cbe96bdb1da"
+          }
+          foreach ($sub in $expectedSubs.Keys) {
+            $got = (& git -C (Join-Path $vst3Dir $sub) rev-parse HEAD).Trim()
+            if ($got -ne $expectedSubs[$sub]) {
+              throw "VST 3 SDK submodule $sub commit mismatch: expected $($expectedSubs[$sub]), got $got"
+            }
+          }
+
+          $probeBuild = Join-Path $env:RUNNER_TEMP "vst3-probe-build"
+          & cmake -S sdk/conformance/realtime-export/probe -B $probeBuild `
+            -DMELO_BUILD_VST3_PROBE=ON `
+            "-DMELO_VST3_SDK=$vst3Dir"
+          if ($LASTEXITCODE -ne 0) { throw "CMake configure failed ($LASTEXITCODE)" }
+
+          & cmake --build $probeBuild --config Release --target vst3_pitch_probe
+          if ($LASTEXITCODE -ne 0) { throw "CMake build failed ($LASTEXITCODE)" }
+
+          $probeExe = Join-Path $probeBuild "bin\Release\vst3_pitch_probe.exe"
+          if (-not (Test-Path $probeExe)) {
+            $found = Get-ChildItem -Path $probeBuild -Recurse -File -Filter "vst3_pitch_probe.exe" | Select-Object -First 1
+            if (-not $found) { throw "vst3_pitch_probe.exe not found under $probeBuild" }
+            $probeExe = $found.FullName
+          }
+          Write-Host "Built VST3 probe: $probeExe"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "probe=$probeExe"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "vst3_sdk_version=$vst3Tag"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "vst3_sdk_commit=$vst3Pin"
+
+      - name: Download and verify VST3 synthesizer plug-ins
+        id: plugins
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+
+          $work = Join-Path $env:RUNNER_TEMP "vst3-plugins"
+          $ripplerxDir = Join-Path $work "ripplerx"
+          $js80pDir = Join-Path $work "js80p"
+          New-Item -ItemType Directory -Force -Path $ripplerxDir, $js80pDir | Out-Null
+
+          # 1. RipplerX v1.5.20 (Tilr, GPL-3.0).
+          # SHA-256 and byte length pinned from the official GitHub release asset.
+          $ripplerxUrl = "https://github.com/tiagolr/ripplerx/releases/download/v1.5.20/ripplerx-win-v1.5.20.zip"
+          $ripplerxZip = Join-Path $work "ripplerx-win-v1.5.20.zip"
+          $ripplerxExpectedBytes = 6953124
+          $ripplerxExpectedSha256 = "92c77095c8f0881a1763307cea3aae7a1ffad23a1aae800e6f51aa056998bda3"
+
+          & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $ripplerxZip $ripplerxUrl
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download RipplerX from $ripplerxUrl ($LASTEXITCODE)" }
+
+          $ripplerxActualBytes = (Get-Item -Path $ripplerxZip).Length
+          if ($ripplerxActualBytes -ne $ripplerxExpectedBytes) {
+            throw "RipplerX archive size mismatch: expected $ripplerxExpectedBytes, got $ripplerxActualBytes"
+          }
+          $ripplerxActualSha256 = (Get-FileHash -Path $ripplerxZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($ripplerxActualSha256 -ne $ripplerxExpectedSha256) {
+            throw "RipplerX archive SHA-256 mismatch: expected $ripplerxExpectedSha256, got $ripplerxActualSha256"
+          }
+          Write-Host "Verified RipplerX v1.5.20 Windows archive (bytes=$ripplerxActualBytes, sha256=$ripplerxActualSha256)"
+
+          Expand-Archive -Path $ripplerxZip -DestinationPath $ripplerxDir -Force
+          $ripplerxBundle = Get-ChildItem -Path $ripplerxDir -Recurse -Directory -Filter "RipplerX.vst3" | Select-Object -First 1
+          if (-not $ripplerxBundle) {
+            throw "RipplerX.vst3 bundle directory not found after extracting $ripplerxZip"
+          }
+          Write-Host "Found RipplerX VST3 bundle: $($ripplerxBundle.FullName)"
+
+          # 2. JS80P 4.1.1 (Attila M. Magyar, GPL-3.0).
+          # SSE2 x86_64 single-file VST3 chosen for broad runner CPU portability
+          # (identical synthesis engine to AVX per upstream README); SHA-256
+          # matches official release checksum list js80p-4_1_1.sha256.
+          $js80pUrl = "https://github.com/attilammagyar/js80p/releases/download/v4.1.1/js80p-4_1_1-windows-x86_64-sse2-vst3_single.zip"
+          $js80pZip = Join-Path $work "js80p-4_1_1-windows-x86_64-sse2-vst3_single.zip"
+          $js80pExpectedBytes = 5214683
+          $js80pExpectedSha256 = "f09cecb0fe4473883c29fc07591dac9e492ec12f889135b71ec30305f711ae12"
+
+          & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $js80pZip $js80pUrl
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download JS80P from $js80pUrl ($LASTEXITCODE)" }
+
+          $js80pActualBytes = (Get-Item -Path $js80pZip).Length
+          if ($js80pActualBytes -ne $js80pExpectedBytes) {
+            throw "JS80P archive size mismatch: expected $js80pExpectedBytes, got $js80pActualBytes"
+          }
+          $js80pActualSha256 = (Get-FileHash -Path $js80pZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($js80pActualSha256 -ne $js80pExpectedSha256) {
+            throw "JS80P archive SHA-256 mismatch: expected $js80pExpectedSha256, got $js80pActualSha256"
+          }
+          Write-Host "Verified JS80P 4.1.1 Windows SSE2 archive (bytes=$js80pActualBytes, sha256=$js80pActualSha256)"
+
+          Expand-Archive -Path $js80pZip -DestinationPath $js80pDir -Force
+          $js80pItem = Get-ChildItem -Path $js80pDir -Recurse -File -Filter "js80p.vst3" | Select-Object -First 1
+          if (-not $js80pItem) {
+            throw "js80p.vst3 single-file plug-in not found after extracting $js80pZip"
+          }
+          Write-Host "Found JS80P VST3 single file: $($js80pItem.FullName)"
+
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "ripplerx_vst3=$($ripplerxBundle.FullName)"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "ripplerx_url=$ripplerxUrl"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "ripplerx_sha256=$ripplerxActualSha256"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "ripplerx_bytes=$ripplerxActualBytes"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "js80p_vst3=$($js80pItem.FullName)"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "js80p_url=$js80pUrl"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "js80p_sha256=$js80pActualSha256"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "js80p_bytes=$js80pActualBytes"
+
+      - name: Run hosted VST3 conformance harness
+        env:
+          VST3_PROBE_BIN: ${{ steps.probe.outputs.probe }}
+          VST3_SDK_VERSION: ${{ steps.probe.outputs.vst3_sdk_version }}
+          VST3_SDK_COMMIT: ${{ steps.probe.outputs.vst3_sdk_commit }}
+          RIPPLERX_VST3_PATH: ${{ steps.plugins.outputs.ripplerx_vst3 }}
+          RIPPLERX_DOWNLOAD_URL: ${{ steps.plugins.outputs.ripplerx_url }}
+          RIPPLERX_ARCHIVE_SHA256: ${{ steps.plugins.outputs.ripplerx_sha256 }}
+          RIPPLERX_ARCHIVE_BYTES: ${{ steps.plugins.outputs.ripplerx_bytes }}
+          JS80P_VST3_PATH: ${{ steps.plugins.outputs.js80p_vst3 }}
+          JS80P_DOWNLOAD_URL: ${{ steps.plugins.outputs.js80p_url }}
+          JS80P_ARCHIVE_SHA256: ${{ steps.plugins.outputs.js80p_sha256 }}
+          JS80P_ARCHIVE_BYTES: ${{ steps.plugins.outputs.js80p_bytes }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $outDir = Join-Path $env:RUNNER_TEMP "synth-conformance-vst3"
+          $manifest = Join-Path $env:RUNNER_TEMP "vst3-plugins\manifest.json"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
+          $pyWriteManifest = @'
+          import json, os, sys
+          js80p_preset = "sdk/realtime-export/presets/js80p-melo-mpe.js80p"
+          js80p_scale_note = (
+              "js80p-melo-mpe.js80p maps Pitch Wheel via F1=[0.00, 0.99] and "
+              "F2=[0.01, 1.00] (0.99x) to reserve +/-12 cents of vibrato "
+              "headroom for LFO 7 (effective range 11.88 semitones)."
+          )
+          manifest = [
+              {
+                  "id": "ripplerx",
+                  "display_name": "RipplerX",
+                  "expected_version": "1.5.20",
+                  "path": os.environ["RIPPLERX_VST3_PATH"],
+                  "download_url": os.environ["RIPPLERX_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["RIPPLERX_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["RIPPLERX_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "profile_id": "ripplerx-1",
+                  "routes": [
+                      {
+                          "kind": "vst3_channel_pitch_bend",
+                          "expected_pitch_bend_range_semitones": 2,
+                          "plugin_name": "RipplerX",
+                          "plugin_version": "1.5.20",
+                          "lists_tuning_expression": False,
+                          "maps_midi_pitch_bend": True,
+                          "expected_profile": "ripplerx-1",
+                          "expected_mode": "LegacyMidi1Basic",
+                          "expected_note_transport": "NoteEvents",
+                          "extra_shifts": [
+                              {"name": "minus_50c", "shift_cents": -50.0, "verify_bend_range": False},
+                              {"name": "plus_100c", "shift_cents": 100.0, "verify_bend_range": True},
+                              {"name": "full_scale_minus_200c", "shift_cents": -200.0, "verify_bend_range": True},
+                              {"name": "full_scale_plus_m2_200c", "shift_cents": 200.0, "verify_bend_range": True},
+                          ],
+                          "unreachable_shifts": [
+                              {"name": "plus_600c_unreachable", "shift_cents": 600.0},
+                          ],
+                      },
+                      {
+                          "kind": "vst3_native_tuning_probe",
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                      {
+                          "kind": "vst3_mpe_probe",
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                  ],
+              },
+              {
+                  "id": "js80p",
+                  "display_name": "JS80P",
+                  "expected_version": "4.1.1",
+                  "path": os.environ["JS80P_VST3_PATH"],
+                  "download_url": os.environ["JS80P_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["JS80P_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["JS80P_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "profile_id": "js80p-4",
+                  "routes": [
+                      {
+                          "kind": "vst3_midi_port_bytes_mpe",
+                          "port_name": "JS80P",
+                          "port_version": "4.1.1",
+                          "port_route": "midi-port",
+                          "receiver": {
+                              "kind": "profile_route",
+                              "profile_id": "js80p-4",
+                              "mode": "LegacyMidi1Mpe",
+                          },
+                          "expected_profile": "js80p-4",
+                          "expected_mode": "LegacyMidi1Mpe",
+                          "state_file": js80p_preset,
+                      },
+                      {
+                          "kind": "vst3_channel_pitch_bend",
+                          "expected_pitch_bend_range_semitones": 12,
+                          "expected_effective_bend_range_semitones": 11.88,
+                          "state_file": js80p_preset,
+                          "extra_shifts": [
+                              {"name": "minus_50c", "shift_cents": -50.0, "verify_bend_range": False},
+                              {"name": "plus_m2_200c", "shift_cents": 200.0, "verify_bend_range": False},
+                              {
+                                  "name": "plus_600c",
+                                  "shift_cents": 600.0,
+                                  "expected_shift_cents": 594.0,
+                                  "verify_bend_range": True,
+                                  "preset_scale_note": js80p_scale_note,
+                              },
+                              {
+                                  "name": "full_scale_minus_1200c",
+                                  "shift_cents": -1200.0,
+                                  "expected_shift_cents": -1188.0,
+                                  "verify_bend_range": True,
+                                  "preset_scale_note": js80p_scale_note,
+                              },
+                              {
+                                  "name": "full_scale_plus_1200c",
+                                  "shift_cents": 1200.0,
+                                  "expected_shift_cents": 1188.0,
+                                  "verify_bend_range": True,
+                                  "preset_scale_note": js80p_scale_note,
+                              },
+                          ],
+                      },
+                      {
+                          "kind": "vst3_native_tuning_probe",
+                          "tag": "vst3_default_patch_probe",
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                      {
+                          "kind": "vst3_mpe_probe",
+                          "state_file": js80p_preset,
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                  ],
+              },
+          ]
+          with open(sys.argv[1], "w", encoding="utf-8") as fh:
+              json.dump(manifest, fh, indent=2)
+          '@
+          & python -c $pyWriteManifest $manifest
+          if ($LASTEXITCODE -ne 0) { throw "Failed to write VST3 plug-in manifest ($LASTEXITCODE)" }
+
+          & python sdk/conformance/realtime-export/hosted-synth/run_hosted_vst3_conformance.py `
+            --probe "$env:VST3_PROBE_BIN" `
+            --plugins-manifest "$manifest" `
+            --vst3-sdk-version "$env:VST3_SDK_VERSION" `
+            --vst3-sdk-commit "$env:VST3_SDK_COMMIT" `
+            --out "$outDir"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload conformance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: synth-conformance-vst3-windows-2025
+          path: ${{ runner.temp }}/synth-conformance-vst3
           if-no-files-found: warn

@@ -3,7 +3,7 @@
 
 # Hosted external synthesizer conformance
 
-This directory contains the cross-platform conformance harnesses used by `.github/workflows/synth-conformance-hosted.yml` to verify MeloPresto's production MIDI 1.0, MPE, and MIDI Tuning Standard (MTS) encoders — and headless CLAP plug-in pitch handling — against multiple independent, unmodified free and open-source software synthesizers on public GitHub-hosted runners (`ubuntu-24.04` and `windows-2025`).
+This directory contains the cross-platform conformance harnesses used by `.github/workflows/synth-conformance-hosted.yml` to verify MeloPresto's production MIDI 1.0, MPE, and MIDI Tuning Standard (MTS) encoders — and headless CLAP and VST3 plug-in pitch handling — against multiple independent, unmodified free and open-source software synthesizers on public GitHub-hosted runners (`ubuntu-24.04` and `windows-2025`).
 
 ## Synthesizers verified
 
@@ -32,6 +32,19 @@ All three synthesizers natively parse Universal Real-Time MTS Single Note Tuning
 > **Why OB-Xf uses Nightly 1.1 and `hosted_clap_bytes`:** OB-Xf stable `v1.0.3` was measured not to follow MPE (enforced by `sdk/realtime-export/session/tests/hosted_selection.rs` and `ob-xf-nightly-clap.json`'s `firmware_prefix: "1.1."`), so hosted conformance pins the SHA-256-verified Nightly 1.1 build (`2026-12-15-3d8505d`) until a stable `1.1.x` tag is released upstream. On MPE, OB-Xf requires both an MPE Configuration Message (`RPN 0/6`) and per-note pitch bends sent after Note On (`mpe_pitch_bend_follows_note_on == true`); `ReceiverStatement::MpeSynthesizer` in `midi_port_bytes` sends bends before Note On (`mpe_pitch_bend_follows_note_on == false`), and `select_midi_port_for_receiver` rejects hosted CLAP profiles. The `melo-realtime-session` example `hosted_clap_bytes` invokes `select_hosted_plugin` with `HostedPluginReport::clap(false, true)` so OB-Xf's shipped `ob-xf-nightly-clap` profile drives `MidiPortOutput` directly (emitting the MPE Configuration Message, RPN 0/0 = 12 semitones, and `after_note_on: true` bends), and `clap_pitch_probe` services the main thread for 100 ms between setup CCs and the first Note On so OB-Xf applies the MPE setup before the note starts.
 
 The headless CLAP jobs compile `sdk/conformance/realtime-export/probe/clap_pitch_probe.cpp` directly on the runner against pinned CLAP headers (`https://github.com/free-audio/clap`, commit `a47f6badb49d948fd009998f28309cdab78979c9`, MIT) with `-DMELO_BUILD_VST3_PROBE=OFF` (no VST3 SDK required). Each route verifies untuned A4 (key 69) within +/- 10 cents of 440 Hz, a requested +50-cent shift within +/- 5 cents, and note lifecycle attenuation (active RMS > -60 dBFS, release tail <= -80 dBFS or >= 40 dB below active). Note lifecycle uses `window_levels_dbfs` and `evaluate_lifecycle` imported from `run_hosted_synth_conformance.py`. Pitch is measured with a Python standard-library Hann-windowed spectral partial estimator (`estimate_pitch_spectral_partial`, using a real FFT with log-magnitude parabolic and Goertzel DTFT peak refinement): it prefers the direct `1/1` partial near 440 Hz whenever present (handling default patches whose strongest partial is a sub-octave, such as Dexed's 220 Hz partial alongside 440 Hz), falls back to an exact harmonic or subharmonic ratio (`1/2`, `2/1`, `1/4`, `3/1`, `4/1`) only if no direct `1/1` partial is present and the implied fundamental still falls within +/- 10 cents of 440 Hz, tracks the same partial in the tuned render to compute the shift from the partial frequency ratio, and records the method, partial ratio, and raw peak frequencies in `conformance.json`. CLAP plug-ins are measured on their documented pitch routes rather than MTS Single Note Tuning Change.
+
+### Headless VST3 synthesizer plug-ins (`run_hosted_vst3_conformance.py`)
+
+| VST3 plug-in | Authors / upstream release | Hosted runners | Routes verified | Input driver |
+| --- | --- | --- | --- | --- |
+| **RipplerX v1.5.20** (`RipplerX.vst3` bundle) | Tilr (`tiagolr/ripplerx` tag `v1.5.20`, GPL-3.0) | `ubuntu-24.04`, `windows-2025` | Whole-plug-in MIDI 1.0 channel pitch bend (±2 semitones, profile `ripplerx-1` / `LegacyMidi1Basic`): untuned A4, +50 cents, -50 cents, +100 cents, full-scale -200 cents and +M2 (+200 cents) bend-range verification, plus production `NoteOutOfRange` refusal check for unreachable +600 cents on fixed key 69; informational telemetry records that VST3 note-on tuning, VST3 tuning note expression, and two-voice MPE are not followed | Production `melo-midi` `BasicMidi1Encoder` (`MonophonicResidualBend`, ±2 semitones) via `vst3_pitch_probe` `bytes` mode, plus `hosted_vst3_selection` route-selection check and built-in `vst3`/`mpe` informational probes |
+| **JS80P 4.1.1** (`js80p.vst3` single-file SSE2) | Attila M. Magyar (`attilammagyar/js80p` tag `v4.1.1`, GPL-3.0) | `ubuntu-24.04`, `windows-2025` | Single-note MPE pitch-bend delivery (`js80p-4` / `LegacyMidi1Mpe`) and channel pitch bend (±12 semitones nominal, ±11.88 semitones effective via `sdk/realtime-export/presets/js80p-melo-mpe.js80p` restored through VST3 `IComponent::setState`): untuned A4, +50 cents, -50 cents, +M2 (+200 cents), +600 cents (preset-scaled +594 cents), and full-scale ±1,200 cents (preset-scaled ±1,188 cents); informational telemetry records default Blank patch behavior and that two-voice MPE requires enabling MPE zone `Lo 15` in the JS80P UI | Production `melo-realtime-session` `midi_port_bytes` (`js80p-4`) and `melo-midi` `BasicMidi1Encoder` (`MonophonicResidualBend`, ±12 semitones) via `vst3_pitch_probe --state js80p-melo-mpe.js80p ... bytes`, plus built-in `vst3`/`mpe` informational probes |
+
+> **Why RipplerX checks ±200 cents (+M2) and records +600 cents as unreachable:** RipplerX (`ripplerx-1.json`) follows neither VST3 note-on tuning, VST3 tuning note expression, nor MPE; its measured channel pitch-bend range is ±2 semitones (`channel_pitch_bend_range_semitones == 2`). `+50 c`, `-50 c`, `+100 c`, and full-scale `±200 c` (`±M2`) are all reachable and verified within ±5 cents alongside bend-range confirmation (`2.00 ± 0.10` semitones) and note lifecycle checks. A `+600 c` request on fixed MIDI key 69 exceeds a 2-semitone bend ceiling, so the harness verifies that MeloPresto's production `BasicMidi1Encoder` explicitly refuses it with `MidiError::NoteOutOfRange` rather than silently emitting a clamped wrong pitch (in production, playing a note 600 cents above A4 projects to a different MIDI key whose residual fits inside the bend range).
+
+> **Why JS80P loads `js80p-melo-mpe.js80p` via VST3 `setState` and checks 11.88-semitone effective span:** JS80P 4.1.1's default `Blank` patch assigns no controller to oscillator fine detune, and JS80P ignores MIDI MPE Configuration Messages (MPE zone `Lo 15` is a UI-only receiver setting, documented in `sdk/realtime-export/presets/README.md`). Restoring MeloPresto's product-maintained preset `sdk/realtime-export/presets/js80p-melo-mpe.js80p` via standard VST3 `IComponent::setState` wires Pitch Wheel through macros `F1` (`[0.00, 0.99]`) and `F2` (`[0.01, 1.00]`) into centered `LFO 7` (`L7`) and both oscillators' `±1,200`-cent fine detune, reserving 1% (`±12` cents) for CC 1 vibrato headroom (`0.99 × ±1,200 = ±1,188` cents). The harness verifies `midi_port_bytes` (`js80p-4` / `LegacyMidi1Mpe`) and `BasicMidi1Encoder` (`±12` semitones) against strict ±5-cent tolerances on untuned A4, `+50 c`, `-50 c`, and `+M2 (+200 c)`, verifies `+600 c` and full-scale `±1,200 c` against the preset's exact `0.99×` macro-scaled targets (`+594 c` and `±1,188 c`, effective range `11.88 ± 0.10` semitones, with octave-alias guard on `+1,200 c`), and records informational telemetry for the default Blank patch and headless MPE Configuration Message non-response. The SSE2 x86_64 single-file VST3 builds are pinned for universal runner CPU portability (JS80P's upstream documentation confirms SSE2 and AVX share the identical synthesis engine).
+
+The headless VST3 jobs compile `sdk/conformance/realtime-export/probe/vst3_pitch_probe.cpp` directly on the runner against Steinberg Media Technologies GmbH's pinned VST 3 SDK (`https://github.com/steinbergmedia/vst3sdk`, tag `v3.8.1_build_84`, commit `3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96`, MIT, with verified shallow submodules `base`, `cmake`, `pluginterfaces`, and `public.sdk`) with `-DMELO_BUILD_VST3_PROBE=ON`. `run_hosted_vst3_conformance.py` imports the exact same Hann-windowed spectral partial pitch estimator, note-lifecycle checks, and tolerances (±10 cents untuned A4, ±5 cents requested shifts, active RMS > -60 dBFS, release tail <= -80 dBFS or >= 40 dB below active) from `run_hosted_clap_conformance.py` and `run_hosted_synth_conformance.py`.
 
 ## What the check does
 
@@ -108,9 +121,32 @@ python3 sdk/conformance/realtime-export/hosted-synth/run_hosted_clap_conformance
 
 Each plug-in gets its own `<out>/<plugin-id>/conformance.json` (plus logs, `.bytes` schedules, `probe.json`, and 48 kHz mono float32 `.f32` renders), and `<out>/conformance.json` summarizes all plug-ins measured in the run.
 
+### Headless VST3 plug-ins
+
+Requires CMake (3.25+), a C++17 compiler, Steinberg's pinned VST 3 SDK (`steinbergmedia/vst3sdk` tag `v3.8.1_build_84`, commit `3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96`, with submodules `base`, `cmake`, `pluginterfaces`, and `public.sdk`), Rust (`cargo`), Python 3 (standard library only), and one or more `.vst3` plug-in bundles or single-file `.vst3` binaries.
+
+1. Build `vst3_pitch_probe`:
+
+```bash
+cmake -S sdk/conformance/realtime-export/probe -B /path/to/vst3-probe-build \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DMELO_BUILD_VST3_PROBE=ON \
+  -DMELO_VST3_SDK=/path/to/vst3sdk
+cmake --build /path/to/vst3-probe-build --config Release --target vst3_pitch_probe
+```
+
+2. Write a plug-in manifest JSON (or pass repeatable `--plugin-spec` JSON objects) and run `run_hosted_vst3_conformance.py`:
+
+```bash
+python3 sdk/conformance/realtime-export/hosted-synth/run_hosted_vst3_conformance.py \
+  --probe /path/to/vst3-probe-build/bin/Release/vst3_pitch_probe \
+  --plugins-manifest /path/to/manifest.json \
+  --out /path/to/output-dir
+```
+
 ## Hosted CI artifacts and pinned downloads
 
-`.github/workflows/synth-conformance-hosted.yml` runs eight jobs and uploads evidence artifacts for each:
+`.github/workflows/synth-conformance-hosted.yml` runs ten jobs and uploads evidence artifacts for each:
 
 - `synth-conformance-ubuntu-24.04` (FluidSynth via `apt`: `fluidsynth` + `fluid-soundfont-gm`)
 - `synth-conformance-windows-2025` (FluidSynth `v2.6.4` official Windows x64 zip + Debian/Ubuntu `fluid-soundfont-gm` `.deb`, both SHA-256 verified)
@@ -130,10 +166,17 @@ Each plug-in gets its own `<out>/<plugin-id>/conformance.json` (plus logs, `.byt
   - Six Sines `v1.2.1` (build `18ecb36`): `https://github.com/baconpaul/six-sines/releases/download/v1.2.1/six-sines-Windows-2026-07-20-18ecb36.zip` (SHA-256 `9f7c7fa5cb1c5e11b53c0a9306ee443149cc7bc0a109380dbbe1578f3a7b6e5d`, 22,398,434 bytes)
   - OB-Xf `Nightly` 1.1 (build `2026-12-15-3d8505d`): `https://github.com/surge-synthesizer/OB-Xf/releases/download/Nightly/ob-xf-Windows-2026-12-15-3d8505d.zip` (SHA-256 `9f31e56b8c680e24b5b8649b03be8246ca81a6658dc6a9cf659480f763a8985d`)
   - Odin 2 `v2.4.2`: `https://github.com/TheWaveWarden/odin2/releases/download/v2.4.2/Odin2.4.2WinInstaller.exe` (SHA-256 `492178a13e9f4c88704b7d68fc23c946f9fb295d6b3499beae7acf4a35e994d1`, 41,117,713 bytes; Inno Setup 6.7.0 installer verified by byte length and SHA-256 before running unattended with `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-`)
+- `synth-conformance-vst3-ubuntu-24.04` (headless `vst3_pitch_probe` built against pinned Steinberg `vst3sdk` `v3.8.1_build_84` commit `3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96`):
+  - RipplerX `v1.5.20`: `https://github.com/tiagolr/ripplerx/releases/download/v1.5.20/ripplerx-linux-v1.5.20.zip` (SHA-256 `e39e0296d120c3eb4a844dfa3a72b8ed8f6091c3bacdde03d1172d985e69570f`, 6,361,099 bytes)
+  - JS80P `4.1.1` (SSE2 single-file): `https://github.com/attilammagyar/js80p/releases/download/v4.1.1/js80p-4_1_1-linux-x86_64-sse2-vst3_single.zip` (SHA-256 `c7466a8d8e69404652b09183feb192623625ff73e7db1991e8513f7149771af7` matching `js80p-4_1_1.sha256`, 4,572,286 bytes)
+- `synth-conformance-vst3-windows-2025` (headless `vst3_pitch_probe` built with MSVC against the same pinned Steinberg VST 3 SDK):
+  - RipplerX `v1.5.20`: `https://github.com/tiagolr/ripplerx/releases/download/v1.5.20/ripplerx-win-v1.5.20.zip` (SHA-256 `92c77095c8f0881a1763307cea3aae7a1ffad23a1aae800e6f51aa056998bda3`, 6,953,124 bytes)
+  - JS80P `4.1.1` (SSE2 single-file): `https://github.com/attilammagyar/js80p/releases/download/v4.1.1/js80p-4_1_1-windows-x86_64-sse2-vst3_single.zip` (SHA-256 `f09cecb0fe4473883c29fc07591dac9e492ec12f889135b71ec30305f711ae12` matching `js80p-4_1_1.sha256`, 5,214,683 bytes)
 
 ## What this proves — and what it does not prove
 
 - **Proves:**
   - MeloPresto's production session route selection (`melo-realtime-session`), MIDI 1.0 packet emission, and Kernel MTS Single Note Tuning Change encoding (`melo-midi`) are accepted and accurately rendered offline by three independent, unmodified open-source software synthesizers (FluidSynth, TiMidity++, and OpenJDK Gervill) across Linux and Windows hosted CI runners.
   - Unmodified third-party CLAP synthesizer plug-ins (Surge XT 1.3.4, Dexed v1.1.1, Six Sines v1.2.1, OB-Xf Nightly 1.1, and Odin 2 v2.4.2) load and render offline in a headless CLAP host (`clap_pitch_probe`) on Linux and Windows runners, accurately reproducing untuned A4 and microtonal offsets via their documented pitch routes — CLAP tuning note expression on Surge XT and Six Sines, MeloPresto's production `midi_port_bytes` MPE output on Surge XT (`mpe_synthesizer`) and Dexed (`dexed-1-midi-port`), MeloPresto's production `hosted_clap_bytes` MPE output on OB-Xf (`ob-xf-nightly-clap`), and MeloPresto's production `melo-midi` `BasicMidi1Encoder` (`MonophonicResidualBend`, ±12 semitones) whole-plug-in channel pitch bend on Odin 2 (`odin2-2-clap`).
+  - Unmodified third-party VST3 synthesizer plug-ins (RipplerX v1.5.20 and JS80P 4.1.1) load and render offline in a headless VST3 host (`vst3_pitch_probe`) on Linux and Windows runners (supporting both `.vst3` bundle directories and single-file `.vst3` binaries), accurately reproducing untuned A4 and microtonal offsets via their documented routes — MeloPresto's production `BasicMidi1Encoder` (`±2` semitones, with explicit `NoteOutOfRange` refusal beyond ±200 cents) and `hosted_vst3_selection` (`ripplerx-1`) on RipplerX, and MeloPresto's production `midi_port_bytes` (`js80p-4`) and `BasicMidi1Encoder` (`±12` semitones nominal / `±11.88` semitones effective via `js80p-melo-mpe.js80p` restored through VST3 `IComponent::setState`) on JS80P.
 - **Does not prove:** live OS MIDI transport timing, live USB/Bluetooth/network MIDI phone-to-desktop connections, plug-in GUI or DAW host integration, or real-time audio driver behavior. All hosted jobs render offline in headless processes; live device-to-desktop and GUI-host checks require dedicated hardware and desktop environments outside hosted CI runners.

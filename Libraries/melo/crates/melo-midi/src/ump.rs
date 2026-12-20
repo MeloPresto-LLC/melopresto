@@ -276,10 +276,8 @@ pub(crate) fn pitch_bend_32(cents: f64, pitch_bend_range: u8) -> Result<u32> {
     if !cents.is_finite() || pitch_bend_range == 0 {
         return Err(MidiError::InvalidMessage);
     }
-    let normalized = cents / (f64::from(pitch_bend_range) * 100.0);
-    if !(-1.0..=1.0).contains(&normalized) {
-        return Err(MidiError::NoteOutOfRange);
-    }
+    let normalized =
+        crate::midi1::clamp_normalized_pitch_bend(cents / (f64::from(pitch_bend_range) * 100.0))?;
     let center = 2_147_483_648.0;
     let scale = if normalized < 0.0 {
         center
@@ -525,4 +523,21 @@ pub fn midi2_channel_control(group: u8, channel: u8, controller: u16, value: u32
     if controller > 128 { return Err(MidiError::InvalidMessage); }
     midi2_per_note_value(if controller == 128 { 0xD } else { 0xB }, group, channel,
         if controller == 128 { 0 } else { controller as u8 }, 0, value)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::pitch_bend_32;
+    use crate::MidiError;
+
+    #[test]
+    fn pitch_bend_32_handles_endpoints_and_round_trip_noise() {
+        assert_eq!(pitch_bend_32(-200.0, 2).unwrap(), 0);
+        assert_eq!(pitch_bend_32(200.0, 2).unwrap(), u32::MAX);
+        assert_eq!(pitch_bend_32(0.0, 2).unwrap(), 0x8000_0000);
+        assert_eq!(pitch_bend_32(-200.0 - 1e-10, 2).unwrap(), 0);
+        assert_eq!(pitch_bend_32(200.0 + 1e-10, 2).unwrap(), u32::MAX);
+        assert_eq!(pitch_bend_32(-201.0, 2), Err(MidiError::NoteOutOfRange));
+        assert_eq!(pitch_bend_32(600.0, 2), Err(MidiError::NoteOutOfRange));
+    }
 }
