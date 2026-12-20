@@ -1777,6 +1777,9 @@ jobs:
             libfreetype6 \
             libgl1 \
             libglu1-mesa \
+            libpango-1.0-0 \
+            libpangocairo-1.0-0 \
+            libpangoft2-1.0-0 \
             libx11-6 \
             libxcb-cursor0 \
             libxcb-render0 \
@@ -1869,7 +1872,13 @@ jobs:
         run: |
           set -euo pipefail
           work="$RUNNER_TEMP/vst3-plugins"
-          mkdir -p "$work/ripplerx" "$work/js80p"
+          mkdir -p \
+            "$work/ripplerx" \
+            "$work/js80p" \
+            "$work/resonarium" \
+            "$work/uhhyou-envelopedsine" \
+            "$work/uhhyou-iterativesincluster" \
+            "$work/uhhyou-syncsawsynth"
 
           # 1. RipplerX v1.5.20 (Tilr, GPL-3.0).
           # SHA-256 and byte length pinned from the official GitHub release asset.
@@ -1940,6 +1949,159 @@ jobs:
           echo "Found JS80P VST3 single file: $js80p_vst3"
           ldd "$js80p_vst3" | grep 'not found' || true
 
+          # 3. Resonarium 0.1.1 Instrument (Soule DSP, GPL-3.0).
+          # Downloaded at CI time from the official GitHub release and verified
+          # by byte length and SHA-256; not redistributed.
+          resonarium_url="https://github.com/gabrielsoule/resonarium/releases/download/v0.1.1/Resonarium-Instrument-0.1.1-Linux.zip"
+          resonarium_archive="$work/Resonarium-Instrument-0.1.1-Linux.zip"
+          resonarium_expected_bytes="25429779"
+          resonarium_expected_sha256="49be679262c7421ef8ddd611fdacc3590e5a7ac381b3cf20d7d3a7a17125d464"
+
+          curl --fail --location --retry 3 --retry-delay 5 --silent --show-error \
+            --output "$resonarium_archive" "$resonarium_url"
+
+          resonarium_actual_bytes="$(stat -c '%s' "$resonarium_archive")"
+          if [ "$resonarium_actual_bytes" != "$resonarium_expected_bytes" ]; then
+            echo "Error: Resonarium archive size mismatch: expected $resonarium_expected_bytes, got $resonarium_actual_bytes" >&2
+            exit 1
+          fi
+          resonarium_actual_sha256="$(sha256sum "$resonarium_archive" | awk '{print $1}')"
+          if [ "$resonarium_actual_sha256" != "$resonarium_expected_sha256" ]; then
+            echo "Error: Resonarium archive SHA-256 mismatch: expected $resonarium_expected_sha256, got $resonarium_actual_sha256" >&2
+            exit 1
+          fi
+          echo "Verified Resonarium 0.1.1 Linux archive (bytes=$resonarium_actual_bytes, sha256=$resonarium_actual_sha256)"
+
+          unzip -q -o "$resonarium_archive" -d "$work/resonarium"
+          resonarium_vst3="$(find "$work/resonarium" -type d -iname 'Resonarium.vst3' | head -n 1 || true)"
+          if [ -z "$resonarium_vst3" ] || [ ! -d "$resonarium_vst3" ]; then
+            echo "Error: Resonarium.vst3 bundle directory not found after extracting $resonarium_archive" >&2
+            find "$work/resonarium" -maxdepth 5 -ls >&2
+            exit 1
+          fi
+          resonarium_so="$resonarium_vst3/Contents/x86_64-linux/Resonarium.so"
+          if [ ! -f "$resonarium_so" ]; then
+            resonarium_so="$(find "$resonarium_vst3" -type f -iname '*.so' | head -n 1 || true)"
+          fi
+          if [ -z "$resonarium_so" ] || [ ! -f "$resonarium_so" ]; then
+            echo "Error: Resonarium Linux .so binary not found inside $resonarium_vst3" >&2
+            exit 1
+          fi
+          echo "Found Resonarium VST3 bundle: $resonarium_vst3 (binary: $resonarium_so)"
+          ldd "$resonarium_so" | grep 'not found' || true
+
+          # 4. Uhhyou Plugins release UhhyouPlugins0.71.0 (ryukau, GPL-3.0):
+          # EnvelopedSine 0.1.29, IterativeSinCluster 0.1.31, SyncSawSynth 0.1.33.
+          # Each multi-platform archive contains Linux, Windows, and macOS binaries
+          # inside one VST3 bundle; downloaded at CI time from the official GitHub
+          # release and verified by byte length and SHA-256; not redistributed.
+          uhhyou_base="https://github.com/ryukau/VSTPlugins/releases/download/UhhyouPlugins0.71.0"
+
+          envelopedsine_url="$uhhyou_base/EnvelopedSine_0.1.29.zip"
+          envelopedsine_archive="$work/EnvelopedSine_0.1.29.zip"
+          envelopedsine_expected_bytes="2954319"
+          envelopedsine_expected_sha256="42a0a8b62ecbe6b52ce307cc9d8c6d7b62fe280e467baeaa84f56e7a08f253a3"
+
+          curl --fail --location --retry 3 --retry-delay 5 --silent --show-error \
+            --output "$envelopedsine_archive" "$envelopedsine_url"
+
+          envelopedsine_actual_bytes="$(stat -c '%s' "$envelopedsine_archive")"
+          if [ "$envelopedsine_actual_bytes" != "$envelopedsine_expected_bytes" ]; then
+            echo "Error: EnvelopedSine archive size mismatch: expected $envelopedsine_expected_bytes, got $envelopedsine_actual_bytes" >&2
+            exit 1
+          fi
+          envelopedsine_actual_sha256="$(sha256sum "$envelopedsine_archive" | awk '{print $1}')"
+          if [ "$envelopedsine_actual_sha256" != "$envelopedsine_expected_sha256" ]; then
+            echo "Error: EnvelopedSine archive SHA-256 mismatch: expected $envelopedsine_expected_sha256, got $envelopedsine_actual_sha256" >&2
+            exit 1
+          fi
+          echo "Verified Uhhyou EnvelopedSine 0.1.29 archive (bytes=$envelopedsine_actual_bytes, sha256=$envelopedsine_actual_sha256)"
+
+          unzip -q -o "$envelopedsine_archive" -d "$work/uhhyou-envelopedsine"
+          envelopedsine_vst3="$(find "$work/uhhyou-envelopedsine" -type d -iname 'EnvelopedSine.vst3' | head -n 1 || true)"
+          if [ -z "$envelopedsine_vst3" ] || [ ! -d "$envelopedsine_vst3" ]; then
+            echo "Error: EnvelopedSine.vst3 bundle directory not found after extracting $envelopedsine_archive" >&2
+            find "$work/uhhyou-envelopedsine" -maxdepth 5 -ls >&2
+            exit 1
+          fi
+          envelopedsine_so="$envelopedsine_vst3/Contents/x86_64-linux/EnvelopedSine.so"
+          if [ ! -f "$envelopedsine_so" ]; then
+            echo "Error: EnvelopedSine Linux .so binary not found at $envelopedsine_so" >&2
+            exit 1
+          fi
+          echo "Found Uhhyou EnvelopedSine VST3 bundle: $envelopedsine_vst3 (binary: $envelopedsine_so)"
+          ldd "$envelopedsine_so" | grep 'not found' || true
+
+          iterativesincluster_url="$uhhyou_base/IterativeSinCluster_0.1.31.zip"
+          iterativesincluster_archive="$work/IterativeSinCluster_0.1.31.zip"
+          iterativesincluster_expected_bytes="2842848"
+          iterativesincluster_expected_sha256="4fcd1479c1d1b0215432ac4c9164bf609411cde580febe1910cb9a9d67266b43"
+
+          curl --fail --location --retry 3 --retry-delay 5 --silent --show-error \
+            --output "$iterativesincluster_archive" "$iterativesincluster_url"
+
+          iterativesincluster_actual_bytes="$(stat -c '%s' "$iterativesincluster_archive")"
+          if [ "$iterativesincluster_actual_bytes" != "$iterativesincluster_expected_bytes" ]; then
+            echo "Error: IterativeSinCluster archive size mismatch: expected $iterativesincluster_expected_bytes, got $iterativesincluster_actual_bytes" >&2
+            exit 1
+          fi
+          iterativesincluster_actual_sha256="$(sha256sum "$iterativesincluster_archive" | awk '{print $1}')"
+          if [ "$iterativesincluster_actual_sha256" != "$iterativesincluster_expected_sha256" ]; then
+            echo "Error: IterativeSinCluster archive SHA-256 mismatch: expected $iterativesincluster_expected_sha256, got $iterativesincluster_actual_sha256" >&2
+            exit 1
+          fi
+          echo "Verified Uhhyou IterativeSinCluster 0.1.31 archive (bytes=$iterativesincluster_actual_bytes, sha256=$iterativesincluster_actual_sha256)"
+
+          unzip -q -o "$iterativesincluster_archive" -d "$work/uhhyou-iterativesincluster"
+          iterativesincluster_vst3="$(find "$work/uhhyou-iterativesincluster" -type d -iname 'IterativeSinCluster.vst3' | head -n 1 || true)"
+          if [ -z "$iterativesincluster_vst3" ] || [ ! -d "$iterativesincluster_vst3" ]; then
+            echo "Error: IterativeSinCluster.vst3 bundle directory not found after extracting $iterativesincluster_archive" >&2
+            find "$work/uhhyou-iterativesincluster" -maxdepth 5 -ls >&2
+            exit 1
+          fi
+          iterativesincluster_so="$iterativesincluster_vst3/Contents/x86_64-linux/IterativeSinCluster.so"
+          if [ ! -f "$iterativesincluster_so" ]; then
+            echo "Error: IterativeSinCluster Linux .so binary not found at $iterativesincluster_so" >&2
+            exit 1
+          fi
+          echo "Found Uhhyou IterativeSinCluster VST3 bundle: $iterativesincluster_vst3 (binary: $iterativesincluster_so)"
+          ldd "$iterativesincluster_so" | grep 'not found' || true
+
+          syncsawsynth_url="$uhhyou_base/SyncSawSynth_0.1.33.zip"
+          syncsawsynth_archive="$work/SyncSawSynth_0.1.33.zip"
+          syncsawsynth_expected_bytes="2701436"
+          syncsawsynth_expected_sha256="1455ff5ac5371aa15b453d672a8a57b1be6f5417d86b2e3766bdda4cd983bbc1"
+
+          curl --fail --location --retry 3 --retry-delay 5 --silent --show-error \
+            --output "$syncsawsynth_archive" "$syncsawsynth_url"
+
+          syncsawsynth_actual_bytes="$(stat -c '%s' "$syncsawsynth_archive")"
+          if [ "$syncsawsynth_actual_bytes" != "$syncsawsynth_expected_bytes" ]; then
+            echo "Error: SyncSawSynth archive size mismatch: expected $syncsawsynth_expected_bytes, got $syncsawsynth_actual_bytes" >&2
+            exit 1
+          fi
+          syncsawsynth_actual_sha256="$(sha256sum "$syncsawsynth_archive" | awk '{print $1}')"
+          if [ "$syncsawsynth_actual_sha256" != "$syncsawsynth_expected_sha256" ]; then
+            echo "Error: SyncSawSynth archive SHA-256 mismatch: expected $syncsawsynth_expected_sha256, got $syncsawsynth_actual_sha256" >&2
+            exit 1
+          fi
+          echo "Verified Uhhyou SyncSawSynth 0.1.33 archive (bytes=$syncsawsynth_actual_bytes, sha256=$syncsawsynth_actual_sha256)"
+
+          unzip -q -o "$syncsawsynth_archive" -d "$work/uhhyou-syncsawsynth"
+          syncsawsynth_vst3="$(find "$work/uhhyou-syncsawsynth" -type d -iname 'SyncSawSynth.vst3' | head -n 1 || true)"
+          if [ -z "$syncsawsynth_vst3" ] || [ ! -d "$syncsawsynth_vst3" ]; then
+            echo "Error: SyncSawSynth.vst3 bundle directory not found after extracting $syncsawsynth_archive" >&2
+            find "$work/uhhyou-syncsawsynth" -maxdepth 5 -ls >&2
+            exit 1
+          fi
+          syncsawsynth_so="$syncsawsynth_vst3/Contents/x86_64-linux/SyncSawSynth.so"
+          if [ ! -f "$syncsawsynth_so" ]; then
+            echo "Error: SyncSawSynth Linux .so binary not found at $syncsawsynth_so" >&2
+            exit 1
+          fi
+          echo "Found Uhhyou SyncSawSynth VST3 bundle: $syncsawsynth_vst3 (binary: $syncsawsynth_so)"
+          ldd "$syncsawsynth_so" | grep 'not found' || true
+
           echo "ripplerx_vst3=$ripplerx_vst3" >> "$GITHUB_OUTPUT"
           echo "ripplerx_url=$ripplerx_url" >> "$GITHUB_OUTPUT"
           echo "ripplerx_sha256=$ripplerx_actual_sha256" >> "$GITHUB_OUTPUT"
@@ -1948,6 +2110,22 @@ jobs:
           echo "js80p_url=$js80p_url" >> "$GITHUB_OUTPUT"
           echo "js80p_sha256=$js80p_actual_sha256" >> "$GITHUB_OUTPUT"
           echo "js80p_bytes=$js80p_actual_bytes" >> "$GITHUB_OUTPUT"
+          echo "resonarium_vst3=$resonarium_vst3" >> "$GITHUB_OUTPUT"
+          echo "resonarium_url=$resonarium_url" >> "$GITHUB_OUTPUT"
+          echo "resonarium_sha256=$resonarium_actual_sha256" >> "$GITHUB_OUTPUT"
+          echo "resonarium_bytes=$resonarium_actual_bytes" >> "$GITHUB_OUTPUT"
+          echo "envelopedsine_vst3=$envelopedsine_vst3" >> "$GITHUB_OUTPUT"
+          echo "envelopedsine_url=$envelopedsine_url" >> "$GITHUB_OUTPUT"
+          echo "envelopedsine_sha256=$envelopedsine_actual_sha256" >> "$GITHUB_OUTPUT"
+          echo "envelopedsine_bytes=$envelopedsine_actual_bytes" >> "$GITHUB_OUTPUT"
+          echo "iterativesincluster_vst3=$iterativesincluster_vst3" >> "$GITHUB_OUTPUT"
+          echo "iterativesincluster_url=$iterativesincluster_url" >> "$GITHUB_OUTPUT"
+          echo "iterativesincluster_sha256=$iterativesincluster_actual_sha256" >> "$GITHUB_OUTPUT"
+          echo "iterativesincluster_bytes=$iterativesincluster_actual_bytes" >> "$GITHUB_OUTPUT"
+          echo "syncsawsynth_vst3=$syncsawsynth_vst3" >> "$GITHUB_OUTPUT"
+          echo "syncsawsynth_url=$syncsawsynth_url" >> "$GITHUB_OUTPUT"
+          echo "syncsawsynth_sha256=$syncsawsynth_actual_sha256" >> "$GITHUB_OUTPUT"
+          echo "syncsawsynth_bytes=$syncsawsynth_actual_bytes" >> "$GITHUB_OUTPUT"
 
       - name: Run hosted VST3 conformance harness
         env:
@@ -1962,6 +2140,22 @@ jobs:
           JS80P_DOWNLOAD_URL: ${{ steps.plugins.outputs.js80p_url }}
           JS80P_ARCHIVE_SHA256: ${{ steps.plugins.outputs.js80p_sha256 }}
           JS80P_ARCHIVE_BYTES: ${{ steps.plugins.outputs.js80p_bytes }}
+          RESONARIUM_VST3_PATH: ${{ steps.plugins.outputs.resonarium_vst3 }}
+          RESONARIUM_DOWNLOAD_URL: ${{ steps.plugins.outputs.resonarium_url }}
+          RESONARIUM_ARCHIVE_SHA256: ${{ steps.plugins.outputs.resonarium_sha256 }}
+          RESONARIUM_ARCHIVE_BYTES: ${{ steps.plugins.outputs.resonarium_bytes }}
+          ENVELOPEDSINE_VST3_PATH: ${{ steps.plugins.outputs.envelopedsine_vst3 }}
+          ENVELOPEDSINE_DOWNLOAD_URL: ${{ steps.plugins.outputs.envelopedsine_url }}
+          ENVELOPEDSINE_ARCHIVE_SHA256: ${{ steps.plugins.outputs.envelopedsine_sha256 }}
+          ENVELOPEDSINE_ARCHIVE_BYTES: ${{ steps.plugins.outputs.envelopedsine_bytes }}
+          ITERATIVESINCLUSTER_VST3_PATH: ${{ steps.plugins.outputs.iterativesincluster_vst3 }}
+          ITERATIVESINCLUSTER_DOWNLOAD_URL: ${{ steps.plugins.outputs.iterativesincluster_url }}
+          ITERATIVESINCLUSTER_ARCHIVE_SHA256: ${{ steps.plugins.outputs.iterativesincluster_sha256 }}
+          ITERATIVESINCLUSTER_ARCHIVE_BYTES: ${{ steps.plugins.outputs.iterativesincluster_bytes }}
+          SYNCSAWSYNTH_VST3_PATH: ${{ steps.plugins.outputs.syncsawsynth_vst3 }}
+          SYNCSAWSYNTH_DOWNLOAD_URL: ${{ steps.plugins.outputs.syncsawsynth_url }}
+          SYNCSAWSYNTH_ARCHIVE_SHA256: ${{ steps.plugins.outputs.syncsawsynth_sha256 }}
+          SYNCSAWSYNTH_ARCHIVE_BYTES: ${{ steps.plugins.outputs.syncsawsynth_bytes }}
         run: |
           set -euo pipefail
           out_dir="$RUNNER_TEMP/synth-conformance-vst3"
@@ -1975,6 +2169,14 @@ jobs:
               "F2=[0.01, 1.00] (0.99x) to reserve +/-12 cents of vibrato "
               "headroom for LFO 7 (effective range 11.88 semitones)."
           )
+          resonarium_params = [
+              {"title": "Enabled wb0r0", "value": 1.0},
+              {"title": "impExciter0  Enabled", "value": 1.0},
+          ]
+          uhhyou_extra_shifts = [
+              {"name": "minus_50c", "shift_cents": -50.0},
+              {"name": "minus_31_2c", "shift_cents": -31.2},
+          ]
           manifest = [
               {
                   "id": "ripplerx",
@@ -2084,6 +2286,128 @@ jobs:
                       {
                           "kind": "vst3_mpe_probe",
                           "state_file": js80p_preset,
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                  ],
+              },
+              {
+                  "id": "resonarium",
+                  "display_name": "Resonarium",
+                  "expected_version": "0.1.1",
+                  "path": os.environ["RESONARIUM_VST3_PATH"],
+                  "download_url": os.environ["RESONARIUM_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["RESONARIUM_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["RESONARIUM_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "profile_id": "resonarium-0",
+                  "routes": [
+                      {
+                          "kind": "vst3_midi_port_bytes_mpe",
+                          "port_name": "Resonarium",
+                          "port_version": "0.1.0",
+                          "port_route": "midi-port",
+                          "receiver": {"kind": "mpe_synthesizer"},
+                          "expected_mode": "LegacyMidi1Mpe",
+                          "verify_hosted_selection": True,
+                          "expected_hosted_profile": "resonarium-0",
+                          "expected_hosted_mode": "LegacyMidi1Mpe",
+                          "expected_hosted_note_transport": "NoteEvents",
+                          "param_overrides": resonarium_params,
+                          "extra_shifts": [
+                              {"name": "minus_50c", "shift_cents": -50.0},
+                              {"name": "plus_m2_200c", "shift_cents": 200.0},
+                              {"name": "plus_600c", "shift_cents": 600.0},
+                          ],
+                      },
+                      {
+                          "kind": "vst3_native_tuning_probe",
+                          "param_overrides": resonarium_params,
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                      {
+                          "kind": "vst3_mpe_probe",
+                          "param_overrides": resonarium_params,
+                          "required": False,
+                          "expected_followed": True,
+                      },
+                  ],
+              },
+              {
+                  "id": "uhhyou-envelopedsine",
+                  "display_name": "Uhhyou EnvelopedSine",
+                  "expected_version": "0.1.29",
+                  "path": os.environ["ENVELOPEDSINE_VST3_PATH"],
+                  "download_url": os.environ["ENVELOPEDSINE_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["ENVELOPEDSINE_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["ENVELOPEDSINE_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "profile_id": "uhhyou-envelopedsine-0",
+                  "routes": [
+                      {
+                          "kind": "vst3_note_on_tuning",
+                          "pitch_method": "spectral_partial",
+                          "active_level_window_s": [0.02, 0.20],
+                          "expected_profile": "uhhyou-envelopedsine-0",
+                          "expected_mode": "Vst3NoteOnTuning",
+                          "expected_note_transport": "NoteEvents",
+                          "extra_shifts": uhhyou_extra_shifts,
+                      },
+                      {
+                          "kind": "vst3_mpe_probe",
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                  ],
+              },
+              {
+                  "id": "uhhyou-iterativesincluster",
+                  "display_name": "Uhhyou IterativeSinCluster",
+                  "expected_version": "0.1.31",
+                  "path": os.environ["ITERATIVESINCLUSTER_VST3_PATH"],
+                  "download_url": os.environ["ITERATIVESINCLUSTER_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["ITERATIVESINCLUSTER_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["ITERATIVESINCLUSTER_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "profile_id": "uhhyou-iterativesincluster-0",
+                  "routes": [
+                      {
+                          "kind": "vst3_note_on_tuning",
+                          "pitch_method": "spectrum_shift",
+                          "expected_profile": "uhhyou-iterativesincluster-0",
+                          "expected_mode": "Vst3NoteOnTuning",
+                          "expected_note_transport": "NoteEvents",
+                          "extra_shifts": uhhyou_extra_shifts,
+                      },
+                      {
+                          "kind": "vst3_mpe_probe",
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                  ],
+              },
+              {
+                  "id": "uhhyou-syncsawsynth",
+                  "display_name": "Uhhyou SyncSawSynth",
+                  "expected_version": "0.1.33",
+                  "path": os.environ["SYNCSAWSYNTH_VST3_PATH"],
+                  "download_url": os.environ["SYNCSAWSYNTH_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["SYNCSAWSYNTH_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["SYNCSAWSYNTH_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "profile_id": "uhhyou-syncsawsynth-0",
+                  "routes": [
+                      {
+                          "kind": "vst3_note_on_tuning",
+                          "pitch_method": "spectral_partial",
+                          "expected_profile": "uhhyou-syncsawsynth-0",
+                          "expected_mode": "Vst3NoteOnTuning",
+                          "expected_note_transport": "NoteEvents",
+                          "extra_shifts": uhhyou_extra_shifts,
+                      },
+                      {
+                          "kind": "vst3_mpe_probe",
                           "required": False,
                           "expected_followed": False,
                       },
@@ -2239,7 +2563,11 @@ jobs:
           $work = Join-Path $env:RUNNER_TEMP "vst3-plugins"
           $ripplerxDir = Join-Path $work "ripplerx"
           $js80pDir = Join-Path $work "js80p"
-          New-Item -ItemType Directory -Force -Path $ripplerxDir, $js80pDir | Out-Null
+          $resonariumDir = Join-Path $work "resonarium"
+          $envelopedSineDir = Join-Path $work "uhhyou-envelopedsine"
+          $iterativeSinClusterDir = Join-Path $work "uhhyou-iterativesincluster"
+          $syncSawSynthDir = Join-Path $work "uhhyou-syncsawsynth"
+          New-Item -ItemType Directory -Force -Path $ripplerxDir, $js80pDir, $resonariumDir, $envelopedSineDir, $iterativeSinClusterDir, $syncSawSynthDir | Out-Null
 
           # 1. RipplerX v1.5.20 (Tilr, GPL-3.0).
           # SHA-256 and byte length pinned from the official GitHub release asset.
@@ -2297,6 +2625,132 @@ jobs:
           }
           Write-Host "Found JS80P VST3 single file: $($js80pItem.FullName)"
 
+          # 3. Resonarium 0.1.1 Instrument (Soule DSP, GPL-3.0).
+          # Downloaded at CI time from the official GitHub release and verified
+          # by byte length and SHA-256; not redistributed.
+          $resonariumUrl = "https://github.com/gabrielsoule/resonarium/releases/download/v0.1.1/Resonarium-Instrument-0.1.1-Windows.zip"
+          $resonariumZip = Join-Path $work "Resonarium-Instrument-0.1.1-Windows.zip"
+          $resonariumExpectedBytes = 19402095
+          $resonariumExpectedSha256 = "c11df2d5fa87be29589e094e301b13ba13968ce66b0ccb87c9f7d884821ebf55"
+
+          & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $resonariumZip $resonariumUrl
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download Resonarium from $resonariumUrl ($LASTEXITCODE)" }
+
+          $resonariumActualBytes = (Get-Item -Path $resonariumZip).Length
+          if ($resonariumActualBytes -ne $resonariumExpectedBytes) {
+            throw "Resonarium archive size mismatch: expected $resonariumExpectedBytes, got $resonariumActualBytes"
+          }
+          $resonariumActualSha256 = (Get-FileHash -Path $resonariumZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($resonariumActualSha256 -ne $resonariumExpectedSha256) {
+            throw "Resonarium archive SHA-256 mismatch: expected $resonariumExpectedSha256, got $resonariumActualSha256"
+          }
+          Write-Host "Verified Resonarium 0.1.1 Windows archive (bytes=$resonariumActualBytes, sha256=$resonariumActualSha256)"
+
+          Expand-Archive -Path $resonariumZip -DestinationPath $resonariumDir -Force
+          $resonariumBundle = Get-ChildItem -Path $resonariumDir -Recurse -Directory -Filter "Resonarium.vst3" | Select-Object -First 1
+          if (-not $resonariumBundle) {
+            throw "Resonarium.vst3 bundle directory not found after extracting $resonariumZip"
+          }
+          $resonariumWinBin = Join-Path $resonariumBundle.FullName "Contents\x86_64-win\Resonarium.vst3"
+          if (-not (Test-Path $resonariumWinBin)) {
+            throw "Resonarium Windows binary not found at $resonariumWinBin"
+          }
+          Write-Host "Found Resonarium VST3 bundle: $($resonariumBundle.FullName) (binary: $resonariumWinBin)"
+
+          # 4. Uhhyou Plugins release UhhyouPlugins0.71.0 (ryukau, GPL-3.0):
+          # EnvelopedSine 0.1.29, IterativeSinCluster 0.1.31, SyncSawSynth 0.1.33.
+          # Each multi-platform archive contains Linux, Windows, and macOS binaries
+          # inside one VST3 bundle; downloaded at CI time from the official GitHub
+          # release and verified by byte length and SHA-256; not redistributed.
+          $uhhyouBase = "https://github.com/ryukau/VSTPlugins/releases/download/UhhyouPlugins0.71.0"
+
+          $envelopedSineUrl = "$uhhyouBase/EnvelopedSine_0.1.29.zip"
+          $envelopedSineZip = Join-Path $work "EnvelopedSine_0.1.29.zip"
+          $envelopedSineExpectedBytes = 2954319
+          $envelopedSineExpectedSha256 = "42a0a8b62ecbe6b52ce307cc9d8c6d7b62fe280e467baeaa84f56e7a08f253a3"
+
+          & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $envelopedSineZip $envelopedSineUrl
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download EnvelopedSine from $envelopedSineUrl ($LASTEXITCODE)" }
+
+          $envelopedSineActualBytes = (Get-Item -Path $envelopedSineZip).Length
+          if ($envelopedSineActualBytes -ne $envelopedSineExpectedBytes) {
+            throw "EnvelopedSine archive size mismatch: expected $envelopedSineExpectedBytes, got $envelopedSineActualBytes"
+          }
+          $envelopedSineActualSha256 = (Get-FileHash -Path $envelopedSineZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($envelopedSineActualSha256 -ne $envelopedSineExpectedSha256) {
+            throw "EnvelopedSine archive SHA-256 mismatch: expected $envelopedSineExpectedSha256, got $envelopedSineActualSha256"
+          }
+          Write-Host "Verified Uhhyou EnvelopedSine 0.1.29 archive (bytes=$envelopedSineActualBytes, sha256=$envelopedSineActualSha256)"
+
+          Expand-Archive -Path $envelopedSineZip -DestinationPath $envelopedSineDir -Force
+          $envelopedSineBundle = Get-ChildItem -Path $envelopedSineDir -Recurse -Directory -Filter "EnvelopedSine.vst3" | Select-Object -First 1
+          if (-not $envelopedSineBundle) {
+            throw "EnvelopedSine.vst3 bundle directory not found after extracting $envelopedSineZip"
+          }
+          $envelopedSineWinBin = Join-Path $envelopedSineBundle.FullName "Contents\x86_64-win\EnvelopedSine.vst3"
+          if (-not (Test-Path $envelopedSineWinBin)) {
+            throw "EnvelopedSine Windows binary not found at $envelopedSineWinBin"
+          }
+          Write-Host "Found Uhhyou EnvelopedSine VST3 bundle: $($envelopedSineBundle.FullName) (binary: $envelopedSineWinBin)"
+
+          $iterativeSinClusterUrl = "$uhhyouBase/IterativeSinCluster_0.1.31.zip"
+          $iterativeSinClusterZip = Join-Path $work "IterativeSinCluster_0.1.31.zip"
+          $iterativeSinClusterExpectedBytes = 2842848
+          $iterativeSinClusterExpectedSha256 = "4fcd1479c1d1b0215432ac4c9164bf609411cde580febe1910cb9a9d67266b43"
+
+          & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $iterativeSinClusterZip $iterativeSinClusterUrl
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download IterativeSinCluster from $iterativeSinClusterUrl ($LASTEXITCODE)" }
+
+          $iterativeSinClusterActualBytes = (Get-Item -Path $iterativeSinClusterZip).Length
+          if ($iterativeSinClusterActualBytes -ne $iterativeSinClusterExpectedBytes) {
+            throw "IterativeSinCluster archive size mismatch: expected $iterativeSinClusterExpectedBytes, got $iterativeSinClusterActualBytes"
+          }
+          $iterativeSinClusterActualSha256 = (Get-FileHash -Path $iterativeSinClusterZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($iterativeSinClusterActualSha256 -ne $iterativeSinClusterExpectedSha256) {
+            throw "IterativeSinCluster archive SHA-256 mismatch: expected $iterativeSinClusterExpectedSha256, got $iterativeSinClusterActualSha256"
+          }
+          Write-Host "Verified Uhhyou IterativeSinCluster 0.1.31 archive (bytes=$iterativeSinClusterActualBytes, sha256=$iterativeSinClusterActualSha256)"
+
+          Expand-Archive -Path $iterativeSinClusterZip -DestinationPath $iterativeSinClusterDir -Force
+          $iterativeSinClusterBundle = Get-ChildItem -Path $iterativeSinClusterDir -Recurse -Directory -Filter "IterativeSinCluster.vst3" | Select-Object -First 1
+          if (-not $iterativeSinClusterBundle) {
+            throw "IterativeSinCluster.vst3 bundle directory not found after extracting $iterativeSinClusterZip"
+          }
+          $iterativeSinClusterWinBin = Join-Path $iterativeSinClusterBundle.FullName "Contents\x86_64-win\IterativeSinCluster.vst3"
+          if (-not (Test-Path $iterativeSinClusterWinBin)) {
+            throw "IterativeSinCluster Windows binary not found at $iterativeSinClusterWinBin"
+          }
+          Write-Host "Found Uhhyou IterativeSinCluster VST3 bundle: $($iterativeSinClusterBundle.FullName) (binary: $iterativeSinClusterWinBin)"
+
+          $syncSawSynthUrl = "$uhhyouBase/SyncSawSynth_0.1.33.zip"
+          $syncSawSynthZip = Join-Path $work "SyncSawSynth_0.1.33.zip"
+          $syncSawSynthExpectedBytes = 2701436
+          $syncSawSynthExpectedSha256 = "1455ff5ac5371aa15b453d672a8a57b1be6f5417d86b2e3766bdda4cd983bbc1"
+
+          & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $syncSawSynthZip $syncSawSynthUrl
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download SyncSawSynth from $syncSawSynthUrl ($LASTEXITCODE)" }
+
+          $syncSawSynthActualBytes = (Get-Item -Path $syncSawSynthZip).Length
+          if ($syncSawSynthActualBytes -ne $syncSawSynthExpectedBytes) {
+            throw "SyncSawSynth archive size mismatch: expected $syncSawSynthExpectedBytes, got $syncSawSynthActualBytes"
+          }
+          $syncSawSynthActualSha256 = (Get-FileHash -Path $syncSawSynthZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($syncSawSynthActualSha256 -ne $syncSawSynthExpectedSha256) {
+            throw "SyncSawSynth archive SHA-256 mismatch: expected $syncSawSynthExpectedSha256, got $syncSawSynthActualSha256"
+          }
+          Write-Host "Verified Uhhyou SyncSawSynth 0.1.33 archive (bytes=$syncSawSynthActualBytes, sha256=$syncSawSynthActualSha256)"
+
+          Expand-Archive -Path $syncSawSynthZip -DestinationPath $syncSawSynthDir -Force
+          $syncSawSynthBundle = Get-ChildItem -Path $syncSawSynthDir -Recurse -Directory -Filter "SyncSawSynth.vst3" | Select-Object -First 1
+          if (-not $syncSawSynthBundle) {
+            throw "SyncSawSynth.vst3 bundle directory not found after extracting $syncSawSynthZip"
+          }
+          $syncSawSynthWinBin = Join-Path $syncSawSynthBundle.FullName "Contents\x86_64-win\SyncSawSynth.vst3"
+          if (-not (Test-Path $syncSawSynthWinBin)) {
+            throw "SyncSawSynth Windows binary not found at $syncSawSynthWinBin"
+          }
+          Write-Host "Found Uhhyou SyncSawSynth VST3 bundle: $($syncSawSynthBundle.FullName) (binary: $syncSawSynthWinBin)"
+
           Add-Content -Path $env:GITHUB_OUTPUT -Value "ripplerx_vst3=$($ripplerxBundle.FullName)"
           Add-Content -Path $env:GITHUB_OUTPUT -Value "ripplerx_url=$ripplerxUrl"
           Add-Content -Path $env:GITHUB_OUTPUT -Value "ripplerx_sha256=$ripplerxActualSha256"
@@ -2305,6 +2759,22 @@ jobs:
           Add-Content -Path $env:GITHUB_OUTPUT -Value "js80p_url=$js80pUrl"
           Add-Content -Path $env:GITHUB_OUTPUT -Value "js80p_sha256=$js80pActualSha256"
           Add-Content -Path $env:GITHUB_OUTPUT -Value "js80p_bytes=$js80pActualBytes"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "resonarium_vst3=$($resonariumBundle.FullName)"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "resonarium_url=$resonariumUrl"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "resonarium_sha256=$resonariumActualSha256"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "resonarium_bytes=$resonariumActualBytes"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "envelopedsine_vst3=$($envelopedSineBundle.FullName)"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "envelopedsine_url=$envelopedSineUrl"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "envelopedsine_sha256=$envelopedSineActualSha256"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "envelopedsine_bytes=$envelopedSineActualBytes"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "iterativesincluster_vst3=$($iterativeSinClusterBundle.FullName)"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "iterativesincluster_url=$iterativeSinClusterUrl"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "iterativesincluster_sha256=$iterativeSinClusterActualSha256"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "iterativesincluster_bytes=$iterativeSinClusterActualBytes"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "syncsawsynth_vst3=$($syncSawSynthBundle.FullName)"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "syncsawsynth_url=$syncSawSynthUrl"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "syncsawsynth_sha256=$syncSawSynthActualSha256"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "syncsawsynth_bytes=$syncSawSynthActualBytes"
 
       - name: Run hosted VST3 conformance harness
         env:
@@ -2319,6 +2789,22 @@ jobs:
           JS80P_DOWNLOAD_URL: ${{ steps.plugins.outputs.js80p_url }}
           JS80P_ARCHIVE_SHA256: ${{ steps.plugins.outputs.js80p_sha256 }}
           JS80P_ARCHIVE_BYTES: ${{ steps.plugins.outputs.js80p_bytes }}
+          RESONARIUM_VST3_PATH: ${{ steps.plugins.outputs.resonarium_vst3 }}
+          RESONARIUM_DOWNLOAD_URL: ${{ steps.plugins.outputs.resonarium_url }}
+          RESONARIUM_ARCHIVE_SHA256: ${{ steps.plugins.outputs.resonarium_sha256 }}
+          RESONARIUM_ARCHIVE_BYTES: ${{ steps.plugins.outputs.resonarium_bytes }}
+          ENVELOPEDSINE_VST3_PATH: ${{ steps.plugins.outputs.envelopedsine_vst3 }}
+          ENVELOPEDSINE_DOWNLOAD_URL: ${{ steps.plugins.outputs.envelopedsine_url }}
+          ENVELOPEDSINE_ARCHIVE_SHA256: ${{ steps.plugins.outputs.envelopedsine_sha256 }}
+          ENVELOPEDSINE_ARCHIVE_BYTES: ${{ steps.plugins.outputs.envelopedsine_bytes }}
+          ITERATIVESINCLUSTER_VST3_PATH: ${{ steps.plugins.outputs.iterativesincluster_vst3 }}
+          ITERATIVESINCLUSTER_DOWNLOAD_URL: ${{ steps.plugins.outputs.iterativesincluster_url }}
+          ITERATIVESINCLUSTER_ARCHIVE_SHA256: ${{ steps.plugins.outputs.iterativesincluster_sha256 }}
+          ITERATIVESINCLUSTER_ARCHIVE_BYTES: ${{ steps.plugins.outputs.iterativesincluster_bytes }}
+          SYNCSAWSYNTH_VST3_PATH: ${{ steps.plugins.outputs.syncsawsynth_vst3 }}
+          SYNCSAWSYNTH_DOWNLOAD_URL: ${{ steps.plugins.outputs.syncsawsynth_url }}
+          SYNCSAWSYNTH_ARCHIVE_SHA256: ${{ steps.plugins.outputs.syncsawsynth_sha256 }}
+          SYNCSAWSYNTH_ARCHIVE_BYTES: ${{ steps.plugins.outputs.syncsawsynth_bytes }}
         run: |
           $ErrorActionPreference = 'Stop'
           $outDir = Join-Path $env:RUNNER_TEMP "synth-conformance-vst3"
@@ -2333,6 +2819,14 @@ jobs:
               "F2=[0.01, 1.00] (0.99x) to reserve +/-12 cents of vibrato "
               "headroom for LFO 7 (effective range 11.88 semitones)."
           )
+          resonarium_params = [
+              {"title": "Enabled wb0r0", "value": 1.0},
+              {"title": "impExciter0  Enabled", "value": 1.0},
+          ]
+          uhhyou_extra_shifts = [
+              {"name": "minus_50c", "shift_cents": -50.0},
+              {"name": "minus_31_2c", "shift_cents": -31.2},
+          ]
           manifest = [
               {
                   "id": "ripplerx",
@@ -2442,6 +2936,128 @@ jobs:
                       {
                           "kind": "vst3_mpe_probe",
                           "state_file": js80p_preset,
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                  ],
+              },
+              {
+                  "id": "resonarium",
+                  "display_name": "Resonarium",
+                  "expected_version": "0.1.1",
+                  "path": os.environ["RESONARIUM_VST3_PATH"],
+                  "download_url": os.environ["RESONARIUM_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["RESONARIUM_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["RESONARIUM_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "profile_id": "resonarium-0",
+                  "routes": [
+                      {
+                          "kind": "vst3_midi_port_bytes_mpe",
+                          "port_name": "Resonarium",
+                          "port_version": "0.1.0",
+                          "port_route": "midi-port",
+                          "receiver": {"kind": "mpe_synthesizer"},
+                          "expected_mode": "LegacyMidi1Mpe",
+                          "verify_hosted_selection": True,
+                          "expected_hosted_profile": "resonarium-0",
+                          "expected_hosted_mode": "LegacyMidi1Mpe",
+                          "expected_hosted_note_transport": "NoteEvents",
+                          "param_overrides": resonarium_params,
+                          "extra_shifts": [
+                              {"name": "minus_50c", "shift_cents": -50.0},
+                              {"name": "plus_m2_200c", "shift_cents": 200.0},
+                              {"name": "plus_600c", "shift_cents": 600.0},
+                          ],
+                      },
+                      {
+                          "kind": "vst3_native_tuning_probe",
+                          "param_overrides": resonarium_params,
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                      {
+                          "kind": "vst3_mpe_probe",
+                          "param_overrides": resonarium_params,
+                          "required": False,
+                          "expected_followed": True,
+                      },
+                  ],
+              },
+              {
+                  "id": "uhhyou-envelopedsine",
+                  "display_name": "Uhhyou EnvelopedSine",
+                  "expected_version": "0.1.29",
+                  "path": os.environ["ENVELOPEDSINE_VST3_PATH"],
+                  "download_url": os.environ["ENVELOPEDSINE_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["ENVELOPEDSINE_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["ENVELOPEDSINE_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "profile_id": "uhhyou-envelopedsine-0",
+                  "routes": [
+                      {
+                          "kind": "vst3_note_on_tuning",
+                          "pitch_method": "spectral_partial",
+                          "active_level_window_s": [0.02, 0.20],
+                          "expected_profile": "uhhyou-envelopedsine-0",
+                          "expected_mode": "Vst3NoteOnTuning",
+                          "expected_note_transport": "NoteEvents",
+                          "extra_shifts": uhhyou_extra_shifts,
+                      },
+                      {
+                          "kind": "vst3_mpe_probe",
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                  ],
+              },
+              {
+                  "id": "uhhyou-iterativesincluster",
+                  "display_name": "Uhhyou IterativeSinCluster",
+                  "expected_version": "0.1.31",
+                  "path": os.environ["ITERATIVESINCLUSTER_VST3_PATH"],
+                  "download_url": os.environ["ITERATIVESINCLUSTER_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["ITERATIVESINCLUSTER_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["ITERATIVESINCLUSTER_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "profile_id": "uhhyou-iterativesincluster-0",
+                  "routes": [
+                      {
+                          "kind": "vst3_note_on_tuning",
+                          "pitch_method": "spectrum_shift",
+                          "expected_profile": "uhhyou-iterativesincluster-0",
+                          "expected_mode": "Vst3NoteOnTuning",
+                          "expected_note_transport": "NoteEvents",
+                          "extra_shifts": uhhyou_extra_shifts,
+                      },
+                      {
+                          "kind": "vst3_mpe_probe",
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                  ],
+              },
+              {
+                  "id": "uhhyou-syncsawsynth",
+                  "display_name": "Uhhyou SyncSawSynth",
+                  "expected_version": "0.1.33",
+                  "path": os.environ["SYNCSAWSYNTH_VST3_PATH"],
+                  "download_url": os.environ["SYNCSAWSYNTH_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["SYNCSAWSYNTH_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["SYNCSAWSYNTH_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "profile_id": "uhhyou-syncsawsynth-0",
+                  "routes": [
+                      {
+                          "kind": "vst3_note_on_tuning",
+                          "pitch_method": "spectral_partial",
+                          "expected_profile": "uhhyou-syncsawsynth-0",
+                          "expected_mode": "Vst3NoteOnTuning",
+                          "expected_note_transport": "NoteEvents",
+                          "extra_shifts": uhhyou_extra_shifts,
+                      },
+                      {
+                          "kind": "vst3_mpe_probe",
                           "required": False,
                           "expected_followed": False,
                       },

@@ -12,8 +12,8 @@
  * render.
  *
  * Usage: vst3_pitch_probe <plugin.vst3> <output-directory> [class-index]
- *                         [--state <state-file>]
- *                         [all|vst3|mpe|delay|mts|bytes <messages-file>] [bend-range-cents] [mcm]
+ *                         [--state <state-file>] [--param-title <title>=<val>]...
+ *                         [all|vst3|mpe|delay|mts|bytes <messages-file>|noteon <tuning-cents> [key]] [bend-range-cents] [mcm]
  *   all:   every test on one instance (default).
  *   vst3:  only the VST3 note-on, expression, and pitch-bend tests (t0..t9).
  *   mpe:   only the MPE (MIDI Polyphonic Expression) tests, on a just-loaded instance.
@@ -28,8 +28,13 @@
  *   bytes: MIDI 1.0 messages read from a text file, translated into VST3 note
  *          events and IMidiMapping controller parameter changes on a just-loaded
  *          instance (matching clap_pitch_probe's bytes mode).
+ *   noteon: single note-on on key (default 69) with the given VST3 note-on
+ *          tuning field in cents (1.50 s hold, 1.95 s post-release tail).
  *   --state <state-file>: restore raw component state bytes via IComponent::setState
  *          (and IEditController::setComponentState) before rendering.
+ *   --param-title <title>=<val>: repeatable; set a VST3 parameter matched by exact
+ *          UTF-8 title to a normalized value in [0, 1] via IEditController::setParamNormalized
+ *          before activation and via inputParameterChanges at sample offset 0 of block 0.
  */
 #include "pluginterfaces/base/funknown.h"
 #include "pluginterfaces/base/ipluginbase.h"
@@ -291,6 +296,95 @@ bool applyStateFile(Plug& plug, const std::string& statePath)
     return true;
 }
 
+struct ParamOverrideSpec {
+    std::string title;
+    double value = 0.0;
+};
+
+struct ResolvedParamOverride {
+    std::string title;
+    ParamID id = kNoParamId;
+    double requestedValue = 0.0;
+    double appliedValue = 0.0;
+};
+
+bool parseParamOverrideSpec(const std::string& raw, ParamOverrideSpec& out)
+{
+    const size_t eq = raw.rfind('=');
+    if (eq == std::string::npos || eq == 0 || eq + 1 >= raw.size()) {
+        std::fprintf(stderr, "invalid --param-title argument (expected '<title>=<normalized-value>'): %s\n", raw.c_str());
+        return false;
+    }
+    const std::string title = raw.substr(0, eq);
+    const std::string valStr = raw.substr(eq + 1);
+    char* end = nullptr;
+    const double val = std::strtod(valStr.c_str(), &end);
+    if (end == valStr.c_str() || *end != '\0' || !std::isfinite(val) || val < 0.0 || val > 1.0) {
+        std::fprintf(stderr, "invalid --param-title value (must be finite in [0, 1]): %s\n", raw.c_str());
+        return false;
+    }
+    out.title = title;
+    out.value = val;
+    return true;
+}
+
+bool resolveAndApplyParamOverrides(
+    Plug& plug,
+    const std::vector<ParamOverrideSpec>& specs,
+    std::vector<ResolvedParamOverride>& resolved)
+{
+    resolved.clear();
+    if (specs.empty()) { return true; }
+    if (!plug.controller) {
+        std::fprintf(stderr, "--param-title requested, but plug-in has no IEditController\n");
+        return false;
+    }
+    const int32 count = plug.controller->getParameterCount();
+    std::vector<std::pair<std::string, ParamID>> catalog;
+    catalog.reserve(static_cast<size_t>(std::max<int32>(0, count)));
+    for (int32 i = 0; i < count; ++i) {
+        ParameterInfo info {};
+        if (plug.controller->getParameterInfo(i, info) == kResultOk) {
+            catalog.emplace_back(Vst::StringConvert::convert(info.title), info.id);
+        }
+    }
+    for (const auto& spec : specs) {
+        ParamID foundId = kNoParamId;
+        for (const auto& entry : catalog) {
+            if (entry.first == spec.title) {
+                foundId = entry.second;
+                break;
+            }
+        }
+        if (foundId == kNoParamId) {
+            std::fprintf(stderr, "parameter titled '%s' not found among %d parameters\n",
+                         spec.title.c_str(), count);
+            const std::string prefix = spec.title.substr(0, std::min<size_t>(spec.title.size(), 8));
+            int shown = 0;
+            for (const auto& entry : catalog) {
+                if (!prefix.empty() && entry.first.find(prefix) != std::string::npos) {
+                    std::fprintf(stderr, "  candidate [%u]: '%s'\n",
+                                 static_cast<unsigned int>(entry.second), entry.first.c_str());
+                    if (++shown >= 10) { break; }
+                }
+            }
+            return false;
+        }
+        const tresult setRc = plug.controller->setParamNormalized(foundId, spec.value);
+        if (setRc != kResultOk) {
+            std::fprintf(stderr, "controller setParamNormalized failed (%d) for '%s' (id=%u)\n",
+                         static_cast<int>(setRc), spec.title.c_str(), static_cast<unsigned int>(foundId));
+            return false;
+        }
+        const double applied = plug.controller->getParamNormalized(foundId);
+        resolved.push_back({spec.title, foundId, spec.value, applied});
+        std::fprintf(stderr, "param override '%s' (id=%u) = %.6f (readback=%.6f)\n",
+                     spec.title.c_str(), static_cast<unsigned int>(foundId), spec.value, applied);
+    }
+    for (int i = 0; i < 10; ++i) { serviceMainThread(0.005, false); }
+    return true;
+}
+
 struct TimedEvent { double seconds; Event e; int order = 0; };
 
 Event noteOn(int32 id, int16 pitch, float tuning)
@@ -341,6 +435,22 @@ double tuningNorm(double cents) { return 0.5 + cents / 24000.0; }
 
 std::vector<Test> delayTests(double rangeCents, bool sendConfiguration);
 std::vector<Test> mtsTests();
+
+Test noteOnTuningTest(double tuningCents, int16 key)
+{
+    std::ostringstream what;
+    what << "note-on key " << key << ", tuning field " << tuningCents
+         << " cents (1.50 s hold, 1.95 s post-release tail)";
+    Test t {
+        "n0_key" + std::to_string(key) + "_noteon_tuning",
+        what.str(),
+        {{0.05, noteOn(1, key, static_cast<float>(tuningCents))}, {1.55, noteOff(1, key)}},
+        {},
+        {},
+        3.50,
+    };
+    return t;
+}
 
 // Mode "bytes <file>": MIDI 1.0 messages in the same text format as
 // clap_pitch_probe's bytes mode (`<seconds> <hex-byte> ...`), translated into
@@ -524,7 +634,14 @@ std::vector<Test> delayTests(double rangeCents, bool sendConfiguration)
     return t;
 }
 
-bool render(Plug& plug, const Test& test, double sr, int32 block, const std::string& outPath, float& peak)
+bool render(
+    Plug& plug,
+    const Test& test,
+    double sr,
+    int32 block,
+    const std::string& outPath,
+    float& peak,
+    const std::vector<ResolvedParamOverride>& paramOverrides)
 {
     ProcessSetup setup {};
     setup.processMode = kOffline; setup.symbolicSampleSize = kSample32; setup.maxSamplesPerBlock = block; setup.sampleRate = sr;
@@ -535,6 +652,11 @@ bool render(Plug& plug, const Test& test, double sr, int32 block, const std::str
     for (int32 i = 0; i < nIn; ++i) { plug.component->activateBus(kAudio, kInput, i, false); }
     if (plug.component->getBusCount(kEvent, kInput) > 0) {
         plug.component->activateBus(kEvent, kInput, 0, true);
+    }
+    if (plug.controller && !paramOverrides.empty()) {
+        for (const auto& ov : paramOverrides) {
+            plug.controller->setParamNormalized(ov.id, ov.requestedValue);
+        }
     }
     if (plug.component->setActive(true) != kResultOk) { std::fprintf(stderr, "setActive failed\n"); return false; }
     plug.processor->setProcessing(true);
@@ -583,6 +705,17 @@ bool render(Plug& plug, const Test& test, double sr, int32 block, const std::str
         events.clear(); changes.clearQueue();
         bool blockHasControlChange = false;
         bool blockHasNoteOrBend = false;
+
+        if (pos == 0 && !paramOverrides.empty()) {
+            for (const auto& ov : paramOverrides) {
+                int32 idx = 0;
+                if (IParamValueQueue* q = changes.addParameterData(ov.id, idx)) {
+                    int32 pidx = 0;
+                    q->addPoint(0, ov.requestedValue, pidx);
+                }
+            }
+            blockHasControlChange = true;
+        }
 
         // The table changes at the start of the block that holds its time.
         for (const TableAction& a : test.tables) {
@@ -671,21 +804,33 @@ std::string esc(const std::string& s)
 int main(int argc, char** argv)
 {
     if (argc < 3) {
-        std::fprintf(stderr, "usage: vst3_pitch_probe <plugin.vst3> <out-dir> [class-index] [--state <file>] [all|vst3|mpe|delay|mts|bytes <messages-file>]\n");
+        std::fprintf(stderr, "usage: vst3_pitch_probe <plugin.vst3> <out-dir> [class-index] [--state <file>] [--param-title <title>=<val>]... [all|vst3|mpe|delay|mts|bytes <messages-file>|noteon <tuning-cents> [key]]\n");
         return 2;
     }
     const std::string path = argv[1], outDir = argv[2];
     std::string stateFile;
+    std::vector<ParamOverrideSpec> paramOverrideSpecs;
     std::vector<std::string> positional;
     for (int i = 3; i < argc; ++i) {
-        if (std::string(argv[i]) == "--state") {
+        const std::string arg = argv[i];
+        if (arg == "--state") {
             if (i + 1 >= argc) {
                 std::fprintf(stderr, "--state requires a file path\n");
                 return 2;
             }
             stateFile = argv[++i];
+        } else if (arg == "--param-title") {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "--param-title requires '<title>=<normalized-value>'\n");
+                return 2;
+            }
+            ParamOverrideSpec spec;
+            if (!parseParamOverrideSpec(argv[++i], spec)) {
+                return 2;
+            }
+            paramOverrideSpecs.push_back(std::move(spec));
         } else {
-            positional.emplace_back(argv[i]);
+            positional.emplace_back(arg);
         }
     }
     const int classIndex = positional.size() > 0 ? std::atoi(positional[0].c_str()) : 0;
@@ -705,12 +850,30 @@ int main(int argc, char** argv)
             }
             stateLoaded = true;
         }
+        std::vector<ResolvedParamOverride> resolvedOverrides;
+        if (!resolveAndApplyParamOverrides(plug, paramOverrideSpecs, resolvedOverrides)) {
+            plug.close();
+            PluginContextFactory::instance().setPluginContext(nullptr);
+            return 1;
+        }
         std::string json = "{\n";
         json += " \"plugin_path\": \"" + esc(path) + "\",\n \"format\": \"VST3\",\n \"name\": \"" + esc(plug.name)
                 + "\",\n \"vendor\": \"" + esc(plug.vendor) + "\",\n \"version\": \"" + esc(plug.version) + "\",\n";
         json += " \"subcategories\": \"" + esc(plug.subcats) + "\",\n \"sdk_version\": \"" + esc(plug.sdk) + "\",\n";
         if (!stateFile.empty()) {
             json += " \"state_file\": \"" + esc(stateFile) + "\",\n \"state_loaded\": " + std::string(stateLoaded ? "true" : "false") + ",\n";
+        }
+        if (!resolvedOverrides.empty()) {
+            json += " \"param_overrides\": [";
+            for (size_t i = 0; i < resolvedOverrides.size(); ++i) {
+                const auto& ov = resolvedOverrides[i];
+                const std::string appliedStr = std::isfinite(ov.appliedValue) ? std::to_string(ov.appliedValue) : "null";
+                json += std::string(i ? "," : "") + "\n  {\"title\": \"" + esc(ov.title)
+                        + "\", \"param_id\": " + std::to_string(ov.id)
+                        + ", \"requested_value\": " + std::to_string(ov.requestedValue)
+                        + ", \"applied_value\": " + appliedStr + "}";
+            }
+            json += "],\n";
         }
         json += " \"event_input_buses\": " + std::to_string(plug.component->getBusCount(kEvent, kInput)) + ",\n";
         json += " \"audio_output_buses\": " + std::to_string(plug.component->getBusCount(kAudio, kOutput)) + ",\n";
@@ -781,6 +944,34 @@ int main(int argc, char** argv)
                 return 2;
             }
             all.push_back(std::move(bt));
+        } else if (mode == "noteon") {
+            if (positional.size() < 3) {
+                std::fprintf(stderr, "usage: vst3_pitch_probe <plugin.vst3> <out-dir> <class-index> [--state <file>] [--param-title <title>=<val>]... noteon <tuning-cents> [key]\n");
+                plug.close();
+                PluginContextFactory::instance().setPluginContext(nullptr);
+                return 2;
+            }
+            char* end = nullptr;
+            const double tuningCents = std::strtod(positional[2].c_str(), &end);
+            if (end == positional[2].c_str() || *end != '\0' || !std::isfinite(tuningCents)) {
+                std::fprintf(stderr, "invalid noteon tuning cents: %s\n", positional[2].c_str());
+                plug.close();
+                PluginContextFactory::instance().setPluginContext(nullptr);
+                return 2;
+            }
+            int key = 69;
+            if (positional.size() >= 4) {
+                char* keyEnd = nullptr;
+                const long parsedKey = std::strtol(positional[3].c_str(), &keyEnd, 10);
+                if (keyEnd == positional[3].c_str() || *keyEnd != '\0' || parsedKey < 0 || parsedKey > 127) {
+                    std::fprintf(stderr, "invalid noteon key (must be 0..127): %s\n", positional[3].c_str());
+                    plug.close();
+                    PluginContextFactory::instance().setPluginContext(nullptr);
+                    return 2;
+                }
+                key = static_cast<int>(parsedKey);
+            }
+            all.push_back(noteOnTuningTest(tuningCents, static_cast<int16>(key)));
         } else if (mode == "delay") {
             all = delayTests(delayRange, delayConfig);
         } else if (mode == "mts") {
@@ -793,7 +984,7 @@ int main(int argc, char** argv)
             if (mode == "vst3" && t.name[0] != 't') { continue; }
             float peak = 0.f;
             const std::string raw = outDir + "/" + t.name + ".f32";
-            const bool ok = render(plug, t, 48000.0, 512, raw, peak);
+            const bool ok = render(plug, t, 48000.0, 512, raw, peak, resolvedOverrides);
             json += std::string(first ? "" : ",") + "\n  {\"name\": \"" + t.name + "\", \"what\": \"" + esc(t.what) + "\", \"ok\": "
                     + (ok ? "true" : "false") + ", \"peak\": " + std::to_string(peak) + "}";
             first = false;
