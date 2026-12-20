@@ -1,0 +1,129 @@
+{
+ "what": "MeloPresto Jammer 1.0.0 (3) on a physical iPhone 13 Pro Max sending MIDI 1.0 over Network MIDI (RTP-MIDI, Apple's MIDINetworkSession) to a Mac, received by FluidSynth 2.6.0 (profile fluidsynth-2, generic MIDI port) and audio-captured with FluidSynth's own file audio driver; pitch read from the captured audio by autocorrelation, not from a byte-level trace",
+ "recorded_by": "a QA-instrumented debug build of the MeloPresto Jammer iOS app (Tests/ExternalRouteProbe.swift, built with the DEBUG compilation condition active and launched via `xcrun devicectl device process launch -e` with MELO_IOS_EXTERNAL_PROBE=direct), console output captured with `devicectl ... --console`, and a Python autocorrelation pitch reader over the FluidSynth-rendered WAV file",
+ "notes": "Different methodology from usb-midi.json in this profile's Android/USB record: this run confirms the route Jammer itself reports choosing (printed to console, e.g. 'MeloPresto MIDI route: Network Session 1 route=key_number_only profile=fluidsynth-2 ... MIDI 1 is confirmed') and the resulting sounding pitch, rather than comparing a captured MIDI byte stream against the session crate's own record of what it meant to send. No MIDI byte trace was captured for this run.",
+ "transport": "Network MIDI (RTP-MIDI / Apple MIDINetworkSession), Mac session 'RTP Session 1' enabled with connection policy Anyone, port 5004; phone connects out to the Mac's IP address as a configured RTP-MIDI peer (peer name 'Score field test' as seen by the Mac)",
+ "phrase_sent": "three notes in sequence, each held then released, followed by all three together as a chord (Tests/ExternalRouteProbe.swift's phrase() helper, positions (0,0) (-2,4) (0,1) in MeloPresto's lattice geometry)",
+ "receivers": {
+  "FluidSynth_2_basic_key_numbers": {
+   "mode": "LegacyMidi1Basic",
+   "profile": "fluidsynth-2",
+   "reason": "MIDI 1 is confirmed; no richer tuning facility is confirmed",
+   "runs": {
+    "run1": {
+     "console_log_excerpt": [
+      "MELO_EXT_PEERS [\"Score field test\"]",
+      "MeloPresto MIDI route: Network Session 1 route=key_number_only profile=fluidsynth-2 reason=the user chose MIDI 1.0 key numbers for FluidSynth 2 (receiver profile fluidsynth-2); MIDI 1 is confirmed; no richer tuning facility is confirmed",
+      "MELO_EXT_DESTINATIONS [\"Network Session 1, MIDI 1.0\", \"MeloPresto\u2122 Score (native MIDI 2.0)\"]",
+      "MELO_EXT_DIRECT Network Session 1 receives 12-edo key numbers only.",
+      "MELO_EXT_DONE"
+     ],
+     "audio_evidence": "WAV capture via FluidSynth 2.6.0's own -a file audio driver while it received the live MIDI, analyzed with a Python autocorrelation pitch reader; the audio file itself is retained with the private job record, not in this repository",
+     "pitch_method": "50 ms RMS envelope to find the four note/chord regions above the noise floor, then autocorrelation on the middle 60% of each region",
+     "pitch": [
+      {
+       "note_button": "note 1",
+       "key_guess": 62,
+       "note_name_12tet": "D4",
+       "against": "nearest 12-TET note",
+       "measured_hz": 294.0,
+       "expected_hz": 293.665,
+       "error_cents": 1.97
+      },
+      {
+       "note_button": "note 2",
+       "key_guess": 66,
+       "note_name_12tet": "F#4",
+       "against": "nearest 12-TET note",
+       "measured_hz": 370.59,
+       "expected_hz": 369.994,
+       "error_cents": 2.78
+      },
+      {
+       "note_button": "note 3",
+       "key_guess": 69,
+       "note_name_12tet": "A4",
+       "against": "nearest 12-TET note",
+       "measured_hz": 441.0,
+       "expected_hz": 440.0,
+       "error_cents": 3.93
+      },
+      {
+       "note_button": "chord (all three together)",
+       "key_guess": null,
+       "note_name_12tet": null,
+       "against": "qualitative: distinct complex tone, not silence",
+       "measured_hz": null,
+       "expected_hz": null,
+       "error_cents": null
+      }
+     ]
+    }
+   }
+  },
+  "FluidSynth_2_as_Surge_XT_1_on_a_MIDI_port_profile_MPE": {
+   "mode": "LegacyMidi1Mpe",
+   "profile": "surge-xt-1-midi-port",
+   "reason": "the user chose MPE (MIDI Polyphonic Expression) for Surge XT 1 on a MIDI port (receiver profile surge-xt-1-midi-port); MIDI 1 and MPE are confirmed",
+   "note": "The receiving software for this run was still FluidSynth 2.6.0 (same Network MIDI destination as the row above); choosing the surge-xt-1-midi-port profile only changes how Jammer encodes notes (per-note MPE pitch bend and channel assignment), which FluidSynth plays back as plain MIDI. This run is evidence for Jammer's MPE output, not a claim that Surge XT itself was running.",
+   "runs": {
+    "run1": {
+     "console_log_excerpt": [
+      "MELO_EXT_PEERS [\"Score field test\"]",
+      "MELO_EXT_DESTINATIONS [\"Network Session 1, MIDI 1.0\", \"MeloPresto\u2122 Score (native MIDI 2.0)\"]",
+      "MeloPresto MIDI route: Network Session 1 route=mpe profile=surge-xt-1-midi-port reason=the user chose MPE (MIDI Polyphonic Expression) for Surge XT 1 on a MIDI port (receiver profile surge-xt-1-midi-port); MIDI 1 and MPE are confirmed",
+      "MELO_EXT_DIRECT Network Session 1 receives per-note pitch (MPE).",
+      "MELO_EXT_DONE"
+     ],
+     "audio_evidence": "WAV capture via FluidSynth 2.6.0's own -a file audio driver while it received the live MIDI, analyzed with a Python autocorrelation pitch reader; the audio file itself is retained with the private job record, not in this repository",
+     "pitch_method": "50 ms RMS envelope to find the four note/chord regions above the noise floor, then autocorrelation on the middle 60% of each region",
+     "pitch": [
+      {
+       "note_button": "note 1",
+       "key_guess": 62,
+       "note_name_12tet": "D4",
+       "against": "nearest 12-TET note",
+       "measured_hz": 294.0,
+       "expected_hz": 293.665,
+       "error_cents": 1.97
+      },
+      {
+       "note_button": "note 2",
+       "key_guess": 66,
+       "note_name_12tet": "F#4",
+       "against": "nearest 12-TET note",
+       "measured_hz": 370.59,
+       "expected_hz": 369.994,
+       "error_cents": 2.78
+      },
+      {
+       "note_button": "note 3",
+       "key_guess": 69,
+       "note_name_12tet": "A4",
+       "against": "nearest 12-TET note",
+       "measured_hz": 441.0,
+       "expected_hz": 440.0,
+       "error_cents": 3.93
+      },
+      {
+       "note_button": "chord (all three together)",
+       "key_guess": null,
+       "note_name_12tet": null,
+       "against": "qualitative: distinct complex tone, not silence",
+       "measured_hz": null,
+       "expected_hz": null,
+       "error_cents": null
+      }
+     ]
+    }
+   }
+  },
+  "Surge_XT_1_standalone_MIDI_input_only": {
+   "mode": "LegacyMidi1Mpe",
+   "profile": "surge-xt-1-midi-port",
+   "reason": "Surge XT 1.3.4 standalone was configured with 'Network RTP Session 1' checked as an active MIDI input, and the same probe run completed (console log identical to the row above) while Surge XT was the only other listener on that source",
+   "note": "Audio for this specific receiver was attempted over the MacBook Pro's built-in microphone (no loopback/virtual audio device was installed on this Mac to capture Surge XT's output directly); the capture did not register a signal clearly above the room noise floor, so this receiver is NOT counted as a live pass. MIDI delivery to Surge XT's input is confirmed (it was the only active listener besides FluidSynth's prior run); sounding audio from Surge XT itself is not confirmed.",
+   "runs": {}
+  }
+ }
+}
