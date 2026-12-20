@@ -1,0 +1,1359 @@
+{
+ "what": "MeloPresto Jammer 1.0.0 (3) on a physical iPhone 13 Pro Max sending MIDI 1.0 (LegacyMidi1Basic and LegacyMidi1Mpe) over Network MIDI (RTP-MIDI, Apple MIDINetworkSession) to five macOS VST3 synthesizer plug-ins hosted in Carla 2.5.10 on a JACK 1.9.22 dummy audio server bridging CoreMIDI (-X coremidi, 48 kHz, 1024-frame buffer). Both the rendered digital audio (stereo 48 kHz WAV and mono float32) and the sample-stamped JACK MIDI byte stream arriving on system_midi:capture_1 (Network RTP Session 1) were recorded synchronously with zero xruns.",
+ "date_measured": "2026-12-20",
+ "recorded_by": "a debug build of the MeloPresto Jammer iOS app (Tests/ExternalRouteProbe.swift, launched via `xcrun devicectl device process launch --console -e` with MELO_IOS_EXTERNAL_PROBE=direct and optional MELO_QA_TUNING Syntonic quarter-comma meantone snapshot), Carla 2.5.10 hosting each VST3 plug-in on JACK (`jackd -X coremidi -d dummy -r 48000 -p 1024`) with all MIDI forwarding options enabled (PLUGIN_OPTION_SEND_PITCHBEND, SEND_CONTROL_CHANGES, SEND_CHANNEL_PRESSURE, SEND_NOTE_AFTERTOUCH, SEND_ALL_SOUND_OFF), a JACK audio+MIDI capture client, and a parabolic-interpolated Hann-window FFT (N=1,048,576 at 48 kHz) pitch analyzer; raw audio files are not included in this repository",
+ "transport": "Network MIDI (RTP-MIDI / Apple MIDINetworkSession), macOS session 'RTP Session 1' on port 5004 bridged into JACK as system_midi:capture_1 -> MeloCarla:events-in",
+ "phrases_sent": {
+  "12tet": "three single notes D4 (key 62, 293.665 Hz), F#4 (key 66, 369.994 Hz), A4 (key 69, 440.000 Hz) at lattice positions (0,0), (-2,4), (0,1), each held ~1.5 s with ~0.35 s gaps, then all three together as a chord",
+  "quarter_comma_meantone": "Syntonic temperament with period 1200 cents, generator 696.578428 cents, Reference Pitch Re0 = D4 = 293.664768 Hz; three single notes Re0 (0,0) = key 62 (293.665 Hz), Ri0 (-4,7) = key 63 -23.951 cents (306.852 Hz), and Me0 (3,-5) = key 63 +17.108 cents (314.217 Hz) (41.059 cents apart on shared MIDI key 63), each held ~1.5 s with ~0.35 s gaps, then all three together as a chord"
+ },
+ "receivers": {
+  "Resonarium_0_1_1_VST3_MPE_quarter_comma_meantone": {
+   "plugin": "Resonarium 0.1.1 (VST3 via Carla 2.5.10)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "generic MPE synthesizer (48-semitone bend range)",
+   "tuning": "quarter_comma_meantone",
+   "status": "pass",
+   "midi_events_received_at_jack": 120,
+   "midi_counts_by_type": {
+    "cc": 96,
+    "other_0xd1": 1,
+    "pitch_bend": 6,
+    "note_on": 6,
+    "note_off": 6,
+    "other_0xd2": 1,
+    "other_0xd3": 1,
+    "other_0xd4": 1,
+    "other_0xd5": 1,
+    "other_0xd6": 1
+   },
+   "peak_dbfs": -12.13,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -91.14,
+   "console_log_excerpt": [
+    "MELO_EXT_PEERS [\"Score field test\"]",
+    "2026-12-20 18:00:29.307 MeloPresto Jammer[9950:7740774] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DESTINATIONS [\"Network Session 1, MIDI 1.0\", \"MeloPresto\u2122 Score (native MIDI 2.0)\"]",
+    "MELO_EXT_DIRECT Network Session 1 receives per-note pitch (MPE).",
+    "2026-12-20 18:00:29.314 MeloPresto Jammer[9950:7740774] MeloPresto MIDI route: Network Session 1 route=mpe profile= reason=the user states that the receiver is a conforming MPE synthesizer; MIDI 1 and MPE are confirmed",
+    "2026-12-20 18:00:29.315 MeloPresto Jammer[9950:7740774] MeloPresto MIDI route: Network Session 1 route=mpe profile= reason=the user states that the receiver is a conforming MPE synthesizer; MIDI 1 and MPE are confirmed",
+    "2026-12-20 18:00:29.315 MeloPresto Jammer[9950:7740774] MeloPresto MIDI route: Network Session 1 route=mpe profile= reason=the user states that the receiver is a conforming MPE synthesizer; MIDI 1 and MPE are confirmed",
+    "MELO_EXT_DONE"
+   ],
+   "segments": [
+    {
+     "note_button": "note 1 (Re0)",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.719,
+     "expected_hz": 293.665,
+     "error_vs_expected_cents": 0.32,
+     "error_vs_12tet_key_cents": 0.32,
+     "post_note_gap_dbfs": -75.0
+    },
+    {
+     "note_button": "note 2 (Ri0)",
+     "channel": 3,
+     "key": 63,
+     "measured_hz": 306.898,
+     "expected_hz": 306.852,
+     "error_vs_expected_cents": 0.26,
+     "error_vs_12tet_key_cents": -23.69,
+     "post_note_gap_dbfs": -73.94
+    },
+    {
+     "note_button": "note 3 (Me0)",
+     "channel": 4,
+     "key": 63,
+     "measured_hz": 314.254,
+     "expected_hz": 314.217,
+     "error_vs_expected_cents": 0.21,
+     "error_vs_12tet_key_cents": 17.32,
+     "post_note_gap_dbfs": -74.26
+    },
+    {
+     "note_button": "chord (all three together)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "expected_hz": 293.665,
+       "measured_hz": 293.72,
+       "error_vs_expected_cents": 0.33
+      },
+      {
+       "name": "Ri0",
+       "expected_hz": 306.852,
+       "measured_hz": 306.898,
+       "error_vs_expected_cents": 0.26
+      },
+      {
+       "name": "Me0",
+       "expected_hz": 314.217,
+       "measured_hz": 314.258,
+       "error_vs_expected_cents": 0.23
+      }
+     ],
+     "post_chord_gap_dbfs": -75.56
+    }
+   ],
+   "note": "Full live polyphonic microtonal MPE pass from the physical iPhone over Network MIDI into a macOS VST3 plug-in: all three single notes and all three simultaneous chord voices sounded within +0.21 to +0.32 cents of the quarter-comma meantone targets, separating Ri0 (306.90 Hz) and Me0 (314.25 Hz) by 41.01 cents on shared MIDI key 63 (target 41.06 cents) and releasing more than 50 dB below the active chord (-91.1 dBFS tail on the 3 s default waveguide decay).",
+   "plugin_setup": "Enabled one waveguide resonator ('Enabled wb0r0' = 1.0) and the impulse exciter ('impExciter0  Enabled' = 1.0), because all resonators and exciters start disabled as loaded."
+  },
+  "Resonarium_0_1_1_VST3_MPE_12tet": {
+   "plugin": "Resonarium 0.1.1 (VST3 via Carla 2.5.10)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "generic MPE synthesizer (48-semitone bend range)",
+   "tuning": "12tet",
+   "status": "pass",
+   "midi_events_received_at_jack": 120,
+   "midi_counts_by_type": {
+    "cc": 96,
+    "other_0xd1": 1,
+    "pitch_bend": 6,
+    "note_on": 6,
+    "note_off": 6,
+    "other_0xd2": 1,
+    "other_0xd3": 1,
+    "other_0xd4": 1,
+    "other_0xd5": 1,
+    "other_0xd6": 1
+   },
+   "peak_dbfs": -14.88,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -90.59,
+   "console_log_excerpt": [
+    "MELO_EXT_PEERS [\"Score field test\"]",
+    "2026-12-20 18:00:00.461 MeloPresto Jammer[9949:7740458] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DESTINATIONS [\"Network Session 1, MIDI 1.0\", \"MeloPresto\u2122 Score (native MIDI 2.0)\"]",
+    "MELO_EXT_DIRECT Network Session 1 receives per-note pitch (MPE).",
+    "2026-12-20 18:00:00.469 MeloPresto Jammer[9949:7740458] MeloPresto MIDI route: Network Session 1 route=mpe profile= reason=the user states that the receiver is a conforming MPE synthesizer; MIDI 1 and MPE are confirmed",
+    "2026-12-20 18:00:00.469 MeloPresto Jammer[9949:7740458] MeloPresto MIDI route: Network Session 1 route=mpe profile= reason=the user states that the receiver is a conforming MPE synthesizer; MIDI 1 and MPE are confirmed",
+    "2026-12-20 18:00:00.470 MeloPresto Jammer[9949:7740458] MeloPresto MIDI route: Network Session 1 route=mpe profile= reason=the user states that the receiver is a conforming MPE synthesizer; MIDI 1 and MPE are confirmed",
+    "MELO_EXT_DONE"
+   ],
+   "segments": [
+    {
+     "note_button": "note 1 (D4)",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.719,
+     "expected_hz": 293.665,
+     "error_vs_expected_cents": 0.32,
+     "error_vs_12tet_key_cents": 0.32,
+     "post_note_gap_dbfs": -74.96
+    },
+    {
+     "note_button": "note 2 (F#4)",
+     "channel": 3,
+     "key": 66,
+     "measured_hz": 370.08,
+     "expected_hz": 369.994,
+     "error_vs_expected_cents": 0.4,
+     "error_vs_12tet_key_cents": 0.4,
+     "post_note_gap_dbfs": -72.92
+    },
+    {
+     "note_button": "note 3 (A4)",
+     "channel": 4,
+     "key": 69,
+     "measured_hz": 440.064,
+     "expected_hz": 440.0,
+     "error_vs_expected_cents": 0.25,
+     "error_vs_12tet_key_cents": 0.25,
+     "post_note_gap_dbfs": -73.86
+    },
+    {
+     "note_button": "chord (all three together)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      66,
+      69
+     ],
+     "chord_peaks": [
+      {
+       "name": "D4",
+       "expected_hz": 293.665,
+       "measured_hz": 293.731,
+       "error_vs_expected_cents": 0.39
+      },
+      {
+       "name": "F#4",
+       "expected_hz": 369.994,
+       "measured_hz": 370.08,
+       "error_vs_expected_cents": 0.4
+      },
+      {
+       "name": "A4",
+       "expected_hz": 440.0,
+       "measured_hz": 440.12,
+       "error_vs_expected_cents": 0.47
+      }
+     ],
+     "post_chord_gap_dbfs": -75.27
+    }
+   ],
+   "note": "All three single notes (D4, F#4, A4) and the three-note chord sounded within +0.25 to +0.48 cents of 12-TET and decayed cleanly on release (-90.6 dBFS tail).",
+   "plugin_setup": "Enabled 'Enabled wb0r0' = 1.0 and 'impExciter0  Enabled' = 1.0."
+  },
+  "Resonarium_0_1_1_VST3_basic_12tet": {
+   "plugin": "Resonarium 0.1.1 (VST3 via Carla 2.5.10)",
+   "mode": "LegacyMidi1Basic",
+   "profile": "generic MIDI 1.0 key numbers",
+   "tuning": "12tet",
+   "status": "pass",
+   "midi_events_received_at_jack": 12,
+   "midi_counts_by_type": {
+    "note_on": 6,
+    "note_off": 6
+   },
+   "peak_dbfs": -13.02,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -90.44,
+   "console_log_excerpt": [
+    "MELO_EXT_PEERS [\"Score field test\"]",
+    "MELO_EXT_DESTINATIONS [\"Network Session 1, MIDI 1.0\", \"MeloPresto\u2122 Score (native MIDI 2.0)\"]",
+    "2026-12-20 17:59:31.590 MeloPresto Jammer[9948:7740127] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DIRECT Network Session 1 receives 12-edo key numbers only.",
+    "2026-12-20 17:59:31.591 MeloPresto Jammer[9948:7740127] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "2026-12-20 17:59:31.592 MeloPresto Jammer[9948:7740127] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DONE"
+   ],
+   "segments": [
+    {
+     "note_button": "note 1 (D4)",
+     "channel": 1,
+     "key": 62,
+     "measured_hz": 293.719,
+     "expected_hz": 293.665,
+     "error_vs_expected_cents": 0.32,
+     "error_vs_12tet_key_cents": 0.32,
+     "post_note_gap_dbfs": -72.92
+    },
+    {
+     "note_button": "note 2 (F#4)",
+     "channel": 1,
+     "key": 66,
+     "measured_hz": 370.08,
+     "expected_hz": 369.994,
+     "error_vs_expected_cents": 0.4,
+     "error_vs_12tet_key_cents": 0.4,
+     "post_note_gap_dbfs": -74.01
+    },
+    {
+     "note_button": "note 3 (A4)",
+     "channel": 1,
+     "key": 69,
+     "measured_hz": 440.064,
+     "expected_hz": 440.0,
+     "error_vs_expected_cents": 0.25,
+     "error_vs_12tet_key_cents": 0.25,
+     "post_note_gap_dbfs": -73.03
+    },
+    {
+     "note_button": "chord (all three together)",
+     "channels": [
+      1,
+      1,
+      1
+     ],
+     "keys": [
+      62,
+      66,
+      69
+     ],
+     "chord_peaks": [
+      {
+       "name": "D4",
+       "expected_hz": 293.665,
+       "measured_hz": 293.731,
+       "error_vs_expected_cents": 0.39
+      },
+      {
+       "name": "F#4",
+       "expected_hz": 369.994,
+       "measured_hz": 370.08,
+       "error_vs_expected_cents": 0.4
+      },
+      {
+       "name": "A4",
+       "expected_hz": 440.0,
+       "measured_hz": 440.121,
+       "error_vs_expected_cents": 0.48
+      }
+     ],
+     "post_chord_gap_dbfs": -75.13
+    }
+   ],
+   "note": "All three single notes (D4, F#4, A4) and the three-note chord sounded within +0.25 to +0.48 cents of 12-TET and decayed cleanly on release (-90.4 dBFS tail).",
+   "plugin_setup": "Enabled 'Enabled wb0r0' = 1.0 and 'impExciter0  Enabled' = 1.0."
+  },
+  "Surge_XT_1_3_4_VST3_basic_12tet": {
+   "plugin": "Surge XT 1.3.4 (VST3 via Carla 2.5.10)",
+   "mode": "LegacyMidi1Basic",
+   "profile": "generic MIDI 1.0 key numbers",
+   "tuning": "12tet",
+   "status": "pass",
+   "midi_events_received_at_jack": 12,
+   "midi_counts_by_type": {
+    "note_on": 6,
+    "note_off": 6
+   },
+   "peak_dbfs": -3.04,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -236.28,
+   "console_log_excerpt": [
+    "MELO_EXT_PEERS [\"Score field test\"]",
+    "2026-12-20 17:51:41.875 MeloPresto Jammer[9932:7734242] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DESTINATIONS [\"Network Session 1, MIDI 1.0\", \"MeloPresto\u2122 Score (native MIDI 2.0)\"]",
+    "MELO_EXT_DIRECT Network Session 1 receives 12-edo key numbers only.",
+    "2026-12-20 17:51:41.875 MeloPresto Jammer[9932:7734242] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "2026-12-20 17:51:41.876 MeloPresto Jammer[9932:7734242] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DONE"
+   ],
+   "segments": [
+    {
+     "note_button": "note 1 (D4)",
+     "channel": 1,
+     "key": 62,
+     "measured_hz": 293.665,
+     "expected_hz": 293.665,
+     "error_vs_expected_cents": 0.0,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -111.71
+    },
+    {
+     "note_button": "note 2 (F#4)",
+     "channel": 1,
+     "key": 66,
+     "measured_hz": 369.994,
+     "expected_hz": 369.994,
+     "error_vs_expected_cents": 0.0,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -113.84
+    },
+    {
+     "note_button": "note 3 (A4)",
+     "channel": 1,
+     "key": 69,
+     "measured_hz": 440.0,
+     "expected_hz": 440.0,
+     "error_vs_expected_cents": 0.0,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -111.12
+    },
+    {
+     "note_button": "chord (all three together)",
+     "channels": [
+      1,
+      1,
+      1
+     ],
+     "keys": [
+      62,
+      66,
+      69
+     ],
+     "chord_peaks": [
+      {
+       "name": "D4",
+       "expected_hz": 293.665,
+       "measured_hz": 293.665,
+       "error_vs_expected_cents": 0.0
+      },
+      {
+       "name": "F#4",
+       "expected_hz": 369.994,
+       "measured_hz": 369.994,
+       "error_vs_expected_cents": 0.0
+      },
+      {
+       "name": "A4",
+       "expected_hz": 440.0,
+       "measured_hz": 440.0,
+       "error_vs_expected_cents": 0.0
+      }
+     ],
+     "post_chord_gap_dbfs": -111.93
+    }
+   ],
+   "note": "All three single notes (D4, F#4, A4) and the three-note chord sounded within 0.00 cents of 12-TET with digital silence on release (-236.3 dBFS tail)."
+  },
+  "Surge_XT_1_3_4_VST3_MPE_named_12tet": {
+   "plugin": "Surge XT 1.3.4 (VST3 via Carla 2.5.10)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "surge-xt-1-midi-port",
+   "tuning": "12tet",
+   "status": "pass",
+   "midi_events_received_at_jack": 120,
+   "midi_counts_by_type": {
+    "cc": 96,
+    "other_0xd1": 1,
+    "note_on": 6,
+    "pitch_bend": 6,
+    "note_off": 6,
+    "other_0xd2": 1,
+    "other_0xd3": 1,
+    "other_0xd4": 1,
+    "other_0xd5": 1,
+    "other_0xd6": 1
+   },
+   "peak_dbfs": -3.88,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -235.2,
+   "console_log_excerpt": [
+    "MELO_EXT_PEERS [\"Score field test\"]",
+    "MELO_EXT_DESTINATIONS [\"Network Session 1, MIDI 1.0\", \"MeloPresto\u2122 Score (native MIDI 2.0)\"]",
+    "2026-12-20 17:48:44.349 MeloPresto Jammer[9930:7732870] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "2026-12-20 17:48:44.356 MeloPresto Jammer[9930:7732870] MeloPresto MIDI route: Network Session 1 route=mpe profile=surge-xt-1-midi-port reason=the user chose MPE (MIDI Polyphonic Expression) for Surge XT 1 on a MIDI port (receiver profile surge-xt-1-midi-port); MIDI 1 and MPE are confirmed",
+    "MELO_EXT_DIRECT Network Session 1 receives per-note pitch (MPE).",
+    "2026-12-20 17:48:44.357 MeloPresto Jammer[9930:7732870] MeloPresto MIDI route: Network Session 1 route=mpe profile=surge-xt-1-midi-port reason=the user chose MPE (MIDI Polyphonic Expression) for Surge XT 1 on a MIDI port (receiver profile surge-xt-1-midi-port); MIDI 1 and MPE are confirmed",
+    "2026-12-20 17:48:44.357 MeloPresto Jammer[9930:7732870] MeloPresto MIDI route: Network Session 1 route=mpe profile=surge-xt-1-midi-port reason=the user chose MPE (MIDI Polyphonic Expression) for Surge XT 1 on a MIDI port (receiver profile surge-xt-1-midi-port); MIDI 1 and MPE are confirmed",
+    "MELO_EXT_DONE"
+   ],
+   "segments": [
+    {
+     "note_button": "note 1 (D4)",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.665,
+     "expected_hz": 293.665,
+     "error_vs_expected_cents": 0.0,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -115.17
+    },
+    {
+     "note_button": "note 2 (F#4)",
+     "channel": 3,
+     "key": 66,
+     "measured_hz": 369.994,
+     "expected_hz": 369.994,
+     "error_vs_expected_cents": 0.0,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -112.7
+    },
+    {
+     "note_button": "note 3 (A4)",
+     "channel": 4,
+     "key": 69,
+     "measured_hz": 440.0,
+     "expected_hz": 440.0,
+     "error_vs_expected_cents": 0.0,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -111.91
+    },
+    {
+     "note_button": "chord (all three together)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      66,
+      69
+     ],
+     "chord_peaks": [
+      {
+       "name": "D4",
+       "expected_hz": 293.665,
+       "measured_hz": 293.665,
+       "error_vs_expected_cents": 0.0
+      },
+      {
+       "name": "F#4",
+       "expected_hz": 369.994,
+       "measured_hz": 369.994,
+       "error_vs_expected_cents": 0.0
+      },
+      {
+       "name": "A4",
+       "expected_hz": 440.0,
+       "measured_hz": 440.0,
+       "error_vs_expected_cents": 0.0
+      }
+     ],
+     "post_chord_gap_dbfs": -112.49
+    }
+   ],
+   "note": "All three single notes (D4, F#4, A4) and the three-note chord sounded within 0.00 cents of 12-TET with digital silence on release (-235.2 dBFS tail). Because 12-TET carries zero pitch-bend offset, this row confirms live audio and route delivery but does not exercise polyphonic microtonal MPE separation."
+  },
+  "Surge_XT_1_3_4_VST3_MPE_generic_quarter_comma_meantone": {
+   "plugin": "Surge XT 1.3.4 (VST3 via Carla 2.5.10)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "generic MPE synthesizer (48-semitone bend range)",
+   "tuning": "quarter_comma_meantone",
+   "status": "fail",
+   "midi_events_received_at_jack": 120,
+   "midi_counts_by_type": {
+    "cc": 96,
+    "other_0xd1": 1,
+    "pitch_bend": 6,
+    "note_on": 6,
+    "note_off": 6,
+    "other_0xd2": 1,
+    "other_0xd3": 1,
+    "other_0xd4": 1,
+    "other_0xd5": 1,
+    "other_0xd6": 1
+   },
+   "peak_dbfs": -3.29,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -238.27,
+   "console_log_excerpt": [
+    "MELO_EXT_PEERS [\"Score field test\"]",
+    "2026-12-20 17:53:52.980 MeloPresto Jammer[9936:7736063] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DESTINATIONS [\"Network Session 1, MIDI 1.0\", \"MeloPresto\u2122 Score (native MIDI 2.0)\"]",
+    "2026-12-20 17:53:52.987 MeloPresto Jammer[9936:7736063] MeloPresto MIDI route: Network Session 1 route=mpe profile= reason=the user states that the receiver is a conforming MPE synthesizer; MIDI 1 and MPE are confirmed",
+    "2026-12-20 17:53:52.988 MeloPresto Jammer[9936:7736063] MeloPresto MIDI route: Network Session 1 route=mpe profile= reason=the user states that the receiver is a conforming MPE synthesizer; MIDI 1 and MPE are confirmed",
+    "2026-12-20 17:53:52.988 MeloPresto Jammer[9936:7736063] MeloPresto MIDI route: Network Session 1 route=mpe profile= reason=the user states that the receiver is a conforming MPE synthesizer; MIDI 1 and MPE are confirmed",
+    "MELO_EXT_DIRECT Network Session 1 receives per-note pitch (MPE).",
+    "MELO_EXT_DONE"
+   ],
+   "segments": [
+    {
+     "note_button": "note 1 (Re0)",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.665,
+     "expected_hz": 293.665,
+     "error_vs_expected_cents": 0.0,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -115.3
+    },
+    {
+     "note_button": "note 2 (Ri0)",
+     "channel": 3,
+     "key": 63,
+     "measured_hz": 310.979,
+     "expected_hz": 306.852,
+     "error_vs_expected_cents": 23.12,
+     "error_vs_12tet_key_cents": -0.83,
+     "post_note_gap_dbfs": -115.91
+    },
+    {
+     "note_button": "note 3 (Me0)",
+     "channel": 4,
+     "key": 63,
+     "measured_hz": 311.221,
+     "expected_hz": 314.217,
+     "error_vs_expected_cents": -16.59,
+     "error_vs_12tet_key_cents": 0.52,
+     "post_note_gap_dbfs": -114.45
+    },
+    {
+     "note_button": "chord (all three together)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "expected_hz": 293.665,
+       "measured_hz": 293.775,
+       "error_vs_expected_cents": 0.65
+      },
+      {
+       "name": "Ri0",
+       "expected_hz": 306.852,
+       "measured_hz": 311.244,
+       "error_vs_expected_cents": 24.6
+      },
+      {
+       "name": "Me0",
+       "expected_hz": 314.217,
+       "measured_hz": 311.244,
+       "error_vs_expected_cents": -16.46
+      }
+     ],
+     "post_chord_gap_dbfs": -114.09
+    }
+   ],
+   "note": "Host-side MPE activation failure in Carla 2.5.10's VST3 wrapper: all 120 MIDI messages (including the MPE Configuration Message on channel 1 and RPN 0 = 48 semitones on channels 2-16, plus exact 48-semitone bends for Ri0 and Me0) arrived at JACK, but Surge XT VST3 remained in non-MPE 2-semitone global pitch-bend mode (Ri0 bent -0.83 cents instead of -23.95 cents; Me0 bent +0.52 cents instead of +17.11 cents)."
+  },
+  "Surge_XT_1_3_4_VST3_MPE_named_quarter_comma_meantone": {
+   "plugin": "Surge XT 1.3.4 (VST3 via Carla 2.5.10)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "surge-xt-1-midi-port",
+   "tuning": "quarter_comma_meantone",
+   "status": "fail",
+   "midi_events_received_at_jack": 57,
+   "midi_counts_by_type": {
+    "cc": 33,
+    "other_0xd1": 1,
+    "note_on": 6,
+    "pitch_bend": 6,
+    "note_off": 6,
+    "other_0xd2": 1,
+    "other_0xd3": 1,
+    "other_0xd4": 1,
+    "other_0xd5": 1,
+    "other_0xd6": 1
+   },
+   "peak_dbfs": -4.82,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -239.39,
+   "console_log_excerpt": [
+    "MELO_EXT_PEERS [\"Score field test\"]",
+    "2026-12-20 17:54:21.782 MeloPresto Jammer[9938:7736485] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "2026-12-20 17:54:21.789 MeloPresto Jammer[9938:7736485] MeloPresto MIDI route: Network Session 1 route=mpe profile=surge-xt-1-midi-port reason=the user chose MPE (MIDI Polyphonic Expression) for Surge XT 1 on a MIDI port (receiver profile surge-xt-1-midi-port); MIDI 1 and MPE are confirmed",
+    "2026-12-20 17:54:21.790 MeloPresto Jammer[9938:7736485] MeloPresto MIDI route: Network Session 1 route=mpe profile=surge-xt-1-midi-port reason=the user chose MPE (MIDI Polyphonic Expression) for Surge XT 1 on a MIDI port (receiver profile surge-xt-1-midi-port); MIDI 1 and MPE are confirmed",
+    "2026-12-20 17:54:21.790 MeloPresto Jammer[9938:7736485] MeloPresto MIDI route: Network Session 1 route=mpe profile=surge-xt-1-midi-port reason=the user chose MPE (MIDI Polyphonic Expression) for Surge XT 1 on a MIDI port (receiver profile surge-xt-1-midi-port); MIDI 1 and MPE are confirmed",
+    "MELO_EXT_DESTINATIONS [\"Network Session 1, MIDI 1.0\", \"MeloPresto\u2122 Score (native MIDI 2.0)\"]",
+    "MELO_EXT_DIRECT Network Session 1 receives per-note pitch (MPE).",
+    "MELO_EXT_DONE"
+   ],
+   "segments": [
+    {
+     "note_button": "note 1 (Re0)",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.665,
+     "expected_hz": 293.665,
+     "error_vs_expected_cents": 0.0,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -112.78
+    },
+    {
+     "note_button": "note 2 (Ri0)",
+     "channel": 3,
+     "key": 63,
+     "measured_hz": 306.89,
+     "expected_hz": 306.852,
+     "error_vs_expected_cents": 0.21,
+     "error_vs_12tet_key_cents": -23.74,
+     "post_note_gap_dbfs": -115.34
+    },
+    {
+     "note_button": "note 3 (Me0)",
+     "channel": 4,
+     "key": 63,
+     "measured_hz": 314.18,
+     "expected_hz": 314.217,
+     "error_vs_expected_cents": -0.2,
+     "error_vs_12tet_key_cents": 16.91,
+     "post_note_gap_dbfs": -115.36
+    },
+    {
+     "note_button": "chord (all three together)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "expected_hz": 293.665,
+       "measured_hz": 296.572,
+       "error_vs_expected_cents": 17.05
+      },
+      {
+       "name": "Ri0",
+       "expected_hz": 306.852,
+       "measured_hz": 311.279,
+       "error_vs_expected_cents": 24.8
+      },
+      {
+       "name": "Me0",
+       "expected_hz": 314.217,
+       "measured_hz": 314.207,
+       "error_vs_expected_cents": -0.05
+      }
+     ],
+     "post_chord_gap_dbfs": -114.31
+    }
+   ],
+   "note": "Single notes passed within +/-0.21 cents of quarter-comma meantone (Re0 = 293.66 Hz, Ri0 = 306.89 Hz, Me0 = 314.18 Hz) because the profile's 2-semitone bend range matched Surge XT's default non-MPE channel bend range; however, the simultaneous three-note chord failed because MPE mode was never enabled inside Carla-hosted Surge XT VST3, causing the last channel's +17.1-cent bend to shift all three voices together (Re0 shifted to 296.57 Hz)."
+  },
+  "Dexed_1_1_0_VST3_basic_12tet": {
+   "plugin": "Dexed 1.1.0 (VST3 via Carla 2.5.10)",
+   "mode": "LegacyMidi1Basic",
+   "profile": "generic MIDI 1.0 key numbers",
+   "tuning": "12tet",
+   "status": "pass",
+   "midi_events_received_at_jack": 12,
+   "midi_counts_by_type": {
+    "note_on": 6,
+    "note_off": 6
+   },
+   "peak_dbfs": -8.56,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -240.0,
+   "console_log_excerpt": [
+    "MELO_EXT_PEERS [\"Score field test\"]",
+    "MELO_EXT_DESTINATIONS [\"Network Session 1, MIDI 1.0\", \"MeloPresto\u2122 Score (native MIDI 2.0)\"]",
+    "2026-12-20 17:55:58.053 MeloPresto Jammer[9939:7737400] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DIRECT Network Session 1 receives 12-edo key numbers only.",
+    "2026-12-20 17:55:58.054 MeloPresto Jammer[9939:7737400] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "2026-12-20 17:55:58.054 MeloPresto Jammer[9939:7737400] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DONE"
+   ],
+   "segments": [
+    {
+     "note_button": "note 1 (D4)",
+     "channel": 1,
+     "key": 62,
+     "measured_hz": 293.666,
+     "expected_hz": 293.665,
+     "error_vs_expected_cents": 0.01,
+     "error_vs_12tet_key_cents": 0.01,
+     "post_note_gap_dbfs": -232.69
+    },
+    {
+     "note_button": "note 2 (F#4)",
+     "channel": 1,
+     "key": 66,
+     "measured_hz": 369.992,
+     "expected_hz": 369.994,
+     "error_vs_expected_cents": -0.01,
+     "error_vs_12tet_key_cents": -0.01,
+     "post_note_gap_dbfs": -237.34
+    },
+    {
+     "note_button": "note 3 (A4)",
+     "channel": 1,
+     "key": 69,
+     "measured_hz": 440.0,
+     "expected_hz": 440.0,
+     "error_vs_expected_cents": 0.0,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -238.82
+    },
+    {
+     "note_button": "chord (all three together)",
+     "channels": [
+      1,
+      1,
+      1
+     ],
+     "keys": [
+      62,
+      66,
+      69
+     ],
+     "chord_peaks": [
+      {
+       "name": "D4",
+       "expected_hz": 293.665,
+       "measured_hz": 293.679,
+       "error_vs_expected_cents": 0.08
+      },
+      {
+       "name": "F#4",
+       "expected_hz": 369.994,
+       "measured_hz": 369.99,
+       "error_vs_expected_cents": -0.02
+      },
+      {
+       "name": "A4",
+       "expected_hz": 440.0,
+       "measured_hz": 439.996,
+       "error_vs_expected_cents": -0.02
+      }
+     ],
+     "post_chord_gap_dbfs": -240.0
+    }
+   ],
+   "note": "All three single notes (D4, F#4, A4) and the three-note chord sounded within +/-0.1 cents of 12-TET with digital silence on release (-240.0 dBFS tail).",
+   "plugin_setup": "Program 16 ('ARP 2600'), matching the single-pitch-stable preset used in hosted conformance measurements."
+  },
+  "Dexed_1_1_0_VST3_MPE_named_12tet": {
+   "plugin": "Dexed 1.1.0 (VST3 via Carla 2.5.10)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "dexed-1-midi-port",
+   "tuning": "12tet",
+   "status": "pass",
+   "midi_events_received_at_jack": 24,
+   "midi_counts_by_type": {
+    "other_0xd1": 1,
+    "note_on": 6,
+    "pitch_bend": 6,
+    "note_off": 6,
+    "other_0xd2": 1,
+    "other_0xd3": 1,
+    "other_0xd4": 1,
+    "other_0xd5": 1,
+    "other_0xd6": 1
+   },
+   "peak_dbfs": -8.71,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -240.0,
+   "console_log_excerpt": [
+    "MELO_EXT_PEERS [\"Score field test\"]",
+    "2026-12-20 17:56:26.556 MeloPresto Jammer[9941:7737763] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DESTINATIONS [\"Network Session 1, MIDI 1.0\", \"MeloPresto\u2122 Score (native MIDI 2.0)\"]",
+    "MELO_EXT_DIRECT Network Session 1 receives per-note pitch (MPE).",
+    "2026-12-20 17:56:26.562 MeloPresto Jammer[9941:7737763] MeloPresto MIDI route: Network Session 1 route=mpe profile=dexed-1-midi-port reason=the user chose MPE (MIDI Polyphonic Expression) for Dexed 1 on a MIDI port (receiver profile dexed-1-midi-port); MIDI 1 and MPE are confirmed",
+    "2026-12-20 17:56:26.563 MeloPresto Jammer[9941:7737763] MeloPresto MIDI route: Network Session 1 route=mpe profile=dexed-1-midi-port reason=the user chose MPE (MIDI Polyphonic Expression) for Dexed 1 on a MIDI port (receiver profile dexed-1-midi-port); MIDI 1 and MPE are confirmed",
+    "2026-12-20 17:56:26.564 MeloPresto Jammer[9941:7737763] MeloPresto MIDI route: Network Session 1 route=mpe profile=dexed-1-midi-port reason=the user chose MPE (MIDI Polyphonic Expression) for Dexed 1 on a MIDI port (receiver profile dexed-1-midi-port); MIDI 1 and MPE are confirmed",
+    "MELO_EXT_DONE"
+   ],
+   "segments": [
+    {
+     "note_button": "note 1 (D4)",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.667,
+     "expected_hz": 293.665,
+     "error_vs_expected_cents": 0.01,
+     "error_vs_12tet_key_cents": 0.01,
+     "post_note_gap_dbfs": -234.56
+    },
+    {
+     "note_button": "note 2 (F#4)",
+     "channel": 3,
+     "key": 66,
+     "measured_hz": 369.992,
+     "expected_hz": 369.994,
+     "error_vs_expected_cents": -0.01,
+     "error_vs_12tet_key_cents": -0.01,
+     "post_note_gap_dbfs": -235.87
+    },
+    {
+     "note_button": "note 3 (A4)",
+     "channel": 4,
+     "key": 69,
+     "measured_hz": 440.001,
+     "expected_hz": 440.0,
+     "error_vs_expected_cents": 0.0,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -236.61
+    },
+    {
+     "note_button": "chord (all three together)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      66,
+      69
+     ],
+     "chord_peaks": [
+      {
+       "name": "D4",
+       "expected_hz": 293.665,
+       "measured_hz": 293.668,
+       "error_vs_expected_cents": 0.02
+      },
+      {
+       "name": "F#4",
+       "expected_hz": 369.994,
+       "measured_hz": 369.993,
+       "error_vs_expected_cents": -0.0
+      },
+      {
+       "name": "A4",
+       "expected_hz": 440.0,
+       "measured_hz": 440.001,
+       "error_vs_expected_cents": 0.0
+      }
+     ],
+     "post_chord_gap_dbfs": -236.77
+    }
+   ],
+   "note": "All three single notes (D4, F#4, A4) and the three-note chord sounded within +/-0.01 cents of 12-TET with digital silence on release (-240.0 dBFS tail).",
+   "plugin_setup": "Program 16 ('ARP 2600')."
+  },
+  "Dexed_1_1_0_VST3_MPE_named_quarter_comma_meantone": {
+   "plugin": "Dexed 1.1.0 (VST3 via Carla 2.5.10)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "dexed-1-midi-port",
+   "tuning": "quarter_comma_meantone",
+   "status": "fail",
+   "midi_events_received_at_jack": 24,
+   "midi_counts_by_type": {
+    "other_0xd1": 1,
+    "note_on": 6,
+    "pitch_bend": 6,
+    "note_off": 6,
+    "other_0xd2": 1,
+    "other_0xd3": 1,
+    "other_0xd4": 1,
+    "other_0xd5": 1,
+    "other_0xd6": 1
+   },
+   "peak_dbfs": -9.43,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -240.0,
+   "console_log_excerpt": [
+    "MELO_EXT_PEERS [\"Score field test\"]",
+    "MELO_EXT_DESTINATIONS [\"Network Session 1, MIDI 1.0\", \"MeloPresto\u2122 Score (native MIDI 2.0)\"]",
+    "2026-12-20 17:56:55.327 MeloPresto Jammer[9942:7738101] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DIRECT Network Session 1 receives per-note pitch (MPE).",
+    "2026-12-20 17:56:55.334 MeloPresto Jammer[9942:7738101] MeloPresto MIDI route: Network Session 1 route=mpe profile=dexed-1-midi-port reason=the user chose MPE (MIDI Polyphonic Expression) for Dexed 1 on a MIDI port (receiver profile dexed-1-midi-port); MIDI 1 and MPE are confirmed",
+    "2026-12-20 17:56:55.334 MeloPresto Jammer[9942:7738101] MeloPresto MIDI route: Network Session 1 route=mpe profile=dexed-1-midi-port reason=the user chose MPE (MIDI Polyphonic Expression) for Dexed 1 on a MIDI port (receiver profile dexed-1-midi-port); MIDI 1 and MPE are confirmed",
+    "2026-12-20 17:56:55.335 MeloPresto Jammer[9942:7738101] MeloPresto MIDI route: Network Session 1 route=mpe profile=dexed-1-midi-port reason=the user chose MPE (MIDI Polyphonic Expression) for Dexed 1 on a MIDI port (receiver profile dexed-1-midi-port); MIDI 1 and MPE are confirmed",
+    "MELO_EXT_DONE"
+   ],
+   "segments": [
+    {
+     "note_button": "note 1 (Re0)",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.665,
+     "expected_hz": 293.665,
+     "error_vs_expected_cents": 0.0,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -227.02
+    },
+    {
+     "note_button": "note 2 (Ri0)",
+     "channel": 3,
+     "key": 63,
+     "measured_hz": 311.127,
+     "expected_hz": 306.852,
+     "error_vs_expected_cents": 23.95,
+     "error_vs_12tet_key_cents": -0.0,
+     "post_note_gap_dbfs": -236.71
+    },
+    {
+     "note_button": "note 3 (Me0)",
+     "channel": 4,
+     "key": 63,
+     "measured_hz": 311.126,
+     "expected_hz": 314.217,
+     "error_vs_expected_cents": -17.11,
+     "error_vs_12tet_key_cents": -0.0,
+     "post_note_gap_dbfs": -231.56
+    },
+    {
+     "note_button": "chord (all three together)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "expected_hz": 293.665,
+       "measured_hz": 293.663,
+       "error_vs_expected_cents": -0.01
+      },
+      {
+       "name": "Ri0",
+       "expected_hz": 306.852,
+       "measured_hz": 311.123,
+       "error_vs_expected_cents": 23.93
+      },
+      {
+       "name": "Me0",
+       "expected_hz": 314.217,
+       "measured_hz": 311.123,
+       "error_vs_expected_cents": -17.13
+      }
+     ],
+     "post_chord_gap_dbfs": -237.55
+    }
+   ],
+   "note": "Jammer transmitted exact 24-semitone post-Note-On bends (Ri0 bend 8110 = -24.02 cents, Me0 bend 8250 = +16.99 cents) over RTP-MIDI, confirmed in the JACK MIDI trace; however, Note On and Pitch Bend landed on the identical JACK sample frame (0 samples apart), hitting Dexed VST3's documented same-sample-offset bend-ignore behavior (see stage1-probe/dexed_delay_no_mcm.measured.json#d0_bend_0_samples_after_note_on), so Ri0 and Me0 sounded unbent at 311.13 Hz (12-TET key 63).",
+   "plugin_setup": "Program 16 ('ARP 2600')."
+  },
+  "Odin2_2_4_1_VST3_basic_12tet": {
+   "plugin": "Odin 2 2.4.1 (VST3 via Carla 2.5.10)",
+   "mode": "LegacyMidi1Basic",
+   "profile": "generic MIDI 1.0 key numbers",
+   "tuning": "12tet",
+   "status": "pass",
+   "midi_events_received_at_jack": 12,
+   "midi_counts_by_type": {
+    "note_on": 6,
+    "note_off": 6
+   },
+   "peak_dbfs": -0.08,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -240.0,
+   "console_log_excerpt": [
+    "MELO_EXT_PEERS [\"Score field test\"]",
+    "2026-12-20 17:57:24.214 MeloPresto Jammer[9943:7738415] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "2026-12-20 17:57:24.214 MeloPresto Jammer[9943:7738415] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "2026-12-20 17:57:24.215 MeloPresto Jammer[9943:7738415] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DESTINATIONS [\"Network Session 1, MIDI 1.0\", \"MeloPresto\u2122 Score (native MIDI 2.0)\"]",
+    "MELO_EXT_DIRECT Network Session 1 receives 12-edo key numbers only.",
+    "MELO_EXT_DONE"
+   ],
+   "segments": [
+    {
+     "note_button": "note 1 (D4)",
+     "channel": 1,
+     "key": 62,
+     "measured_hz": 293.665,
+     "expected_hz": 293.665,
+     "error_vs_expected_cents": 0.0,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "note 2 (F#4)",
+     "channel": 1,
+     "key": 66,
+     "measured_hz": 369.995,
+     "expected_hz": 369.994,
+     "error_vs_expected_cents": 0.0,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "note 3 (A4)",
+     "channel": 1,
+     "key": 69,
+     "measured_hz": 440.001,
+     "expected_hz": 440.0,
+     "error_vs_expected_cents": 0.0,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "chord (all three together)",
+     "channels": [
+      1,
+      1,
+      1
+     ],
+     "keys": [
+      62,
+      66,
+      69
+     ],
+     "chord_peaks": [
+      {
+       "name": "D4",
+       "expected_hz": 293.665,
+       "measured_hz": 293.665,
+       "error_vs_expected_cents": 0.0
+      },
+      {
+       "name": "F#4",
+       "expected_hz": 369.994,
+       "measured_hz": 369.995,
+       "error_vs_expected_cents": 0.0
+      },
+      {
+       "name": "A4",
+       "expected_hz": 440.0,
+       "measured_hz": 440.001,
+       "error_vs_expected_cents": 0.0
+      }
+     ],
+     "post_chord_gap_dbfs": -240.0
+    }
+   ],
+   "note": "All three single notes (D4, F#4, A4) and the three-note chord sounded within 0.00 cents of 12-TET with digital silence on release (-240.0 dBFS tail). Odin 2 does not support MPE (see profile odin2-2)."
+  },
+  "Odin2_2_4_1_VST3_basic_quarter_comma_meantone": {
+   "plugin": "Odin 2 2.4.1 (VST3 via Carla 2.5.10)",
+   "mode": "LegacyMidi1Basic",
+   "profile": "generic MIDI 1.0 key numbers",
+   "tuning": "quarter_comma_meantone",
+   "status": "pass",
+   "midi_events_received_at_jack": 12,
+   "midi_counts_by_type": {
+    "note_on": 6,
+    "note_off": 6
+   },
+   "peak_dbfs": 1.49,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -240.0,
+   "console_log_excerpt": [
+    "MELO_EXT_PEERS [\"Score field test\"]",
+    "MELO_EXT_DESTINATIONS [\"Network Session 1, MIDI 1.0\", \"MeloPresto\u2122 Score (native MIDI 2.0)\"]",
+    "2026-12-20 17:57:53.454 MeloPresto Jammer[9944:7738785] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DIRECT Network Session 1 receives 12-edo key numbers only.",
+    "2026-12-20 17:57:53.455 MeloPresto Jammer[9944:7738785] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "2026-12-20 17:57:53.455 MeloPresto Jammer[9944:7738785] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DONE"
+   ],
+   "segments": [
+    {
+     "note_button": "note 1 (Re0)",
+     "channel": 1,
+     "key": 62,
+     "measured_hz": 293.665,
+     "expected_hz": 293.665,
+     "error_vs_expected_cents": 0.0,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -240.0,
+     "expected_behavior": "quantized to nearest 12-TET MIDI key (LegacyMidi1Basic)"
+    },
+    {
+     "note_button": "note 2 (Ri0)",
+     "channel": 1,
+     "key": 63,
+     "measured_hz": 311.128,
+     "expected_hz": 306.852,
+     "error_vs_expected_cents": 23.95,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -240.0,
+     "expected_behavior": "quantized to nearest 12-TET MIDI key (LegacyMidi1Basic)"
+    },
+    {
+     "note_button": "note 3 (Me0)",
+     "channel": 1,
+     "key": 63,
+     "measured_hz": 311.128,
+     "expected_hz": 314.217,
+     "error_vs_expected_cents": -17.1,
+     "error_vs_12tet_key_cents": 0.0,
+     "post_note_gap_dbfs": -240.0,
+     "expected_behavior": "quantized to nearest 12-TET MIDI key (LegacyMidi1Basic)"
+    },
+    {
+     "note_button": "chord (all three together)",
+     "channels": [
+      1,
+      1,
+      1
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "expected_hz": 293.665,
+       "measured_hz": 293.665,
+       "error_vs_expected_cents": 0.0
+      },
+      {
+       "name": "Ri0",
+       "expected_hz": 306.852,
+       "measured_hz": 311.127,
+       "error_vs_expected_cents": 23.95
+      },
+      {
+       "name": "Me0",
+       "expected_hz": 314.217,
+       "measured_hz": 311.127,
+       "error_vs_expected_cents": -17.11
+      }
+     ],
+     "post_chord_gap_dbfs": -240.0
+    }
+   ],
+   "note": "Honest polyphonic quantized MIDI 1.0 behavior: Re0 sounded at 293.67 Hz (0.00 cents) and both Ri0 and Me0 quantized to shared MIDI key 63 (311.13 Hz, 0.00 cents from 12-TET key 63) with digital silence on release (-240.0 dBFS tail)."
+  },
+  "RipplerX_1_5_18_VST3_basic_12tet": {
+   "plugin": "RipplerX 1.5.18 (VST3 via Carla 2.5.10)",
+   "mode": "LegacyMidi1Basic",
+   "profile": "generic MIDI 1.0 key numbers",
+   "tuning": "12tet",
+   "status": "pass",
+   "midi_events_received_at_jack": 12,
+   "midi_counts_by_type": {
+    "note_on": 6,
+    "note_off": 6
+   },
+   "peak_dbfs": -4.12,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -153.17,
+   "console_log_excerpt": [
+    "MELO_EXT_PEERS [\"Score field test\"]",
+    "MELO_EXT_DESTINATIONS [\"Network Session 1, MIDI 1.0\", \"MeloPresto\u2122 Score (native MIDI 2.0)\"]",
+    "2026-12-20 17:58:34.039 MeloPresto Jammer[9945:7739376] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DIRECT Network Session 1 receives 12-edo key numbers only.",
+    "2026-12-20 17:58:34.039 MeloPresto Jammer[9945:7739376] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "2026-12-20 17:58:34.040 MeloPresto Jammer[9945:7739376] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DONE"
+   ],
+   "segments": [
+    {
+     "note_button": "note 1 (D4)",
+     "channel": 1,
+     "key": 62,
+     "measured_hz": 293.663,
+     "expected_hz": 293.665,
+     "error_vs_expected_cents": -0.01,
+     "error_vs_12tet_key_cents": -0.01,
+     "post_note_gap_dbfs": -111.14
+    },
+    {
+     "note_button": "note 2 (F#4)",
+     "channel": 1,
+     "key": 66,
+     "measured_hz": 369.993,
+     "expected_hz": 369.994,
+     "error_vs_expected_cents": -0.01,
+     "error_vs_12tet_key_cents": -0.01,
+     "post_note_gap_dbfs": -112.74
+    },
+    {
+     "note_button": "note 3 (A4)",
+     "channel": 1,
+     "key": 69,
+     "measured_hz": 439.999,
+     "expected_hz": 440.0,
+     "error_vs_expected_cents": -0.0,
+     "error_vs_12tet_key_cents": -0.0,
+     "post_note_gap_dbfs": -114.09
+    },
+    {
+     "note_button": "chord (all three together)",
+     "channels": [
+      1,
+      1,
+      1
+     ],
+     "keys": [
+      62,
+      66,
+      69
+     ],
+     "chord_peaks": [
+      {
+       "name": "D4",
+       "expected_hz": 293.665,
+       "measured_hz": 293.663,
+       "error_vs_expected_cents": -0.01
+      },
+      {
+       "name": "F#4",
+       "expected_hz": 369.994,
+       "measured_hz": 369.993,
+       "error_vs_expected_cents": -0.01
+      },
+      {
+       "name": "A4",
+       "expected_hz": 440.0,
+       "measured_hz": 439.999,
+       "error_vs_expected_cents": -0.0
+      }
+     ],
+     "post_chord_gap_dbfs": -116.01
+    }
+   ],
+   "note": "All three single notes (D4, F#4, A4) and the three-note chord sounded within -0.01 cents of 12-TET and decayed cleanly to silence (-153.2 dBFS tail). RipplerX does not support MPE (see profile ripplerx-1)."
+  },
+  "RipplerX_1_5_18_VST3_basic_quarter_comma_meantone": {
+   "plugin": "RipplerX 1.5.18 (VST3 via Carla 2.5.10)",
+   "mode": "LegacyMidi1Basic",
+   "profile": "generic MIDI 1.0 key numbers",
+   "tuning": "quarter_comma_meantone",
+   "status": "pass",
+   "midi_events_received_at_jack": 12,
+   "midi_counts_by_type": {
+    "note_on": 6,
+    "note_off": 6
+   },
+   "peak_dbfs": -1.0,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -150.0,
+   "console_log_excerpt": [
+    "MELO_EXT_PEERS [\"Score field test\"]",
+    "MELO_EXT_DESTINATIONS [\"Network Session 1, MIDI 1.0\", \"MeloPresto\u2122 Score (native MIDI 2.0)\"]",
+    "2026-12-20 17:59:02.711 MeloPresto Jammer[9947:7739808] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DIRECT Network Session 1 receives 12-edo key numbers only.",
+    "2026-12-20 17:59:02.712 MeloPresto Jammer[9947:7739808] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "2026-12-20 17:59:02.712 MeloPresto Jammer[9947:7739808] MeloPresto MIDI route: Network Session 1 route=key_number_only profile= reason=MIDI 1 is confirmed; no richer tuning facility is confirmed",
+    "MELO_EXT_DONE"
+   ],
+   "segments": [
+    {
+     "note_button": "note 1 (Re0)",
+     "channel": 1,
+     "key": 62,
+     "measured_hz": 293.663,
+     "expected_hz": 293.665,
+     "error_vs_expected_cents": -0.01,
+     "error_vs_12tet_key_cents": -0.01,
+     "post_note_gap_dbfs": -111.38,
+     "expected_behavior": "quantized to nearest 12-TET MIDI key (LegacyMidi1Basic)"
+    },
+    {
+     "note_button": "note 2 (Ri0)",
+     "channel": 1,
+     "key": 63,
+     "measured_hz": 311.125,
+     "expected_hz": 306.852,
+     "error_vs_expected_cents": 23.94,
+     "error_vs_12tet_key_cents": -0.01,
+     "post_note_gap_dbfs": -112.93,
+     "expected_behavior": "quantized to nearest 12-TET MIDI key (LegacyMidi1Basic)"
+    },
+    {
+     "note_button": "note 3 (Me0)",
+     "channel": 1,
+     "key": 63,
+     "measured_hz": 311.125,
+     "expected_hz": 314.217,
+     "error_vs_expected_cents": -17.12,
+     "error_vs_12tet_key_cents": -0.01,
+     "post_note_gap_dbfs": -108.06,
+     "expected_behavior": "quantized to nearest 12-TET MIDI key (LegacyMidi1Basic)"
+    },
+    {
+     "note_button": "chord (all three together)",
+     "channels": [
+      1,
+      1,
+      1
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "expected_hz": 293.665,
+       "measured_hz": 293.662,
+       "error_vs_expected_cents": -0.02
+      },
+      {
+       "name": "Ri0",
+       "expected_hz": 306.852,
+       "measured_hz": 311.126,
+       "error_vs_expected_cents": 23.94
+      },
+      {
+       "name": "Me0",
+       "expected_hz": 314.217,
+       "measured_hz": 311.126,
+       "error_vs_expected_cents": -17.12
+      }
+     ],
+     "post_chord_gap_dbfs": -112.27
+    }
+   ],
+   "note": "Honest polyphonic quantized MIDI 1.0 behavior: Re0 sounded at 293.66 Hz (-0.01 cents) and both Ri0 and Me0 quantized to shared MIDI key 63 (311.13 Hz, -0.01 cents from 12-TET key 63) with clean decay to silence (-150.0 dBFS tail)."
+  }
+ }
+}
