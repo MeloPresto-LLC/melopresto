@@ -8,6 +8,8 @@ on:
     paths:
       - '.github/workflows/synth-conformance-hosted.yml'
       - 'sdk/conformance/realtime-export/hosted-synth/**'
+      - 'sdk/conformance/realtime-export/probe/CMakeLists.txt'
+      - 'sdk/conformance/realtime-export/probe/clap_pitch_probe.cpp'
 
 permissions:
   contents: read
@@ -749,4 +751,548 @@ jobs:
         with:
           name: synth-conformance-gervill-windows-2025
           path: ${{ runner.temp }}/synth-conformance-gervill
+          if-no-files-found: warn
+
+  clap-linux:
+    name: CLAP plug-in conformance (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+
+      - name: Ensure stable Rust toolchain
+        run: |
+          set -euo pipefail
+          if ! command -v cargo >/dev/null 2>&1; then
+            if command -v rustup >/dev/null 2>&1; then
+              rustup toolchain install stable --profile minimal
+              rustup default stable
+            else
+              curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+              echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+              export PATH="$HOME/.cargo/bin:$PATH"
+            fi
+          fi
+          rustc --version
+          cargo --version
+
+      - name: Install headless CLAP runtime libraries
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y \
+            libasound2-dev \
+            libfontconfig1 \
+            libfreetype6 \
+            libgl1 \
+            libglu1-mesa \
+            libx11-6 \
+            libxcb-cursor0 \
+            libxcb-util1 \
+            libxcb-xkb1 \
+            libxcb1 \
+            libxcursor1 \
+            libxext6 \
+            libxinerama1 \
+            libxkbcommon-x11-0 \
+            libxkbcommon0 \
+            libxrandr2
+
+      - name: Fetch pinned CLAP headers and build clap_pitch_probe
+        id: probe
+        run: |
+          set -euo pipefail
+          clap_pin="a47f6badb49d948fd009998f28309cdab78979c9"
+          clap_dir="$RUNNER_TEMP/clap-sdk"
+          rm -rf "$clap_dir"
+          git init "$clap_dir"
+          git -C "$clap_dir" remote add origin https://github.com/free-audio/clap.git
+
+          fetched=0
+          for attempt in 1 2 3; do
+            if git -C "$clap_dir" fetch --depth 1 origin "$clap_pin"; then
+              fetched=1
+              break
+            fi
+            echo "CLAP header fetch attempt $attempt failed; retrying in 5s..." >&2
+            sleep 5
+          done
+          if [ "$fetched" -ne 1 ]; then
+            echo "Error: failed to fetch free-audio/clap at $clap_pin" >&2
+            exit 1
+          fi
+          git -C "$clap_dir" checkout --detach FETCH_HEAD
+          actual_commit="$(git -C "$clap_dir" rev-parse HEAD)"
+          if [ "$actual_commit" != "$clap_pin" ]; then
+            echo "Error: CLAP headers commit mismatch: expected $clap_pin, got $actual_commit" >&2
+            exit 1
+          fi
+          if [ ! -f "$clap_dir/include/clap/clap.h" ]; then
+            echo "Error: CLAP headers missing include/clap/clap.h" >&2
+            exit 1
+          fi
+
+          probe_build="$RUNNER_TEMP/clap-probe-build"
+          cmake -S sdk/conformance/realtime-export/probe -B "$probe_build" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DMELO_BUILD_VST3_PROBE=OFF \
+            -DMELO_CLAP_SDK="$clap_dir"
+          cmake --build "$probe_build" --target clap_pitch_probe --parallel "$(nproc)"
+
+          probe_bin="$probe_build/bin/Release/clap_pitch_probe"
+          if [ ! -x "$probe_bin" ]; then
+            echo "Error: clap_pitch_probe binary not found at $probe_bin" >&2
+            exit 1
+          fi
+          ls -lh "$probe_bin"
+          echo "probe=$probe_bin" >> "$GITHUB_OUTPUT"
+          echo "clap_commit=$clap_pin" >> "$GITHUB_OUTPUT"
+
+      - name: Download and verify CLAP synthesizer plug-ins
+        id: plugins
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/clap-plugins"
+          mkdir -p "$work/surge-xt" "$work/dexed"
+
+          # 1. Surge XT 1.3.4 (Surge Synth Team, GPL-3.0).
+          # SHA-256 pinned from the official release 1.3.4 archive, whose MD5
+          # matches the MD5 published in the release's md5sum.txt.
+          surge_url="https://github.com/surge-synthesizer/releases-xt/releases/download/1.3.4/surge-xt-linux-1.3.4-pluginsonly.tar.gz"
+          surge_archive="$work/surge-xt-linux-1.3.4-pluginsonly.tar.gz"
+          surge_expected_bytes="97294804"
+          surge_expected_md5="0180f06ec7a8445b1c749471e29c702b"
+          surge_expected_sha256="dd431b75f5fa197c4bffa6ca27ca46970f0a94c834119bb1db7decdeec4c28db"
+
+          curl --fail --location --retry 3 --retry-delay 5 --silent --show-error \
+            --output "$surge_archive" "$surge_url"
+
+          surge_actual_bytes="$(stat -c '%s' "$surge_archive")"
+          if [ "$surge_actual_bytes" != "$surge_expected_bytes" ]; then
+            echo "Error: Surge XT archive size mismatch: expected $surge_expected_bytes, got $surge_actual_bytes" >&2
+            exit 1
+          fi
+          surge_actual_md5="$(md5sum "$surge_archive" | awk '{print $1}')"
+          if [ "$surge_actual_md5" != "$surge_expected_md5" ]; then
+            echo "Error: Surge XT archive MD5 mismatch: expected $surge_expected_md5, got $surge_actual_md5" >&2
+            exit 1
+          fi
+          surge_actual_sha256="$(sha256sum "$surge_archive" | awk '{print $1}')"
+          surge_sha256_pinned="false"
+          if [ -n "$surge_expected_sha256" ]; then
+            if [ "$surge_actual_sha256" != "$surge_expected_sha256" ]; then
+              echo "Error: Surge XT archive SHA-256 mismatch: expected $surge_expected_sha256, got $surge_actual_sha256" >&2
+              exit 1
+            fi
+            surge_sha256_pinned="true"
+          fi
+          echo "Verified Surge XT 1.3.4 Linux archive (bytes=$surge_actual_bytes, md5=$surge_actual_md5, sha256=$surge_actual_sha256, sha256_pinned=$surge_sha256_pinned)"
+
+          tar -xzf "$surge_archive" -C "$work/surge-xt"
+          surge_clap="$(find "$work/surge-xt" -type f -iname 'Surge XT.clap' | head -n 1 || true)"
+          if [ -z "$surge_clap" ] || [ ! -f "$surge_clap" ]; then
+            echo "Error: Surge XT.clap not found after extracting $surge_archive" >&2
+            find "$work/surge-xt" -maxdepth 4 -ls >&2
+            exit 1
+          fi
+          echo "Found Surge XT CLAP: $surge_clap"
+          ldd "$surge_clap" | grep 'not found' || true
+
+          # 2. Dexed v1.1.1 (Digital Suburban / Pascal Gauthier, GPL-3.0).
+          # SHA-256 pinned from official release artifact_sha256sum.txt.
+          dexed_url="https://github.com/asb2m10/dexed/releases/download/v1.1.1/Dexed-1.1.1-lnx.zip"
+          dexed_archive="$work/Dexed-1.1.1-lnx.zip"
+          dexed_expected_sha256="54127bb66a88e5dff23001d2c4141b47da233f71290b02be070e3f7326cb7ba6"
+
+          curl --fail --location --retry 3 --retry-delay 5 --silent --show-error \
+            --output "$dexed_archive" "$dexed_url"
+
+          dexed_actual_sha256="$(sha256sum "$dexed_archive" | awk '{print $1}')"
+          if [ "$dexed_actual_sha256" != "$dexed_expected_sha256" ]; then
+            echo "Error: Dexed archive SHA-256 mismatch: expected $dexed_expected_sha256, got $dexed_actual_sha256" >&2
+            exit 1
+          fi
+          echo "Verified Dexed v1.1.1 Linux archive (sha256=$dexed_actual_sha256)"
+
+          unzip -q -o "$dexed_archive" -d "$work/dexed"
+          dexed_clap="$(find "$work/dexed" -type f -iname '*dexed*.clap' | head -n 1 || true)"
+          if [ -z "$dexed_clap" ] || [ ! -f "$dexed_clap" ]; then
+            echo "Error: Dexed CLAP plug-in not found after extracting $dexed_archive" >&2
+            find "$work/dexed" -maxdepth 4 -ls >&2
+            exit 1
+          fi
+          echo "Found Dexed CLAP: $dexed_clap"
+          ldd "$dexed_clap" | grep 'not found' || true
+
+          echo "surge_clap=$surge_clap" >> "$GITHUB_OUTPUT"
+          echo "surge_url=$surge_url" >> "$GITHUB_OUTPUT"
+          echo "surge_sha256=$surge_actual_sha256" >> "$GITHUB_OUTPUT"
+          echo "surge_md5=$surge_actual_md5" >> "$GITHUB_OUTPUT"
+          echo "surge_sha256_pinned=$surge_sha256_pinned" >> "$GITHUB_OUTPUT"
+          echo "dexed_clap=$dexed_clap" >> "$GITHUB_OUTPUT"
+          echo "dexed_url=$dexed_url" >> "$GITHUB_OUTPUT"
+          echo "dexed_sha256=$dexed_actual_sha256" >> "$GITHUB_OUTPUT"
+
+      - name: Run hosted CLAP conformance harness
+        env:
+          CLAP_PROBE_BIN: ${{ steps.probe.outputs.probe }}
+          CLAP_HEADERS_COMMIT: ${{ steps.probe.outputs.clap_commit }}
+          SURGE_CLAP_PATH: ${{ steps.plugins.outputs.surge_clap }}
+          SURGE_DOWNLOAD_URL: ${{ steps.plugins.outputs.surge_url }}
+          SURGE_ARCHIVE_SHA256: ${{ steps.plugins.outputs.surge_sha256 }}
+          SURGE_ARCHIVE_MD5: ${{ steps.plugins.outputs.surge_md5 }}
+          SURGE_SHA256_PINNED: ${{ steps.plugins.outputs.surge_sha256_pinned }}
+          DEXED_CLAP_PATH: ${{ steps.plugins.outputs.dexed_clap }}
+          DEXED_DOWNLOAD_URL: ${{ steps.plugins.outputs.dexed_url }}
+          DEXED_ARCHIVE_SHA256: ${{ steps.plugins.outputs.dexed_sha256 }}
+        run: |
+          set -euo pipefail
+          out_dir="$RUNNER_TEMP/synth-conformance-clap"
+          manifest="$RUNNER_TEMP/clap-plugins/manifest.json"
+          mkdir -p "$out_dir"
+          python - "$manifest" <<'PY'
+          import json, os, sys
+          manifest = [
+              {
+                  "id": "surge-xt",
+                  "display_name": "Surge XT",
+                  "expected_version": "1.3.4",
+                  "path": os.environ["SURGE_CLAP_PATH"],
+                  "download_url": os.environ["SURGE_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["SURGE_ARCHIVE_SHA256"],
+                  "archive_md5": os.environ["SURGE_ARCHIVE_MD5"],
+                  "sha256_pinned": os.environ["SURGE_SHA256_PINNED"].lower() == "true",
+                  "profile_id": "surge-xt-1-clap",
+                  "routes": [
+                      {"kind": "clap_tuning_expression"},
+                      {
+                          "kind": "midi_port_bytes_mpe",
+                          "port_name": "Surge XT",
+                          "port_version": "1.3.4",
+                          "port_route": "midi-port",
+                          "receiver": {"kind": "mpe_synthesizer"},
+                          "expected_mode": "LegacyMidi1Mpe",
+                      },
+                  ],
+              },
+              {
+                  "id": "dexed",
+                  "display_name": "Dexed",
+                  "expected_version": "1.1.1",
+                  "path": os.environ["DEXED_CLAP_PATH"],
+                  "download_url": os.environ["DEXED_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["DEXED_ARCHIVE_SHA256"],
+                  "sha256_pinned": True,
+                  "profile_id": "dexed-1-clap",
+                  "routes": [
+                      {
+                          "kind": "midi_port_bytes_mpe",
+                          "port_name": "Dexed",
+                          "port_version": "1.1.1",
+                          "port_route": "midi-port",
+                          "receiver": {
+                              "kind": "profile_route",
+                              "profile_id": "dexed-1-midi-port",
+                              "mode": "LegacyMidi1Mpe",
+                          },
+                          "expected_profile": "dexed-1-midi-port",
+                          "expected_mode": "LegacyMidi1Mpe",
+                      },
+                  ],
+              },
+          ]
+          with open(sys.argv[1], "w", encoding="utf-8") as fh:
+              json.dump(manifest, fh, indent=2)
+          PY
+
+          python sdk/conformance/realtime-export/hosted-synth/run_hosted_clap_conformance.py \
+            --probe "$CLAP_PROBE_BIN" \
+            --plugins-manifest "$manifest" \
+            --clap-headers-commit "$CLAP_HEADERS_COMMIT" \
+            --out "$out_dir"
+
+      - name: Upload conformance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: synth-conformance-clap-ubuntu-24.04
+          path: ${{ runner.temp }}/synth-conformance-clap
+          if-no-files-found: warn
+
+  clap-windows:
+    name: CLAP plug-in conformance (windows-2025)
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+
+      - name: Ensure stable Rust toolchain
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+            $cargoBin = Join-Path $env:USERPROFILE ".cargo\bin"
+            if (Test-Path (Join-Path $cargoBin "cargo.exe")) {
+              $env:PATH = "$cargoBin;$env:PATH"
+              Add-Content -Path $env:GITHUB_PATH -Value $cargoBin
+            } elseif (Get-Command rustup -ErrorAction SilentlyContinue) {
+              & rustup toolchain install stable --profile minimal
+              if ($LASTEXITCODE -ne 0) { throw "rustup toolchain install failed ($LASTEXITCODE)" }
+              & rustup default stable
+              if ($LASTEXITCODE -ne 0) { throw "rustup default failed ($LASTEXITCODE)" }
+            } else {
+              $rustupInit = Join-Path $env:RUNNER_TEMP "rustup-init.exe"
+              & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $rustupInit "https://win.rustup.rs/x86_64"
+              if ($LASTEXITCODE -ne 0) { throw "Failed to download rustup-init.exe ($LASTEXITCODE)" }
+              & $rustupInit -y --profile minimal --default-toolchain stable
+              if ($LASTEXITCODE -ne 0) { throw "rustup-init failed ($LASTEXITCODE)" }
+              $env:PATH = "$cargoBin;$env:PATH"
+              Add-Content -Path $env:GITHUB_PATH -Value $cargoBin
+            }
+          }
+          & rustc --version
+          if ($LASTEXITCODE -ne 0) { throw "rustc --version failed ($LASTEXITCODE)" }
+          & cargo --version
+          if ($LASTEXITCODE -ne 0) { throw "cargo --version failed ($LASTEXITCODE)" }
+
+      - name: Fetch pinned CLAP headers and build clap_pitch_probe
+        id: probe
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+
+          $clapPin = "a47f6badb49d948fd009998f28309cdab78979c9"
+          $clapDir = Join-Path $env:RUNNER_TEMP "clap-sdk"
+          if (Test-Path $clapDir) { Remove-Item -Recurse -Force $clapDir }
+          & git init $clapDir
+          if ($LASTEXITCODE -ne 0) { throw "git init failed ($LASTEXITCODE)" }
+          & git -C $clapDir remote add origin https://github.com/free-audio/clap.git
+          if ($LASTEXITCODE -ne 0) { throw "git remote add failed ($LASTEXITCODE)" }
+
+          $fetched = $false
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
+            & git -C $clapDir fetch --depth 1 origin $clapPin
+            if ($LASTEXITCODE -eq 0) {
+              $fetched = $true
+              break
+            }
+            Write-Host "CLAP header fetch attempt $attempt failed; retrying in 5s..."
+            Start-Sleep -Seconds 5
+          }
+          if (-not $fetched) {
+            throw "Failed to fetch free-audio/clap at $clapPin"
+          }
+          & git -C $clapDir checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw "git checkout failed ($LASTEXITCODE)" }
+          $actualCommit = (& git -C $clapDir rev-parse HEAD).Trim()
+          if ($actualCommit -ne $clapPin) {
+            throw "CLAP headers commit mismatch: expected $clapPin, got $actualCommit"
+          }
+          if (-not (Test-Path (Join-Path $clapDir "include\clap\clap.h"))) {
+            throw "CLAP headers missing include\clap\clap.h"
+          }
+
+          $probeBuild = Join-Path $env:RUNNER_TEMP "clap-probe-build"
+          & cmake -S sdk/conformance/realtime-export/probe -B $probeBuild `
+            -DMELO_BUILD_VST3_PROBE=OFF `
+            "-DMELO_CLAP_SDK=$clapDir"
+          if ($LASTEXITCODE -ne 0) { throw "CMake configure failed ($LASTEXITCODE)" }
+
+          & cmake --build $probeBuild --config Release --target clap_pitch_probe
+          if ($LASTEXITCODE -ne 0) { throw "CMake build failed ($LASTEXITCODE)" }
+
+          $probeExe = Join-Path $probeBuild "bin\Release\clap_pitch_probe.exe"
+          if (-not (Test-Path $probeExe)) {
+            $found = Get-ChildItem -Path $probeBuild -Recurse -File -Filter "clap_pitch_probe.exe" | Select-Object -First 1
+            if (-not $found) { throw "clap_pitch_probe.exe not found under $probeBuild" }
+            $probeExe = $found.FullName
+          }
+          Write-Host "Built CLAP probe: $probeExe"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "probe=$probeExe"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "clap_commit=$clapPin"
+
+      - name: Download and verify CLAP synthesizer plug-ins
+        id: plugins
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+
+          $work = Join-Path $env:RUNNER_TEMP "clap-plugins"
+          $surgeDir = Join-Path $work "surge-xt"
+          $dexedDir = Join-Path $work "dexed"
+          New-Item -ItemType Directory -Force -Path $surgeDir, $dexedDir | Out-Null
+
+          # 1. Surge XT 1.3.4 (Surge Synth Team, GPL-3.0).
+          # SHA-256 pinned from the official release 1.3.4 archive, whose MD5
+          # matches the MD5 published in the release's md5sum.txt.
+          $surgeUrl = "https://github.com/surge-synthesizer/releases-xt/releases/download/1.3.4/surge-xt-win64-1.3.4-pluginsonly.zip"
+          $surgeZip = Join-Path $work "surge-xt-win64-1.3.4-pluginsonly.zip"
+          $surgeExpectedBytes = 49093875
+          $surgeExpectedMd5 = "d318e95ca79a5ee70ddafec04313a00c"
+          $surgeExpectedSha256 = "564e162c560af07ad4ed47fe1bfcd827cf97a575de30d06c48249aad2e7c35e6"
+
+          & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $surgeZip $surgeUrl
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download Surge XT from $surgeUrl ($LASTEXITCODE)" }
+
+          $surgeActualBytes = (Get-Item -Path $surgeZip).Length
+          if ($surgeActualBytes -ne $surgeExpectedBytes) {
+            throw "Surge XT archive size mismatch: expected $surgeExpectedBytes, got $surgeActualBytes"
+          }
+          $surgeActualMd5 = (Get-FileHash -Path $surgeZip -Algorithm MD5).Hash.ToLowerInvariant()
+          if ($surgeActualMd5 -ne $surgeExpectedMd5) {
+            throw "Surge XT archive MD5 mismatch: expected $surgeExpectedMd5, got $surgeActualMd5"
+          }
+          $surgeActualSha256 = (Get-FileHash -Path $surgeZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          $surgeSha256Pinned = "false"
+          if ($surgeExpectedSha256) {
+            if ($surgeActualSha256 -ne $surgeExpectedSha256) {
+              throw "Surge XT archive SHA-256 mismatch: expected $surgeExpectedSha256, got $surgeActualSha256"
+            }
+            $surgeSha256Pinned = "true"
+          }
+          Write-Host "Verified Surge XT 1.3.4 Windows archive (bytes=$surgeActualBytes, md5=$surgeActualMd5, sha256=$surgeActualSha256, sha256_pinned=$surgeSha256Pinned)"
+
+          Expand-Archive -Path $surgeZip -DestinationPath $surgeDir -Force
+          $surgeItem = Get-ChildItem -Path $surgeDir -Recurse -File | Where-Object { $_.Name -ieq "Surge XT.clap" } | Select-Object -First 1
+          if (-not $surgeItem) {
+            throw "Surge XT.clap not found after extracting $surgeZip"
+          }
+          Write-Host "Found Surge XT CLAP: $($surgeItem.FullName)"
+
+          # 2. Dexed v1.1.1 (Digital Suburban / Pascal Gauthier, GPL-3.0).
+          # SHA-256 pinned from official release artifact_sha256sum.txt.
+          $dexedUrl = "https://github.com/asb2m10/dexed/releases/download/v1.1.1/Dexed-1.1.1-win.zip"
+          $dexedZip = Join-Path $work "Dexed-1.1.1-win.zip"
+          $dexedExpectedSha256 = "567eabcfd15674aaae51ca8cbe30b003c6562aeb18ee5bef1f86249cbb3e319c"
+
+          & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $dexedZip $dexedUrl
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download Dexed from $dexedUrl ($LASTEXITCODE)" }
+
+          $dexedActualSha256 = (Get-FileHash -Path $dexedZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($dexedActualSha256 -ne $dexedExpectedSha256) {
+            throw "Dexed archive SHA-256 mismatch: expected $dexedExpectedSha256, got $dexedActualSha256"
+          }
+          Write-Host "Verified Dexed v1.1.1 Windows archive (sha256=$dexedActualSha256)"
+
+          Expand-Archive -Path $dexedZip -DestinationPath $dexedDir -Force
+          $dexedItem = Get-ChildItem -Path $dexedDir -Recurse -File -Filter "*dexed*.clap" | Select-Object -First 1
+          if (-not $dexedItem) {
+            throw "Dexed CLAP plug-in not found after extracting $dexedZip"
+          }
+          Write-Host "Found Dexed CLAP: $($dexedItem.FullName)"
+
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "surge_clap=$($surgeItem.FullName)"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "surge_url=$surgeUrl"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "surge_sha256=$surgeActualSha256"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "surge_md5=$surgeActualMd5"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "surge_sha256_pinned=$surgeSha256Pinned"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "dexed_clap=$($dexedItem.FullName)"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "dexed_url=$dexedUrl"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "dexed_sha256=$dexedActualSha256"
+
+      - name: Run hosted CLAP conformance harness
+        env:
+          CLAP_PROBE_BIN: ${{ steps.probe.outputs.probe }}
+          CLAP_HEADERS_COMMIT: ${{ steps.probe.outputs.clap_commit }}
+          SURGE_CLAP_PATH: ${{ steps.plugins.outputs.surge_clap }}
+          SURGE_DOWNLOAD_URL: ${{ steps.plugins.outputs.surge_url }}
+          SURGE_ARCHIVE_SHA256: ${{ steps.plugins.outputs.surge_sha256 }}
+          SURGE_ARCHIVE_MD5: ${{ steps.plugins.outputs.surge_md5 }}
+          SURGE_SHA256_PINNED: ${{ steps.plugins.outputs.surge_sha256_pinned }}
+          DEXED_CLAP_PATH: ${{ steps.plugins.outputs.dexed_clap }}
+          DEXED_DOWNLOAD_URL: ${{ steps.plugins.outputs.dexed_url }}
+          DEXED_ARCHIVE_SHA256: ${{ steps.plugins.outputs.dexed_sha256 }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $outDir = Join-Path $env:RUNNER_TEMP "synth-conformance-clap"
+          $manifest = Join-Path $env:RUNNER_TEMP "clap-plugins\manifest.json"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
+          $pyWriteManifest = @'
+          import json, os, sys
+          manifest = [
+              {
+                  "id": "surge-xt",
+                  "display_name": "Surge XT",
+                  "expected_version": "1.3.4",
+                  "path": os.environ["SURGE_CLAP_PATH"],
+                  "download_url": os.environ["SURGE_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["SURGE_ARCHIVE_SHA256"],
+                  "archive_md5": os.environ["SURGE_ARCHIVE_MD5"],
+                  "sha256_pinned": os.environ["SURGE_SHA256_PINNED"].lower() == "true",
+                  "profile_id": "surge-xt-1-clap",
+                  "routes": [
+                      {"kind": "clap_tuning_expression"},
+                      {
+                          "kind": "midi_port_bytes_mpe",
+                          "port_name": "Surge XT",
+                          "port_version": "1.3.4",
+                          "port_route": "midi-port",
+                          "receiver": {"kind": "mpe_synthesizer"},
+                          "expected_mode": "LegacyMidi1Mpe",
+                      },
+                  ],
+              },
+              {
+                  "id": "dexed",
+                  "display_name": "Dexed",
+                  "expected_version": "1.1.1",
+                  "path": os.environ["DEXED_CLAP_PATH"],
+                  "download_url": os.environ["DEXED_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["DEXED_ARCHIVE_SHA256"],
+                  "sha256_pinned": True,
+                  "profile_id": "dexed-1-clap",
+                  "routes": [
+                      {
+                          "kind": "midi_port_bytes_mpe",
+                          "port_name": "Dexed",
+                          "port_version": "1.1.1",
+                          "port_route": "midi-port",
+                          "receiver": {
+                              "kind": "profile_route",
+                              "profile_id": "dexed-1-midi-port",
+                              "mode": "LegacyMidi1Mpe",
+                          },
+                          "expected_profile": "dexed-1-midi-port",
+                          "expected_mode": "LegacyMidi1Mpe",
+                      },
+                  ],
+              },
+          ]
+          with open(sys.argv[1], "w", encoding="utf-8") as fh:
+              json.dump(manifest, fh, indent=2)
+          '@
+          & python -c $pyWriteManifest $manifest
+          if ($LASTEXITCODE -ne 0) { throw "Failed to write CLAP plug-in manifest ($LASTEXITCODE)" }
+
+          & python sdk/conformance/realtime-export/hosted-synth/run_hosted_clap_conformance.py `
+            --probe "$env:CLAP_PROBE_BIN" `
+            --plugins-manifest "$manifest" `
+            --clap-headers-commit "$env:CLAP_HEADERS_COMMIT" `
+            --out "$outDir"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload conformance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: synth-conformance-clap-windows-2025
+          path: ${{ runner.temp }}/synth-conformance-clap
           if-no-files-found: warn
