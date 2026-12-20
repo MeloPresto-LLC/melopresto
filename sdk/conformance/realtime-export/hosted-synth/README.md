@@ -3,9 +3,11 @@
 
 # Hosted external synthesizer conformance
 
-This directory contains the cross-platform conformance harness used by `.github/workflows/synth-conformance-hosted.yml` to verify MeloPresto's production MIDI 1.0 and MIDI Tuning Standard (MTS) encoders against multiple independent, unmodified open-source software synthesizers on public GitHub-hosted runners (`ubuntu-24.04` and `windows-2025`).
+This directory contains the cross-platform conformance harnesses used by `.github/workflows/synth-conformance-hosted.yml` to verify MeloPresto's production MIDI 1.0, MPE, and MIDI Tuning Standard (MTS) encoders — and headless CLAP plug-in pitch handling — against multiple independent, unmodified free and open-source software synthesizers on public GitHub-hosted runners (`ubuntu-24.04` and `windows-2025`).
 
 ## Synthesizers verified
+
+### Standalone MIDI / SoundFont synthesizers (`run_hosted_synth_conformance.py`)
 
 | Synthesizer | `--renderer` | Hosted runners | Offline render configuration |
 | --- | --- | --- | --- |
@@ -14,6 +16,15 @@ This directory contains the cross-platform conformance harness used by `.github/
 | **OpenJDK Gervill** (`javax.sound.midi` `SoftSynthesizer`) | `gervill` | `ubuntu-24.04`, `windows-2025` | Headless `SoftSynthesizer.openStream` (`reverb=false`, `chorus=false`, `auto gain control=false`, `large mode=true`, `jitter correction=false`, `load default soundbank=false`) with `FluidR3_GM.sf2` |
 
 All three synthesizers natively parse Universal Real-Time MTS Single Note Tuning Change (`F0 7F <dev> 08 02 <program> <count> <key> <semitone> <frac_msb> <frac_lsb> F7`) and standard MTS RPN tuning bank/program selection (RPN `00 04` / `00 03`), and all three render the exact same generated Standard MIDI Files offline to 16-bit PCM WAV.
+
+### Headless CLAP synthesizer plug-ins (`run_hosted_clap_conformance.py`)
+
+| CLAP plug-in | Authors / upstream release | Hosted runners | Routes verified | Input driver |
+| --- | --- | --- | --- | --- |
+| **Surge XT 1.3.4** (`Surge XT.clap`) | Surge Synth Team (`surge-synthesizer/releases-xt` tag `1.3.4`) | `ubuntu-24.04`, `windows-2025` | CLAP tuning note expression (`+0.5` semitone on key 69) and MPE per-note pitch bend (`LegacyMidi1Mpe`) | Built-in `clap_pitch_probe` (`clap` mode) for CLAP tuning note expression; production `melo-realtime-session` `midi_port_bytes` (`mpe_synthesizer`) via `clap_pitch_probe` `bytes` mode for MPE |
+| **Dexed v1.1.1** (`Dexed.clap`) | Digital Suburban / Pascal Gauthier (`asb2m10/dexed` tag `v1.1.1`) | `ubuntu-24.04`, `windows-2025` | MPE per-note pitch bend as loaded (±2,400 cents, bend after Note On, `dexed-1-midi-port` / `LegacyMidi1Mpe`) | Production `melo-realtime-session` `midi_port_bytes` (`dexed-1-midi-port`) via `clap_pitch_probe` `bytes` mode |
+
+The headless CLAP jobs compile `sdk/conformance/realtime-export/probe/clap_pitch_probe.cpp` directly on the runner against pinned CLAP headers (`https://github.com/free-audio/clap`, commit `a47f6badb49d948fd009998f28309cdab78979c9`, MIT) with `-DMELO_BUILD_VST3_PROBE=OFF` (no VST3 SDK required). Each route verifies untuned A4 (key 69) within +/- 10 cents of 440 Hz, a requested +50-cent shift within +/- 5 cents, and note lifecycle attenuation (active RMS > -60 dBFS, release tail <= -80 dBFS or >= 40 dB below active) using the same Python standard-library analysis functions (`estimate_f0_autocorr`, `window_levels_dbfs`, `evaluate_lifecycle`) imported from `run_hosted_synth_conformance.py`. CLAP plug-ins are measured on their documented pitch routes rather than MTS Single Note Tuning Change.
 
 ## What the check does
 
@@ -65,9 +76,34 @@ python3 sdk/conformance/realtime-export/hosted-synth/run_hosted_synth_conformanc
   --out /path/to/output-dir
 ```
 
+### Headless CLAP plug-ins
+
+Requires CMake (3.25+), a C++17 compiler, pinned CLAP headers (`free-audio/clap` commit `a47f6badb49d948fd009998f28309cdab78979c9`), Rust (`cargo`), Python 3 (standard library only), and one or more `.clap` synthesizer plug-ins.
+
+1. Build `clap_pitch_probe` without the VST3 SDK:
+
+```bash
+cmake -S sdk/conformance/realtime-export/probe -B /path/to/clap-probe-build \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DMELO_BUILD_VST3_PROBE=OFF \
+  -DMELO_CLAP_SDK=/path/to/clap
+cmake --build /path/to/clap-probe-build --config Release --target clap_pitch_probe
+```
+
+2. Write a plug-in manifest JSON (or pass repeatable `--plugin-spec` JSON objects) and run `run_hosted_clap_conformance.py`:
+
+```bash
+python3 sdk/conformance/realtime-export/hosted-synth/run_hosted_clap_conformance.py \
+  --probe /path/to/clap-probe-build/bin/Release/clap_pitch_probe \
+  --plugins-manifest /path/to/manifest.json \
+  --out /path/to/output-dir
+```
+
+Each plug-in gets its own `<out>/<plugin-id>/conformance.json` (plus logs, `.bytes` schedules, `probe.json`, and 48 kHz mono float32 `.f32` renders), and `<out>/conformance.json` summarizes all plug-ins measured in the run.
+
 ## Hosted CI artifacts and pinned downloads
 
-`.github/workflows/synth-conformance-hosted.yml` runs six jobs and uploads evidence artifacts for each:
+`.github/workflows/synth-conformance-hosted.yml` runs eight jobs and uploads evidence artifacts for each:
 
 - `synth-conformance-ubuntu-24.04` (FluidSynth via `apt`: `fluidsynth` + `fluid-soundfont-gm`)
 - `synth-conformance-windows-2025` (FluidSynth `v2.6.4` official Windows x64 zip + Debian/Ubuntu `fluid-soundfont-gm` `.deb`, both SHA-256 verified)
@@ -75,8 +111,12 @@ python3 sdk/conformance/realtime-export/hosted-synth/run_hosted_synth_conformanc
 - `synth-conformance-timidity-windows-2025` (TiMidity++ `2.15.0` official SourceForge Win32 zip with mirror fallbacks + `fetch_fluid_soundfont.ps1`, both SHA-256 verified)
 - `synth-conformance-gervill-ubuntu-24.04` (OpenJDK `SoftSynthesizer` + `fluid-soundfont-gm` via `apt`)
 - `synth-conformance-gervill-windows-2025` (OpenJDK `SoftSynthesizer` + `fetch_fluid_soundfont.ps1`, SHA-256 verified)
+- `synth-conformance-clap-ubuntu-24.04` (headless `clap_pitch_probe` built against pinned `free-audio/clap` commit `a47f6badb49d948fd009998f28309cdab78979c9`; Surge XT `1.3.4` `surge-xt-linux-1.3.4-pluginsonly.tar.gz` verified by SHA-256 pinned from the official archive (whose MD5 matches the release's `md5sum.txt`) and by exact byte length; Dexed `v1.1.1` `Dexed-1.1.1-lnx.zip` SHA-256 verified against official `artifact_sha256sum.txt`)
+- `synth-conformance-clap-windows-2025` (headless `clap_pitch_probe` built with MSVC against the same pinned CLAP headers; Surge XT `1.3.4` `surge-xt-win64-1.3.4-pluginsonly.zip` verified by SHA-256 pinned from the official archive (whose MD5 matches the release's `md5sum.txt`) and by exact byte length; Dexed `v1.1.1` `Dexed-1.1.1-win.zip` SHA-256 verified against official `artifact_sha256sum.txt`)
 
 ## What this proves — and what it does not prove
 
-- **Proves:** MeloPresto's production session route selection (`melo-realtime-session`), MIDI 1.0 packet emission, and Kernel MTS Single Note Tuning Change encoding (`melo-midi`) are accepted and accurately rendered by three independent, unmodified external software synthesizers (FluidSynth, TiMidity++, and OpenJDK Gervill) across both Linux and Windows hosted CI runners.
-- **Does not prove:** live OS MIDI transport timing, USB/Bluetooth/network MIDI delivery, phone-to-desktop connection reliability, or real-time audio driver behavior. Those require dedicated device-to-desktop integration tests outside offline hosted runners.
+- **Proves:**
+  - MeloPresto's production session route selection (`melo-realtime-session`), MIDI 1.0 packet emission, and Kernel MTS Single Note Tuning Change encoding (`melo-midi`) are accepted and accurately rendered offline by three independent, unmodified open-source software synthesizers (FluidSynth, TiMidity++, and OpenJDK Gervill) across Linux and Windows hosted CI runners.
+  - Unmodified third-party CLAP synthesizer plug-ins (Surge XT 1.3.4 and Dexed v1.1.1) load and render offline in a headless CLAP host (`clap_pitch_probe`) on Linux and Windows runners, accurately reproducing untuned A4 and +50-cent microtonal offsets via their documented pitch routes — CLAP tuning note expression on Surge XT, and MeloPresto's production `midi_port_bytes` MPE output on both Surge XT (`mpe_synthesizer`) and Dexed (`dexed-1-midi-port`).
+- **Does not prove:** live OS MIDI transport timing, live USB/Bluetooth/network MIDI phone-to-desktop connections, plug-in GUI or DAW host integration, or real-time audio driver behavior. All hosted jobs render offline in headless processes; live device-to-desktop and GUI-host checks require dedicated hardware and desktop environments outside hosted CI runners.

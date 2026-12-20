@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Pitch probe and end-to-end verifier for hosted synthesizer plug-ins
 
-These tools measure what an unmodified synthesizer plug-in does with each form of per-note pitch, and then prove that the production code delivers MeloPresto pitches to it. They work on VST3 (Virtual Studio Technology 3, Steinberg's plug-in interface) and CLAP (the CLever Audio Plug-in interface) plug-ins on the Mac. The plug-ins are third-party builds that are not in this repository, so every result here is local-only evidence: no hosted check runs these tools, and a plug-in that is not on the machine is reported as absent by name.
+These tools measure what an unmodified synthesizer plug-in does with each form of per-note pitch, and then prove that the production code delivers MeloPresto pitches to it. `vst3_pitch_probe` and the end-to-end verifiers work on macOS; `clap_pitch_probe` also builds and runs headlessly on Linux and Windows (configuring CMake with `-DMELO_BUILD_VST3_PROBE=OFF` and `-DMELO_CLAP_SDK=<path>`) for the hosted CLAP conformance jobs documented in `../hosted-synth/README.md`. The plug-ins measured under `../results/` are third-party builds that are not in this repository, so those stored stage results remain local-only evidence, and a plug-in that is not on the machine is reported as absent by name.
 
 ## Two separate operations
 

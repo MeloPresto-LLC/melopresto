@@ -8,23 +8,44 @@
  * host is sdk/audio/clap-host. It writes raw mono float32 audio per test and
  * probe.json, in the same form as vst3_pitch_probe.
  *
- * Usage: clap_pitch_probe <plugin.clap bundle> <output-directory> [plugin-index] [all|mpe]
- *   all: the tuning-expression tests, then the MPE tests (default).
- *   mpe: only the MPE tests, on a just-loaded instance.
+ * Usage: clap_pitch_probe <plugin.clap> <output-directory> [plugin-index] [all|clap|mpe|bytes <messages-file>]
+ *   all:   the tuning-expression tests, then the MPE tests (default).
+ *   clap:  only the tuning-expression tests.
+ *   mpe:   only the MPE tests, on a just-loaded instance.
+ *   bytes: MIDI 1.0 messages read from a text file, on a just-loaded instance.
  */
 #include <clap/clap.h>
 
+#if defined(__APPLE__)
 #include <CoreFoundation/CoreFoundation.h>
 #include <dlfcn.h>
+#elif defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#include <chrono>
+#include <thread>
+#else
+#include <dlfcn.h>
+#include <chrono>
+#include <thread>
+#endif
 
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -91,10 +112,16 @@ struct Test { std::string name; std::string what; std::vector<Ev> events; double
 // from the start of the render, then the message's bytes in hexadecimal. They
 // are played as CLAP MIDI events at those times, in that order; the probe forms
 // none of them. The render lasts until two seconds after the last message.
-Test bytesTest(const std::string& path)
+Test bytesTest(const std::string& path, bool& opened)
 {
     Test t {"b0_recorded_bytes", "MIDI 1.0 messages read from " + path + ", played at their recorded times", {}};
     std::ifstream in(path);
+    if (!in.is_open()) {
+        std::fprintf(stderr, "failed to open messages file: %s\n", path.c_str());
+        opened = false;
+        return t;
+    }
+    opened = true;
     std::string line; int order = 0; double last = 0.0;
     while (std::getline(in, line)) {
         if (line.empty() || line[0] == '#') { continue; }
@@ -163,21 +190,79 @@ bool outPush(const clap_output_events*, const clap_event_header*) { return true;
 
 std::string esc(const std::string& s) { std::string o; for (char c : s) { if (c == '"' || c == '\\') { o += '\\'; } if (static_cast<unsigned char>(c) >= 0x20) { o += c; } } return o; }
 
+void serviceMainThread(const clap_plugin* plugin, double seconds, bool returnAfterSource)
+{
+#if defined(__APPLE__)
+    CFRunLoopRunInMode(kCFRunLoopDefaultMode, seconds, returnAfterSource);
+#elif defined(_WIN32)
+    auto pump = []() {
+        MSG msg {};
+        while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+    };
+    pump();
+    if (seconds > 0.0) {
+        const auto ms = static_cast<int64_t>(std::lround(seconds * 1000.0));
+        if (ms > 0) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+        }
+        pump();
+    }
+    (void)returnAfterSource;
+#else
+    if (seconds > 0.0) {
+        const auto ms = static_cast<int64_t>(std::lround(seconds * 1000.0));
+        if (ms > 0) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+        }
+    }
+    (void)returnAfterSource;
+#endif
+    if (g_wantCallback.exchange(false) && plugin->on_main_thread) {
+        plugin->on_main_thread(plugin);
+    }
+}
+
+const clap_plugin_entry* loadClapEntry(const std::string& bundle)
+{
+#if defined(__APPLE__)
+    // A .clap on macOS is a bundle; its binary is Contents/MacOS/<bundle name without extension>.
+    std::string base = bundle.substr(bundle.find_last_of('/') + 1);
+    base = base.substr(0, base.rfind(".clap"));
+    const std::string binary = bundle + "/Contents/MacOS/" + base;
+    void* lib = dlopen(binary.c_str(), RTLD_NOW | RTLD_LOCAL);
+    if (!lib) { std::fprintf(stderr, "dlopen failed: %s\n", dlerror()); return nullptr; }
+    return static_cast<const clap_plugin_entry*>(dlsym(lib, "clap_entry"));
+#elif defined(_WIN32)
+    // A .clap on Windows is a DLL.
+    const int wideLen = MultiByteToWideChar(CP_UTF8, 0, bundle.c_str(), -1, nullptr, 0);
+    if (wideLen <= 0) { std::fprintf(stderr, "MultiByteToWideChar failed (%lu)\n", GetLastError()); return nullptr; }
+    std::wstring widePath(static_cast<size_t>(wideLen), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, bundle.c_str(), -1, widePath.data(), wideLen);
+    HMODULE lib = LoadLibraryW(widePath.c_str());
+    if (!lib) { std::fprintf(stderr, "LoadLibraryW failed (%lu): %s\n", GetLastError(), bundle.c_str()); return nullptr; }
+    return reinterpret_cast<const clap_plugin_entry*>(reinterpret_cast<const void*>(GetProcAddress(lib, "clap_entry")));
+#else
+    // A .clap on Linux is a shared library file directly.
+    const std::string binary = bundle.find('/') == std::string::npos ? ("./" + bundle) : bundle;
+    void* lib = dlopen(binary.c_str(), RTLD_NOW | RTLD_LOCAL);
+    if (!lib) { std::fprintf(stderr, "dlopen failed: %s\n", dlerror()); return nullptr; }
+    return static_cast<const clap_plugin_entry*>(dlsym(lib, "clap_entry"));
+#endif
+}
+
 } // namespace
 
 int main(int argc, char** argv)
 {
-    if (argc < 3) { std::fprintf(stderr, "usage: clap_pitch_probe <plugin.clap> <out-dir> [plugin-index]\n"); return 2; }
+    if (argc < 3) { std::fprintf(stderr, "usage: clap_pitch_probe <plugin.clap> <out-dir> [plugin-index] [all|clap|mpe|bytes <messages-file>]\n"); return 2; }
     const std::string bundle = argv[1], outDir = argv[2];
     const uint32_t wantIndex = argc > 3 ? static_cast<uint32_t>(std::atoi(argv[3])) : 0;
     const std::string mode = argc > 4 ? argv[4] : "all";
 
-    // A .clap on macOS is a bundle; its binary is Contents/MacOS/<bundle name without extension>.
-    std::string base = bundle.substr(bundle.find_last_of('/') + 1); base = base.substr(0, base.rfind(".clap"));
-    const std::string binary = bundle + "/Contents/MacOS/" + base;
-    void* lib = dlopen(binary.c_str(), RTLD_NOW | RTLD_LOCAL);
-    if (!lib) { std::fprintf(stderr, "dlopen failed: %s\n", dlerror()); return 1; }
-    const auto* entry = static_cast<const clap_plugin_entry*>(dlsym(lib, "clap_entry"));
+    const auto* entry = loadClapEntry(bundle);
     if (!entry || !entry->init(bundle.c_str())) { std::fprintf(stderr, "clap_entry missing or init failed\n"); return 1; }
     const auto* factory = static_cast<const clap_plugin_factory*>(entry->get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) <= wantIndex) { std::fprintf(stderr, "no plug-in in factory\n"); return 1; }
@@ -223,13 +308,16 @@ int main(int argc, char** argv)
     std::vector<Test> all = mode == "mpe" || mode == "bytes" ? std::vector<Test> {} : tests();
     if (mode == "bytes") {
         if (argc < 6) { std::fprintf(stderr, "usage: clap_pitch_probe <plugin.clap> <out-dir> <plugin-index> bytes <messages file>\n"); return 2; }
-        all.push_back(bytesTest(argv[5]));
+        bool opened = false;
+        Test bt = bytesTest(argv[5], opened);
+        if (!opened) { return 2; }
+        all.push_back(std::move(bt));
     }
     // CLAP MIDI events are sent only to a plug-in whose note port takes the MIDI or the MPE dialect.
-    if (mode != "bytes" && (dialects & (CLAP_NOTE_DIALECT_MIDI | CLAP_NOTE_DIALECT_MIDI_MPE)) != 0) { for (const Test& t : mpeTests()) { all.push_back(t); } }
+    if (mode != "bytes" && mode != "clap" && (dialects & (CLAP_NOTE_DIALECT_MIDI | CLAP_NOTE_DIALECT_MIDI_MPE)) != 0) { for (const Test& t : mpeTests()) { all.push_back(t); } }
     for (const Test& t : all) {
         if (!plugin->activate(plugin, sr, 1, block)) { std::fprintf(stderr, "activate failed\n"); return 1; }
-        for (int i = 0; i < 10; ++i) { CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.005, false); if (g_wantCallback.exchange(false)) { plugin->on_main_thread(plugin); } }
+        for (int i = 0; i < 10; ++i) { serviceMainThread(plugin, 0.005, false); }
         plugin->start_processing(plugin);
         std::vector<Ev> evs = t.events;
         std::stable_sort(evs.begin(), evs.end(), [](const Ev& a, const Ev& b) { return a.seconds < b.seconds || (a.seconds == b.seconds && a.order < b.order); });
@@ -253,8 +341,7 @@ int main(int argc, char** argv)
             ok = plugin->process(plugin, &proc) != CLAP_PROCESS_ERROR;
             const float* l = outStore[0][0].data(); const float* r = outCh[0] > 1 ? outStore[0][1].data() : l;
             for (uint32_t i = 0; i < n; ++i) { const float v = 0.5f * (l[i] + r[i]); mono.push_back(std::isfinite(v) ? v : 0.f); peak = std::max(peak, std::fabs(v)); }
-            CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0, true);
-            if (g_wantCallback.exchange(false)) { plugin->on_main_thread(plugin); }
+            serviceMainThread(plugin, 0.0, true);
         }
         plugin->stop_processing(plugin);
         plugin->deactivate(plugin);
