@@ -5,7 +5,10 @@
 
 Drives unmodified third-party CLAP synthesizer plug-ins offline through
 `sdk/conformance/realtime-export/probe/clap_pitch_probe`, reusing the
-pitch-estimation and note-lifecycle checks from `run_hosted_synth_conformance.py`.
+note-lifecycle checks and tolerances from `run_hosted_synth_conformance.py`
+while measuring pitch via a Hann-windowed spectral partial estimator (real FFT
+plus log-magnitude parabolic and Goertzel DTFT peak refinement) that handles
+plug-ins whose strongest partial is not at the played key's fundamental.
 
 Supported routes per plug-in:
   - `clap_tuning_expression`: runs `clap_pitch_probe` in built-in `clap` mode
@@ -49,6 +52,25 @@ TARGET_SHIFT_CENTS = hosted.MTS_TARGET_SHIFT_CENTS  # +50.0 cents
 SHIFT_TOLERANCE_CENTS = hosted.MTS_SHIFT_TOLERANCE_CENTS  # +/- 5.0 cents
 UNTUNED_A4_TOLERANCE_CENTS = hosted.UNTUNED_A4_TOLERANCE_CENTS  # +/- 10.0 cents
 REFERENCE_A4_HZ = hosted.REFERENCE_A4_HZ  # 440.0 Hz
+
+# Spectral partial pitch-estimation parameters (stdlib-only Hann-windowed FFT +
+# log-magnitude parabolic and Goertzel DTFT refinement).
+PITCH_MEASUREMENT_METHOD = "hann_fft_parabolic_goertzel"
+SPECTRAL_GLOBAL_BAND_HZ = (55.0, 4000.0)
+SPECTRAL_SEARCH_SPAN_CENTS = 250.0
+DIRECT_PARTIAL_MIN_RELATIVE_AMP = 0.05  # -26 dB relative to strongest spectral peak
+TUNED_PARTIAL_MIN_RELATIVE_AMP = 0.02  # -34 dB relative to strongest spectral peak
+MIN_PARTIAL_PROMINENCE_DB = 18.0  # peak-to-local-median magnitude ratio
+# Exact harmonic / sub-octave ratios accepted only if no direct 1/1 partial is
+# present near the expected pitch, and only when the implied fundamental is
+# within UNTUNED_A4_TOLERANCE_CENTS of REFERENCE_A4_HZ.
+ALLOWED_FALLBACK_PARTIAL_RATIOS: tuple[tuple[int, int], ...] = (
+    (1, 2),
+    (2, 1),
+    (1, 4),
+    (3, 1),
+    (4, 1),
+)
 
 # Timing for production midi_port_bytes -> clap_pitch_probe bytes-mode renders.
 # Spacing setup messages by 3 ms ensures repeated writes to the same controller
@@ -310,6 +332,385 @@ def invoke_clap_probe(
     return json.loads(probe_json_path.read_text(encoding="utf-8"))
 
 
+def _rfft_magnitudes(samples: list[float], nfft: int) -> list[float]:
+    """Compute real-input FFT magnitudes (bins 0..nfft//2) in pure Python.
+
+    Packs `nfft` real samples into `nfft // 2` complex values, runs an
+    iterative radix-2 Cooley-Tukey FFT, and unpacks Hermitian-symmetric bins.
+    """
+    if nfft < 4 or (nfft & (nfft - 1)) != 0:
+        raise ValueError(f"nfft must be a power of two >= 4, got {nfft}")
+    half = nfft >> 1
+    z = [0j] * half
+    limit = min(len(samples), nfft)
+    full_pairs = limit >> 1
+    for k in range(full_pairs):
+        z[k] = complex(samples[2 * k], samples[2 * k + 1])
+    if limit & 1:
+        z[full_pairs] = complex(samples[limit - 1], 0.0)
+
+    # Bit-reversal permutation.
+    j = 0
+    for i in range(1, half):
+        bit = half >> 1
+        while j & bit:
+            j ^= bit
+            bit >>= 1
+        j ^= bit
+        if i < j:
+            z[i], z[j] = z[j], z[i]
+
+    # Iterative radix-2 butterflies.
+    length = 2
+    while length <= half:
+        ang = -2.0 * math.pi / length
+        wlen = complex(math.cos(ang), math.sin(ang))
+        hl = length >> 1
+        twiddles = [1.0 + 0j] * hl
+        w = 1.0 + 0j
+        for k in range(1, hl):
+            w *= wlen
+            twiddles[k] = w
+        for i in range(0, half, length):
+            for k in range(hl):
+                u = z[i + k]
+                v = z[i + k + hl] * twiddles[k]
+                z[i + k] = u + v
+                z[i + k + hl] = u - v
+        length <<= 1
+
+    # Unpack complex half-size FFT into real-input magnitude spectrum.
+    mags = [0.0] * (half + 1)
+    mags[0] = abs(z[0].real + z[0].imag)
+    mags[half] = abs(z[0].real - z[0].imag)
+    ang_step = -2.0 * math.pi / nfft
+    for k in range(1, (half >> 1) + 1):
+        zk = z[k]
+        znk = z[half - k].conjugate()
+        even = 0.5 * (zk + znk)
+        odd = -0.5j * (zk - znk)
+        ang = ang_step * k
+        w_odd = complex(math.cos(ang), math.sin(ang)) * odd
+        mags[k] = abs(even + w_odd)
+        mirror = half - k
+        if k != mirror:
+            mags[mirror] = abs(even - w_odd)
+    return mags
+
+
+def _goertzel_magnitude(windowed: list[float], sample_rate: int, freq_hz: float) -> float:
+    """Evaluate exact DTFT magnitude at continuous frequency `freq_hz`."""
+    w = 2.0 * math.pi * freq_hz / sample_rate
+    coeff = 2.0 * math.cos(w)
+    s1 = 0.0
+    s2 = 0.0
+    for x in windowed:
+        s0 = x + coeff * s1 - s2
+        s2 = s1
+        s1 = s0
+    real = s1 - s2 * math.cos(w)
+    imag = s2 * math.sin(w)
+    return math.hypot(real, imag)
+
+
+def _refine_peak_frequency(
+    windowed: list[float],
+    sample_rate: int,
+    mags: list[float],
+    best_k: int,
+    df: float,
+    f_lo: float,
+    f_hi: float,
+) -> float:
+    """Refine a discrete FFT peak bin with log-parabolic and Goertzel DTFT interpolation."""
+    a = math.log(mags[best_k - 1] + 1e-30)
+    b = math.log(mags[best_k] + 1e-30)
+    c = math.log(mags[best_k + 1] + 1e-30)
+    denom = a - 2.0 * b + c
+    delta = 0.5 * (a - c) / denom if denom < -1e-12 else 0.0
+    delta = max(-0.5, min(0.5, delta))
+    f_coarse = (best_k + delta) * df
+
+    step = df * 0.25
+    if f_coarse - step <= 0.0:
+        return f_coarse
+    m0 = math.log(_goertzel_magnitude(windowed, sample_rate, f_coarse - step) + 1e-30)
+    m1 = math.log(_goertzel_magnitude(windowed, sample_rate, f_coarse) + 1e-30)
+    m2 = math.log(_goertzel_magnitude(windowed, sample_rate, f_coarse + step) + 1e-30)
+    g_denom = m0 - 2.0 * m1 + m2
+    if g_denom < -1e-12 and m1 >= m0 and m1 >= m2:
+        p = max(-1.0, min(1.0, 0.5 * (m0 - m2) / g_denom))
+        f_refined = f_coarse + p * step
+        if f_lo <= f_refined <= f_hi:
+            return f_refined
+    return f_coarse
+
+
+def _strongest_local_peak_in_band(
+    windowed: list[float],
+    sample_rate: int,
+    mags: list[float],
+    df: float,
+    f_lo: float,
+    f_hi: float,
+) -> dict[str, Any] | None:
+    """Locate the strongest interior local spectral maximum within [f_lo, f_hi]."""
+    max_bin = len(mags) - 2
+    k_lo = max(1, int(math.floor(f_lo / df)))
+    k_hi = min(max_bin, int(math.ceil(f_hi / df)))
+    if k_hi < k_lo:
+        return None
+
+    best_k = -1
+    best_mag = -1.0
+    for k in range(k_lo, k_hi + 1):
+        mk = mags[k]
+        if mk >= mags[k - 1] and mk >= mags[k + 1] and (mk > mags[k - 1] or mk > mags[k + 1]):
+            if mk > best_mag:
+                best_mag = mk
+                best_k = k
+
+    if best_k < 0 or best_mag <= 0.0:
+        return None
+
+    band_sorted = sorted(mags[k_lo : k_hi + 1])
+    median_mag = band_sorted[len(band_sorted) // 2]
+    prominence_db = 20.0 * math.log10(best_mag / max(median_mag, 1e-30))
+    freq_hz = _refine_peak_frequency(windowed, sample_rate, mags, best_k, df, f_lo, f_hi)
+    return {
+        "frequency_hz": freq_hz,
+        "magnitude": best_mag,
+        "median_magnitude": median_mag,
+        "prominence_db": prominence_db,
+        "bin_index": best_k,
+    }
+
+
+def estimate_pitch_spectral_partial(
+    mono: list[float],
+    sample_rate: int,
+    start_s: float,
+    end_s: float,
+    reference_hz: float = REFERENCE_A4_HZ,
+    tracked_partial: tuple[int, int, float] | None = None,
+    search_span_cents: float = SPECTRAL_SEARCH_SPAN_CENTS,
+) -> dict[str, Any]:
+    """Estimate sounding pitch from a Hann-windowed spectrum with peak refinement.
+
+    When `tracked_partial` is None (untuned / reference measurement):
+      1. Prefer a prominent spectral peak directly near `reference_hz`
+         (within +/- `search_span_cents`, amplitude >= 5% of the global
+         strongest peak, and >= 18 dB above the local band median). This
+         measures the 1/1 partial directly even when a plug-in's strongest
+         partial is a sub-octave (for example 220 Hz with 440 Hz present).
+      2. If no direct 1/1 partial is present, inspect the global strongest
+         spectral peak in [55, 4000] Hz and map it to the nearest allowed
+         harmonic or subharmonic ratio (1/2, 2/1, 1/4, 3/1, 4/1) if within
+         +/- `search_span_cents`, recording the exact partial ratio and raw
+         peak frequency so callers can verify it against untuned tolerance.
+
+    When `tracked_partial` is `(num, den, center_hz)` (tuned / comparison
+    measurement):
+      Track the exact same partial within +/- `search_span_cents` of
+      `center_hz`, allowing pitch shift to be computed directly from the ratio
+      of tuned to untuned partial frequencies.
+    """
+    i0 = max(0, int(round(start_s * sample_rate)))
+    i1 = min(len(mono), int(round(end_s * sample_rate)))
+    segment = mono[i0:i1]
+    n = len(segment)
+    if n < 2048:
+        raise ValueError(f"Sustain window too short for pitch estimation: {n} samples")
+
+    mean = sum(segment) / n
+    inv = 2.0 * math.pi / (n - 1)
+    windowed = [(segment[i] - mean) * (0.5 - 0.5 * math.cos(inv * i)) for i in range(n)]
+    energy = sum(v * v for v in windowed)
+    if energy <= 0.0:
+        return {
+            "method": PITCH_MEASUREMENT_METHOD,
+            "peak_found": False,
+            "error": "Cannot estimate pitch of a silent window",
+            "frequency_hz": None,
+            "raw_peak_hz": None,
+            "partial_ratio": None,
+            "partial_multiplier": None,
+            "partial_relation": "silent",
+            "window_s": [start_s, end_s],
+        }
+
+    nfft = 1 << max(16, (n - 1).bit_length())
+    mags = _rfft_magnitudes(windowed, nfft)
+    df = sample_rate / float(nfft)
+    span_factor = 2.0 ** (search_span_cents / 1200.0)
+
+    global_peak = _strongest_local_peak_in_band(
+        windowed, sample_rate, mags, df, SPECTRAL_GLOBAL_BAND_HZ[0], SPECTRAL_GLOBAL_BAND_HZ[1]
+    )
+    if global_peak is None or global_peak["prominence_db"] < MIN_PARTIAL_PROMINENCE_DB:
+        return {
+            "method": PITCH_MEASUREMENT_METHOD,
+            "peak_found": False,
+            "error": "No prominent spectral peak found in global search band",
+            "frequency_hz": None,
+            "raw_peak_hz": None,
+            "partial_ratio": None,
+            "partial_multiplier": None,
+            "partial_relation": "no_prominent_peak",
+            "global_strongest_peak_hz": round(global_peak["frequency_hz"], 4) if global_peak else None,
+            "window_s": [start_s, end_s],
+            "search_band_hz": list(SPECTRAL_GLOBAL_BAND_HZ),
+            "fft_size": nfft,
+        }
+
+    global_mag = global_peak["magnitude"]
+    global_hz = global_peak["frequency_hz"]
+
+    if tracked_partial is not None:
+        num, den, center_hz = tracked_partial
+        mult = num / float(den)
+        band_lo = max(SPECTRAL_GLOBAL_BAND_HZ[0], center_hz / span_factor)
+        band_hi = min(sample_rate * 0.49, center_hz * span_factor)
+        peak = _strongest_local_peak_in_band(windowed, sample_rate, mags, df, band_lo, band_hi)
+        if peak is None:
+            return {
+                "method": PITCH_MEASUREMENT_METHOD,
+                "peak_found": False,
+                "error": f"Tracked partial {num}/{den} not found in [{band_lo:.2f}, {band_hi:.2f}] Hz",
+                "frequency_hz": None,
+                "raw_peak_hz": None,
+                "partial_ratio": f"{num}/{den}",
+                "partial_multiplier": round(mult, 6),
+                "partial_relation": "tracked_partial_missing",
+                "expected_partial_hz": round(center_hz, 4),
+                "global_strongest_peak_hz": round(global_hz, 4),
+                "window_s": [start_s, end_s],
+                "search_band_hz": [round(band_lo, 4), round(band_hi, 4)],
+                "fft_size": nfft,
+            }
+        rel_amp = peak["magnitude"] / global_mag
+        if rel_amp < TUNED_PARTIAL_MIN_RELATIVE_AMP or peak["prominence_db"] < MIN_PARTIAL_PROMINENCE_DB:
+            return {
+                "method": PITCH_MEASUREMENT_METHOD,
+                "peak_found": False,
+                "error": (
+                    f"Tracked partial {num}/{den} peak too weak "
+                    f"(rel_amp={rel_amp:.4f}, prominence={peak['prominence_db']:.2f} dB)"
+                ),
+                "frequency_hz": None,
+                "raw_peak_hz": round(peak["frequency_hz"], 4),
+                "partial_ratio": f"{num}/{den}",
+                "partial_multiplier": round(mult, 6),
+                "partial_relation": "tracked_partial_too_weak",
+                "expected_partial_hz": round(center_hz, 4),
+                "relative_amplitude_to_strongest": round(rel_amp, 6),
+                "prominence_db": round(peak["prominence_db"], 2),
+                "global_strongest_peak_hz": round(global_hz, 4),
+                "window_s": [start_s, end_s],
+                "search_band_hz": [round(band_lo, 4), round(band_hi, 4)],
+                "fft_size": nfft,
+            }
+        raw_hz = peak["frequency_hz"]
+        implied_f0 = raw_hz / mult
+        relation = "direct_expected_pitch" if (num == 1 and den == 1) else (
+            "subharmonic" if num < den else "harmonic"
+        )
+        return {
+            "method": PITCH_MEASUREMENT_METHOD,
+            "peak_found": True,
+            "frequency_hz": round(implied_f0, 4),
+            "raw_peak_hz": round(raw_hz, 4),
+            "partial_ratio": f"{num}/{den}",
+            "partial_multiplier": round(mult, 6),
+            "partial_relation": relation,
+            "expected_partial_hz": round(center_hz, 4),
+            "peak_magnitude": round(peak["magnitude"], 4),
+            "relative_amplitude_to_strongest": round(rel_amp, 6),
+            "prominence_db": round(peak["prominence_db"], 2),
+            "global_strongest_peak_hz": round(global_hz, 4),
+            "window_s": [start_s, end_s],
+            "search_band_hz": [round(band_lo, 4), round(band_hi, 4)],
+            "fft_size": nfft,
+        }
+
+    # Untuned / reference measurement: prefer measuring the 1/1 partial near reference_hz directly.
+    direct_lo = max(SPECTRAL_GLOBAL_BAND_HZ[0], reference_hz / span_factor)
+    direct_hi = min(sample_rate * 0.49, reference_hz * span_factor)
+    direct_peak = _strongest_local_peak_in_band(windowed, sample_rate, mags, df, direct_lo, direct_hi)
+    if direct_peak is not None:
+        direct_rel = direct_peak["magnitude"] / global_mag
+        if (
+            direct_rel >= DIRECT_PARTIAL_MIN_RELATIVE_AMP
+            and direct_peak["prominence_db"] >= MIN_PARTIAL_PROMINENCE_DB
+        ):
+            raw_hz = direct_peak["frequency_hz"]
+            return {
+                "method": PITCH_MEASUREMENT_METHOD,
+                "peak_found": True,
+                "frequency_hz": round(raw_hz, 4),
+                "raw_peak_hz": round(raw_hz, 4),
+                "partial_ratio": "1/1",
+                "partial_multiplier": 1.0,
+                "partial_relation": "direct_expected_pitch",
+                "expected_partial_hz": round(reference_hz, 4),
+                "peak_magnitude": round(direct_peak["magnitude"], 4),
+                "relative_amplitude_to_strongest": round(direct_rel, 6),
+                "prominence_db": round(direct_peak["prominence_db"], 2),
+                "global_strongest_peak_hz": round(global_hz, 4),
+                "window_s": [start_s, end_s],
+                "search_band_hz": [round(direct_lo, 4), round(direct_hi, 4)],
+                "fft_size": nfft,
+            }
+
+    # Fallback: no prominent 1/1 partial near reference_hz. Check whether the
+    # global strongest peak matches an allowed exact harmonic or subharmonic.
+    best_ratio: tuple[int, int] | None = None
+    best_abs_err = float("inf")
+    for num, den in ALLOWED_FALLBACK_PARTIAL_RATIOS:
+        cand_hz = reference_hz * (num / float(den))
+        err_c = abs(1200.0 * math.log2(global_hz / cand_hz))
+        if err_c < best_abs_err:
+            best_abs_err = err_c
+            best_ratio = (num, den)
+
+    if best_ratio is not None and best_abs_err <= search_span_cents:
+        num, den = best_ratio
+        mult = num / float(den)
+        implied_f0 = global_hz / mult
+        relation = "subharmonic" if num < den else "harmonic"
+        expected_partial = reference_hz * mult
+    else:
+        num, den = 1, 1
+        mult = 1.0
+        implied_f0 = global_hz
+        relation = "unmatched_strongest_peak"
+        expected_partial = reference_hz
+
+    return {
+        "method": PITCH_MEASUREMENT_METHOD,
+        "peak_found": True,
+        "frequency_hz": round(implied_f0, 4),
+        "raw_peak_hz": round(global_hz, 4),
+        "partial_ratio": f"{num}/{den}",
+        "partial_multiplier": round(mult, 6),
+        "partial_relation": relation,
+        "expected_partial_hz": round(expected_partial, 4),
+        "peak_magnitude": round(global_mag, 4),
+        "relative_amplitude_to_strongest": 1.0,
+        "prominence_db": round(global_peak["prominence_db"], 2),
+        "global_strongest_peak_hz": round(global_hz, 4),
+        "window_s": [start_s, end_s],
+        "search_band_hz": list(SPECTRAL_GLOBAL_BAND_HZ),
+        "fft_size": nfft,
+    }
+
+
+def _parse_partial_ratio(ratio_text: str) -> tuple[int, int]:
+    """Parse a 'num/den' partial ratio string into integer (num, den)."""
+    num_s, den_s = ratio_text.split("/", 1)
+    return int(num_s), int(den_s)
+
+
 def evaluate_pitch_pair(
     untuned_mono: list[float],
     tuned_mono: list[float],
@@ -329,39 +730,77 @@ def evaluate_pitch_pair(
     tuned_tail = hosted.window_levels_dbfs(tuned_mono, sample_rate, *tuned_tail_window)
     tuned_lifecycle_ok, tuned_attenuation_db = hosted.evaluate_lifecycle(tuned_active, tuned_tail)
 
-    untuned_f0 = hosted.estimate_f0_autocorr(
+    untuned_est = estimate_pitch_spectral_partial(
         untuned_mono,
         sample_rate,
         start_s=untuned_pitch_window[0],
         end_s=untuned_pitch_window[1],
-    )
-    tuned_f0 = hosted.estimate_f0_autocorr(
-        tuned_mono,
-        sample_rate,
-        start_s=tuned_pitch_window[0],
-        end_s=tuned_pitch_window[1],
+        reference_hz=REFERENCE_A4_HZ,
     )
 
-    untuned_hz = untuned_f0["frequency_hz"]
-    tuned_hz = tuned_f0["frequency_hz"]
-    untuned_error_cents = 1200.0 * math.log2(untuned_hz / REFERENCE_A4_HZ)
-    measured_shift_cents = 1200.0 * math.log2(tuned_hz / untuned_hz)
-    shift_error_cents = measured_shift_cents - requested_shift_cents
+    tuned_span_cents = max(SPECTRAL_SEARCH_SPAN_CENTS, abs(requested_shift_cents) + 150.0)
+    if untuned_est.get("peak_found") and untuned_est.get("raw_peak_hz") is not None:
+        p_num, p_den = _parse_partial_ratio(str(untuned_est["partial_ratio"]))
+        tuned_est = estimate_pitch_spectral_partial(
+            tuned_mono,
+            sample_rate,
+            start_s=tuned_pitch_window[0],
+            end_s=tuned_pitch_window[1],
+            reference_hz=REFERENCE_A4_HZ,
+            tracked_partial=(p_num, p_den, float(untuned_est["raw_peak_hz"])),
+            search_span_cents=tuned_span_cents,
+        )
+    else:
+        tuned_est = estimate_pitch_spectral_partial(
+            tuned_mono,
+            sample_rate,
+            start_s=tuned_pitch_window[0],
+            end_s=tuned_pitch_window[1],
+            reference_hz=REFERENCE_A4_HZ,
+        )
 
-    untuned_ok = abs(untuned_error_cents) <= UNTUNED_A4_TOLERANCE_CENTS
-    shift_ok = abs(shift_error_cents) <= SHIFT_TOLERANCE_CENTS
+    untuned_error_cents: float | None = None
+    untuned_ok = False
+    if untuned_est.get("peak_found") and untuned_est.get("frequency_hz") is not None:
+        untuned_error_cents = 1200.0 * math.log2(float(untuned_est["frequency_hz"]) / REFERENCE_A4_HZ)
+        untuned_ok = bool(
+            untuned_est.get("partial_relation") != "unmatched_strongest_peak"
+            and abs(untuned_error_cents) <= UNTUNED_A4_TOLERANCE_CENTS
+        )
+    untuned_est["partial_exact_within_tolerance"] = untuned_ok
+
+    measured_shift_cents: float | None = None
+    shift_error_cents: float | None = None
+    shift_ok = False
+    if (
+        untuned_est.get("peak_found")
+        and tuned_est.get("peak_found")
+        and untuned_est.get("raw_peak_hz") is not None
+        and tuned_est.get("raw_peak_hz") is not None
+    ):
+        measured_shift_cents = 1200.0 * math.log2(
+            float(tuned_est["raw_peak_hz"]) / float(untuned_est["raw_peak_hz"])
+        )
+        shift_error_cents = measured_shift_cents - requested_shift_cents
+        shift_ok = abs(shift_error_cents) <= SHIFT_TOLERANCE_CENTS
+
     passed = bool(untuned_lifecycle_ok and tuned_lifecycle_ok and untuned_ok and shift_ok)
 
     return {
         "passed": passed,
+        "pitch_measurement_method": PITCH_MEASUREMENT_METHOD,
+        "measured_partial_ratio": untuned_est.get("partial_ratio"),
+        "measured_partial_relation": untuned_est.get("partial_relation"),
+        "untuned_raw_peak_hz": untuned_est.get("raw_peak_hz"),
+        "tuned_raw_peak_hz": tuned_est.get("raw_peak_hz"),
         "requested_shift_cents": requested_shift_cents,
         "reference_a4_hz": REFERENCE_A4_HZ,
         "target_tuned_hz": round(REFERENCE_A4_HZ * (2.0 ** (requested_shift_cents / 1200.0)), 4),
-        "untuned_estimation": untuned_f0,
-        "tuned_estimation": tuned_f0,
-        "untuned_error_cents": round(untuned_error_cents, 3),
-        "measured_shift_cents": round(measured_shift_cents, 3),
-        "shift_error_cents": round(shift_error_cents, 3),
+        "untuned_estimation": untuned_est,
+        "tuned_estimation": tuned_est,
+        "untuned_error_cents": round(untuned_error_cents, 3) + 0.0 if untuned_error_cents is not None else None,
+        "measured_shift_cents": round(measured_shift_cents, 3) + 0.0 if measured_shift_cents is not None else None,
+        "shift_error_cents": round(shift_error_cents, 3) + 0.0 if shift_error_cents is not None else None,
         "untuned_within_tolerance": untuned_ok,
         "shift_within_tolerance": shift_ok,
         "untuned_lifecycle_passed": untuned_lifecycle_ok,
@@ -420,29 +859,79 @@ def run_clap_tuning_expression_route(
 
     # Record supplementary CLAP note-expression telemetry when available.
     supplementary: dict[str, Any] = {}
+    untuned_est = result["untuned_estimation"]
     c2_path = render_dir / "c2_key69_expr_minus31_at_start.f32"
     if c2_path.is_file():
         c2_mono = load_f32_mono(c2_path)
-        c2_f0 = hosted.estimate_f0_autocorr(c2_mono, sr, start_s=0.30, end_s=0.90)
-        untuned_hz = result["untuned_estimation"]["frequency_hz"]
+        if untuned_est.get("peak_found") and untuned_est.get("raw_peak_hz") is not None:
+            p_num, p_den = _parse_partial_ratio(str(untuned_est["partial_ratio"]))
+            c2_est = estimate_pitch_spectral_partial(
+                c2_mono,
+                sr,
+                start_s=0.30,
+                end_s=0.90,
+                reference_hz=REFERENCE_A4_HZ,
+                tracked_partial=(p_num, p_den, float(untuned_est["raw_peak_hz"])),
+            )
+        else:
+            c2_est = estimate_pitch_spectral_partial(c2_mono, sr, start_s=0.30, end_s=0.90)
+        c2_shift = (
+            round(
+                1200.0 * math.log2(float(c2_est["raw_peak_hz"]) / float(untuned_est["raw_peak_hz"])),
+                3,
+            )
+            if (
+                c2_est.get("peak_found")
+                and untuned_est.get("peak_found")
+                and c2_est.get("raw_peak_hz") is not None
+                and untuned_est.get("raw_peak_hz") is not None
+            )
+            else None
+        )
         supplementary["c2_key69_expr_minus31_at_start"] = {
             "requested_shift_cents": -31.2,
-            "estimation": c2_f0,
-            "measured_shift_cents": round(1200.0 * math.log2(c2_f0["frequency_hz"] / untuned_hz), 3),
+            "estimation": c2_est,
+            "measured_shift_cents": c2_shift,
         }
 
     c3_path = render_dir / "c3_key69_expr_plus50_at_1s.f32"
     if c3_path.is_file():
         c3_mono = load_f32_mono(c3_path)
-        c3_early = hosted.estimate_f0_autocorr(c3_mono, sr, start_s=0.30, end_s=0.90)
-        c3_late = hosted.estimate_f0_autocorr(c3_mono, sr, start_s=1.20, end_s=1.80)
+        c3_early = estimate_pitch_spectral_partial(
+            c3_mono, sr, start_s=0.30, end_s=0.90, reference_hz=REFERENCE_A4_HZ
+        )
+        if c3_early.get("peak_found") and c3_early.get("raw_peak_hz") is not None:
+            p_num, p_den = _parse_partial_ratio(str(c3_early["partial_ratio"]))
+            c3_late = estimate_pitch_spectral_partial(
+                c3_mono,
+                sr,
+                start_s=1.20,
+                end_s=1.80,
+                reference_hz=REFERENCE_A4_HZ,
+                tracked_partial=(p_num, p_den, float(c3_early["raw_peak_hz"])),
+            )
+        else:
+            c3_late = estimate_pitch_spectral_partial(
+                c3_mono, sr, start_s=1.20, end_s=1.80, reference_hz=REFERENCE_A4_HZ
+            )
+        c3_shift = (
+            round(
+                1200.0 * math.log2(float(c3_late["raw_peak_hz"]) / float(c3_early["raw_peak_hz"])),
+                3,
+            )
+            if (
+                c3_early.get("peak_found")
+                and c3_late.get("peak_found")
+                and c3_early.get("raw_peak_hz") is not None
+                and c3_late.get("raw_peak_hz") is not None
+            )
+            else None
+        )
         supplementary["c3_key69_expr_plus50_at_1s_held_retune"] = {
             "requested_shift_cents": 50.0,
             "early_estimation": c3_early,
             "late_estimation": c3_late,
-            "measured_shift_cents": round(
-                1200.0 * math.log2(c3_late["frequency_hz"] / c3_early["frequency_hz"]), 3
-            ),
+            "measured_shift_cents": c3_shift,
         }
 
     route_report = {
@@ -746,11 +1235,23 @@ def run_plugin_conformance(
         status = "PASS" if route.get("passed") else "FAIL"
         rname = route.get("route")
         if "measured_shift_cents" in route:
+            u_est = route["untuned_estimation"]
+            t_est = route["tuned_estimation"]
+            u_hz = u_est.get("frequency_hz")
+            t_hz = t_est.get("frequency_hz")
+            u_err = route.get("untuned_error_cents")
+            shift = route.get("measured_shift_cents")
+            partial_ratio = route.get("measured_partial_ratio") or "1/1"
+            partial_note = f", partial={partial_ratio}" if partial_ratio != "1/1" else ""
+            u_str = f"{u_hz} Hz ({u_err:+.2f}c)" if (u_hz is not None and u_err is not None) else "none"
+            t_str = f"{t_hz} Hz" if t_hz is not None else "none"
+            s_str = f"{shift:+.2f}c" if shift is not None else "n/a"
             detail = (
                 f"driver={route.get('input_driver')}, "
-                f"untuned={route['untuned_estimation']['frequency_hz']} Hz ({route['untuned_error_cents']:+.2f}c), "
-                f"tuned={route['tuned_estimation']['frequency_hz']} Hz, "
-                f"shift={route['measured_shift_cents']:+.2f}c "
+                f"method={route.get('pitch_measurement_method', PITCH_MEASUREMENT_METHOD)}{partial_note}, "
+                f"untuned={u_str}, "
+                f"tuned={t_str}, "
+                f"shift={s_str} "
                 f"(target +{TARGET_SHIFT_CENTS:.1f}c +/- {SHIFT_TOLERANCE_CENTS:.1f}c), "
                 f"lifecycle={'ok' if (route['untuned_lifecycle_passed'] and route['tuned_lifecycle_passed']) else 'fail'}"
             )
