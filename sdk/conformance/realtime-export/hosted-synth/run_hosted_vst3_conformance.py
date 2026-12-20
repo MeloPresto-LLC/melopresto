@@ -22,12 +22,26 @@ Supported routes per plug-in:
     2-semitone range) are refused by `BasicMidi1Encoder` with `NoteOutOfRange`
     rather than silently mis-tuned.
   - `vst3_midi_port_bytes_mpe`: invokes MeloPresto's production Rust
-    `melo-realtime-session` example `midi_port_bytes` for untuned A4 (440 Hz)
-    and +50-cent A4, converts the exact emitted MIDI 1.0 packets into the
-    probe's `bytes` text format (preserving `after_note_on` one-sample offset),
+    `melo-realtime-session` example `midi_port_bytes` for untuned A4 (440 Hz),
+    +50-cent A4, and optional extra shifts (such as -50 c, +M2 = +200 c, and
+    +600 c), converts the exact emitted MIDI 1.0 packets into the probe's
+    `bytes` text format (preserving `after_note_on` one-sample offset),
     renders each through a fresh `vst3_pitch_probe ... bytes` invocation (with
-    optional `--state <preset>`), and verifies untuned pitch, +50-cent shift,
-    and release-tail lifecycle.
+    optional `--state <preset>` and/or `--param-title <title>=<val>`), and
+    verifies untuned pitch, requested shifts, optional `hosted_vst3_selection`
+    route selection, and release-tail lifecycle.
+  - `vst3_note_on_tuning`: verifies VST3 note-on tuning (`Event::kNoteOnEvent`
+    `noteOn.tuning` field) for VST3 plug-ins whose verified pitch carrier is
+    the VST3 note-on tuning field (such as Uhhyou EnvelopedSine,
+    IterativeSinCluster, and SyncSawSynth). Verifies production route
+    selection (`Vst3NoteOnTuning` / `NoteEvents`) through MeloPresto's
+    `melo-realtime-session` example `hosted_vst3_selection`, renders untuned
+    A4, +50 c, -50 c, and -31.2 c via `vst3_pitch_probe ... noteon` (with
+    1.50 s hold and 1.95 s post-release tail) plus built-in `vst3` mode
+    (`t0..t9`), supporting both `spectral_partial` (default) and
+    `spectrum_shift` (pure-Python log-frequency spectral cross-correlation
+    for dense multi-partial cluster sounds) alongside strict note-lifecycle
+    checks.
   - `vst3_native_tuning_probe`: runs `vst3_pitch_probe` in built-in `vst3` mode
     (`t0..t9`) to measure VST3 note-on tuning (`t1`), VST3 tuning note
     expression (`t3`), and MIDI pitch-bend mapping (`t8`, `t9`) — commonly paired
@@ -37,8 +51,8 @@ Supported routes per plug-in:
     two simultaneous notes on channels 1 and 2 bent +50 and -31.2 cents) to
     measure whether independent two-voice MPE is active after MPE Configuration
     Message setup (commonly paired with `"required": false` and
-    `"expected_followed": false` for plug-ins that do not support MPE or ignore
-    MPE Configuration Messages headless).
+    `"expected_followed": false` or `true` to record profile-matching MPE
+    capability telemetry).
 
 Python 3 standard library only; cross-platform (Linux, Windows, macOS).
 """
@@ -73,6 +87,9 @@ UNTUNED_A4_TOLERANCE_CENTS = clap.UNTUNED_A4_TOLERANCE_CENTS  # +/- 10.0 cents
 REFERENCE_A4_HZ = clap.REFERENCE_A4_HZ  # 440.0 Hz
 PITCH_MEASUREMENT_METHOD = clap.PITCH_MEASUREMENT_METHOD
 SPECTRAL_SEARCH_SPAN_CENTS = clap.SPECTRAL_SEARCH_SPAN_CENTS
+SPECTRUM_SHIFT_METHOD = "hann_fft_log_spectrum_xcorr"
+SPECTRUM_SHIFT_MIN_MATCH_SCORE = 0.50
+SPECTRUM_SHIFT_INTERVAL_MIN_MATCH_SCORE = 0.35
 
 DEFAULT_VST3_SDK_VERSION = "v3.8.1_build_84"
 DEFAULT_VST3_SDK_COMMIT = "3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96"
@@ -157,16 +174,37 @@ def resolve_vst3_binary_for_hash(plugin_path: Path) -> Path | None:
         stem = plugin_path.name
         if stem.endswith(".vst3"):
             stem = stem[:-5]
-        for subdir_parts in (
-            ("Contents", "x86_64-linux"),
-            ("Contents", "aarch64-linux"),
-            ("Contents", "x86_64-win"),
-            ("Contents", "x86-win"),
-            ("Contents", "MacOS"),
-        ):
+        if os.name == "nt":
+            preferred_subdirs = (
+                ("Contents", "x86_64-win"),
+                ("Contents", "x86-win"),
+                ("Contents", "x86_64-linux"),
+                ("Contents", "aarch64-linux"),
+                ("Contents", "MacOS"),
+            )
+            preferred_names = (f"{stem}.vst3", plugin_path.name, f"{stem}.so", stem)
+        elif sys.platform == "darwin":
+            preferred_subdirs = (
+                ("Contents", "MacOS"),
+                ("Contents", "x86_64-linux"),
+                ("Contents", "aarch64-linux"),
+                ("Contents", "x86_64-win"),
+                ("Contents", "x86-win"),
+            )
+            preferred_names = (stem, f"{stem}.so", f"{stem}.vst3", plugin_path.name)
+        else:
+            preferred_subdirs = (
+                ("Contents", "x86_64-linux"),
+                ("Contents", "aarch64-linux"),
+                ("Contents", "x86_64-win"),
+                ("Contents", "x86-win"),
+                ("Contents", "MacOS"),
+            )
+            preferred_names = (f"{stem}.so", f"{stem}.vst3", stem, plugin_path.name)
+        for subdir_parts in preferred_subdirs:
             bin_dir = plugin_path.joinpath(*subdir_parts)
             if bin_dir.is_dir():
-                for candidate_name in (f"{stem}.so", f"{stem}.vst3", stem, plugin_path.name):
+                for candidate_name in preferred_names:
                     candidate = bin_dir / candidate_name
                     if candidate.is_file():
                         return candidate
@@ -179,6 +217,186 @@ def resolve_vst3_binary_for_hash(plugin_path: Path) -> Path | None:
             if files:
                 return files[0]
     return None
+
+
+def _fft_complex(buf: list[complex], inverse: bool = False) -> list[complex]:
+    """Iterative radix-2 Cooley-Tukey complex FFT/IFFT in pure Python."""
+    n = len(buf)
+    if n < 2 or (n & (n - 1)) != 0:
+        raise ValueError(f"FFT length must be a power of two >= 2, got {n}")
+    j = 0
+    for i in range(1, n):
+        bit = n >> 1
+        while j & bit:
+            j ^= bit
+            bit >>= 1
+        j ^= bit
+        if i < j:
+            buf[i], buf[j] = buf[j], buf[i]
+    sign = 1.0 if inverse else -1.0
+    length = 2
+    while length <= n:
+        ang = sign * 2.0 * math.pi / length
+        wlen = complex(math.cos(ang), math.sin(ang))
+        hl = length >> 1
+        twiddles = [1.0 + 0j] * hl
+        w = 1.0 + 0j
+        for k in range(1, hl):
+            w *= wlen
+            twiddles[k] = w
+        for i in range(0, n, length):
+            for k in range(hl):
+                u = buf[i + k]
+                v = buf[i + k + hl] * twiddles[k]
+                buf[i + k] = u + v
+                buf[i + k + hl] = u - v
+        length <<= 1
+    if inverse:
+        inv_n = 1.0 / n
+        for i in range(n):
+            buf[i] *= inv_n
+    return buf
+
+
+def compute_log_spectrum(
+    mono: list[float],
+    sample_rate: int,
+    start_s: float,
+    end_s: float,
+    min_cents: float = -2400.0,
+    max_cents: float = 4800.0,
+    step_cents: float = 0.5,
+) -> list[float] | None:
+    """Compute a unit-normalized Hann-windowed magnitude spectrum on a log-frequency grid."""
+    i0 = max(0, int(round(start_s * sample_rate)))
+    i1 = min(len(mono), int(round(end_s * sample_rate)))
+    segment = mono[i0:i1]
+    n = len(segment)
+    if n < 2048:
+        raise ValueError(f"Sustain window too short for spectrum shift estimation: {n} samples")
+    mean = sum(segment) / n
+    inv = 2.0 * math.pi / (n - 1)
+    windowed = [(segment[i] - mean) * (0.5 - 0.5 * math.cos(inv * i)) for i in range(n)]
+    if sum(v * v for v in windowed) <= 0.0:
+        return None
+    nfft = 1 << max(16, (n - 1).bit_length())
+    mags = clap._rfft_magnitudes(windowed, nfft)
+    df = sample_rate / float(nfft)
+    max_bin = len(mags) - 1
+    n_pts = int(round((max_cents - min_cents) / step_cents)) + 1
+    out = [0.0] * n_pts
+    for idx in range(n_pts):
+        cents = min_cents + idx * step_cents
+        freq_hz = REFERENCE_A4_HZ * (2.0 ** (cents / 1200.0))
+        pos = freq_hz / df
+        k = int(pos)
+        if 0 <= k < max_bin:
+            frac = pos - k
+            out[idx] = mags[k] * (1.0 - frac) + mags[k + 1] * frac
+    norm = math.sqrt(sum(v * v for v in out))
+    if norm <= 0.0:
+        return None
+    inv_norm = 1.0 / norm
+    return [v * inv_norm for v in out]
+
+
+def estimate_spectrum_shift_cents(
+    ref_spec: list[float] | None,
+    test_spec: list[float] | None,
+    search_min_cents: float = -250.0,
+    search_max_cents: float = 250.0,
+    step_cents: float = 0.5,
+) -> dict[str, Any]:
+    """Estimate pitch shift in cents between two log-frequency spectra via FFT cross-correlation."""
+    if not ref_spec or not test_spec or len(ref_spec) != len(test_spec):
+        return {
+            "method": SPECTRUM_SHIFT_METHOD,
+            "peak_found": False,
+            "shift_cents": None,
+            "match_score": None,
+            "search_range_cents": [search_min_cents, search_max_cents],
+        }
+    m = len(ref_spec)
+    nfft = 1 << (2 * m - 1).bit_length()
+    a = [complex(v, 0.0) for v in ref_spec] + [0j] * (nfft - m)
+    b = [complex(v, 0.0) for v in test_spec] + [0j] * (nfft - m)
+    _fft_complex(a, False)
+    _fft_complex(b, False)
+    corr = [b[k] * a[k].conjugate() for k in range(nfft)]
+    _fft_complex(corr, True)
+
+    lo_lag = int(math.floor(search_min_cents / step_cents))
+    hi_lag = int(math.ceil(search_max_cents / step_cents))
+    best_lag = lo_lag
+    best_val = -1e30
+    for lag in range(lo_lag, hi_lag + 1):
+        val = corr[lag % nfft].real
+        if val > best_val:
+            best_val = val
+            best_lag = lag
+    v_m = corr[(best_lag - 1) % nfft].real
+    v_0 = corr[best_lag % nfft].real
+    v_p = corr[(best_lag + 1) % nfft].real
+    denom = v_m - 2.0 * v_0 + v_p
+    delta = 0.5 * (v_m - v_p) / denom if denom < -1e-12 else 0.0
+    delta = max(-0.5, min(0.5, delta))
+    shift_c = round((best_lag + delta) * step_cents, 3) + 0.0
+    return {
+        "method": SPECTRUM_SHIFT_METHOD,
+        "peak_found": True,
+        "shift_cents": shift_c,
+        "match_score": round(best_val, 4),
+        "search_range_cents": [search_min_cents, search_max_cents],
+    }
+
+
+def normalize_param_overrides(raw: Any) -> list[dict[str, Any]]:
+    """Validate optional list of {'title': str, 'value': float} VST3 parameter overrides."""
+    if not raw:
+        return []
+    out: list[dict[str, Any]] = []
+    for item in raw:
+        title = str(item["title"])
+        val = float(item["value"])
+        if not title or not math.isfinite(val) or val < 0.0 or val > 1.0:
+            raise ValueError(f"Invalid param_override entry: {item!r}")
+        out.append({"title": title, "value": val})
+    return out
+
+
+def verify_param_overrides_in_probe(
+    probe_data: dict[str, Any],
+    requested: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Verify probe.json recorded every requested --param-title override cleanly."""
+    if not requested:
+        return None
+    recorded = probe_data.get("param_overrides") or []
+    by_title = {str(entry.get("title")): entry for entry in recorded if isinstance(entry, dict)}
+    items: list[dict[str, Any]] = []
+    all_ok = True
+    for req in requested:
+        title = req["title"]
+        want = float(req["value"])
+        rec = by_title.get(title)
+        applied = rec.get("applied_value") if rec is not None else None
+        param_id = rec.get("param_id") if rec is not None else None
+        ok = bool(
+            rec is not None
+            and isinstance(param_id, int)
+            and applied is not None
+            and abs(float(applied) - want) <= 1e-4
+        )
+        if not ok:
+            all_ok = False
+        items.append({
+            "title": title,
+            "param_id": param_id,
+            "requested_value": want,
+            "applied_value": applied,
+            "passed": ok,
+        })
+    return {"passed": all_ok, "overrides": items}
 
 
 def inspect_vst3_profile(repo_root: Path, profile_id: str) -> dict[str, Any]:
@@ -213,6 +431,7 @@ def inspect_vst3_profile(repo_root: Path, profile_id: str) -> dict[str, Any]:
             "mpe": facts.get("microtuning.mpe"),
             "mpe_enable": facts.get("microtuning.mpe_enable"),
             "mpe_pitch_bend_range_semitones": facts.get("microtuning.mpe_pitch_bend_range_semitones"),
+            "mpe_pitch_bend_range_settable": facts.get("microtuning.mpe_pitch_bend_range_settable"),
             "mpe_pitch_bend_follows_note_on": facts.get("ordering.mpe_pitch_bend_follows_note_on"),
             "channel_pitch_bend_range_semitones": facts.get("microtuning.channel_pitch_bend_range_semitones"),
         },
@@ -240,6 +459,7 @@ def invoke_vst3_probe(
     mode_args: list[str],
     log_path: Path,
     state_file: Path | None = None,
+    param_overrides: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Execute vst3_pitch_probe and return its parsed probe.json."""
     render_dir.mkdir(parents=True, exist_ok=True)
@@ -251,6 +471,9 @@ def invoke_vst3_probe(
     ]
     if state_file is not None:
         cmd.extend(["--state", str(state_file)])
+    if param_overrides:
+        for ov in param_overrides:
+            cmd.extend(["--param-title", f"{ov['title']}={ov['value']}"])
     cmd.extend(mode_args)
     proc = subprocess.run(
         cmd,
@@ -321,6 +544,62 @@ def run_hosted_vst3_selection_request(
     if proc.returncode != 0:
         raise RuntimeError(f"hosted_vst3_selection failed (exit {proc.returncode}): {proc.stderr.strip()}")
     return json.loads(proc.stdout)
+
+
+def evaluate_hosted_vst3_selection_check(
+    repo_root: Path,
+    sel_name: str,
+    sel_version: str,
+    lists_expr: bool,
+    maps_pb: bool,
+    expected_profile: str | None,
+    expected_mode: str,
+    expected_transport: str,
+    log_path: Path,
+    cargo_env: dict[str, str],
+) -> tuple[dict[str, Any], bool]:
+    """Run hosted_vst3_selection and compare against expected profile/mode/transport."""
+    sel_resp = run_hosted_vst3_selection_request(
+        repo_root,
+        sel_name,
+        sel_version,
+        lists_expr,
+        maps_pb,
+        log_path,
+        cargo_env,
+    )
+    sel_profile = sel_resp.get("profile")
+    sel_mode = sel_resp.get("mode")
+    sel_transport = sel_resp.get("note_transport")
+    passed = bool(
+        sel_mode == expected_mode
+        and (expected_profile is None or sel_profile == expected_profile)
+        and sel_transport == expected_transport
+    )
+    return {
+        "plugin_request": {
+            "name": sel_name,
+            "version": sel_version,
+            "lists_tuning_expression": lists_expr,
+            "maps_midi_pitch_bend": maps_pb,
+        },
+        "selected_profile": sel_profile,
+        "selected_mode": sel_mode,
+        "selected_note_transport": sel_transport,
+        "reason": sel_resp.get("reason"),
+        "expected_profile": expected_profile,
+        "expected_mode": expected_mode,
+        "expected_note_transport": expected_transport,
+        "passed": passed,
+    }, passed
+
+
+def probe_reports_tuning_expression(probe_data: dict[str, Any]) -> bool:
+    """Return True iff probe_data lists VST3 kTuningTypeID (type_id == 2)."""
+    for expr in probe_data.get("note_expressions") or []:
+        if isinstance(expr, dict) and expr.get("type_id") == 2:
+            return True
+    return False
 
 
 def check_unreachable_bends_production(
@@ -458,6 +737,7 @@ def run_vst3_channel_pitch_bend_route(
     bytes_dir.mkdir(parents=True, exist_ok=True)
 
     state_file = resolve_state_file(repo_root, route_spec.get("state_file"))
+    param_overrides = normalize_param_overrides(route_spec.get("param_overrides"))
 
     profile_range = (
         profile_check.get("facts", {}).get("channel_pitch_bend_range_semitones")
@@ -627,6 +907,7 @@ def run_vst3_channel_pitch_bend_route(
             ["bytes", str(bytes_path)],
             plugin_out_dir / log_rel,
             state_file=state_file,
+            param_overrides=param_overrides,
         )
         tests = pdata.get("tests", [])
         if not tests or not tests[0].get("ok"):
@@ -777,6 +1058,7 @@ def run_vst3_midi_port_bytes_mpe_route(
     bytes_dir.mkdir(parents=True, exist_ok=True)
 
     state_file = resolve_state_file(repo_root, route_spec.get("state_file"))
+    param_overrides = normalize_param_overrides(route_spec.get("param_overrides"))
 
     port_name = str(route_spec.get("port_name") or plugin_path.stem)
     port_version = str(route_spec.get("port_version") or "1.0")
@@ -845,6 +1127,7 @@ def run_vst3_midi_port_bytes_mpe_route(
         ["bytes", str(untuned_bytes_path)],
         logs_dir / "probe_mpe_untuned.log",
         state_file=state_file,
+        param_overrides=param_overrides,
     )
     tuned_probe = invoke_vst3_probe(
         probe_exe,
@@ -854,7 +1137,11 @@ def run_vst3_midi_port_bytes_mpe_route(
         ["bytes", str(tuned_bytes_path)],
         logs_dir / "probe_mpe_tuned.log",
         state_file=state_file,
+        param_overrides=param_overrides,
     )
+
+    param_override_check = verify_param_overrides_in_probe(untuned_probe, param_overrides)
+    param_overrides_ok = param_override_check is None or bool(param_override_check.get("passed"))
 
     sr = int(untuned_probe.get("sample_rate", PROBE_SAMPLE_RATE_HZ))
     for label, pdata in (("untuned", untuned_probe), ("tuned", tuned_probe)):
@@ -878,7 +1165,131 @@ def run_vst3_midi_port_bytes_mpe_route(
         tuned_tail_window=(round(t_off + 1.20, 3), round(t_off + 1.90, 3)),
         requested_shift_cents=TARGET_SHIFT_CENTS,
     )
-    result["passed"] = bool(result["passed"] and selection_ok)
+
+    artifact_logs: list[str] = [
+        "logs/midi_port_bytes_untuned.log",
+        "logs/midi_port_bytes_tuned.log",
+        "logs/probe_mpe_untuned.log",
+        "logs/probe_mpe_tuned.log",
+    ]
+    extra_bytes_artifacts: dict[str, str] = {}
+    extra_render_artifacts: dict[str, str] = {}
+
+    # Optional production hosted_vst3_selection verification using the plug-in's
+    # reported identity and VST3 capabilities.
+    hosted_selection_check: dict[str, Any] | None = None
+    hosted_selection_ok = True
+    if route_spec.get("verify_hosted_selection") or route_spec.get("plugin_name"):
+        sel_name = str(route_spec.get("plugin_name") or tuned_probe.get("name") or port_name)
+        sel_version = str(route_spec.get("plugin_version") or tuned_probe.get("version") or port_version)
+        lists_expr = bool(
+            route_spec["lists_tuning_expression"]
+            if "lists_tuning_expression" in route_spec
+            else probe_reports_tuning_expression(tuned_probe)
+        )
+        maps_pb = bool(
+            route_spec["maps_midi_pitch_bend"]
+            if "maps_midi_pitch_bend" in route_spec
+            else (tuned_probe.get("pitch_bend_mapped_to_parameter") is not None)
+        )
+        hosted_selection_check, hosted_selection_ok = evaluate_hosted_vst3_selection_check(
+            repo_root=repo_root,
+            sel_name=sel_name,
+            sel_version=sel_version,
+            lists_expr=lists_expr,
+            maps_pb=maps_pb,
+            expected_profile=route_spec.get("expected_hosted_profile"),
+            expected_mode=str(route_spec.get("expected_hosted_mode") or expected_mode),
+            expected_transport=str(route_spec.get("expected_hosted_note_transport") or "NoteEvents"),
+            log_path=logs_dir / "hosted_vst3_selection.log",
+            cargo_env=cargo_env,
+        )
+        artifact_logs.append("logs/hosted_vst3_selection.log")
+
+    # Optional additional shifts through the same production midi_port_bytes route.
+    extra_specs: list[dict[str, Any]] = list(route_spec.get("extra_shifts") or [])
+    extra_results: dict[str, Any] = {}
+    extras_ok = True
+    untuned_est = result["untuned_estimation"]
+    for case in extra_specs:
+        cname = str(case["name"])
+        shift_c = float(case["shift_cents"])
+        target_hz = REFERENCE_A4_HZ * (2.0 ** (shift_c / 1200.0))
+        ev_list = [
+            {"op": "setup"},
+            {"op": "note_start", "voice": 1, "frequency_hz": target_hz, "strength": 0.9},
+            {"op": "note_end", "voice": 1},
+            {"op": "reset"},
+        ]
+        midi_log_rel = f"logs/midi_port_bytes_{cname}.log"
+        resp = clap.run_midi_port_bytes_request(
+            repo_root,
+            port_name,
+            port_version,
+            port_route,
+            receiver,
+            ev_list,
+            plugin_out_dir / midi_log_rel,
+            cargo_env,
+        )
+        case_sel_ok = route_selection_ok(resp)
+        cbytes_path = bytes_dir / f"mpe_{cname}.bytes"
+        csched = clap.schedule_production_midi_to_bytes_file(resp, cbytes_path)
+        crender_dir = plugin_out_dir / "renders" / f"vst3_midi_port_bytes_mpe_{cname}"
+        probe_log_rel = f"logs/probe_mpe_{cname}.log"
+        cprobe = invoke_vst3_probe(
+            probe_exe,
+            plugin_path,
+            crender_dir,
+            class_index,
+            ["bytes", str(cbytes_path)],
+            plugin_out_dir / probe_log_rel,
+            state_file=state_file,
+            param_overrides=param_overrides,
+        )
+        ctests = cprobe.get("tests", [])
+        if not ctests or not ctests[0].get("ok"):
+            raise RuntimeError(f"VST3 probe bytes render ({cname}) failed in probe.json")
+        cmono = clap.load_f32_mono(crender_dir / "b0_recorded_bytes.f32")
+        c_on, c_off = csched["note_on_s"], csched["note_off_s"]
+        ev = clap.evaluate_shifted_partial(
+            untuned_est=untuned_est,
+            tuned_mono=cmono,
+            sample_rate=sr,
+            pitch_window=(round(c_on + 0.25, 3), round(c_on + 0.85, 3)),
+            tail_window=(round(c_off + 1.20, 3), round(c_off + 1.90, 3)),
+            requested_shift_cents=shift_c,
+        )
+        ev["selection_ok"] = case_sel_ok
+        ev["passed"] = bool(ev.get("passed") and case_sel_ok)
+        ev["schedule"] = csched
+        if not ev["passed"]:
+            extras_ok = False
+        extra_results[cname] = ev
+        extra_bytes_artifacts[cname] = f"bytes/mpe_{cname}.bytes"
+        extra_render_artifacts[cname] = f"renders/vst3_midi_port_bytes_mpe_{cname}/b0_recorded_bytes.f32"
+        artifact_logs.extend([midi_log_rel, probe_log_rel])
+
+    result["passed"] = bool(
+        result["passed"]
+        and selection_ok
+        and param_overrides_ok
+        and hosted_selection_ok
+        and extras_ok
+    )
+
+    artifacts: dict[str, Any] = {
+        "untuned_bytes": "bytes/mpe_untuned_a4.bytes",
+        "tuned_bytes": "bytes/mpe_tuned_plus50c.bytes",
+        "untuned_probe_json": "renders/vst3_midi_port_bytes_mpe_untuned/probe.json",
+        "tuned_probe_json": "renders/vst3_midi_port_bytes_mpe_tuned/probe.json",
+        "untuned_render": "renders/vst3_midi_port_bytes_mpe_untuned/b0_recorded_bytes.f32",
+        "tuned_render": "renders/vst3_midi_port_bytes_mpe_tuned/b0_recorded_bytes.f32",
+        "logs": artifact_logs,
+    }
+    if extra_bytes_artifacts:
+        artifacts["extra_bytes"] = extra_bytes_artifacts
+        artifacts["extra_renders"] = extra_render_artifacts
 
     route_report: dict[str, Any] = {
         "route": "vst3_midi_port_bytes_mpe",
@@ -893,22 +1304,440 @@ def run_vst3_midi_port_bytes_mpe_route(
         "untuned_schedule": untuned_sched,
         "tuned_schedule": tuned_sched,
         **result,
+        "artifacts": artifacts,
+    }
+    if param_override_check is not None:
+        route_report["param_overrides"] = param_override_check
+    if hosted_selection_check is not None:
+        route_report["hosted_selection_check"] = hosted_selection_check
+    if extra_results:
+        route_report["extra_shifts"] = extra_results
+    return route_report, tuned_probe
+
+
+def run_vst3_note_on_tuning_route(
+    repo_root: Path,
+    probe_exe: str,
+    plugin_path: Path,
+    class_index: int,
+    route_spec: dict[str, Any],
+    plugin_out_dir: Path,
+    cargo_env: dict[str, str],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Verify VST3 note-on tuning (`Event::kNoteOnEvent.noteOn.tuning`) + production selection."""
+    logs_dir = plugin_out_dir / "logs"
+    state_file = resolve_state_file(repo_root, route_spec.get("state_file"))
+    param_overrides = normalize_param_overrides(route_spec.get("param_overrides"))
+    pitch_method = str(route_spec.get("pitch_method") or "spectral_partial")
+    if pitch_method not in ("spectral_partial", "spectrum_shift"):
+        raise ValueError(f"Unsupported pitch_method for vst3_note_on_tuning: {pitch_method}")
+
+    # 1. Run built-in `vst3` mode (`t0..t9`) for direct t0/t1/t2 cross-check and
+    #    profile capability telemetry (t3 tuning expression, t7 same-key two-voice,
+    #    t8 MIDI pitch bend).
+    vst3_render_dir = plugin_out_dir / "renders" / "vst3_note_on_tuning_builtin"
+    vst3_probe_data = invoke_vst3_probe(
+        probe_exe,
+        plugin_path,
+        vst3_render_dir,
+        class_index,
+        ["vst3"],
+        logs_dir / "probe_noteon_builtin_vst3.log",
+        state_file=state_file,
+        param_overrides=param_overrides,
+    )
+    sr = int(vst3_probe_data.get("sample_rate", PROBE_SAMPLE_RATE_HZ))
+    builtin_tests_by_name = {t["name"]: t for t in vst3_probe_data.get("tests", [])}
+    for req_name in ("t0_key69_plain", "t1_key69_noteon_tuning_plus50", "t2_key69_noteon_tuning_minus31"):
+        if req_name not in builtin_tests_by_name or not builtin_tests_by_name[req_name].get("ok"):
+            raise RuntimeError(f"VST3 built-in probe test {req_name} missing or failed in probe.json")
+
+    # 2. Verify production hosted route selection (`Vst3NoteOnTuning` / `NoteEvents`)
+    #    using the plug-in binary's reported VST3 identity and capabilities.
+    sel_name = str(route_spec.get("plugin_name") or vst3_probe_data.get("name") or plugin_path.stem)
+    sel_version = str(route_spec.get("plugin_version") or vst3_probe_data.get("version") or "0.0")
+    lists_expr = bool(
+        route_spec["lists_tuning_expression"]
+        if "lists_tuning_expression" in route_spec
+        else probe_reports_tuning_expression(vst3_probe_data)
+    )
+    maps_pb = bool(
+        route_spec["maps_midi_pitch_bend"]
+        if "maps_midi_pitch_bend" in route_spec
+        else (vst3_probe_data.get("pitch_bend_mapped_to_parameter") is not None)
+    )
+    hosted_selection_check, hosted_selection_ok = evaluate_hosted_vst3_selection_check(
+        repo_root=repo_root,
+        sel_name=sel_name,
+        sel_version=sel_version,
+        lists_expr=lists_expr,
+        maps_pb=maps_pb,
+        expected_profile=route_spec.get("expected_profile"),
+        expected_mode=str(route_spec.get("expected_mode") or "Vst3NoteOnTuning"),
+        expected_transport=str(route_spec.get("expected_note_transport") or "NoteEvents"),
+        log_path=logs_dir / "hosted_vst3_selection.log",
+        cargo_env=cargo_env,
+    )
+
+    # 3. Run fresh-instance `noteon <cents> [key]` renders (1.50 s hold + 1.95 s
+    #    post-release tail) for untuned A4, +50 c, and configured extra shifts
+    #    (default -50 c and -31.2 c), plus key 60 when using spectrum_shift.
+    default_extra_specs: list[dict[str, Any]] = [
+        {"name": "minus_50c", "shift_cents": -50.0},
+        {"name": "minus_31_2c", "shift_cents": -31.2},
+    ]
+    extra_specs: list[dict[str, Any]] = list(route_spec.get("extra_shifts") or default_extra_specs)
+
+    noteon_cases: list[dict[str, Any]] = [
+        {"name": "untuned_0c", "key": 69, "shift_cents": 0.0},
+        {"name": "plus_50c", "key": 69, "shift_cents": TARGET_SHIFT_CENTS},
+        *[{"name": str(c["name"]), "key": int(c.get("key", 69)), "shift_cents": float(c["shift_cents"])} for c in extra_specs],
+    ]
+    if pitch_method == "spectrum_shift":
+        noteon_cases.append({"name": "key60_0c", "key": 60, "shift_cents": 0.0})
+
+    noteon_monos: dict[str, list[float]] = {}
+    noteon_renders_rel: dict[str, str] = {}
+    artifact_logs: list[str] = [
+        "logs/probe_noteon_builtin_vst3.log",
+        "logs/hosted_vst3_selection.log",
+    ]
+    param_override_check = verify_param_overrides_in_probe(vst3_probe_data, param_overrides)
+    param_overrides_ok = param_override_check is None or bool(param_override_check.get("passed"))
+
+    for case in noteon_cases:
+        cname = case["name"]
+        key = int(case["key"])
+        shift_c = float(case["shift_cents"])
+        rdir = plugin_out_dir / "renders" / f"vst3_note_on_tuning_{cname}"
+        lrel = f"logs/probe_noteon_{cname}.log"
+        pdata = invoke_vst3_probe(
+            probe_exe,
+            plugin_path,
+            rdir,
+            class_index,
+            ["noteon", f"{shift_c:.4f}", str(key)],
+            plugin_out_dir / lrel,
+            state_file=state_file,
+            param_overrides=param_overrides,
+        )
+        ctests = pdata.get("tests", [])
+        if not ctests or not ctests[0].get("ok"):
+            raise RuntimeError(f"VST3 probe noteon render ({cname}) failed in probe.json")
+        f32_name = f"n0_key{key}_noteon_tuning.f32"
+        noteon_monos[cname] = clap.load_f32_mono(rdir / f32_name)
+        noteon_renders_rel[cname] = f"renders/vst3_note_on_tuning_{cname}/{f32_name}"
+        artifact_logs.append(lrel)
+
+    pitch_window = (0.30, 0.90)
+    tail_window = (2.75, 3.45)
+
+    t0_mono = clap.load_f32_mono(vst3_render_dir / "t0_key69_plain.f32")
+    t1_mono = clap.load_f32_mono(vst3_render_dir / "t1_key69_noteon_tuning_plus50.f32")
+    t2_mono = clap.load_f32_mono(vst3_render_dir / "t2_key69_noteon_tuning_minus31.f32")
+    t3_mono = clap.load_f32_mono(vst3_render_dir / "t3_key69_expr_plus50_at_start.f32")
+    t7_mono = clap.load_f32_mono(vst3_render_dir / "t7_two_notes_same_key.f32")
+    t8_mono = clap.load_f32_mono(vst3_render_dir / "t8_key69_pitchbend_0p75.f32")
+
+    extra_results: dict[str, Any] = {}
+    builtin_cross_check: dict[str, Any] = {}
+
+    if pitch_method == "spectral_partial":
+        primary_result = clap.evaluate_pitch_pair(
+            untuned_mono=noteon_monos["untuned_0c"],
+            tuned_mono=noteon_monos["plus_50c"],
+            sample_rate=sr,
+            untuned_pitch_window=pitch_window,
+            tuned_pitch_window=pitch_window,
+            untuned_tail_window=tail_window,
+            tuned_tail_window=tail_window,
+            requested_shift_cents=TARGET_SHIFT_CENTS,
+        )
+        untuned_est = primary_result["untuned_estimation"]
+        for case in extra_specs:
+            cname = str(case["name"])
+            shift_c = float(case["shift_cents"])
+            extra_results[cname] = clap.evaluate_shifted_partial(
+                untuned_est=untuned_est,
+                tuned_mono=noteon_monos[cname],
+                sample_rate=sr,
+                pitch_window=pitch_window,
+                tail_window=tail_window,
+                requested_shift_cents=shift_c,
+            )
+
+        # Built-in vst3 mode (`t0..t9`) cross-check & capability telemetry.
+        t0_est = clap.estimate_pitch_spectral_partial(t0_mono, sr, 0.30, 0.90, REFERENCE_A4_HZ)
+        t0_raw = t0_est.get("raw_peak_hz")
+
+        def _measure_builtin(mono: list[float], span_c: float = SPECTRAL_SEARCH_SPAN_CENTS) -> tuple[dict[str, Any], float | None]:
+            if t0_est.get("peak_found") and t0_raw is not None:
+                p_num, p_den = clap._parse_partial_ratio(str(t0_est["partial_ratio"]))
+                est = clap.estimate_pitch_spectral_partial(
+                    mono,
+                    sr,
+                    0.30,
+                    0.90,
+                    REFERENCE_A4_HZ,
+                    tracked_partial=(p_num, p_den, float(t0_raw)),
+                    search_span_cents=span_c,
+                )
+                if est.get("peak_found") and est.get("raw_peak_hz") is not None:
+                    return est, round(1200.0 * math.log2(float(est["raw_peak_hz"]) / float(t0_raw)), 3) + 0.0
+                return est, None
+            return clap.estimate_pitch_spectral_partial(mono, sr, 0.30, 0.90, REFERENCE_A4_HZ), None
+
+        t1_est, t1_shift = _measure_builtin(t1_mono)
+        t2_est, t2_shift = _measure_builtin(t2_mono)
+        t3_est, t3_shift = _measure_builtin(t3_mono)
+        t8_est, t8_shift = _measure_builtin(t8_mono, span_c=750.0)
+        t7_peaks = clap._find_peaks_near_hz(
+            t7_mono, sr, 0.30, 0.90, REFERENCE_A4_HZ, span_cents=SPECTRAL_SEARCH_SPAN_CENTS, max_peaks=2
+        )
+        t7_cents = [float(p["cents_from_reference"]) for p in t7_peaks]
+        t7_two_pitches_ok = bool(
+            any(abs(c - 0.0) <= UNTUNED_A4_TOLERANCE_CENTS for c in t7_cents)
+            and any(abs(c - 50.0) <= SHIFT_TOLERANCE_CENTS for c in t7_cents)
+        )
+
+        t1_ok = bool(t1_shift is not None and abs(t1_shift - 50.0) <= SHIFT_TOLERANCE_CENTS)
+        t2_ok = bool(t2_shift is not None and abs(t2_shift - (-31.2)) <= SHIFT_TOLERANCE_CENTS)
+        t3_followed = bool(t3_shift is not None and abs(t3_shift - 50.0) <= SHIFT_TOLERANCE_CENTS)
+        builtin_cross_check = {
+            "t0_plain": t0_est,
+            "t1_noteon_tuning_plus50": {"estimation": t1_est, "measured_shift_cents": t1_shift, "passed": t1_ok},
+            "t2_noteon_tuning_minus31": {"estimation": t2_est, "measured_shift_cents": t2_shift, "passed": t2_ok},
+            "t3_tuning_expression_plus50": {
+                "estimation": t3_est,
+                "measured_shift_cents": t3_shift,
+                "followed": t3_followed,
+            },
+            "t7_two_notes_same_key": {
+                "detected_peaks": t7_peaks,
+                "two_pitches_separated": t7_two_pitches_ok,
+            },
+            "t8_pitchbend_0p75": {
+                "estimation": t8_est,
+                "measured_shift_cents": t8_shift,
+                "implied_bend_range_semitones": round(abs(t8_shift) * 2.0 / 100.0, 3) if t8_shift is not None else None,
+            },
+            "passed": bool(t1_ok and t2_ok),
+        }
+        primary_ok = bool(primary_result["passed"])
+        extras_ok = all(bool(r.get("passed")) for r in extra_results.values())
+    else:
+        # spectrum_shift mode for dense multi-partial cluster sounds (such as
+        # Uhhyou IterativeSinCluster): verify active/tail lifecycle on every
+        # render, verify non-trivial key scaling (key 60 vs key 69 = -900 c
+        # within +/- 10 c), and verify all note-on tuning shifts (+50 c, -50 c,
+        # -31.2 c) via pure-Python log-frequency spectral cross-correlation
+        # within +/- 5 c.
+        untuned_active = hosted.window_levels_dbfs(noteon_monos["untuned_0c"], sr, *pitch_window)
+        untuned_tail = hosted.window_levels_dbfs(noteon_monos["untuned_0c"], sr, *tail_window)
+        untuned_lifecycle_ok, untuned_attenuation_db = hosted.evaluate_lifecycle(untuned_active, untuned_tail)
+
+        tuned_active = hosted.window_levels_dbfs(noteon_monos["plus_50c"], sr, *pitch_window)
+        tuned_tail = hosted.window_levels_dbfs(noteon_monos["plus_50c"], sr, *tail_window)
+        tuned_lifecycle_ok, tuned_attenuation_db = hosted.evaluate_lifecycle(tuned_active, tuned_tail)
+
+        key60_active = hosted.window_levels_dbfs(noteon_monos["key60_0c"], sr, *pitch_window)
+        key60_tail = hosted.window_levels_dbfs(noteon_monos["key60_0c"], sr, *tail_window)
+        key60_lifecycle_ok, key60_attenuation_db = hosted.evaluate_lifecycle(key60_active, key60_tail)
+
+        ref_spec = compute_log_spectrum(noteon_monos["untuned_0c"], sr, *pitch_window)
+        plus50_spec = compute_log_spectrum(noteon_monos["plus_50c"], sr, *pitch_window)
+        key60_spec = compute_log_spectrum(noteon_monos["key60_0c"], sr, *pitch_window)
+
+        plus50_xcorr = estimate_spectrum_shift_cents(ref_spec, plus50_spec, -250.0, 250.0)
+        key60_xcorr = estimate_spectrum_shift_cents(ref_spec, key60_spec, -1150.0, 250.0)
+
+        measured_shift = plus50_xcorr.get("shift_cents")
+        shift_err = (
+            round(float(measured_shift) - TARGET_SHIFT_CENTS, 3) + 0.0
+            if measured_shift is not None
+            else None
+        )
+        shift_ok = bool(
+            plus50_xcorr.get("peak_found")
+            and measured_shift is not None
+            and abs(float(measured_shift) - TARGET_SHIFT_CENTS) <= SHIFT_TOLERANCE_CENTS
+            and float(plus50_xcorr.get("match_score") or 0.0) >= SPECTRUM_SHIFT_MIN_MATCH_SCORE
+        )
+
+        key60_shift = key60_xcorr.get("shift_cents")
+        key60_err = (
+            round(float(key60_shift) - (-900.0), 3) + 0.0
+            if key60_shift is not None
+            else None
+        )
+        key60_ok = bool(
+            key60_lifecycle_ok
+            and key60_xcorr.get("peak_found")
+            and key60_shift is not None
+            and abs(float(key60_shift) - (-900.0)) <= UNTUNED_A4_TOLERANCE_CENTS
+            and float(key60_xcorr.get("match_score") or 0.0) >= SPECTRUM_SHIFT_INTERVAL_MIN_MATCH_SCORE
+        )
+
+        # Also record single-partial diagnostic on untuned A4 for transparency.
+        untuned_diag = clap.estimate_pitch_spectral_partial(
+            noteon_monos["untuned_0c"], sr, *pitch_window, REFERENCE_A4_HZ
+        )
+        tuned_diag = clap.estimate_pitch_spectral_partial(
+            noteon_monos["plus_50c"], sr, *pitch_window, REFERENCE_A4_HZ
+        )
+
+        primary_ok = bool(untuned_lifecycle_ok and tuned_lifecycle_ok and key60_ok and shift_ok)
+        primary_result = {
+            "passed": primary_ok,
+            "pitch_measurement_method": SPECTRUM_SHIFT_METHOD,
+            "measured_partial_ratio": "cluster",
+            "measured_partial_relation": "log_spectrum_cross_correlation",
+            "requested_shift_cents": TARGET_SHIFT_CENTS,
+            "reference_a4_hz": REFERENCE_A4_HZ,
+            "target_tuned_hz": round(REFERENCE_A4_HZ * (2.0 ** (TARGET_SHIFT_CENTS / 1200.0)), 4),
+            "untuned_estimation": untuned_diag,
+            "tuned_estimation": tuned_diag,
+            "untuned_key60_interval_check": {
+                "requested_shift_cents": -900.0,
+                "measured_shift_cents": key60_shift,
+                "shift_error_cents": key60_err,
+                "match_score": key60_xcorr.get("match_score"),
+                "tolerance_cents": UNTUNED_A4_TOLERANCE_CENTS,
+                "lifecycle_passed": key60_lifecycle_ok,
+                "active": key60_active,
+                "release_tail": key60_tail,
+                "attenuation_db": key60_attenuation_db,
+                "passed": key60_ok,
+            },
+            "untuned_error_cents": key60_err,
+            "measured_shift_cents": measured_shift,
+            "shift_error_cents": shift_err,
+            "match_score": plus50_xcorr.get("match_score"),
+            "untuned_within_tolerance": key60_ok,
+            "shift_within_tolerance": shift_ok,
+            "untuned_lifecycle_passed": untuned_lifecycle_ok,
+            "untuned_active": untuned_active,
+            "untuned_release_tail": untuned_tail,
+            "untuned_attenuation_db": untuned_attenuation_db,
+            "tuned_lifecycle_passed": tuned_lifecycle_ok,
+            "tuned_active": tuned_active,
+            "tuned_release_tail": tuned_tail,
+            "tuned_attenuation_db": tuned_attenuation_db,
+            "tolerances": {
+                "untuned_key_interval_cents": UNTUNED_A4_TOLERANCE_CENTS,
+                "shift_cents": SHIFT_TOLERANCE_CENTS,
+                "min_match_score": SPECTRUM_SHIFT_MIN_MATCH_SCORE,
+                "interval_min_match_score": SPECTRUM_SHIFT_INTERVAL_MIN_MATCH_SCORE,
+                "min_active_rms_dbfs": hosted.MIN_ACTIVE_RMS_DBFS,
+                "silence_threshold_dbfs": hosted.SILENCE_THRESHOLD_DBFS,
+                "min_tail_attenuation_db": hosted.MIN_TAIL_ATTENUATION_DB,
+            },
+        }
+
+        for case in extra_specs:
+            cname = str(case["name"])
+            shift_c = float(case["shift_cents"])
+            cmono = noteon_monos[cname]
+            c_active = hosted.window_levels_dbfs(cmono, sr, *pitch_window)
+            c_tail = hosted.window_levels_dbfs(cmono, sr, *tail_window)
+            c_life_ok, c_atten = hosted.evaluate_lifecycle(c_active, c_tail)
+            cspec = compute_log_spectrum(cmono, sr, *pitch_window)
+            cx = estimate_spectrum_shift_cents(ref_spec, cspec, -250.0, 250.0)
+            cshift = cx.get("shift_cents")
+            cerr = round(float(cshift) - shift_c, 3) + 0.0 if cshift is not None else None
+            cshift_ok = bool(
+                cx.get("peak_found")
+                and cshift is not None
+                and abs(float(cshift) - shift_c) <= SHIFT_TOLERANCE_CENTS
+                and float(cx.get("match_score") or 0.0) >= SPECTRUM_SHIFT_MIN_MATCH_SCORE
+            )
+            extra_results[cname] = {
+                "passed": bool(c_life_ok and cshift_ok),
+                "requested_shift_cents": shift_c,
+                "measured_shift_cents": cshift,
+                "shift_error_cents": cerr,
+                "match_score": cx.get("match_score"),
+                "shift_within_tolerance": cshift_ok,
+                "lifecycle_passed": c_life_ok,
+                "active": c_active,
+                "release_tail": c_tail,
+                "attenuation_db": c_atten,
+            }
+
+        # Built-in `vst3` mode cross-check via spectrum_shift.
+        t0_spec = compute_log_spectrum(t0_mono, sr, 0.30, 0.90)
+        t1_x = estimate_spectrum_shift_cents(t0_spec, compute_log_spectrum(t1_mono, sr, 0.30, 0.90), -250.0, 250.0)
+        t2_x = estimate_spectrum_shift_cents(t0_spec, compute_log_spectrum(t2_mono, sr, 0.30, 0.90), -250.0, 250.0)
+        t3_x = estimate_spectrum_shift_cents(t0_spec, compute_log_spectrum(t3_mono, sr, 0.30, 0.90), -250.0, 250.0)
+        t8_x = estimate_spectrum_shift_cents(t0_spec, compute_log_spectrum(t8_mono, sr, 0.30, 0.90), -250.0, 750.0)
+        t1_ok = bool(
+            t1_x.get("shift_cents") is not None
+            and abs(float(t1_x["shift_cents"]) - 50.0) <= SHIFT_TOLERANCE_CENTS
+            and float(t1_x.get("match_score") or 0.0) >= SPECTRUM_SHIFT_MIN_MATCH_SCORE
+        )
+        t2_ok = bool(
+            t2_x.get("shift_cents") is not None
+            and abs(float(t2_x["shift_cents"]) - (-31.2)) <= SHIFT_TOLERANCE_CENTS
+            and float(t2_x.get("match_score") or 0.0) >= SPECTRUM_SHIFT_MIN_MATCH_SCORE
+        )
+        t3_followed = bool(
+            t3_x.get("shift_cents") is not None
+            and abs(float(t3_x["shift_cents"]) - 50.0) <= SHIFT_TOLERANCE_CENTS
+        )
+        builtin_cross_check = {
+            "t1_noteon_tuning_plus50": {**t1_x, "passed": t1_ok},
+            "t2_noteon_tuning_minus31": {**t2_x, "passed": t2_ok},
+            "t3_tuning_expression_plus50": {**t3_x, "followed": t3_followed},
+            "t8_pitchbend_0p75": {
+                **t8_x,
+                "implied_bend_range_semitones": (
+                    round(abs(float(t8_x["shift_cents"])) * 2.0 / 100.0, 3)
+                    if t8_x.get("shift_cents") is not None
+                    else None
+                ),
+            },
+            "passed": bool(t1_ok and t2_ok),
+        }
+        extras_ok = all(bool(r.get("passed")) for r in extra_results.values())
+
+    overall_passed = bool(
+        hosted_selection_ok
+        and param_overrides_ok
+        and primary_ok
+        and extras_ok
+        and builtin_cross_check.get("passed")
+    )
+
+    route_report: dict[str, Any] = {
+        "route": "vst3_note_on_tuning",
+        "input_driver": "vst3_pitch_probe (mode: noteon + vst3) + melo-realtime-session/examples/hosted_vst3_selection",
+        "verification_path_note": (
+            "VST3 note-on tuning is a VST3 note-event route rather than a MIDI-port "
+            "byte route. Production route selection (Vst3NoteOnTuning / NoteEvents) "
+            "is verified via melo-realtime-session's hosted_vst3_selection, while "
+            "offline rendering of Event::kNoteOnEvent.noteOn.tuning is verified "
+            "through vst3_pitch_probe (noteon + built-in vst3 modes) because "
+            "sdk/audio/output + sdk/audio/vst3-host carries macOS/Linux host and "
+            "external MTS-ESP/codec dependencies outside lightweight hosted CI."
+        ),
+        "pitch_method": pitch_method,
+        "state_file": str(route_spec.get("state_file")) if route_spec.get("state_file") else None,
+        "state_file_sha256": hosted.sha256_file(state_file) if state_file is not None else None,
+        "hosted_selection_check": hosted_selection_check,
+        "sample_rate_hz": sr,
+        **primary_result,
+        "extra_shifts": extra_results,
+        "builtin_vst3_probe": builtin_cross_check,
         "artifacts": {
-            "untuned_bytes": "bytes/mpe_untuned_a4.bytes",
-            "tuned_bytes": "bytes/mpe_tuned_plus50c.bytes",
-            "untuned_probe_json": "renders/vst3_midi_port_bytes_mpe_untuned/probe.json",
-            "tuned_probe_json": "renders/vst3_midi_port_bytes_mpe_tuned/probe.json",
-            "untuned_render": "renders/vst3_midi_port_bytes_mpe_untuned/b0_recorded_bytes.f32",
-            "tuned_render": "renders/vst3_midi_port_bytes_mpe_tuned/b0_recorded_bytes.f32",
-            "logs": [
-                "logs/midi_port_bytes_untuned.log",
-                "logs/midi_port_bytes_tuned.log",
-                "logs/probe_mpe_untuned.log",
-                "logs/probe_mpe_tuned.log",
-            ],
+            "builtin_probe_json": "renders/vst3_note_on_tuning_builtin/probe.json",
+            "noteon_renders": noteon_renders_rel,
+            "logs": artifact_logs,
         },
     }
-    return route_report, tuned_probe
+    if param_override_check is not None:
+        route_report["param_overrides"] = param_override_check
+    route_report["passed"] = overall_passed
+    return route_report, vst3_probe_data
 
 
 def run_vst3_native_tuning_probe_route(
@@ -921,6 +1750,7 @@ def run_vst3_native_tuning_probe_route(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Run vst3_pitch_probe built-in `vst3` mode (`t0..t9`) for capability telemetry."""
     state_file = resolve_state_file(repo_root, route_spec.get("state_file"))
+    param_overrides = normalize_param_overrides(route_spec.get("param_overrides"))
     tag = str(route_spec.get("tag") or "vst3_native_tuning_probe")
     render_dir = plugin_out_dir / "renders" / tag
     log_path = plugin_out_dir / "logs" / f"probe_{tag}.log"
@@ -932,6 +1762,7 @@ def run_vst3_native_tuning_probe_route(
         ["vst3"],
         log_path,
         state_file=state_file,
+        param_overrides=param_overrides,
     )
 
     sr = int(probe_data.get("sample_rate", PROBE_SAMPLE_RATE_HZ))
@@ -995,6 +1826,9 @@ def run_vst3_native_tuning_probe_route(
             "log": f"logs/probe_{tag}.log",
         },
     }
+    param_override_check = verify_param_overrides_in_probe(probe_data, param_overrides)
+    if param_override_check is not None:
+        route_report["param_overrides"] = param_override_check
     return route_report, probe_data
 
 
@@ -1008,6 +1842,7 @@ def run_vst3_mpe_probe_route(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Run vst3_pitch_probe built-in MPE mode (`m0..m3`) to test two-voice MPE."""
     state_file = resolve_state_file(repo_root, route_spec.get("state_file"))
+    param_overrides = normalize_param_overrides(route_spec.get("param_overrides"))
     render_dir = plugin_out_dir / "renders" / "vst3_mpe_probe"
     log_path = plugin_out_dir / "logs" / "probe_vst3_mpe.log"
     probe_data = invoke_vst3_probe(
@@ -1018,6 +1853,7 @@ def run_vst3_mpe_probe_route(
         ["mpe"],
         log_path,
         state_file=state_file,
+        param_overrides=param_overrides,
     )
 
     sr = int(probe_data.get("sample_rate", PROBE_SAMPLE_RATE_HZ))
@@ -1069,6 +1905,9 @@ def run_vst3_mpe_probe_route(
             "log": "logs/probe_vst3_mpe.log",
         },
     }
+    param_override_check = verify_param_overrides_in_probe(probe_data, param_overrides)
+    if param_override_check is not None:
+        route_report["param_overrides"] = param_override_check
     return route_report, probe_data
 
 
@@ -1142,6 +1981,16 @@ def run_plugin_conformance(
                     )
                 elif kind == "vst3_midi_port_bytes_mpe":
                     route_report, probe_data = run_vst3_midi_port_bytes_mpe_route(
+                        repo_root,
+                        probe_exe,
+                        plugin_path,
+                        class_index,
+                        route_spec,
+                        plugin_out_dir,
+                        cargo_env,
+                    )
+                elif kind == "vst3_note_on_tuning":
+                    route_report, probe_data = run_vst3_note_on_tuning_route(
                         repo_root,
                         probe_exe,
                         plugin_path,
@@ -1275,16 +2124,22 @@ def run_plugin_conformance(
             status = "INFO-PASS" if route.get("passed") else "INFO-FAIL"
         rname = route.get("route")
         if "measured_shift_cents" in route:
-            u_est = route["untuned_estimation"]
-            t_est = route["tuned_estimation"]
+            u_est = route.get("untuned_estimation") or {}
+            t_est = route.get("tuned_estimation") or {}
             u_hz = u_est.get("frequency_hz")
             t_hz = t_est.get("frequency_hz")
             u_err = route.get("untuned_error_cents")
             shift = route.get("measured_shift_cents")
             partial_ratio = route.get("measured_partial_ratio") or "1/1"
             partial_note = f", partial={partial_ratio}" if partial_ratio != "1/1" else ""
-            u_str = f"{u_hz} Hz ({u_err:+.2f}c)" if (u_hz is not None and u_err is not None) else "none"
-            t_str = f"{t_hz} Hz" if t_hz is not None else "none"
+            if route.get("pitch_measurement_method") == SPECTRUM_SHIFT_METHOD:
+                k60 = route.get("untuned_key60_interval_check") or {}
+                k60_s = k60.get("measured_shift_cents")
+                u_str = f"key60_vs_69={k60_s:+.2f}c" if k60_s is not None else "key60_vs_69=n/a"
+                t_str = f"score={route.get('match_score')}"
+            else:
+                u_str = f"{u_hz} Hz ({u_err:+.2f}c)" if (u_hz is not None and u_err is not None) else "none"
+                t_str = f"{t_hz} Hz" if t_hz is not None else "none"
             s_str = f"{shift:+.2f}c" if shift is not None else "n/a"
             detail = (
                 f"driver={route.get('input_driver')}, "
