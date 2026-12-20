@@ -5,13 +5,17 @@
  * plug-in does with each form of per-note pitch. It is a measuring tool, not
  * the product host; the product host is sdk/audio/vst3-host.
  *
- * Loads one unmodified VST3 instrument and renders single notes under several
- * pitch-delivery methods, writing raw mono float32 audio per test plus a JSON
- * description of what the plug-in advertises. A separate script measures the
- * sounding fundamental of each render.
+ * Loads one unmodified VST3 instrument (bundle folder or single-file .vst3)
+ * and renders single notes under several pitch-delivery methods, writing raw
+ * mono float32 audio per test plus a JSON description of what the plug-in
+ * advertises. A separate script measures the sounding fundamental of each
+ * render.
  *
- * Usage: vst3_pitch_probe <plugin.vst3> <output-directory> [class-index] [all|mpe|delay] [bend-range-cents] [mcm]
+ * Usage: vst3_pitch_probe <plugin.vst3> <output-directory> [class-index]
+ *                         [--state <state-file>]
+ *                         [all|vst3|mpe|delay|mts|bytes <messages-file>] [bend-range-cents] [mcm]
  *   all:   every test on one instance (default).
+ *   vst3:  only the VST3 note-on, expression, and pitch-bend tests (t0..t9).
  *   mpe:   only the MPE (MIDI Polyphonic Expression) tests, on a just-loaded instance.
  *   mts:   MTS-ESP (ODDSound's shared tuning table). This program registers as the
  *          master, sets the table and plays key 69: with no table, with every key
@@ -21,14 +25,21 @@
  *   delay: one note per test with its pitch bend 0, 1, 16, 64, 256 and 960 samples
  *          after the note-on, sized for bend-range-cents; "mcm" sends the MPE
  *          configuration message first.
+ *   bytes: MIDI 1.0 messages read from a text file, translated into VST3 note
+ *          events and IMidiMapping controller parameter changes on a just-loaded
+ *          instance (matching clap_pitch_probe's bytes mode).
+ *   --state <state-file>: restore raw component state bytes via IComponent::setState
+ *          (and IEditController::setComponentState) before rendering.
  */
 #include "pluginterfaces/base/funknown.h"
+#include "pluginterfaces/base/ipluginbase.h"
 #include "pluginterfaces/vst/ivstaudioprocessor.h"
 #include "pluginterfaces/vst/ivsteditcontroller.h"
 #include "pluginterfaces/vst/ivstevents.h"
 #include "pluginterfaces/vst/ivstnoteexpression.h"
 #include "pluginterfaces/vst/ivstmidicontrollers.h"
 #include "pluginterfaces/vst/ivstprocesscontext.h"
+#include "public.sdk/source/common/memorystream.h"
 #include "public.sdk/source/vst/hosting/eventlist.h"
 #include "public.sdk/source/vst/hosting/hostclasses.h"
 #include "public.sdk/source/vst/hosting/module.h"
@@ -37,17 +48,40 @@
 #include "public.sdk/source/vst/hosting/processdata.h"
 #include "public.sdk/source/vst/utility/stringconvert.h"
 
-#include <dlfcn.h>
+#if defined(__APPLE__)
 #include <CoreFoundation/CoreFoundation.h>
+#include <dlfcn.h>
+#elif defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#else
+#include <dlfcn.h>
+#include <filesystem>
+#endif
+
 #if defined(MELO_WITH_MTS_ESP)
 #include "libMTSMaster.h"
 #endif
+
+#include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <deque>
 #include <fstream>
+#include <map>
+#include <sstream>
 #include <string>
+#include <thread>
+#include <utility>
 #include <vector>
 
 using namespace Steinberg;
@@ -55,39 +89,205 @@ using namespace Steinberg::Vst;
 
 namespace {
 
+using SteadyClock = std::chrono::steady_clock;
+
+void serviceMainThread(double seconds, bool returnAfterSource)
+{
+#if defined(__APPLE__)
+    CFRunLoopRunInMode(kCFRunLoopDefaultMode, seconds, returnAfterSource);
+#elif defined(_WIN32)
+    auto pump = []() {
+        bool any = false;
+        MSG msg {};
+        while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+            any = true;
+        }
+        return any;
+    };
+    const bool handled = pump();
+    if (seconds > 0.0 && !(returnAfterSource && handled)) {
+        const auto us = static_cast<int64_t>(std::llround(seconds * 1000000.0));
+        const auto deadline = SteadyClock::now() + std::chrono::microseconds(std::max<int64_t>(us, 0));
+        while (true) {
+            const auto now = SteadyClock::now();
+            if (now >= deadline) { break; }
+            const auto remaining = deadline - now;
+            const auto step = std::min<SteadyClock::duration>(remaining, std::chrono::milliseconds(1));
+            std::this_thread::sleep_for(step);
+            if (pump() && returnAfterSource) { break; }
+        }
+    }
+#else
+    (void)returnAfterSource;
+    if (seconds > 0.0) {
+        const auto us = static_cast<int64_t>(std::llround(seconds * 1000000.0));
+        if (us > 0) {
+            std::this_thread::sleep_for(std::chrono::microseconds(us));
+        }
+    }
+#endif
+}
+
 struct Plug {
     VST3::Hosting::Module::Ptr module;
+#if !defined(__APPLE__) && !defined(_WIN32)
+    void* rawHandle = nullptr;
+    bool (*rawModuleExit)() = nullptr;
+#endif
     IPtr<PlugProvider> provider;
     IPtr<IComponent> component;
     IPtr<IAudioProcessor> processor;
     IPtr<IEditController> controller;
-    std::string name, vendor, subcats, sdk;
+    std::string name, vendor, version, subcats, sdk;
+
+    void close()
+    {
+        processor = nullptr;
+        component = nullptr;
+        controller = nullptr;
+        provider = nullptr;
+        module = nullptr;
+#if !defined(__APPLE__) && !defined(_WIN32)
+        if (rawModuleExit) {
+            rawModuleExit();
+            rawModuleExit = nullptr;
+        }
+        if (rawHandle) {
+            dlclose(rawHandle);
+            rawHandle = nullptr;
+        }
+#endif
+    }
+
+    ~Plug() { close(); }
 };
 
-bool load(const std::string& path, Plug& plug, int wantIndex)
+bool initFromFactory(const VST3::Hosting::PluginFactory& factory, Plug& plug, int wantIndex)
 {
-    std::string error;
-    plug.module = VST3::Hosting::Module::create(path, error);
-    if (!plug.module) { std::fprintf(stderr, "module load failed: %s\n", error.c_str()); return false; }
-    const auto factory = plug.module->getFactory();
     int idx = 0;
     for (const auto& info : factory.classInfos()) {
         if (info.category() == kVstAudioEffectClass) {
             if (idx++ != wantIndex) { continue; }
             plug.provider = owned(new PlugProvider(factory, info, true));
-            plug.name = info.name(); plug.vendor = info.vendor();
-            plug.subcats = info.subCategoriesString(); plug.sdk = info.sdkVersion();
+            plug.name = info.name();
+            plug.vendor = info.vendor();
+            plug.version = info.version();
+            plug.subcats = info.subCategoriesString();
+            plug.sdk = info.sdkVersion();
             break;
         }
     }
-    if (!plug.provider || !plug.provider->initialize()) { std::fprintf(stderr, "plug provider initialize failed\n"); return false; }
+    if (!plug.provider || !plug.provider->initialize()) {
+        std::fprintf(stderr, "plug provider initialize failed\n");
+        return false;
+    }
     plug.component = plug.provider->getComponentPtr();
     plug.controller = plug.provider->getControllerPtr();
     plug.processor = FUnknownPtr<IAudioProcessor>(plug.component);
     return plug.component && plug.processor;
 }
 
-struct TimedEvent { double seconds; Event e; };
+bool load(const std::string& path, Plug& plug, int wantIndex)
+{
+    std::string error;
+    plug.module = VST3::Hosting::Module::create(path, error);
+    if (plug.module) {
+        return initFromFactory(plug.module->getFactory(), plug, wantIndex);
+    }
+
+#if !defined(__APPLE__) && !defined(_WIN32)
+    // Steinberg's Linux Module loader expects a .vst3 bundle directory
+    // (<name>.vst3/Contents/<arch>-linux/<name>.so). Some Linux plug-ins
+    // (such as single-file JS80P builds) ship as a flat .vst3 shared library.
+    std::error_code ec;
+    if (std::filesystem::is_regular_file(path, ec)) {
+        const std::string dlPath = path.find('/') == std::string::npos ? ("./" + path) : path;
+        void* handle = dlopen(dlPath.c_str(), RTLD_LAZY);
+        if (!handle) {
+            std::fprintf(stderr, "single-file dlopen failed for %s: %s\n", path.c_str(), dlerror());
+            return false;
+        }
+        using ModuleEntryProc = bool (*)(void*);
+        using ModuleExitProc = bool (*)();
+        using GetFactoryProc = IPluginFactory* (*)();
+        if (auto entry = reinterpret_cast<ModuleEntryProc>(dlsym(handle, "ModuleEntry"))) {
+            if (!entry(handle)) {
+                std::fprintf(stderr, "single-file ModuleEntry failed for %s\n", path.c_str());
+                dlclose(handle);
+                return false;
+            }
+        }
+        auto exitProc = reinterpret_cast<ModuleExitProc>(dlsym(handle, "ModuleExit"));
+        auto getFactory = reinterpret_cast<GetFactoryProc>(dlsym(handle, "GetPluginFactory"));
+        if (!getFactory) {
+            std::fprintf(stderr, "single-file GetPluginFactory missing in %s\n", path.c_str());
+            if (exitProc) { exitProc(); }
+            dlclose(handle);
+            return false;
+        }
+        IPluginFactory* rawFactory = getFactory();
+        if (!rawFactory) {
+            std::fprintf(stderr, "single-file GetPluginFactory returned null for %s\n", path.c_str());
+            if (exitProc) { exitProc(); }
+            dlclose(handle);
+            return false;
+        }
+        plug.rawHandle = handle;
+        plug.rawModuleExit = exitProc;
+        VST3::Hosting::PluginFactory factory(Steinberg::owned(rawFactory));
+        if (!initFromFactory(factory, plug, wantIndex)) {
+            plug.close();
+            return false;
+        }
+        return true;
+    }
+#endif
+
+    std::fprintf(stderr, "module load failed: %s\n", error.c_str());
+    return false;
+}
+
+bool applyStateFile(Plug& plug, const std::string& statePath)
+{
+    std::ifstream in(statePath, std::ios::binary | std::ios::ate);
+    if (!in.is_open()) {
+        std::fprintf(stderr, "failed to open state file: %s\n", statePath.c_str());
+        return false;
+    }
+    const std::streamsize size = in.tellg();
+    if (size < 0 || size > 16 * 1024 * 1024) {
+        std::fprintf(stderr, "invalid state file size (%lld): %s\n",
+                     static_cast<long long>(size), statePath.c_str());
+        return false;
+    }
+    in.seekg(0, std::ios::beg);
+    std::vector<uint8_t> bytes(static_cast<size_t>(size));
+    if (size > 0 && !in.read(reinterpret_cast<char*>(bytes.data()), size)) {
+        std::fprintf(stderr, "failed to read state file: %s\n", statePath.c_str());
+        return false;
+    }
+    MemoryStream stream(bytes.empty() ? nullptr : bytes.data(), static_cast<TSize>(bytes.size()));
+    const tresult compRc = plug.component->setState(&stream);
+    if (compRc != kResultOk) {
+        std::fprintf(stderr, "component setState failed (%d) for %s\n",
+                     static_cast<int>(compRc), statePath.c_str());
+        return false;
+    }
+    if (plug.controller) {
+        stream.seek(0, IBStream::kIBSeekSet, nullptr);
+        const tresult ctrlRc = plug.controller->setComponentState(&stream);
+        if (ctrlRc != kResultOk && ctrlRc != kNotImplemented) {
+            std::fprintf(stderr, "controller setComponentState failed (%d) for %s\n",
+                         static_cast<int>(ctrlRc), statePath.c_str());
+            return false;
+        }
+    }
+    return true;
+}
+
+struct TimedEvent { double seconds; Event e; int order = 0; };
 
 Event noteOn(int32 id, int16 pitch, float tuning)
 {
@@ -105,14 +305,21 @@ Event expression(int32 id, NoteExpressionTypeID type, double value)
     e.noteExpressionValue.typeId = type; e.noteExpressionValue.value = value; return e;
 }
 
-struct TimedBend { double seconds; int16 channel; double value; int16 ctrl = kPitchBend; };
+struct TimedBend { double seconds; int16 channel; double value; int16 ctrl = kPitchBend; int order = 0; };
 // One MIDI registered-parameter write on a channel: CC 101, CC 100, CC 6, a few samples apart so their order is kept.
 void rpn(std::vector<TimedBend>& v, double t, int16 ch, int lsb, int value) { v.push_back({t, ch, 0.0, 101}); v.push_back({t + 0.0005, ch, lsb / 127.0, 100}); v.push_back({t + 0.0010, ch, value / 127.0, 6}); }
 double bendFor(double cents, double rangeCents) { return 0.5 + cents / (2.0 * rangeCents); }
 // One change to the MTS-ESP table at a time in the render. kind 0: every key
 // `cents` from its 12-TET pitch; 1: one key; 2: one key on one MIDI channel.
 struct TableAction { double seconds; int kind; double cents; int key; int channel; };
-struct Test { std::string name; std::string what; std::vector<TimedEvent> events; std::vector<TimedBend> bends; std::vector<TableAction> tables; };
+struct Test {
+    std::string name;
+    std::string what;
+    std::vector<TimedEvent> events;
+    std::vector<TimedBend> bends;
+    std::vector<TableAction> tables;
+    double seconds = 2.5;
+};
 double keyHz(int key, double cents) { return 440.0 * std::pow(2.0, (key - 69) / 12.0 + cents / 1200.0); }
 void applyTable(const TableAction& a)
 {
@@ -130,6 +337,93 @@ double tuningNorm(double cents) { return 0.5 + cents / 24000.0; }
 
 std::vector<Test> delayTests(double rangeCents, bool sendConfiguration);
 std::vector<Test> mtsTests();
+
+// Mode "bytes <file>": MIDI 1.0 messages in the same text format as
+// clap_pitch_probe's bytes mode (`<seconds> <hex-byte> ...`), translated into
+// VST3 note events and IMidiMapping controller parameter changes. The render
+// lasts until two seconds after the last message.
+Test bytesTest(const std::string& path, bool& opened)
+{
+    Test t {"b0_recorded_bytes", "MIDI 1.0 messages read from " + path + ", translated to VST3 events and IMidiMapping controllers", {}, {}, {}, 2.5};
+    std::ifstream in(path);
+    if (!in.is_open()) {
+        std::fprintf(stderr, "failed to open messages file: %s\n", path.c_str());
+        opened = false;
+        return t;
+    }
+    opened = true;
+    std::string line;
+    int order = 0;
+    int32 nextNoteId = 1;
+    std::map<int, std::deque<int32>> activeIds;
+    double last = 0.0;
+    while (std::getline(in, line)) {
+        if (line.empty() || line[0] == '#') { continue; }
+        std::istringstream fields(line);
+        double at = 0.0;
+        if (!(fields >> at)) { continue; }
+        unsigned int value = 0;
+        std::vector<uint8_t> bytes;
+        while (fields >> std::hex >> value) {
+            bytes.push_back(static_cast<uint8_t>(value));
+        }
+        if (bytes.empty()) { continue; }
+        bytes.resize(3, 0);
+        const uint8_t status = static_cast<uint8_t>(bytes[0] & 0xF0);
+        const int16 ch = static_cast<int16>(bytes[0] & 0x0F);
+        const uint8_t d1 = static_cast<uint8_t>(bytes[1] & 0x7F);
+        const uint8_t d2 = static_cast<uint8_t>(bytes[2] & 0x7F);
+        const int keySlot = (static_cast<int>(ch) << 7) | static_cast<int>(d1);
+        if (status == 0x90 && d2 > 0) {
+            Event e {};
+            e.type = Event::kNoteOnEvent;
+            e.noteOn.channel = ch;
+            e.noteOn.pitch = static_cast<int16>(d1);
+            e.noteOn.tuning = 0.0f;
+            e.noteOn.velocity = static_cast<float>(d2) / 127.0f;
+            e.noteOn.length = 0;
+            e.noteOn.noteId = nextNoteId++;
+            activeIds[keySlot].push_back(e.noteOn.noteId);
+            t.events.push_back({at, e, order++});
+        } else if (status == 0x80 || (status == 0x90 && d2 == 0)) {
+            Event e {};
+            e.type = Event::kNoteOffEvent;
+            e.noteOff.channel = ch;
+            e.noteOff.pitch = static_cast<int16>(d1);
+            e.noteOff.velocity = status == 0x80 ? static_cast<float>(d2) / 127.0f : 0.0f;
+            int32 nid = -1;
+            auto it = activeIds.find(keySlot);
+            if (it != activeIds.end() && !it->second.empty()) {
+                nid = it->second.front();
+                it->second.pop_front();
+            }
+            e.noteOff.noteId = nid;
+            t.events.push_back({at, e, order++});
+        } else if (status == 0xE0) {
+            const int raw = static_cast<int>(d1) | (static_cast<int>(d2) << 7);
+            const double norm = static_cast<double>(raw) / 16383.0;
+            t.bends.push_back({at, ch, norm, kPitchBend, order++});
+        } else if (status == 0xB0) {
+            const double norm = static_cast<double>(d2) / 127.0;
+            t.bends.push_back({at, ch, norm, static_cast<int16>(d1), order++});
+        } else if (status == 0xD0) {
+            const double norm = static_cast<double>(d1) / 127.0;
+            t.bends.push_back({at, ch, norm, kAfterTouch, order++});
+        } else if (status == 0xA0) {
+            Event e {};
+            e.type = Event::kPolyPressureEvent;
+            e.polyPressure.channel = ch;
+            e.polyPressure.pitch = static_cast<int16>(d1);
+            e.polyPressure.pressure = static_cast<float>(d2) / 127.0f;
+            auto it = activeIds.find(keySlot);
+            e.polyPressure.noteId = (it != activeIds.end() && !it->second.empty()) ? it->second.back() : -1;
+            t.events.push_back({at, e, order++});
+        }
+        last = std::max(last, at);
+    }
+    t.seconds = last + 2.0;
+    return t;
+}
 
 std::vector<Test> tests()
 {
@@ -177,7 +471,7 @@ std::vector<Test> tests()
         m2.bends.push_back({0.08, 2, bendFor(-31.2, 4800.0)});
         t.push_back(m2);
         Test m3 {"m3_mpe_range_set_to_1200", "MPE on; bend range set by message to 1200 cents on both member channels; same two notes, bends sized for 1200 cents and sent 20 ms after the note-ons (+50 and -31.2 if the range message is obeyed; +200 and -124.8 if the range stayed 4800)", {}, {}};
-        for (int16_t ch = 0; ch < 4; ++ch) { m3.bends.push_back({0.0, ch, 0.5}); }
+        for (int16 ch = 0; ch < 4; ++ch) { m3.bends.push_back({0.0, ch, 0.5}); }
         rpn(m3.bends, 0.010, 1, 0, 12);
         rpn(m3.bends, 0.014, 2, 0, 12);
         m3.events = m1.events;
@@ -235,41 +529,99 @@ bool render(Plug& plug, const Test& test, double sr, int32 block, const std::str
     const int32 nIn = plug.component->getBusCount(kAudio, kInput);
     for (int32 i = 0; i < nOut; ++i) { plug.component->activateBus(kAudio, kOutput, i, i == 0); }
     for (int32 i = 0; i < nIn; ++i) { plug.component->activateBus(kAudio, kInput, i, false); }
-    plug.component->activateBus(kEvent, kInput, 0, true);
+    if (plug.component->getBusCount(kEvent, kInput) > 0) {
+        plug.component->activateBus(kEvent, kInput, 0, true);
+    }
     if (plug.component->setActive(true) != kResultOk) { std::fprintf(stderr, "setActive failed\n"); return false; }
     plug.processor->setProcessing(true);
 
     HostProcessData data;
     data.prepare(*plug.component, block, kSample32);
-    EventList events(64);
-    ParameterChanges changes; changes.setMaxParameters(64);
+    EventList events(256);
+    ParameterChanges changes;
+    const int32 maxParams = std::max<int32>(64, plug.controller ? plug.controller->getParameterCount() : 64);
+    changes.setMaxParameters(maxParams);
     ProcessContext ctx {};
     ctx.sampleRate = sr; ctx.tempo = 120.0; ctx.timeSigNumerator = 4; ctx.timeSigDenominator = 4;
-    ctx.state = ProcessContext::kPlaying | ProcessContext::kTempoValid | ProcessContext::kTimeSigValid;
+    ctx.state = ProcessContext::kPlaying | ProcessContext::kTempoValid | ProcessContext::kTimeSigValid | ProcessContext::kContTimeValid;
     data.processContext = &ctx; data.inputEvents = &events; data.inputParameterChanges = &changes; data.processMode = kOffline;
 
-    const int32 frames = static_cast<int32>(sr * 2.5);
-    std::vector<float> mono; mono.reserve(frames);
+    // Cache IMidiMapping assignments once before rendering so processing stays clean.
+    constexpr int32 kMidiChannels = 16;
+    constexpr int32 kMidiControllers = 130; // CC 0..127, kAfterTouch (128), kPitchBend (129)
+    std::vector<ParamID> midiMap(static_cast<size_t>(kMidiChannels * kMidiControllers), kNoParamId);
+    if (FUnknownPtr<IMidiMapping> mm {plug.controller}) {
+        for (int32 ch = 0; ch < kMidiChannels; ++ch) {
+            for (int32 ctrl = 0; ctrl < kMidiControllers; ++ctrl) {
+                ParamID pid = kNoParamId;
+                if (mm->getMidiControllerAssignment(0, static_cast<int16>(ch), static_cast<CtrlNumber>(ctrl), pid) == kResultOk) {
+                    midiMap[static_cast<size_t>(ch * kMidiControllers + ctrl)] = pid;
+                }
+            }
+        }
+    }
+
+    std::vector<TimedEvent> sortedEvents = test.events;
+    std::stable_sort(sortedEvents.begin(), sortedEvents.end(), [](const TimedEvent& a, const TimedEvent& b) {
+        return a.seconds < b.seconds || (a.seconds == b.seconds && a.order < b.order);
+    });
+    std::vector<TimedBend> sortedBends = test.bends;
+    std::stable_sort(sortedBends.begin(), sortedBends.end(), [](const TimedBend& a, const TimedBend& b) {
+        return a.seconds < b.seconds || (a.seconds == b.seconds && a.order < b.order);
+    });
+
+    const int64 frames = static_cast<int64>(sr * test.seconds);
+    std::vector<float> mono; mono.reserve(static_cast<size_t>(frames));
     peak = 0.f; bool ok = true;
-    for (int32 pos = 0; pos < frames && ok;) {
-        const int32 n = std::min(block, frames - pos);
+    bool hadControlChange = false;
+    for (int64 pos = 0; pos < frames && ok;) {
+        const int32 n = static_cast<int32>(std::min<int64>(block, frames - pos));
         events.clear(); changes.clearQueue();
+        bool blockHasControlChange = false;
+        bool blockHasNoteOrBend = false;
+
         // The table changes at the start of the block that holds its time.
         for (const TableAction& a : test.tables) {
-            const int32 at = static_cast<int32>(a.seconds * sr);
+            const int64 at = static_cast<int64>(a.seconds * sr);
             if (at >= pos && at < pos + n) { applyTable(a); }
         }
-        for (const TimedEvent& t : test.events) {
-            const int32 at = static_cast<int32>(t.seconds * sr);
-            if (at >= pos && at < pos + n) { Event e = t.e; e.sampleOffset = at - pos; events.addEvent(e); }
+        for (const TimedEvent& t : sortedEvents) {
+            const int64 at = static_cast<int64>(t.seconds * sr);
+            if (at >= pos && at < pos + n) {
+                Event e = t.e;
+                e.sampleOffset = static_cast<int32>(at - pos);
+                events.addEvent(e);
+                if (e.type == Event::kNoteOnEvent) { blockHasNoteOrBend = true; }
+            }
         }
-        FUnknownPtr<IMidiMapping> mm(plug.controller);
-        for (const TimedBend& b : test.bends) {
-            const int32 at = static_cast<int32>(b.seconds * sr);
-            ParamID pid = 0;
-            if (at >= pos && at < pos + n && mm && mm->getMidiControllerAssignment(0, b.channel, b.ctrl, pid) == kResultOk) {
-                int32 idx = 0;
-                if (IParamValueQueue* q = changes.addParameterData(pid, idx)) { int32 pidx = 0; q->addPoint(at - pos, b.value, pidx); }
+        for (const TimedBend& b : sortedBends) {
+            const int64 at = static_cast<int64>(b.seconds * sr);
+            if (at >= pos && at < pos + n) {
+                if (b.ctrl >= 0 && b.ctrl < 128) { blockHasControlChange = true; }
+                if (b.ctrl == kPitchBend) { blockHasNoteOrBend = true; }
+                if (b.channel >= 0 && b.channel < kMidiChannels && b.ctrl >= 0 && b.ctrl < kMidiControllers) {
+                    const ParamID pid = midiMap[static_cast<size_t>(b.channel * kMidiControllers + b.ctrl)];
+                    if (pid != kNoParamId) {
+                        int32 idx = 0;
+                        if (IParamValueQueue* q = changes.addParameterData(pid, idx)) {
+                            int32 pidx = 0;
+                            q->addPoint(static_cast<int32>(at - pos), b.value, pidx);
+                        }
+                    }
+                }
+            }
+        }
+        if (hadControlChange && blockHasNoteOrBend) {
+            // Give plug-ins that apply setup messages on the main loop
+            // wall-clock settle time before the first note or bend.
+            for (int i = 0; i < 20; ++i) { serviceMainThread(0.005, false); }
+            hadControlChange = false;
+        }
+        for (int32 b = 0; b < data.numInputs; ++b) {
+            for (int32 c = 0; c < data.inputs[b].numChannels; ++c) {
+                if (data.inputs[b].channelBuffers32 && data.inputs[b].channelBuffers32[c]) {
+                    std::memset(data.inputs[b].channelBuffers32[c], 0, sizeof(float) * static_cast<size_t>(n));
+                }
             }
         }
         for (int32 b = 0; b < data.numOutputs; ++b) {
@@ -281,9 +633,10 @@ bool render(Plug& plug, const Test& test, double sr, int32 block, const std::str
         }
         data.numSamples = n;
         ctx.projectTimeSamples = pos;
+        ctx.continousTimeSamples = pos;
         ok = plug.processor->process(data) == kResultOk;
         // Let the plug-in's main-thread callbacks run, as they would in a real host with an event loop.
-        CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0, true);
+        serviceMainThread(0.0, true);
         if (ok && data.numOutputs > 0 && data.outputs[0].numChannels > 0) {
             float* l = data.outputs[0].channelBuffers32[0];
             float* r = data.outputs[0].numChannels > 1 ? data.outputs[0].channelBuffers32[1] : l;
@@ -293,6 +646,7 @@ bool render(Plug& plug, const Test& test, double sr, int32 block, const std::str
                 peak = std::max(peak, std::fabs(v));
             }
         }
+        if (blockHasControlChange) { hadControlChange = true; }
         pos += n;
     }
     plug.processor->setProcessing(false);
@@ -312,19 +666,48 @@ std::string esc(const std::string& s)
 
 int main(int argc, char** argv)
 {
-    if (argc < 3) { std::fprintf(stderr, "usage: vst3_pitch_probe <plugin.vst3> <out-dir> [class-index]\n"); return 2; }
+    if (argc < 3) {
+        std::fprintf(stderr, "usage: vst3_pitch_probe <plugin.vst3> <out-dir> [class-index] [--state <file>] [all|vst3|mpe|delay|mts|bytes <messages-file>]\n");
+        return 2;
+    }
     const std::string path = argv[1], outDir = argv[2];
-    const int classIndex = argc > 3 ? std::atoi(argv[3]) : 0;
-    const std::string mode = argc > 4 ? argv[4] : "all"; // "mpe": only the MPE tests, on a just-loaded instance
+    std::string stateFile;
+    std::vector<std::string> positional;
+    for (int i = 3; i < argc; ++i) {
+        if (std::string(argv[i]) == "--state") {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "--state requires a file path\n");
+                return 2;
+            }
+            stateFile = argv[++i];
+        } else {
+            positional.emplace_back(argv[i]);
+        }
+    }
+    const int classIndex = positional.size() > 0 ? std::atoi(positional[0].c_str()) : 0;
+    const std::string mode = positional.size() > 1 ? positional[1] : "all";
     HostApplication host;
     PluginContextFactory::instance().setPluginContext(&host);
     int rc = 0;
     {
         Plug plug;
         if (!load(path, plug, classIndex)) { PluginContextFactory::instance().setPluginContext(nullptr); return 1; }
+        bool stateLoaded = false;
+        if (!stateFile.empty()) {
+            if (!applyStateFile(plug, stateFile)) {
+                plug.close();
+                PluginContextFactory::instance().setPluginContext(nullptr);
+                return 1;
+            }
+            stateLoaded = true;
+        }
         std::string json = "{\n";
-        json += " \"plugin_path\": \"" + esc(path) + "\",\n \"name\": \"" + esc(plug.name) + "\",\n \"vendor\": \"" + esc(plug.vendor) + "\",\n";
+        json += " \"plugin_path\": \"" + esc(path) + "\",\n \"format\": \"VST3\",\n \"name\": \"" + esc(plug.name)
+                + "\",\n \"vendor\": \"" + esc(plug.vendor) + "\",\n \"version\": \"" + esc(plug.version) + "\",\n";
         json += " \"subcategories\": \"" + esc(plug.subcats) + "\",\n \"sdk_version\": \"" + esc(plug.sdk) + "\",\n";
+        if (!stateFile.empty()) {
+            json += " \"state_file\": \"" + esc(stateFile) + "\",\n \"state_loaded\": " + std::string(stateLoaded ? "true" : "false") + ",\n";
+        }
         json += " \"event_input_buses\": " + std::to_string(plug.component->getBusCount(kEvent, kInput)) + ",\n";
         json += " \"audio_output_buses\": " + std::to_string(plug.component->getBusCount(kAudio, kOutput)) + ",\n";
         json += " \"parameter_count\": " + std::to_string(plug.controller ? plug.controller->getParameterCount() : -1) + ",\n";
@@ -355,13 +738,16 @@ int main(int argc, char** argv)
         }
         json += " \"sample_rate\": 48000,\n \"tests\": [";
         bool first = true;
-        for (int i = 0; i < 20; ++i) { CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.005, false); }
-        const double delayRange = argc > 5 ? std::atof(argv[5]) : 4800.0;
-        const bool delayConfig = argc > 6 && std::string(argv[6]) == "mcm";
+        for (int i = 0; i < 20; ++i) { serviceMainThread(0.005, false); }
+        const double delayRange = positional.size() > 2 ? std::atof(positional[2].c_str()) : 4800.0;
+        const bool delayConfig = positional.size() > 3 && positional[3] == "mcm";
+        bool mtsLibrary = false;
+        bool mtsMaster = false;
+#if defined(__APPLE__)
         // Ask the loader, as ODDSound's client and master code do, so that a library found through DYLD_LIBRARY_PATH counts.
         void* const mtsHandle = dlopen("/Library/Application Support/MTS-ESP/libMTS.dylib", RTLD_NOW);
-        const bool mtsLibrary = mtsHandle != nullptr;
-        bool mtsMaster = false;
+        mtsLibrary = mtsHandle != nullptr;
+#endif
         if (mode == "mts") {
 #if defined(MELO_WITH_MTS_ESP)
             // Never displace a master that is already registered.
@@ -369,9 +755,32 @@ int main(int argc, char** argv)
 #endif
             std::fprintf(stderr, "MTS-ESP library present=%d master registered=%d\n", mtsLibrary ? 1 : 0, mtsMaster ? 1 : 0);
         }
-        const std::vector<Test> all = mode == "delay" ? delayTests(delayRange, delayConfig) : mode == "mts" ? mtsTests() : tests();
+        std::vector<Test> all;
+        if (mode == "bytes") {
+            if (positional.size() < 3) {
+                std::fprintf(stderr, "usage: vst3_pitch_probe <plugin.vst3> <out-dir> <class-index> [--state <file>] bytes <messages-file>\n");
+                plug.close();
+                PluginContextFactory::instance().setPluginContext(nullptr);
+                return 2;
+            }
+            bool opened = false;
+            Test bt = bytesTest(positional[2], opened);
+            if (!opened) {
+                plug.close();
+                PluginContextFactory::instance().setPluginContext(nullptr);
+                return 2;
+            }
+            all.push_back(std::move(bt));
+        } else if (mode == "delay") {
+            all = delayTests(delayRange, delayConfig);
+        } else if (mode == "mts") {
+            all = mtsTests();
+        } else {
+            all = tests();
+        }
         for (const Test& t : all) {
             if (mode == "mpe" && t.name[0] != 'm') { continue; }
+            if (mode == "vst3" && t.name[0] != 't') { continue; }
             float peak = 0.f;
             const std::string raw = outDir + "/" + t.name + ".f32";
             const bool ok = render(plug, t, 48000.0, 512, raw, peak);
@@ -392,7 +801,7 @@ int main(int argc, char** argv)
         }
         json += "\n}\n";
         std::ofstream(outDir + "/probe.json") << json;
-        plug.processor = nullptr; plug.component = nullptr; plug.controller = nullptr; plug.provider = nullptr; plug.module = nullptr;
+        plug.close();
     }
     PluginContextFactory::instance().setPluginContext(nullptr);
     return rc;
