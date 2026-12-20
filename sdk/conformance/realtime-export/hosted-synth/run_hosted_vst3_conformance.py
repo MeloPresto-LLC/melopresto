@@ -41,7 +41,8 @@ Supported routes per plug-in:
     (`t0..t9`), supporting both `spectral_partial` (default) and
     `spectrum_shift` (pure-Python log-frequency spectral cross-correlation
     for dense multi-partial cluster sounds) alongside strict note-lifecycle
-    checks.
+    checks (with an optional per-route `active_level_window_s` `[start, end]`
+    override for short percussive envelopes).
   - `vst3_native_tuning_probe`: runs `vst3_pitch_probe` in built-in `vst3` mode
     (`t0..t9`) to measure VST3 note-on tuning (`t1`), VST3 tuning note
     expression (`t3`), and MIDI pitch-bend mapping (`t8`, `t9`) — commonly paired
@@ -362,6 +363,88 @@ def normalize_param_overrides(raw: Any) -> list[dict[str, Any]]:
             raise ValueError(f"Invalid param_override entry: {item!r}")
         out.append({"title": title, "value": val})
     return out
+
+
+def normalize_active_level_window(raw: Any) -> tuple[float, float] | None:
+    """Validate optional per-route [start_s, end_s] active-level window (0 <= start < end)."""
+    if raw is None:
+        return None
+    if not isinstance(raw, (list, tuple)) or len(raw) != 2:
+        raise ValueError(
+            f"active_level_window_s must be a 2-element [start_s, end_s] sequence, got {raw!r}"
+        )
+    start_raw, end_raw = raw
+    if (
+        isinstance(start_raw, bool)
+        or isinstance(end_raw, bool)
+        or not isinstance(start_raw, (int, float))
+        or not isinstance(end_raw, (int, float))
+    ):
+        raise ValueError(
+            f"active_level_window_s entries must be numbers, got {raw!r}"
+        )
+    start_s = float(start_raw)
+    end_s = float(end_raw)
+    if not (math.isfinite(start_s) and math.isfinite(end_s)) or start_s < 0.0 or start_s >= end_s:
+        raise ValueError(
+            f"active_level_window_s must satisfy 0 <= start < end with finite numbers, got {raw!r}"
+        )
+    return (start_s, end_s)
+
+
+def _apply_active_level_window_to_pitch_pair(
+    result: dict[str, Any],
+    untuned_mono: list[float],
+    tuned_mono: list[float],
+    sample_rate: int,
+    active_window: tuple[float, float],
+) -> dict[str, Any]:
+    """Re-evaluate active levels and lifecycle verdicts for a pitch pair using active_window."""
+    untuned_active = hosted.window_levels_dbfs(untuned_mono, sample_rate, *active_window)
+    untuned_lifecycle_ok, untuned_attenuation_db = hosted.evaluate_lifecycle(
+        untuned_active, result["untuned_release_tail"]
+    )
+    tuned_active = hosted.window_levels_dbfs(tuned_mono, sample_rate, *active_window)
+    tuned_lifecycle_ok, tuned_attenuation_db = hosted.evaluate_lifecycle(
+        tuned_active, result["tuned_release_tail"]
+    )
+    result["untuned_active"] = untuned_active
+    result["untuned_lifecycle_passed"] = untuned_lifecycle_ok
+    result["untuned_attenuation_db"] = untuned_attenuation_db
+    result["tuned_active"] = tuned_active
+    result["tuned_lifecycle_passed"] = tuned_lifecycle_ok
+    result["tuned_attenuation_db"] = tuned_attenuation_db
+    result["passed"] = bool(
+        untuned_lifecycle_ok
+        and tuned_lifecycle_ok
+        and result["untuned_within_tolerance"]
+        and result["shift_within_tolerance"]
+    )
+    return result
+
+
+def _apply_active_level_window_to_shifted_partial(
+    result: dict[str, Any],
+    tuned_mono: list[float],
+    sample_rate: int,
+    active_window: tuple[float, float],
+) -> dict[str, Any]:
+    """Re-evaluate active level and lifecycle verdict for an extra shift using active_window."""
+    active = hosted.window_levels_dbfs(tuned_mono, sample_rate, *active_window)
+    lifecycle_ok, attenuation_db = hosted.evaluate_lifecycle(active, result["release_tail"])
+    octave_guard = result.get("octave_alias_guard")
+    octave_guard_ok = True if octave_guard is None else bool(octave_guard.get("passed"))
+    bend_range_ok = result.get("bend_range_within_tolerance")
+    result["active"] = active
+    result["lifecycle_passed"] = lifecycle_ok
+    result["attenuation_db"] = attenuation_db
+    result["passed"] = bool(
+        lifecycle_ok
+        and result["shift_within_tolerance"]
+        and octave_guard_ok
+        and (bend_range_ok is None or bend_range_ok)
+    )
+    return result
 
 
 def verify_param_overrides_in_probe(
@@ -1328,6 +1411,9 @@ def run_vst3_note_on_tuning_route(
     logs_dir = plugin_out_dir / "logs"
     state_file = resolve_state_file(repo_root, route_spec.get("state_file"))
     param_overrides = normalize_param_overrides(route_spec.get("param_overrides"))
+    active_level_window_override = normalize_active_level_window(
+        route_spec.get("active_level_window_s")
+    )
     pitch_method = str(route_spec.get("pitch_method") or "spectral_partial")
     if pitch_method not in ("spectral_partial", "spectrum_shift"):
         raise ValueError(f"Unsupported pitch_method for vst3_note_on_tuning: {pitch_method}")
@@ -1430,6 +1516,9 @@ def run_vst3_note_on_tuning_route(
         artifact_logs.append(lrel)
 
     pitch_window = (0.30, 0.90)
+    active_window = (
+        active_level_window_override if active_level_window_override is not None else pitch_window
+    )
     tail_window = (2.75, 3.45)
 
     t0_mono = clap.load_f32_mono(vst3_render_dir / "t0_key69_plain.f32")
@@ -1453,11 +1542,19 @@ def run_vst3_note_on_tuning_route(
             tuned_tail_window=tail_window,
             requested_shift_cents=TARGET_SHIFT_CENTS,
         )
+        if active_level_window_override is not None:
+            _apply_active_level_window_to_pitch_pair(
+                primary_result,
+                noteon_monos["untuned_0c"],
+                noteon_monos["plus_50c"],
+                sr,
+                active_window,
+            )
         untuned_est = primary_result["untuned_estimation"]
         for case in extra_specs:
             cname = str(case["name"])
             shift_c = float(case["shift_cents"])
-            extra_results[cname] = clap.evaluate_shifted_partial(
+            extra_result = clap.evaluate_shifted_partial(
                 untuned_est=untuned_est,
                 tuned_mono=noteon_monos[cname],
                 sample_rate=sr,
@@ -1465,6 +1562,14 @@ def run_vst3_note_on_tuning_route(
                 tail_window=tail_window,
                 requested_shift_cents=shift_c,
             )
+            if active_level_window_override is not None:
+                _apply_active_level_window_to_shifted_partial(
+                    extra_result,
+                    noteon_monos[cname],
+                    sr,
+                    active_window,
+                )
+            extra_results[cname] = extra_result
 
         # Built-in vst3 mode (`t0..t9`) cross-check & capability telemetry.
         t0_est = clap.estimate_pitch_spectral_partial(t0_mono, sr, 0.30, 0.90, REFERENCE_A4_HZ)
@@ -1532,15 +1637,15 @@ def run_vst3_note_on_tuning_route(
         # within +/- 10 c), and verify all note-on tuning shifts (+50 c, -50 c,
         # -31.2 c) via pure-Python log-frequency spectral cross-correlation
         # within +/- 5 c.
-        untuned_active = hosted.window_levels_dbfs(noteon_monos["untuned_0c"], sr, *pitch_window)
+        untuned_active = hosted.window_levels_dbfs(noteon_monos["untuned_0c"], sr, *active_window)
         untuned_tail = hosted.window_levels_dbfs(noteon_monos["untuned_0c"], sr, *tail_window)
         untuned_lifecycle_ok, untuned_attenuation_db = hosted.evaluate_lifecycle(untuned_active, untuned_tail)
 
-        tuned_active = hosted.window_levels_dbfs(noteon_monos["plus_50c"], sr, *pitch_window)
+        tuned_active = hosted.window_levels_dbfs(noteon_monos["plus_50c"], sr, *active_window)
         tuned_tail = hosted.window_levels_dbfs(noteon_monos["plus_50c"], sr, *tail_window)
         tuned_lifecycle_ok, tuned_attenuation_db = hosted.evaluate_lifecycle(tuned_active, tuned_tail)
 
-        key60_active = hosted.window_levels_dbfs(noteon_monos["key60_0c"], sr, *pitch_window)
+        key60_active = hosted.window_levels_dbfs(noteon_monos["key60_0c"], sr, *active_window)
         key60_tail = hosted.window_levels_dbfs(noteon_monos["key60_0c"], sr, *tail_window)
         key60_lifecycle_ok, key60_attenuation_db = hosted.evaluate_lifecycle(key60_active, key60_tail)
 
@@ -1638,7 +1743,7 @@ def run_vst3_note_on_tuning_route(
             cname = str(case["name"])
             shift_c = float(case["shift_cents"])
             cmono = noteon_monos[cname]
-            c_active = hosted.window_levels_dbfs(cmono, sr, *pitch_window)
+            c_active = hosted.window_levels_dbfs(cmono, sr, *active_window)
             c_tail = hosted.window_levels_dbfs(cmono, sr, *tail_window)
             c_life_ok, c_atten = hosted.evaluate_lifecycle(c_active, c_tail)
             cspec = compute_log_spectrum(cmono, sr, *pitch_window)
@@ -1736,6 +1841,11 @@ def run_vst3_note_on_tuning_route(
     }
     if param_override_check is not None:
         route_report["param_overrides"] = param_override_check
+    if active_level_window_override is not None:
+        route_report["active_level_window_s"] = [
+            active_level_window_override[0],
+            active_level_window_override[1],
+        ]
     route_report["passed"] = overall_passed
     return route_report, vst3_probe_data
 

@@ -2348,6 +2348,7 @@ jobs:
                       {
                           "kind": "vst3_note_on_tuning",
                           "pitch_method": "spectral_partial",
+                          "active_level_window_s": [0.02, 0.20],
                           "expected_profile": "uhhyou-envelopedsine-0",
                           "expected_mode": "Vst3NoteOnTuning",
                           "expected_note_transport": "NoteEvents",
@@ -2997,6 +2998,7 @@ jobs:
                       {
                           "kind": "vst3_note_on_tuning",
                           "pitch_method": "spectral_partial",
+                          "active_level_window_s": [0.02, 0.20],
                           "expected_profile": "uhhyou-envelopedsine-0",
                           "expected_mode": "Vst3NoteOnTuning",
                           "expected_note_transport": "NoteEvents",
