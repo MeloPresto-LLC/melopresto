@@ -18,7 +18,7 @@
       "MELO_EXT_DIRECT Network Session 1 receives 12-edo key numbers only.",
       "MELO_EXT_DONE"
      ],
-     "audio_evidence": "WAV capture via FluidSynth 2.6.0's own -a file audio driver while it received the live MIDI, analyzed with a Python autocorrelation pitch reader; the audio file itself is retained with the private job record, not in this repository",
+     "audio_evidence": "WAV capture via FluidSynth 2.6.0's own -a file audio driver while it received the live MIDI, analyzed with a Python autocorrelation pitch reader; the audio file itself is not included in this repository",
      "pitch_method": "50 ms RMS envelope to find the four note/chord regions above the noise floor, then autocorrelation on the middle 60% of each region",
      "pitch": [
       {
@@ -75,7 +75,7 @@
       "MELO_EXT_DIRECT Network Session 1 receives per-note pitch (MPE).",
       "MELO_EXT_DONE"
      ],
-     "audio_evidence": "WAV capture via FluidSynth 2.6.0's own -a file audio driver while it received the live MIDI, analyzed with a Python autocorrelation pitch reader; the audio file itself is retained with the private job record, not in this repository",
+     "audio_evidence": "WAV capture via FluidSynth 2.6.0's own -a file audio driver while it received the live MIDI, analyzed with a Python autocorrelation pitch reader; the audio file itself is not included in this repository",
      "pitch_method": "50 ms RMS envelope to find the four note/chord regions above the noise floor, then autocorrelation on the middle 60% of each region",
      "pitch": [
       {
