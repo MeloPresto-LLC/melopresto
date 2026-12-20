@@ -19,6 +19,7 @@
 #if defined(__APPLE__)
 #include <CoreFoundation/CoreFoundation.h>
 #include <dlfcn.h>
+#include <poll.h>
 #elif defined(_WIN32)
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -27,16 +28,14 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
-#include <chrono>
-#include <thread>
 #else
 #include <dlfcn.h>
-#include <chrono>
-#include <thread>
+#include <poll.h>
 #endif
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -45,24 +44,108 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
 namespace {
 
+using SteadyClock = std::chrono::steady_clock;
+
 std::atomic<bool> g_wantCallback {false};
+uint64_t g_timersRegistered = 0;
+uint64_t g_timersFired = 0;
+uint64_t g_fdsRegistered = 0;
+uint64_t g_fdsFired = 0;
+uint64_t g_callbacksFired = 0;
 
-const void* hostGetExtension(const clap_host*, const char* id);
-void hostRequestRestart(const clap_host*) {}
-void hostRequestProcess(const clap_host*) {}
-void hostRequestCallback(const clap_host*) { g_wantCallback = true; }
+struct HostTimer {
+    clap_id id = CLAP_INVALID_ID;
+    std::chrono::milliseconds period {1};
+    SteadyClock::time_point nextFire {};
+};
 
-bool tcTrue(const clap_host*) { return true; }
+std::vector<HostTimer> g_timers;
+clap_id g_nextTimerId = 1;
+const clap_plugin_timer_support* g_pluginTimer = nullptr;
+
+bool CLAP_ABI hostRegisterTimer(const clap_host*, uint32_t periodMs, clap_id* timerId)
+{
+    if (!timerId) { return false; }
+    const uint32_t clamped = std::max<uint32_t>(periodMs, 1u);
+    while (g_nextTimerId == 0 || g_nextTimerId == CLAP_INVALID_ID) { ++g_nextTimerId; }
+    const clap_id id = g_nextTimerId++;
+    const auto period = std::chrono::milliseconds(clamped);
+    g_timers.push_back({id, period, SteadyClock::now() + period});
+    *timerId = id;
+    ++g_timersRegistered;
+    return true;
+}
+
+bool CLAP_ABI hostUnregisterTimer(const clap_host*, clap_id timerId)
+{
+    const auto it = std::find_if(g_timers.begin(), g_timers.end(), [timerId](const HostTimer& t) { return t.id == timerId; });
+    if (it == g_timers.end()) { return false; }
+    g_timers.erase(it);
+    return true;
+}
+
+const clap_host_timer_support kTimerSupport {hostRegisterTimer, hostUnregisterTimer};
+
+#if !defined(_WIN32)
+struct HostPosixFd {
+    int fd = -1;
+    clap_posix_fd_flags_t flags = 0;
+};
+
+std::vector<HostPosixFd> g_posixFds;
+const clap_plugin_posix_fd_support* g_pluginPosixFd = nullptr;
+
+bool CLAP_ABI hostRegisterFd(const clap_host*, int fd, clap_posix_fd_flags_t flags)
+{
+    if (fd < 0) { return false; }
+    const auto it = std::find_if(g_posixFds.begin(), g_posixFds.end(), [fd](const HostPosixFd& f) { return f.fd == fd; });
+    if (it != g_posixFds.end()) { return false; }
+    g_posixFds.push_back({fd, flags});
+    ++g_fdsRegistered;
+    return true;
+}
+
+bool CLAP_ABI hostModifyFd(const clap_host*, int fd, clap_posix_fd_flags_t flags)
+{
+    const auto it = std::find_if(g_posixFds.begin(), g_posixFds.end(), [fd](const HostPosixFd& f) { return f.fd == fd; });
+    if (it == g_posixFds.end()) { return false; }
+    it->flags = flags;
+    return true;
+}
+
+bool CLAP_ABI hostUnregisterFd(const clap_host*, int fd)
+{
+    const auto it = std::find_if(g_posixFds.begin(), g_posixFds.end(), [fd](const HostPosixFd& f) { return f.fd == fd; });
+    if (it == g_posixFds.end()) { return false; }
+    g_posixFds.erase(it);
+    return true;
+}
+
+const clap_host_posix_fd_support kPosixFdSupport {hostRegisterFd, hostModifyFd, hostUnregisterFd};
+#endif
+
+const void* CLAP_ABI hostGetExtension(const clap_host*, const char* id);
+void CLAP_ABI hostRequestRestart(const clap_host*) {}
+void CLAP_ABI hostRequestProcess(const clap_host*) {}
+void CLAP_ABI hostRequestCallback(const clap_host*) { g_wantCallback = true; }
+
+bool CLAP_ABI tcTrue(const clap_host*) { return true; }
 const clap_host_thread_check kThreadCheck {tcTrue, tcTrue};
 
-const void* hostGetExtension(const clap_host*, const char* id)
+const void* CLAP_ABI hostGetExtension(const clap_host*, const char* id)
 {
+    if (!id) { return nullptr; }
     if (std::strcmp(id, CLAP_EXT_THREAD_CHECK) == 0) { return &kThreadCheck; }
+    if (std::strcmp(id, CLAP_EXT_TIMER_SUPPORT) == 0) { return &kTimerSupport; }
+#if !defined(_WIN32)
+    if (std::strcmp(id, CLAP_EXT_POSIX_FD_SUPPORT) == 0) { return &kPosixFdSupport; }
+#endif
     return nullptr;
 }
 
@@ -190,39 +273,178 @@ bool outPush(const clap_output_events*, const clap_event_header*) { return true;
 
 std::string esc(const std::string& s) { std::string o; for (char c : s) { if (c == '"' || c == '\\') { o += '\\'; } if (static_cast<unsigned char>(c) >= 0x20) { o += c; } } return o; }
 
+bool dispatchCallback(const clap_plugin* plugin)
+{
+    if (g_wantCallback.exchange(false) && plugin->on_main_thread) {
+        plugin->on_main_thread(plugin);
+        ++g_callbacksFired;
+        return true;
+    }
+    return false;
+}
+
+bool dispatchTimers(const clap_plugin* plugin)
+{
+    if (!g_pluginTimer || !g_pluginTimer->on_timer || g_timers.empty()) { return false; }
+    const auto now = SteadyClock::now();
+    std::vector<clap_id> due;
+    due.reserve(g_timers.size());
+    for (const HostTimer& t : g_timers) {
+        if (now >= t.nextFire) { due.push_back(t.id); }
+    }
+    bool fired = false;
+    for (clap_id id : due) {
+        const auto it = std::find_if(g_timers.begin(), g_timers.end(), [id](const HostTimer& t) { return t.id == id; });
+        if (it == g_timers.end()) { continue; }
+        const auto fireNow = SteadyClock::now();
+        if (fireNow < it->nextFire) { continue; }
+        it->nextFire = fireNow + it->period;
+        g_pluginTimer->on_timer(plugin, id);
+        ++g_timersFired;
+        fired = true;
+    }
+    return fired;
+}
+
+#if !defined(_WIN32)
+bool pollAndDispatchFds(const clap_plugin* plugin, int timeoutMs)
+{
+    if (!g_pluginPosixFd || !g_pluginPosixFd->on_fd || g_posixFds.empty()) { return false; }
+    std::vector<pollfd> pfds;
+    std::vector<clap_posix_fd_flags_t> mask;
+    pfds.reserve(g_posixFds.size());
+    mask.reserve(g_posixFds.size());
+    for (const HostPosixFd& entry : g_posixFds) {
+        pollfd p {};
+        p.fd = entry.fd;
+        if (entry.flags & CLAP_POSIX_FD_READ) { p.events |= POLLIN; }
+        if (entry.flags & CLAP_POSIX_FD_WRITE) { p.events |= POLLOUT; }
+        pfds.push_back(p);
+        mask.push_back(entry.flags);
+    }
+    const int rc = ::poll(pfds.data(), static_cast<nfds_t>(pfds.size()), timeoutMs);
+    if (rc <= 0) { return false; }
+    std::vector<std::pair<int, clap_posix_fd_flags_t>> readyList;
+    readyList.reserve(pfds.size());
+    for (size_t i = 0; i < pfds.size(); ++i) {
+        if (pfds[i].revents == 0) { continue; }
+        clap_posix_fd_flags_t ready = 0;
+        if ((pfds[i].revents & POLLIN) && (mask[i] & CLAP_POSIX_FD_READ)) { ready |= CLAP_POSIX_FD_READ; }
+        if ((pfds[i].revents & POLLOUT) && (mask[i] & CLAP_POSIX_FD_WRITE)) { ready |= CLAP_POSIX_FD_WRITE; }
+        if (pfds[i].revents & (POLLERR | POLLHUP | POLLNVAL)) { ready |= CLAP_POSIX_FD_ERROR; }
+        if (ready != 0) { readyList.emplace_back(pfds[i].fd, ready); }
+    }
+    bool fired = false;
+    for (const auto& item : readyList) {
+        const int fd = item.first;
+        const auto it = std::find_if(g_posixFds.begin(), g_posixFds.end(), [fd](const HostPosixFd& f) { return f.fd == fd; });
+        if (it == g_posixFds.end()) { continue; }
+        const clap_posix_fd_flags_t flags = (item.second & (it->flags | CLAP_POSIX_FD_ERROR));
+        if (flags == 0) { continue; }
+        g_pluginPosixFd->on_fd(plugin, fd, flags);
+        ++g_fdsFired;
+        fired = true;
+    }
+    return fired;
+}
+#endif
+
+#if !defined(__APPLE__)
+SteadyClock::duration computeWaitDuration(SteadyClock::time_point now, SteadyClock::time_point deadline)
+{
+    if (now >= deadline) { return SteadyClock::duration::zero(); }
+    SteadyClock::duration wait = deadline - now;
+    if (g_pluginTimer && g_pluginTimer->on_timer) {
+        for (const HostTimer& t : g_timers) {
+            const auto untilTimer = t.nextFire > now ? (t.nextFire - now) : SteadyClock::duration::zero();
+            if (untilTimer < wait) { wait = untilTimer; }
+        }
+    }
+    return wait;
+}
+#endif
+
 void serviceMainThread(const clap_plugin* plugin, double seconds, bool returnAfterSource)
 {
 #if defined(__APPLE__)
     CFRunLoopRunInMode(kCFRunLoopDefaultMode, seconds, returnAfterSource);
+    pollAndDispatchFds(plugin, 0);
+    dispatchTimers(plugin);
+    dispatchCallback(plugin);
 #elif defined(_WIN32)
     auto pump = []() {
+        bool any = false;
         MSG msg {};
         while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
+            any = true;
         }
+        return any;
     };
-    pump();
-    if (seconds > 0.0) {
-        const auto ms = static_cast<int64_t>(std::lround(seconds * 1000.0));
-        if (ms > 0) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+    bool handled = pump();
+    handled = dispatchTimers(plugin) || handled;
+    handled = dispatchCallback(plugin) || handled;
+    if (seconds > 0.0 && !(returnAfterSource && handled)) {
+        const auto us = static_cast<int64_t>(std::llround(seconds * 1000000.0));
+        const auto deadline = SteadyClock::now() + std::chrono::microseconds(std::max<int64_t>(us, 0));
+        while (true) {
+            const auto now = SteadyClock::now();
+            if (now >= deadline) { break; }
+            const auto wait = computeWaitDuration(now, deadline);
+            if (wait > SteadyClock::duration::zero()) {
+                std::this_thread::sleep_for(wait);
+            }
+            bool stepHandled = pump();
+            stepHandled = dispatchTimers(plugin) || stepHandled;
+            stepHandled = dispatchCallback(plugin) || stepHandled;
+            if (returnAfterSource && stepHandled) { break; }
         }
-        pump();
     }
-    (void)returnAfterSource;
 #else
-    if (seconds > 0.0) {
-        const auto ms = static_cast<int64_t>(std::lround(seconds * 1000.0));
-        if (ms > 0) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+    bool handled = pollAndDispatchFds(plugin, 0);
+    handled = dispatchTimers(plugin) || handled;
+    handled = dispatchCallback(plugin) || handled;
+    if (seconds > 0.0 && !(returnAfterSource && handled)) {
+        const auto us = static_cast<int64_t>(std::llround(seconds * 1000000.0));
+        const auto deadline = SteadyClock::now() + std::chrono::microseconds(std::max<int64_t>(us, 0));
+        int consecutiveImmediateFdPolls = 0;
+        while (true) {
+            const auto now = SteadyClock::now();
+            if (now >= deadline) { break; }
+            const auto wait = computeWaitDuration(now, deadline);
+            bool stepHandled = false;
+            const bool activeFds = g_pluginPosixFd && g_pluginPosixFd->on_fd && !g_posixFds.empty();
+            if (activeFds && wait > SteadyClock::duration::zero()) {
+                const auto waitMsChrono = std::chrono::duration_cast<std::chrono::milliseconds>(wait);
+                const int waitMs = static_cast<int>(std::max<int64_t>(1, waitMsChrono.count()));
+                const auto beforePoll = SteadyClock::now();
+                const bool fdFired = pollAndDispatchFds(plugin, waitMs);
+                const auto elapsedUs = std::chrono::duration_cast<std::chrono::microseconds>(SteadyClock::now() - beforePoll).count();
+                if (fdFired) {
+                    stepHandled = true;
+                    if (elapsedUs < 200) {
+                        ++consecutiveImmediateFdPolls;
+                        if (consecutiveImmediateFdPolls >= 16) {
+                            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                            consecutiveImmediateFdPolls = 0;
+                        }
+                    } else {
+                        consecutiveImmediateFdPolls = 0;
+                    }
+                } else {
+                    consecutiveImmediateFdPolls = 0;
+                }
+            } else if (wait > SteadyClock::duration::zero()) {
+                std::this_thread::sleep_for(wait);
+                stepHandled = pollAndDispatchFds(plugin, 0) || stepHandled;
+            }
+            stepHandled = dispatchTimers(plugin) || stepHandled;
+            stepHandled = dispatchCallback(plugin) || stepHandled;
+            if (returnAfterSource && stepHandled) { break; }
         }
     }
-    (void)returnAfterSource;
 #endif
-    if (g_wantCallback.exchange(false) && plugin->on_main_thread) {
-        plugin->on_main_thread(plugin);
-    }
 }
 
 const clap_plugin_entry* loadClapEntry(const std::string& bundle)
@@ -274,6 +496,10 @@ int main(int argc, char** argv)
 
     const clap_plugin* plugin = factory->create_plugin(factory, &host, desc->id);
     if (!plugin || !plugin->init(plugin)) { std::fprintf(stderr, "create or init failed\n"); return 1; }
+    g_pluginTimer = static_cast<const clap_plugin_timer_support*>(plugin->get_extension(plugin, CLAP_EXT_TIMER_SUPPORT));
+#if !defined(_WIN32)
+    g_pluginPosixFd = static_cast<const clap_plugin_posix_fd_support*>(plugin->get_extension(plugin, CLAP_EXT_POSIX_FD_SUPPORT));
+#endif
 
     const double sr = 48000.0; const uint32_t block = 512;
     const auto* ports = static_cast<const clap_plugin_audio_ports*>(plugin->get_extension(plugin, CLAP_EXT_AUDIO_PORTS));
@@ -323,15 +549,29 @@ int main(int argc, char** argv)
         std::stable_sort(evs.begin(), evs.end(), [](const Ev& a, const Ev& b) { return a.seconds < b.seconds || (a.seconds == b.seconds && a.order < b.order); });
         const int64_t frames = static_cast<int64_t>(sr * t.seconds);
         std::vector<float> mono; mono.reserve(static_cast<size_t>(frames)); float peak = 0.f; bool ok = true;
+        bool hadControlChange = false;
         for (int64_t pos = 0; pos < frames && ok; pos += block) {
             const uint32_t n = static_cast<uint32_t>(std::min<int64_t>(block, frames - pos));
             g_blockEvents.clear();
+            bool blockHasControlChange = false;
+            bool blockHasNoteOrBend = false;
             for (Ev& e : evs) {
                 const int64_t at = static_cast<int64_t>(e.seconds * sr);
                 if (at >= pos && at < pos + n) {
                     clap_event_header* h = e.isMidi ? &e.midi.header : e.isExpr ? &e.expr.header : &e.note.header;
                     h->time = static_cast<uint32_t>(at - pos); g_blockEvents.push_back(h);
+                    if (e.isMidi) {
+                        const uint8_t status = static_cast<uint8_t>(e.midi.data[0] & 0xF0);
+                        if (status == 0xB0) { blockHasControlChange = true; }
+                        if ((status == 0x90 && e.midi.data[2] > 0) || status == 0xE0) { blockHasNoteOrBend = true; }
+                    }
                 }
+            }
+            if (hadControlChange && blockHasNoteOrBend) {
+                // Give plug-ins that apply MPE setup messages on the main loop
+                // (such as OB-Xf 1.1) wall-clock settle time before the first note.
+                for (int i = 0; i < 20; ++i) { serviceMainThread(plugin, 0.005, false); }
+                hadControlChange = false;
             }
             for (auto& p : outStore) { for (auto& c : p) { std::fill(c.begin(), c.end(), 0.f); } }
             clap_process proc {}; proc.steady_time = pos; proc.frames_count = n; proc.transport = nullptr;
@@ -341,6 +581,7 @@ int main(int argc, char** argv)
             ok = plugin->process(plugin, &proc) != CLAP_PROCESS_ERROR;
             const float* l = outStore[0][0].data(); const float* r = outCh[0] > 1 ? outStore[0][1].data() : l;
             for (uint32_t i = 0; i < n; ++i) { const float v = 0.5f * (l[i] + r[i]); mono.push_back(std::isfinite(v) ? v : 0.f); peak = std::max(peak, std::fabs(v)); }
+            if (blockHasControlChange) { hadControlChange = true; }
             serviceMainThread(plugin, 0.0, true);
         }
         plugin->stop_processing(plugin);
@@ -354,7 +595,19 @@ int main(int argc, char** argv)
     }
     json += "]\n}\n";
     std::ofstream(outDir + "/probe.json") << json;
+    std::fprintf(stderr, "host_events timers_registered=%llu timers_fired=%llu fds_registered=%llu fds_fired=%llu callbacks_fired=%llu\n",
+                 static_cast<unsigned long long>(g_timersRegistered),
+                 static_cast<unsigned long long>(g_timersFired),
+                 static_cast<unsigned long long>(g_fdsRegistered),
+                 static_cast<unsigned long long>(g_fdsFired),
+                 static_cast<unsigned long long>(g_callbacksFired));
     plugin->destroy(plugin);
+    g_pluginTimer = nullptr;
+    g_timers.clear();
+#if !defined(_WIN32)
+    g_pluginPosixFd = nullptr;
+    g_posixFds.clear();
+#endif
     entry->deinit();
     return rc;
 }

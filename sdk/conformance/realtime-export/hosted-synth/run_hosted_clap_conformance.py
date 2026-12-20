@@ -22,6 +22,13 @@ Supported routes per plug-in:
     probe's `bytes` text format (preserving `after_note_on` one-sample offset),
     renders each through a fresh `clap_pitch_probe ... bytes` invocation, and
     verifies untuned pitch, +50-cent shift, and release-tail lifecycle.
+  - `hosted_clap_bytes_mpe`: invokes MeloPresto's production Rust
+    `melo-realtime-session` example `hosted_clap_bytes` (which calls
+    `select_hosted_plugin` with `HostedPluginReport::clap` and emits MIDI 1.0
+    MPE packets via `MidiPortOutput`), scheduling the exact emitted packets
+    and `after_note_on` flags through `clap_pitch_probe ... bytes`.
+  - Any route spec may set `"required": false` to record telemetry as
+    informational without affecting the plug-in's `overall_pass`.
 
 Python 3 standard library only; cross-platform (Linux, Windows, macOS).
 """
@@ -99,19 +106,30 @@ def load_f32_mono(path: Path) -> list[float]:
 
 
 def resolve_plugin_binary_for_hash(plugin_path: Path) -> Path | None:
-    """Return the loadable binary file for a .clap file (Linux/Windows) or bundle (macOS)."""
+    """Return the loadable binary file for a .clap file (Linux/Windows) or bundle."""
     if plugin_path.is_file():
         return plugin_path
     if plugin_path.is_dir():
-        macos_dir = plugin_path / "Contents" / "MacOS"
-        if macos_dir.is_dir():
-            stem = plugin_path.name
-            if stem.endswith(".clap"):
-                stem = stem[:-5]
-            candidate = macos_dir / stem
-            if candidate.is_file():
-                return candidate
-            files = sorted(p for p in macos_dir.iterdir() if p.is_file())
+        stem = plugin_path.name
+        if stem.endswith(".clap"):
+            stem = stem[:-5]
+        for subdir_parts in (
+            ("Contents", "MacOS"),
+            ("Contents", "x86_64-linux"),
+            ("Contents", "aarch64-linux"),
+        ):
+            bin_dir = plugin_path.joinpath(*subdir_parts)
+            if bin_dir.is_dir():
+                for candidate_name in (stem, f"{stem}.so", plugin_path.name):
+                    candidate = bin_dir / candidate_name
+                    if candidate.is_file():
+                        return candidate
+                files = sorted(p for p in bin_dir.iterdir() if p.is_file())
+                if files:
+                    return files[0]
+        contents_dir = plugin_path / "Contents"
+        if contents_dir.is_dir():
+            files = sorted(p for p in contents_dir.rglob("*") if p.is_file())
             if files:
                 return files[0]
     return None
@@ -202,6 +220,59 @@ def run_midi_port_bytes_request(
     )
     if proc.returncode != 0:
         raise RuntimeError(f"midi_port_bytes failed (exit {proc.returncode}): {proc.stderr.strip()}")
+    return json.loads(proc.stdout)
+
+
+def run_hosted_clap_bytes_request(
+    repo_root: Path,
+    plugin_name: str,
+    plugin_version: str,
+    takes_note_events: bool,
+    takes_midi_bytes: bool,
+    events: list[dict[str, Any]],
+    log_path: Path,
+    cargo_env: dict[str, str],
+) -> dict[str, Any]:
+    """Invoke MeloPresto's production hosted_clap_bytes example via cargo run."""
+    profiles_dir = (repo_root / "sdk" / "realtime-export" / "profiles").resolve()
+    request = {
+        "profiles": str(profiles_dir),
+        "plugin": {
+            "name": plugin_name,
+            "version": plugin_version,
+            "takes_note_events": takes_note_events,
+            "takes_midi_bytes": takes_midi_bytes,
+        },
+        "events": events,
+    }
+    request_json = json.dumps(request)
+    melo_dir = repo_root / "Libraries" / "melo"
+    cargo_exe = hosted.resolve_executable("cargo")
+    if not cargo_exe:
+        raise RuntimeError("cargo executable not found on PATH")
+    cmd = [cargo_exe, "run", "-q", "-p", "melo-realtime-session", "--example", "hosted_clap_bytes"]
+    proc = subprocess.run(
+        cmd,
+        cwd=str(melo_dir),
+        input=request_json,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=cargo_env,
+        check=False,
+    )
+    hosted.write_command_log(
+        log_path,
+        cmd,
+        melo_dir,
+        proc.returncode,
+        proc.stdout,
+        proc.stderr,
+        stdin_text=request_json,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"hosted_clap_bytes failed (exit {proc.returncode}): {proc.stderr.strip()}")
     return json.loads(proc.stdout)
 
 
@@ -1094,6 +1165,156 @@ def run_midi_port_bytes_mpe_route(
     return route_report, tuned_probe
 
 
+def run_hosted_clap_bytes_mpe_route(
+    repo_root: Path,
+    probe_exe: str,
+    plugin_path: Path,
+    plugin_index: int,
+    route_spec: dict[str, Any],
+    plugin_out_dir: Path,
+    cargo_env: dict[str, str],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Drive a CLAP plug-in with MeloPresto's production hosted_clap_bytes MPE output."""
+    logs_dir = plugin_out_dir / "logs"
+    bytes_dir = plugin_out_dir / "bytes"
+    bytes_dir.mkdir(parents=True, exist_ok=True)
+
+    plugin_name = str(route_spec.get("plugin_name") or plugin_path.stem)
+    plugin_version = str(route_spec.get("plugin_version") or "1.0")
+    takes_note_events = bool(route_spec.get("takes_note_events", False))
+    takes_midi_bytes = bool(route_spec.get("takes_midi_bytes", True))
+    expected_mode = route_spec.get("expected_mode", "LegacyMidi1Mpe")
+    expected_profile = route_spec.get("expected_profile")
+
+    target_tuned_hz = REFERENCE_A4_HZ * (2.0 ** (TARGET_SHIFT_CENTS / 1200.0))
+
+    untuned_events = [
+        {"op": "setup"},
+        {"op": "note_start", "voice": 1, "frequency_hz": REFERENCE_A4_HZ, "strength": 0.9},
+        {"op": "note_end", "voice": 1},
+        {"op": "reset"},
+    ]
+    tuned_events = [
+        {"op": "setup"},
+        {"op": "note_start", "voice": 1, "frequency_hz": target_tuned_hz, "strength": 0.9},
+        {"op": "note_end", "voice": 1},
+        {"op": "reset"},
+    ]
+
+    untuned_resp = run_hosted_clap_bytes_request(
+        repo_root,
+        plugin_name,
+        plugin_version,
+        takes_note_events,
+        takes_midi_bytes,
+        untuned_events,
+        logs_dir / "hosted_clap_bytes_untuned.log",
+        cargo_env,
+    )
+    tuned_resp = run_hosted_clap_bytes_request(
+        repo_root,
+        plugin_name,
+        plugin_version,
+        takes_note_events,
+        takes_midi_bytes,
+        tuned_events,
+        logs_dir / "hosted_clap_bytes_tuned.log",
+        cargo_env,
+    )
+
+    def route_selection_ok(resp: dict[str, Any]) -> bool:
+        mode_ok = resp.get("mode") == expected_mode
+        prof_ok = expected_profile is None or resp.get("profile") == expected_profile
+        transport_ok = resp.get("note_transport") == "MidiBytes"
+        no_refusals = all(ev.get("refused") is None for ev in resp.get("events", []))
+        return bool(mode_ok and prof_ok and transport_ok and no_refusals)
+
+    selection_ok = route_selection_ok(untuned_resp) and route_selection_ok(tuned_resp)
+
+    untuned_bytes_path = bytes_dir / "hosted_mpe_untuned_a4.bytes"
+    tuned_bytes_path = bytes_dir / "hosted_mpe_tuned_plus50c.bytes"
+    untuned_sched = schedule_production_midi_to_bytes_file(untuned_resp, untuned_bytes_path)
+    tuned_sched = schedule_production_midi_to_bytes_file(tuned_resp, tuned_bytes_path)
+
+    untuned_render_dir = plugin_out_dir / "renders" / "hosted_clap_bytes_mpe_untuned"
+    tuned_render_dir = plugin_out_dir / "renders" / "hosted_clap_bytes_mpe_tuned"
+
+    untuned_probe = invoke_clap_probe(
+        probe_exe,
+        plugin_path,
+        untuned_render_dir,
+        plugin_index,
+        ["bytes", str(untuned_bytes_path)],
+        logs_dir / "probe_hosted_mpe_untuned.log",
+    )
+    tuned_probe = invoke_clap_probe(
+        probe_exe,
+        plugin_path,
+        tuned_render_dir,
+        plugin_index,
+        ["bytes", str(tuned_bytes_path)],
+        logs_dir / "probe_hosted_mpe_tuned.log",
+    )
+
+    sr = int(untuned_probe.get("sample_rate", PROBE_SAMPLE_RATE_HZ))
+    for label, pdata in (("untuned", untuned_probe), ("tuned", tuned_probe)):
+        tests = pdata.get("tests", [])
+        if not tests or not tests[0].get("ok"):
+            raise RuntimeError(f"CLAP probe bytes render ({label}) failed in probe.json")
+
+    untuned_mono = load_f32_mono(untuned_render_dir / "b0_recorded_bytes.f32")
+    tuned_mono = load_f32_mono(tuned_render_dir / "b0_recorded_bytes.f32")
+
+    u_on, u_off = untuned_sched["note_on_s"], untuned_sched["note_off_s"]
+    t_on, t_off = tuned_sched["note_on_s"], tuned_sched["note_off_s"]
+
+    result = evaluate_pitch_pair(
+        untuned_mono=untuned_mono,
+        tuned_mono=tuned_mono,
+        sample_rate=sr,
+        untuned_pitch_window=(round(u_on + 0.25, 3), round(u_on + 0.85, 3)),
+        tuned_pitch_window=(round(t_on + 0.25, 3), round(t_on + 0.85, 3)),
+        untuned_tail_window=(round(u_off + 1.20, 3), round(u_off + 1.90, 3)),
+        tuned_tail_window=(round(t_off + 1.20, 3), round(t_off + 1.90, 3)),
+        requested_shift_cents=TARGET_SHIFT_CENTS,
+    )
+    result["passed"] = bool(result["passed"] and selection_ok)
+
+    route_report = {
+        "route": "hosted_clap_bytes_mpe",
+        "input_driver": "melo-realtime-session/examples/hosted_clap_bytes -> clap_pitch_probe (mode: bytes)",
+        "plugin_request": {
+            "name": plugin_name,
+            "version": plugin_version,
+            "takes_note_events": takes_note_events,
+            "takes_midi_bytes": takes_midi_bytes,
+        },
+        "selected_profile": tuned_resp.get("profile"),
+        "selected_mode": tuned_resp.get("mode"),
+        "selected_note_transport": tuned_resp.get("note_transport"),
+        "selection_ok": selection_ok,
+        "sample_rate_hz": sr,
+        "untuned_schedule": untuned_sched,
+        "tuned_schedule": tuned_sched,
+        **result,
+        "artifacts": {
+            "untuned_bytes": "bytes/hosted_mpe_untuned_a4.bytes",
+            "tuned_bytes": "bytes/hosted_mpe_tuned_plus50c.bytes",
+            "untuned_probe_json": "renders/hosted_clap_bytes_mpe_untuned/probe.json",
+            "tuned_probe_json": "renders/hosted_clap_bytes_mpe_tuned/probe.json",
+            "untuned_render": "renders/hosted_clap_bytes_mpe_untuned/b0_recorded_bytes.f32",
+            "tuned_render": "renders/hosted_clap_bytes_mpe_tuned/b0_recorded_bytes.f32",
+            "logs": [
+                "logs/hosted_clap_bytes_untuned.log",
+                "logs/hosted_clap_bytes_tuned.log",
+                "logs/probe_hosted_mpe_untuned.log",
+                "logs/probe_hosted_mpe_tuned.log",
+            ],
+        },
+    }
+    return route_report, tuned_probe
+
+
 def run_plugin_conformance(
     repo_root: Path,
     probe_exe: str,
@@ -1146,6 +1367,7 @@ def run_plugin_conformance(
     if plugin_exists:
         for route_spec in routes_spec:
             kind = str(route_spec["kind"])
+            required = bool(route_spec.get("required", True))
             try:
                 if kind == "clap_tuning_expression":
                     route_report, probe_data = run_clap_tuning_expression_route(
@@ -1161,9 +1383,20 @@ def run_plugin_conformance(
                         plugin_out_dir,
                         cargo_env,
                     )
+                elif kind == "hosted_clap_bytes_mpe":
+                    route_report, probe_data = run_hosted_clap_bytes_mpe_route(
+                        repo_root,
+                        probe_exe,
+                        plugin_path,
+                        plugin_index,
+                        route_spec,
+                        plugin_out_dir,
+                        cargo_env,
+                    )
                 else:
                     raise ValueError(f"Unsupported CLAP conformance route kind: {kind}")
 
+                route_report["required"] = required
                 if not descriptor_meta and probe_data:
                     descriptor_meta = {
                         "name": probe_data.get("name"),
@@ -1175,15 +1408,42 @@ def run_plugin_conformance(
                     }
                 routes_results.append(route_report)
                 checks[f"route_{kind}"] = route_report
-                if not route_report.get("passed"):
+                if required and not route_report.get("passed"):
                     errors.append(f"{display_name} failed route {kind}")
             except Exception as exc:
-                errors.append(f"{display_name} route {kind} raised error: {exc}")
-                fail_rec = {"route": kind, "passed": False, "error": str(exc)}
+                if required:
+                    errors.append(f"{display_name} route {kind} raised error: {exc}")
+                fail_rec = {"route": kind, "required": required, "passed": False, "error": str(exc)}
                 routes_results.append(fail_rec)
                 checks[f"route_{kind}"] = fail_rec
 
-    overall_pass = bool(routes_results) and all(bool(c.get("passed")) for c in checks.values()) and not errors
+    required_routes = [r for r in routes_results if r.get("required", True)]
+    required_checks_passed = (
+        bool(checks["plugin_binary"].get("passed"))
+        and (profile_check is None or bool(profile_check.get("passed")))
+        and bool(required_routes)
+        and all(bool(r.get("passed")) for r in required_routes)
+    )
+    overall_pass = bool(required_checks_passed and not errors)
+
+    plugin_meta: dict[str, Any] = {
+        "id": slug,
+        "display_name": display_name,
+        "expected_version": spec.get("expected_version"),
+        "reported_name": descriptor_meta.get("name"),
+        "reported_vendor": descriptor_meta.get("vendor"),
+        "reported_version": descriptor_meta.get("version"),
+        "note_dialects_supported": descriptor_meta.get("note_dialects_supported"),
+        "note_dialect_preferred": descriptor_meta.get("note_dialect_preferred"),
+        "plugin_path": str(plugin_path),
+        "binary_sha256": plugin_binary_sha256,
+        "download_url": spec.get("download_url"),
+        "archive_sha256": spec.get("archive_sha256"),
+        "archive_md5": spec.get("archive_md5"),
+        "archive_sha256_pinned": bool(spec.get("sha256_pinned", False)),
+    }
+    if spec.get("archive_size_bytes") is not None:
+        plugin_meta["archive_size_bytes"] = int(spec["archive_size_bytes"])
 
     report: dict[str, Any] = {
         "schema_version": "1.0.0",
@@ -1198,22 +1458,7 @@ def run_plugin_conformance(
             "clap_headers_repo": "https://github.com/free-audio/clap",
             "clap_headers_commit": clap_headers_commit,
         },
-        "plugin": {
-            "id": slug,
-            "display_name": display_name,
-            "expected_version": spec.get("expected_version"),
-            "reported_name": descriptor_meta.get("name"),
-            "reported_vendor": descriptor_meta.get("vendor"),
-            "reported_version": descriptor_meta.get("version"),
-            "note_dialects_supported": descriptor_meta.get("note_dialects_supported"),
-            "note_dialect_preferred": descriptor_meta.get("note_dialect_preferred"),
-            "plugin_path": str(plugin_path),
-            "binary_sha256": plugin_binary_sha256,
-            "download_url": spec.get("download_url"),
-            "archive_sha256": spec.get("archive_sha256"),
-            "archive_md5": spec.get("archive_md5"),
-            "archive_sha256_pinned": bool(spec.get("sha256_pinned", False)),
-        },
+        "plugin": plugin_meta,
         "profile_check": profile_check,
         "routes_tested": [r.get("route") for r in routes_results],
         "checks": checks,
@@ -1232,7 +1477,11 @@ def run_plugin_conformance(
         pin_note = "pinned" if spec.get("sha256_pinned") else "computed-on-runner"
         print(f"  Archive SHA-256:        {spec['archive_sha256']} ({pin_note})")
     for route in routes_results:
-        status = "PASS" if route.get("passed") else "FAIL"
+        is_required = route.get("required", True)
+        if is_required:
+            status = "PASS" if route.get("passed") else "FAIL"
+        else:
+            status = "INFO-PASS" if route.get("passed") else "INFO-FAIL"
         rname = route.get("route")
         if "measured_shift_cents" in route:
             u_est = route["untuned_estimation"]
