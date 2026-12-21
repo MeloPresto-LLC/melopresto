@@ -2567,7 +2567,8 @@ jobs:
           $envelopedSineDir = Join-Path $work "uhhyou-envelopedsine"
           $iterativeSinClusterDir = Join-Path $work "uhhyou-iterativesincluster"
           $syncSawSynthDir = Join-Path $work "uhhyou-syncsawsynth"
-          New-Item -ItemType Directory -Force -Path $ripplerxDir, $js80pDir, $resonariumDir, $envelopedSineDir, $iterativeSinClusterDir, $syncSawSynthDir | Out-Null
+          $helmDir = Join-Path $work "helm"
+          New-Item -ItemType Directory -Force -Path $ripplerxDir, $js80pDir, $resonariumDir, $envelopedSineDir, $iterativeSinClusterDir, $syncSawSynthDir, $helmDir | Out-Null
 
           # 1. RipplerX v1.5.20 (Tilr, GPL-3.0).
           # SHA-256 and byte length pinned from the official GitHub release asset.
@@ -2751,6 +2752,61 @@ jobs:
           }
           Write-Host "Found Uhhyou SyncSawSynth VST3 bundle: $($syncSawSynthBundle.FullName) (binary: $syncSawSynthWinBin)"
 
+          # 5. Helm 0.9.0 (Matt Tytel, GPL-3.0; archived upstream).
+          # Official free Windows 64-bit MSI from tytel.org/helm/downloads/
+          # (no account wall); verified by byte length and SHA-256 before
+          # unattended administrative unpack (msiexec /a) of helm64.vst3.
+          # Official Linux builds ship only LV2, VST2, and standalone (no VST3/CLAP),
+          # so Helm is wired on windows-2025 only. Not redistributed.
+          $helmUrl = "https://tytel.org/static/dist/Helm_64bit_v0_9_0_r.msi"
+          $helmMsi = Join-Path $work "Helm_64bit_v0_9_0_r.msi"
+          $helmExpectedBytes = 19533824
+          $helmExpectedSha256 = "18ca2364b8d52e6f9693a195e769279472a6ea6c3704480ced88ad327a5d8e29"
+
+          & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $helmMsi $helmUrl
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download Helm from $helmUrl ($LASTEXITCODE)" }
+
+          $helmActualBytes = (Get-Item -Path $helmMsi).Length
+          if ($helmActualBytes -ne $helmExpectedBytes) {
+            throw "Helm MSI size mismatch: expected $helmExpectedBytes, got $helmActualBytes"
+          }
+          $helmActualSha256 = (Get-FileHash -Path $helmMsi -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($helmActualSha256 -ne $helmExpectedSha256) {
+            throw "Helm MSI SHA-256 mismatch: expected $helmExpectedSha256, got $helmActualSha256"
+          }
+          Write-Host "Verified Helm 0.9.0 Windows MSI (bytes=$helmActualBytes, sha256=$helmActualSha256)"
+
+          $msiArgs = "/a `"$helmMsi`" /qn TARGETDIR=`"$helmDir`""
+          $msiProc = Start-Process -FilePath "msiexec.exe" -ArgumentList $msiArgs -Wait -PassThru
+          $helmItem = Get-ChildItem -Path $helmDir -Recurse -File -Filter "helm64.vst3" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $helmItem) {
+            Write-Host "msiexec /a exited with $($msiProc.ExitCode) without producing helm64.vst3; falling back to 7z CAB extraction..."
+            $sevenZip = Get-Command 7z -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -First 1
+            if (-not $sevenZip -and (Test-Path "C:\Program Files\7-Zip\7z.exe")) {
+              $sevenZip = "C:\Program Files\7-Zip\7z.exe"
+            }
+            if (-not $sevenZip) {
+              throw "helm64.vst3 not found after msiexec /a (exit $($msiProc.ExitCode)) and 7z is not available"
+            }
+            $helmMsiExtract = Join-Path $helmDir "msi-streams"
+            $helmCabExtract = Join-Path $helmDir "cab-files"
+            New-Item -ItemType Directory -Force -Path $helmMsiExtract, $helmCabExtract | Out-Null
+            & $sevenZip x -y "-o$helmMsiExtract" $helmMsi | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "7z failed extracting Helm MSI streams ($LASTEXITCODE)" }
+            $cabFiles = @(Get-ChildItem -Path $helmMsiExtract -Recurse -File | Where-Object { $_.Name -like "*.cab" })
+            foreach ($cab in $cabFiles) {
+              & $sevenZip x -y "-o$helmCabExtract" $cab.FullName "helm64.vst3" | Out-Null
+            }
+            $helmItem = Get-ChildItem -Path $helmCabExtract -Recurse -File -Filter "helm64.vst3" -ErrorAction SilentlyContinue | Select-Object -First 1
+          }
+          if (-not $helmItem) {
+            throw "helm64.vst3 64-bit VST3 plug-in not found after unpacking $helmMsi"
+          }
+          if ($helmItem.Length -ne 8884736) {
+            throw "Unexpected helm64.vst3 size: expected 8884736, got $($helmItem.Length) ($($helmItem.FullName))"
+          }
+          Write-Host "Found Helm 64-bit VST3 single file: $($helmItem.FullName) (bytes=$($helmItem.Length))"
+
           Add-Content -Path $env:GITHUB_OUTPUT -Value "ripplerx_vst3=$($ripplerxBundle.FullName)"
           Add-Content -Path $env:GITHUB_OUTPUT -Value "ripplerx_url=$ripplerxUrl"
           Add-Content -Path $env:GITHUB_OUTPUT -Value "ripplerx_sha256=$ripplerxActualSha256"
@@ -2775,6 +2831,10 @@ jobs:
           Add-Content -Path $env:GITHUB_OUTPUT -Value "syncsawsynth_url=$syncSawSynthUrl"
           Add-Content -Path $env:GITHUB_OUTPUT -Value "syncsawsynth_sha256=$syncSawSynthActualSha256"
           Add-Content -Path $env:GITHUB_OUTPUT -Value "syncsawsynth_bytes=$syncSawSynthActualBytes"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "helm_vst3=$($helmItem.FullName)"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "helm_url=$helmUrl"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "helm_sha256=$helmActualSha256"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "helm_bytes=$helmActualBytes"
 
       - name: Run hosted VST3 conformance harness
         env:
@@ -2805,6 +2865,10 @@ jobs:
           SYNCSAWSYNTH_DOWNLOAD_URL: ${{ steps.plugins.outputs.syncsawsynth_url }}
           SYNCSAWSYNTH_ARCHIVE_SHA256: ${{ steps.plugins.outputs.syncsawsynth_sha256 }}
           SYNCSAWSYNTH_ARCHIVE_BYTES: ${{ steps.plugins.outputs.syncsawsynth_bytes }}
+          HELM_VST3_PATH: ${{ steps.plugins.outputs.helm_vst3 }}
+          HELM_DOWNLOAD_URL: ${{ steps.plugins.outputs.helm_url }}
+          HELM_ARCHIVE_SHA256: ${{ steps.plugins.outputs.helm_sha256 }}
+          HELM_ARCHIVE_BYTES: ${{ steps.plugins.outputs.helm_bytes }}
         run: |
           $ErrorActionPreference = 'Stop'
           $outDir = Join-Path $env:RUNNER_TEMP "synth-conformance-vst3"
@@ -3055,6 +3119,41 @@ jobs:
                           "expected_mode": "Vst3NoteOnTuning",
                           "expected_note_transport": "NoteEvents",
                           "extra_shifts": uhhyou_extra_shifts,
+                      },
+                      {
+                          "kind": "vst3_mpe_probe",
+                          "required": False,
+                          "expected_followed": False,
+                      },
+                  ],
+              },
+              {
+                  "id": "helm",
+                  "display_name": "Helm",
+                  "expected_version": "0.9.0",
+                  "path": os.environ["HELM_VST3_PATH"],
+                  "download_url": os.environ["HELM_DOWNLOAD_URL"],
+                  "archive_sha256": os.environ["HELM_ARCHIVE_SHA256"],
+                  "archive_size_bytes": int(os.environ["HELM_ARCHIVE_BYTES"]),
+                  "sha256_pinned": True,
+                  "routes": [
+                      {
+                          "kind": "vst3_channel_pitch_bend",
+                          "expected_pitch_bend_range_semitones": 2,
+                          "extra_shifts": [
+                              {"name": "minus_50c", "shift_cents": -50.0, "verify_bend_range": False},
+                              {"name": "plus_100c", "shift_cents": 100.0, "verify_bend_range": True},
+                              {"name": "full_scale_minus_200c", "shift_cents": -200.0, "verify_bend_range": True},
+                              {"name": "full_scale_plus_m2_200c", "shift_cents": 200.0, "verify_bend_range": True},
+                          ],
+                          "unreachable_shifts": [
+                              {"name": "plus_600c_unreachable", "shift_cents": 600.0},
+                          ],
+                      },
+                      {
+                          "kind": "vst3_native_tuning_probe",
+                          "required": False,
+                          "expected_followed": False,
                       },
                       {
                           "kind": "vst3_mpe_probe",
