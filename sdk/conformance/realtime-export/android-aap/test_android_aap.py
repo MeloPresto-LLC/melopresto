@@ -1567,6 +1567,6 @@ def test_the_synthesizer_with_none_stored_is_melopresto_singer_and_melopresto_sy
     assert part3.STARTED_AGAIN == "MeloPresto Singer stopped, and MeloPresto Jammer started it again."
     started = part3.APPS["melopresto_singer_as_started"]
     assert started["as_started"] and started["label"] == "MeloPresto Singer"
-    assert part3.APPS["melopresto_synth"]["label"] == "MeloPresto Synth" and not part3.APPS["melopresto_synth"].get("as_started")
+    assert part3.APPS["melopresto_synth"]["label"] == "MeloPresto DT_Synth" and not part3.APPS["melopresto_synth"].get("as_started")
     assert part3.LIMITER_CEILING == 0.95
     assert not {"melopresto_synth", "melopresto_singer", "melopresto_singer_as_started"} & set(part3.GATED_APPS)

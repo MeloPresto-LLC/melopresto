@@ -22,7 +22,7 @@ static const Steinberg::FUID kControllerUID(0xA850A6BD, 0x950847FC, 0xADFCD532, 
 #define MELO_SYNTH_VENDOR "MeloPresto"
 #define MELO_SYNTH_URL "https://github.com/MeloPresto-LLC/melopresto"
 #define MELO_SYNTH_EMAIL ""
-#define MELO_SYNTH_NAME "MeloPresto Synth"
+#define MELO_SYNTH_NAME "MeloPresto DT_Synth"
 #define MELO_SYNTH_VERSION_STRING "0.1.0"
 
 } // namespace vst3

@@ -85,8 +85,8 @@ CASES = {
     "dexed": "Dexed AAP",
     "odin2": "Odin2 AAP",
     "ob_xf": "OB-Xf AAP",
-    # MeloPresto Synth, the AAP plug-in in MeloPresto Jammer's own package: the synthesizer chosen until the jammist chooses another.
-    "melopresto_synth": "MeloPresto Synth",
+    # MeloPresto DT_Synth, the AAP plug-in in MeloPresto Jammer's own package: the synthesizer chosen until the jammist chooses another.
+    "melopresto_synth": "MeloPresto DT_Synth",
 }
 # Note-buttons near Re0, named by lattice point (whole periods, whole generators from Re0): Re0, La0, Mi0, So0, Do0.
 POINTS = [[0, 0], [0, 1], [-1, 2], [1, -2], [1, -1]]

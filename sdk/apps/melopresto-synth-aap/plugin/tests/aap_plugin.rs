@@ -414,7 +414,7 @@ fn the_metadata_states_an_instrument_with_the_midi2_port_and_the_registry_ranges
     let synth = configured_synth(&library(), false).unwrap();
     let xml = aap_metadata_xml(&synth, "0.1.0");
     assert!(xml.contains("category=\"Instrument\""));
-    assert!(xml.contains("name=\"MeloPresto Synth\""));
+    assert!(xml.contains("name=\"MeloPresto DT_Synth\""));
     assert!(xml.contains("library=\"libmelopresto_synth_aap.so\""));
     assert!(xml.contains("urn://androidaudioplugin.org/extensions/midi2/v3"));
     assert!(xml.contains("urn://androidaudioplugin.org/extensions/presets/v4"));

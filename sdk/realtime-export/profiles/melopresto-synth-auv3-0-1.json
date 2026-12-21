@@ -1,7 +1,7 @@
 {
   "schema_version": "melo-receiver-profile/v2",
   "profile_id": "melopresto-synth-auv3-0-1",
-  "display_name": "MeloPresto Synth (AUv3 plug-in in MeloPresto Jammer 0.1)",
+  "display_name": "MeloPresto DT_Synth (AUv3 plug-in in MeloPresto Jammer 0.1)",
   "profile_kind": "built_in",
   "category": "melo_compatible",
   "voice_allocation_policy": "omit_new_note",

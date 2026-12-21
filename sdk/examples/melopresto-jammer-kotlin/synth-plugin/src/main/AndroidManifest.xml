@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
          measuring host): the only callers MeloPresto Synth's service lets bind or start it. -->
     <permission
         android:name="${applicationId}.permission.BIND_MELOPRESTO_SYNTH"
-        android:label="Play MeloPresto Synth"
+        android:label="Play MeloPresto DT_Synth"
         android:protectionLevel="signature" />
 
     <application>
@@ -32,7 +32,7 @@ SPDX-License-Identifier: Apache-2.0
             android:process=":synth"
             android:exported="true"
             android:permission="${applicationId}.permission.BIND_MELOPRESTO_SYNTH"
-            android:label="MeloPresto Synth">
+            android:label="MeloPresto DT_Synth">
             <intent-filter>
                 <action android:name="org.androidaudioplugin.AudioPluginService.V4" />
             </intent-filter>

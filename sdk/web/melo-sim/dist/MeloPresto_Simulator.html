@@ -2729,7 +2729,7 @@ function startMelo(W) {
   function ensureMeloSynth(){
     if (JModal) return JModal;
     if (!W.WasmModalEngine || !W.dtf0_note_for_period_generator) {
-      throw new Error("Rust MeloPresto Synth WASM API is unavailable.");
+      throw new Error("Rust MeloPresto DT_Synth WASM API is unavailable.");
     }
     JModal = makeWasmApiModalEngine(W);
     if (actx) JModal.setSampleRate(actx.sampleRate);
@@ -2800,7 +2800,7 @@ function startMelo(W) {
   try {
     ensureMeloSynth();
   } catch (err) {
-    console.warn("MeloPresto Synth engine was not ready for initial control wiring:", err);
+    console.warn("MeloPresto DT_Synth engine was not ready for initial control wiring:", err);
   }
   function on(id, nPer, nGen) {
     if (!soundOn) return;
@@ -5851,7 +5851,7 @@ class MeloInstrumentPanel {
       }
       this._syncLiveSynth({ forcePreset: true });
       this._applyPendingSharedF32Params();
-      this._setLiveStatus("Rust MeloPresto Synth engine is ready.", "ok");
+      this._setLiveStatus("Rust MeloPresto DT_Synth engine is ready.", "ok");
       return true;
     }
     MeloResonator.setPluckPositionAvailable(false);
@@ -6798,7 +6798,7 @@ window.meloPanel = new MeloInstrumentPanel();
 
 </script>
 <script>
-/* Wire the embedded 2032 control panel to the Rust MeloPresto Synth engine. */
+/* Wire the embedded 2032 control panel to the Rust MeloPresto DT_Synth engine. */
 (function () {
   var live = document.getElementById('sec-live'); if (live) live.style.display = 'none'; // keyboard is the player
   globalThis.__wireMeloControls = function () {

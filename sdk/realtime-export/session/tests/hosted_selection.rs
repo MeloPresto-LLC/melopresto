@@ -341,12 +341,12 @@ fn every_shipped_hosted_profile_selects_the_mode_its_measurements_support() {
         ("Surge XT", "1.3.4", "surge-xt-1", OutputModeName::LegacyMidi1Mpe),
         ("Dexed", "1.1.0", "dexed-1", OutputModeName::LegacyMidi1Mpe),
         ("OB-Xf", "1.1.0.692", "ob-xf-nightly", OutputModeName::LegacyMidi1Mpe),
-        ("MeloPresto Synth", "0.1.0", "melopresto-synth", OutputModeName::Vst3TuningExpression),
+        ("MeloPresto DT_Synth", "0.1.0", "melopresto-synth", OutputModeName::Vst3TuningExpression),
         ("Actuate", "1.4.5", "actuate-1", OutputModeName::LegacyMidi1Basic),
     ];
     for (name, version, profile_id, mode) in expected {
-        // Actuate lists the tuning note expression; Six Sines and MeloPresto Synth do too.
-        let lists = matches!(name, "Six Sines" | "MeloPresto Synth" | "Actuate");
+        // Actuate lists the tuning note expression; Six Sines and MeloPresto DT_Synth do too.
+        let lists = matches!(name, "Six Sines" | "MeloPresto DT_Synth" | "Actuate");
         let hosted = select_hosted_plugin(name, version, HostedPluginReport::vst3(lists, true), &profiles, "r").unwrap();
         assert_eq!(hosted.selection.mode.selected_profile.as_deref(), Some(profile_id), "{name}");
         assert_eq!(hosted.selection.mode.name, mode, "{name}");

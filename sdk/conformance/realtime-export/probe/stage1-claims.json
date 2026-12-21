@@ -833,10 +833,10 @@
   },
   {
    "profile_id": "melopresto-synth",
-   "display_name": "MeloPresto Synth",
+   "display_name": "MeloPresto DT_Synth",
    "category": "melo_compatible",
    "plugin": {
-    "name": "MeloPresto Synth",
+    "name": "MeloPresto DT_Synth",
     "version_prefix": "0.",
     "measured_version": "0.1.0"
    },

@@ -663,7 +663,7 @@
   },
   {
    "profile_id": "melopresto-synth-in-jammer-0-1",
-   "display_name": "MeloPresto Synth (AAP plug-in in MeloPresto Jammer 0.1)",
+   "display_name": "MeloPresto DT_Synth (AAP plug-in in MeloPresto Jammer 0.1)",
    "route": "aap",
    "measured_app": "melopresto_synth_in_jammer",
    "voice_count": 16,

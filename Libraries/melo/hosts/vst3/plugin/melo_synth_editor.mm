@@ -204,7 +204,7 @@ private:
         m_root = [[MeloSynthEditorRootView alloc] initWithFrame:NSMakeRect(0, 0, rect.getWidth(), rect.getHeight())];
 
         int y = rect.getHeight() - kMargin - 22;
-        [m_root addSubview:makeLabel(@"MeloPresto Synth — Sound controls",
+        [m_root addSubview:makeLabel(@"MeloPresto DT_Synth — Sound controls",
                                      NSMakeRect(kMargin, y, kWidth - 2 * kMargin, 22), true)];
         y -= kRowHeight;
 

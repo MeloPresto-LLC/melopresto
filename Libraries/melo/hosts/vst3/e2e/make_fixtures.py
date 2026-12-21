@@ -272,9 +272,9 @@ def score_xml(title, measures, staff):
     <Part id="1">
       <Staff>
 {staff_type(staff)}        </Staff>
-      <trackName>MeloPresto Synth</trackName>
+      <trackName>MeloPresto DT_Synth</trackName>
       <Instrument id="grand-piano">
-        <longName>MeloPresto Synth</longName>
+        <longName>MeloPresto DT_Synth</longName>
         <trackName></trackName>
         <instrumentId>keyboard.piano.grand</instrumentId>
         <Channel>
@@ -373,14 +373,14 @@ def write_mscz(out_dir, name, title, measures, staff, component_state_b64=None, 
 # specs]) where a note spec is a name or (name, gliss_to, gliss_from).
 FIXTURES = {
     "scale_17tet": {
-        "title": "MeloPresto Synth: 17-TET scale",
+        "title": "MeloPresto DT_Synth: 17-TET scale",
         "measures": [
             [[("note", "quarter", [n]) for n in ["Do", "Re", "Mi", "Fa"]]],
             [[("note", "quarter", [n]) for n in ["So", "La", "Ti", "Do'"]]],
         ],
     },
     "dyad_bend": {
-        "title": "MeloPresto Synth: held dyad, one voice bends",
+        "title": "MeloPresto DT_Synth: held dyad, one voice bends",
         "measures": [[
             [("note", "whole", ["La"])],
             [("note", "half", [("Re", "1/2", None)]), ("note", "half", [("Mi", None, "-1/2")])],
@@ -390,28 +390,28 @@ FIXTURES = {
     # pitch trajectory here is the "control trajectory" the bent render's La
     # must match within 1 cent.
     "dyad_control": {
-        "title": "MeloPresto Synth: held dyad, control (no bend)",
+        "title": "MeloPresto DT_Synth: held dyad, control (no bend)",
         "measures": [[
             [("note", "whole", ["La"])],
             [("note", "half", ["Re"]), ("note", "half", ["Mi"])],
         ]],
     },
     "crossing_bends": {
-        "title": "MeloPresto Synth: crossing opposite bends",
+        "title": "MeloPresto DT_Synth: crossing opposite bends",
         "measures": [[
             [("note", "half", [("Do", "1/2", None)]), ("note", "half", [("So", None, "-1/2")])],
             [("note", "half", [("So", "1/2", None)]), ("note", "half", [("Do", None, "-1/2")])],
         ]],
     },
     "unisons": {
-        "title": "MeloPresto Synth: overlapping unisons, staggered releases",
+        "title": "MeloPresto DT_Synth: overlapping unisons, staggered releases",
         "measures": [[
             [("note", "half", ["La"]), ("rest", "half")],
             [("rest", "quarter"), ("note", "half", ["La"]), ("rest", "quarter")],
         ]],
     },
     "held_blue_axis": {
-        "title": "MeloPresto Synth: held Te + Re (Blue Axis by hand)",
+        "title": "MeloPresto DT_Synth: held Te + Re (Blue Axis by hand)",
         "measures": [
             [[("note", "whole", ["Te", "Re"])]],
             [[("note", "whole", ["Te", "Re"])]],
@@ -442,7 +442,7 @@ def build_fixture(out_dir, name, staff, component_state_b64=None, plugin_id="Mel
     """Write fixture ``name`` with ``staff``, the Kernel's answer from ``fixture_staff``."""
     spec = FIXTURES[name]
     measures = [[voice_xml(staff, voice) for voice in measure] for measure in spec["measures"]]
-    title = spec["title"].replace("MeloPresto Synth", plugin_id)
+    title = spec["title"].replace("MeloPresto DT_Synth", plugin_id)
     return write_mscz(out_dir, name, title, measures, staff, component_state_b64, plugin_id)
 
 

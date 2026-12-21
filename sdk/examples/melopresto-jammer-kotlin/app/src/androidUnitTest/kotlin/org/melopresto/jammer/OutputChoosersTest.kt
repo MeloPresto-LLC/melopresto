@@ -46,7 +46,7 @@ private class HostedSynthConnectorFake : HostedSynthConnector {
 private val MeloPrestoSingerPlugin = HostedSynthPlugin(BuildConfig.APPLICATION_ID, "urn:org.melopresto/singer", "MeloPresto Singer", "0.1.0", 1, true)
 
 /** MeloPresto Synth: the other plug-in of MeloPresto Jammer's own package, in the same process. */
-private val MeloPrestoSynthPlugin = HostedSynthPlugin(BuildConfig.APPLICATION_ID, "urn:org.melopresto/synth", "MeloPresto Synth", "0.1.0", 1, true)
+private val MeloPrestoSynthPlugin = HostedSynthPlugin(BuildConfig.APPLICATION_ID, "urn:org.melopresto/synth", "MeloPresto DT_Synth", "0.1.0", 1, true)
 
 private val OdinPlugin = HostedSynthPlugin("org.androidaudioplugin.ports.juce.odin2", "juceaap:4f44494e", "Odin2 AAP", "1.0.0", 90, true)
 
@@ -57,11 +57,11 @@ private val OdinPlugin = HostedSynthPlugin("org.androidaudioplugin.ports.juce.od
  * every co-installed package's copy.
  */
 private val OldReleaseMeloPrestoSynthPlugin =
-    HostedSynthPlugin("com.melopresto.jammer.release", "urn:org.melopresto/synth", "MeloPresto Synth", "0.0.9", 9, true)
+    HostedSynthPlugin("com.melopresto.jammer.release", "urn:org.melopresto/synth", "MeloPresto DT_Synth", "0.0.9", 9, true)
 
 /** A newer sibling package beside [OldReleaseMeloPrestoSynthPlugin], neither of them the running app's own package. */
 private val NewReleaseMeloPrestoSynthPlugin =
-    HostedSynthPlugin("com.melopresto.jammer.qa", "urn:org.melopresto/synth", "MeloPresto Synth", "0.3.0", 30, true)
+    HostedSynthPlugin("com.melopresto.jammer.qa", "urn:org.melopresto/synth", "MeloPresto DT_Synth", "0.3.0", 30, true)
 
 /** A third-party synth whose old and new packages are both co-installed; neither is MeloPresto Jammer's own package. */
 private val OldThirdPartyPlugin = HostedSynthPlugin("com.example.shared.old", "urn:example/shared", "Shared Synth", "1.0.0", 10, true)
@@ -254,7 +254,7 @@ class SynthChooserTest {
         connector.installed = listOf(DexedPlugin, MeloPrestoSynthPlugin, OdinPlugin, MeloPrestoSingerPlugin)
         val state = chooser().state
         assertEquals(
-            listOf("MeloPresto Singer, version 0.1.0 (1)", "MeloPresto Synth, version 0.1.0 (1)", "Dexed AAP, version 1.0.0 (130)", "Odin2 AAP, version 1.0.0 (90)"),
+            listOf("MeloPresto Singer, version 0.1.0 (1)", "MeloPresto DT_Synth, version 0.1.0 (1)", "Dexed AAP, version 1.0.0 (130)", "Odin2 AAP, version 1.0.0 (90)"),
             state.options.map { it.label },
         )
         assertEquals(MeloPrestoSingerId, state.chosen, "with none stored the synthesizer is MeloPresto Singer")
@@ -271,23 +271,23 @@ class SynthChooserTest {
         chooser.choose(MeloPrestoSynthId)
         assertEquals(MeloPrestoSynthId, OutputChoiceStore(keyValue).synth().identity)
         connector.complete(0)
-        assertTrue(chooser.state.status.startsWith("MeloPresto Synth is ready"))
+        assertTrue(chooser.state.status.startsWith("MeloPresto DT_Synth is ready"))
         // Its process stops (the one process both plug-ins of the package run in): one start by itself.
         chooser.ended(chooser.generation)
         assertEquals(listOf(MeloPrestoSynthPlugin, MeloPrestoSynthPlugin), connector.pending.map { it.first })
-        assertEquals("MeloPresto Synth stopped. MeloPresto Jammer is starting it again; notes are silent until it is ready.", chooser.state.notice)
+        assertEquals("MeloPresto DT_Synth stopped. MeloPresto Jammer is starting it again; notes are silent until it is ready.", chooser.state.notice)
         connector.fail(1, "its process could not be started")
         assertEquals(2, connector.pending.size, "no further start, and MeloPresto Singer is not started in its place: it runs in the same process")
         assertEquals(MeloPrestoSynthId, chooser.state.chosen, "the choice stands")
         assertEquals(
-            "MeloPresto Synth stopped. No synthesizer can sound: MeloPresto Synth could not be started (its process could not be started). $StillPlays Tap Retry to start MeloPresto Synth again.",
+            "MeloPresto DT_Synth stopped. No synthesizer can sound: MeloPresto DT_Synth could not be started (its process could not be started). $StillPlays Tap Retry to start MeloPresto DT_Synth again.",
             chooser.state.notice,
         )
         assertTrue(chooser.state.canRetry)
         chooser.retry()
         assertEquals(MeloPrestoSynthPlugin, connector.pending[2].first)
         connector.complete(2)
-        assertTrue(chooser.state.status.startsWith("MeloPresto Synth is ready"))
+        assertTrue(chooser.state.status.startsWith("MeloPresto DT_Synth is ready"))
         assertNull(chooser.state.notice)
     }
 
@@ -909,7 +909,7 @@ class SynthChooserTest {
             HostedSynthNotice.wentToMeloPrestoSinger(HostedSynthNotice.stopped("Dexed AAP")),
             HostedSynthNotice.noSynthesizer(HostedSynthNotice.NoSoundOutput, "MeloPresto Singer"),
             HostedSynthNotice.noSynthesizer(HostedSynthNotice.notInThisCopy("MeloPresto Singer"), "MeloPresto Singer"),
-            HostedSynthNotice.noSynthesizer(HostedSynthNotice.deviceCannotRunIt("MeloPresto Synth", "the host library could not be loaded"), "MeloPresto Synth"),
+            HostedSynthNotice.noSynthesizer(HostedSynthNotice.deviceCannotRunIt("MeloPresto DT_Synth", "the host library could not be loaded"), "MeloPresto DT_Synth"),
             HostedSynthNotice.startingAgain(HostedSynthNotice.stopped("MeloPresto Singer")),
             HostedSynthNotice.startingAgain(HostedSynthNotice.couldNotStart("MeloPresto Singer", IllegalStateException("its process stopped"))),
             HostedSynthNotice.startedAgain("MeloPresto Singer"),
@@ -1577,7 +1577,7 @@ class SynthChooserTest {
             state.options.map { it.identity },
             "the sibling packages' copies of MeloPresto Synth are not listed a second and third time",
         )
-        assertEquals("MeloPresto Synth, version 0.1.0 (1)", state.options.single { it.identity == MeloPrestoSynthId }.label)
+        assertEquals("MeloPresto DT_Synth, version 0.1.0 (1)", state.options.single { it.identity == MeloPrestoSynthId }.label)
     }
 
     @Test
