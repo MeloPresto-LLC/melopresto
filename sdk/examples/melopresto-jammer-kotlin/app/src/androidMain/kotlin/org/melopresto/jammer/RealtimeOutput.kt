@@ -59,9 +59,10 @@ internal interface RealtimePacketSink : AutoCloseable {
 
     /**
      * Sends a packet with its `after_note_on` mark: a marked packet must
-     * reach the receiver after the Note On of the same note, by the smallest
-     * step this transport can time. A transport that sends in order and
-     * cannot time a step sends it as any other packet.
+     * reach the receiver distinctly after the Note On of the same note,
+     * clearing transport and audio-buffer quantization rather than collapsing
+     * onto the Note On. A transport that sends in order and cannot time a
+     * step sends it as any other packet.
      */
     fun send(packet: ByteArray, afterNoteOn: Boolean) = send(packet)
 
@@ -89,12 +90,14 @@ internal class PacedMidiPacketSink(
     private val nanoTime: () -> Long = System::nanoTime,
     private val sleepNanos: (Long) -> Unit = { java.util.concurrent.locks.LockSupport.parkNanos(it) },
 ) : RealtimePacketSink {
+    private val paceLock = Any()
+
     /** When the line will have taken every byte handed over. */
     private var busyUntilNanos = 0L
 
     override fun send(packet: ByteArray) = send(packet, afterNoteOn = false)
 
-    override fun send(packet: ByteArray, afterNoteOn: Boolean) {
+    override fun send(packet: ByteArray, afterNoteOn: Boolean) = synchronized(paceLock) {
         var now = nanoTime()
         val wait = busyUntilNanos + (packet.size - BurstBytes) * NanosPerByte - now
         if (wait > 0) {
@@ -105,7 +108,9 @@ internal class PacedMidiPacketSink(
         busyUntilNanos = maxOf(busyUntilNanos, now) + packet.size * NanosPerByte
     }
 
-    override fun nanosUntilSent(): Long = maxOf(0L, busyUntilNanos - nanoTime())
+    override fun nanosUntilSent(): Long = synchronized(paceLock) {
+        maxOf(0L, busyUntilNanos - nanoTime(), inner.nanosUntilSent())
+    }
 
     override fun close() = inner.close()
 
@@ -461,37 +466,130 @@ internal class AndroidMidiDestinationOpener(private val midiManager: MidiManager
 internal fun paceMidiDestination(sink: RealtimePacketSink, transport: AndroidMidiTransport): RealtimePacketSink =
     if (transport == AndroidMidiTransport.MIDI1_BYTES) PacedMidiPacketSink(sink) else sink
 
-private class AndroidMidiPacketSink(
-    private val device: MidiDevice,
-    private val port: MidiInputPort,
+/**
+ * Computes monotonic nanosecond timestamps for Android MIDI port packets,
+ * mirroring iOS `MeloPrestoMidiOutput.steppedTimestamp`.
+ *
+ * Delay added to a packet marked `after_note_on` so its Android MIDI timestamp
+ * clears USB-MIDI, BLE-MIDI, host CoreMIDI / JACK, and low-latency audio-buffer
+ * quantization rather than collapsing onto the Note On it follows. A +1 ns step
+ * collapses into the same USB-MIDI / CoreMIDI packet (0-sample delta). 3 ms
+ * (144 samples at 48 kHz) survives wire quantization and low-latency audio
+ * buffer periods (up to 128 samples at 48 kHz) while remaining inaudibly close
+ * to note onset.
+ */
+internal class AndroidMidiTimestampStamper(
+    private val nanoTime: () -> Long = System::nanoTime,
+    private val afterNoteOnDelayNanos: Long = AfterNoteOnDelayNanos,
+) {
+    private val lock = Any()
+    private var lastTimestampNanos: Long? = null
+
+    init {
+        require(afterNoteOnDelayNanos >= 0L) { "afterNoteOnDelayNanos must be non-negative" }
+    }
+
+    /** Returns the next monotonic timestamp in nanoseconds. Thread-safe and non-blocking. */
+    fun nextTimestamp(afterNoteOn: Boolean): Long = synchronized(lock) {
+        val next = steppedTimestamp(
+            nowNanos = nanoTime(),
+            lastNanos = lastTimestampNanos,
+            afterNoteOn = afterNoteOn,
+            delayNanos = afterNoteOnDelayNanos,
+        )
+        lastTimestampNanos = next
+        next
+    }
+
+    /** Nanoseconds until the most recently stamped packet's scheduled time, or 0 if already elapsed. */
+    fun nanosUntilLastStamp(): Long = synchronized(lock) {
+        val last = lastTimestampNanos ?: return 0L
+        val now = nanoTime()
+        if (last <= now) {
+            0L
+        } else {
+            val diff = last - now
+            if (diff < 0L) Long.MAX_VALUE else diff
+        }
+    }
+
+    companion object {
+        const val AfterNoteOnDelayNanos: Long = 3_000_000L
+
+        /**
+         * Pure timestamp step function (mirrors iOS `MeloPrestoMidiOutput.steppedTimestamp`).
+         *
+         * - For the first packet (`lastNanos == null`), returns [nowNanos] regardless of [afterNoteOn].
+         * - For a subsequent packet marked [afterNoteOn], steps at least [delayNanos] past [lastNanos],
+         *   returning `maxOf(nowNanos, lastNanos + delayNanos)` (saturating at [Long.MAX_VALUE]).
+         * - For an unmarked subsequent packet, preserves monotonicity by returning
+         *   `maxOf(nowNanos, lastNanos)` so later packets (note-off, rapid retrigger, subsequent
+         *   bends) are never stamped before a delayed `after_note_on` packet.
+         */
+        fun steppedTimestamp(
+            nowNanos: Long,
+            lastNanos: Long?,
+            afterNoteOn: Boolean,
+            delayNanos: Long = AfterNoteOnDelayNanos,
+        ): Long {
+            require(delayNanos >= 0L) { "delayNanos must be non-negative" }
+            if (lastNanos == null) return nowNanos
+            val prior = if (afterNoteOn) {
+                if (lastNanos > Long.MAX_VALUE - delayNanos) Long.MAX_VALUE else lastNanos + delayNanos
+            } else {
+                lastNanos
+            }
+            return maxOf(nowNanos, prior)
+        }
+    }
+}
+
+/**
+ * Stamps and forwards packets to an Android MIDI port (or a test double).
+ * Applies the 3 ms `after_note_on` step uniformly to both MIDI 1.0 byte-stream
+ * and native MIDI 2.0 UMP transports (matching iOS `MeloPrestoMidiOutput`),
+ * validates UMP 32-bit word framing, and serializes timestamp assignment with
+ * emission so concurrent callers never emit out-of-order timestamps.
+ */
+internal class StampedMidiPacketSink(
     private val transport: AndroidMidiTransport,
+    private val emit: (packet: ByteArray, offset: Int, count: Int, timestampNanos: Long) -> Unit,
+    private val onClose: () -> Unit = {},
+    private val stamper: AndroidMidiTimestampStamper = AndroidMidiTimestampStamper(),
 ) : RealtimePacketSink {
-    /** The time the last unmarked packet was stamped with, in the nanoseconds of Android's MIDI clock. */
-    private var lastStamp = 0L
+    private val sendLock = Any()
 
     override fun send(packet: ByteArray) = send(packet, afterNoteOn = false)
 
-    /**
-     * An Android MIDI port carries a time with each packet, in nanoseconds.
-     * A packet marked `after_note_on` is stamped one nanosecond, the port's
-     * smallest step, after the packet before it, which is its Note On.
-     */
     override fun send(packet: ByteArray, afterNoteOn: Boolean) {
         if (transport == AndroidMidiTransport.UMP) {
             require(packet.isNotEmpty() && packet.size % 4 == 0) {
                 "Android UMP packets must be a nonzero multiple of four bytes"
             }
         }
-        val stamp = if (afterNoteOn) lastStamp + 1 else maxOf(System.nanoTime(), lastStamp)
-        lastStamp = stamp
-        port.send(packet, 0, packet.size, stamp)
+        synchronized(sendLock) {
+            val stamp = stamper.nextTimestamp(afterNoteOn)
+            emit(packet, 0, packet.size, stamp)
+        }
     }
 
-    override fun close() {
+    override fun nanosUntilSent(): Long = stamper.nanosUntilLastStamp()
+
+    override fun close() = onClose()
+}
+
+private class AndroidMidiPacketSink(
+    private val device: MidiDevice,
+    private val port: MidiInputPort,
+    transport: AndroidMidiTransport,
+) : RealtimePacketSink by StampedMidiPacketSink(
+    transport = transport,
+    emit = port::send,
+    onClose = {
         port.close()
         device.close()
-    }
-}
+    },
+)
 
 internal class AndroidOscUdpSink(host: String, private val port: Int) : RealtimePacketSink {
     private val address = InetAddress.getByName(host)
