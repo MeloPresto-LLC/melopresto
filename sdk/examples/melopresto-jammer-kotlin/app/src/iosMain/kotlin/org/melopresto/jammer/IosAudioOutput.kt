@@ -27,6 +27,7 @@ import melo_ios_kernel.melo_ios_audio_midi_port_take_json
 import melo_ios_kernel.melo_ios_audio_score_open_json
 import melo_ios_kernel.melo_ios_audio_score_pair_available
 import melo_ios_kernel.melo_ios_audio_score_pair_json
+import melo_ios_kernel.melo_ios_audio_score_usb_pair_json
 import melo_ios_kernel.melo_ios_audio_score_status_json
 import melo_ios_kernel.melo_ios_audio_score_close
 import melo_ios_kernel.melo_ios_audio_usb_transport_state_json
@@ -76,6 +77,16 @@ class IosAudioOutput(libraryJson: String) {
 
     fun pairScoreJson(invitationJson: String): String =
         ownedString(melo_ios_audio_score_pair_json(requireHandle(), invitationJson))
+
+    /**
+     * Opens the `usbmuxd` loopback listener and blocks until Score's
+     * tunnelled connection arrives (call off the main thread). The
+     * `usbmux.jammer-not-ready`/`transport.usb-selected-waiting`
+     * diagnostics describe the wait; this call does not return until it
+     * resolves, is refused, or the engine is torn down.
+     */
+    fun pairScoreUsbJson(invitationJson: String): String =
+        ownedString(melo_ios_audio_score_usb_pair_json(requireHandle(), invitationJson))
 
     fun scoreStatusJson(): String = ownedString(melo_ios_audio_score_status_json(requireHandle()))
 

@@ -27,6 +27,8 @@ pub mod score_usb_diagnostics;
 pub mod score_usb_midi;
 #[cfg(feature = "score-usb")]
 pub mod score_usb_transport;
+#[cfg(feature = "score-usb")]
+pub mod score_usb_loopback;
 mod melo_support;
 pub mod continuous;
 pub mod continuous_midi1;

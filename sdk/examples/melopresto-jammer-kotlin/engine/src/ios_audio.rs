@@ -921,6 +921,34 @@ pub unsafe extern "C" fn melo_ios_audio_score_pair_json(
     }
 }
 
+/// Opens the `usbmuxd` loopback listener and blocks (on the caller's own
+/// network worker thread, never the audio thread) until Score's tunnelled
+/// connection arrives and completes the TLS handshake, or `invitation`/the
+/// listener is refused. Returns the same status JSON shape as
+/// `melo_ios_audio_score_pair_json`.
+#[no_mangle]
+pub unsafe extern "C" fn melo_ios_audio_score_usb_pair_json(
+    handle: *mut IosAudioOutput,
+    invitation: *const c_char,
+) -> *mut c_char {
+    #[cfg(not(feature = "score-usb"))]
+    {
+        let _ = (handle, invitation);
+        json_string(error_json("USB transport is not enabled in this build."))
+    }
+    #[cfg(feature = "score-usb")]
+    {
+        let result = (|| {
+            let output = handle.as_mut().ok_or("iPhone audio is unavailable")?;
+            let invitation = cstr_arg(invitation, "Score USB invitation")?;
+            let destination = super::score_sender::Destination::from_usb_invitation_json(&invitation)?;
+            output.score_open(destination)?;
+            Ok::<_, String>(output.score.as_ref().unwrap().status())
+        })();
+        json_string(result.unwrap_or_else(super::score_sender::error))
+    }
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn melo_ios_audio_score_status_json(
     handle: *mut IosAudioOutput,
