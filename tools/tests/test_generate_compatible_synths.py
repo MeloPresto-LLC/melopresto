@@ -186,7 +186,7 @@ def test_non_failure_statuses_never_render_as_fail():
             assert "PASS (Mac-side control) — measured" in line
         if "| JS80P 4 | VST3 (Carla 2.5.10 on JACK, js80p-melo-mpe.js80p preset, Mac-side control" in line:
             js80p_control_rows += 1
-            assert "PASS — solos (Mac-side control) — measured" in line
+            assert "Solos PASS, chord not passed (Mac-side control) — measured" in line
     assert js80p_blank_rows == 2
     assert obxf_generic_rows == 2
     assert obxf_control_rows == 2

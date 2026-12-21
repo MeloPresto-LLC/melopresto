@@ -77,7 +77,7 @@ LIVE_STATUS_LABELS = {
     "not_applicable": "Not applicable (third-party default)",
     "requires_named_profile": "Requires named profile",
     "mac_control_pass": "PASS (Mac-side control)",
-    "mac_control_solo_pass": "PASS — solos (Mac-side control)",
+    "mac_control_solo_pass": "Solos PASS, chord not passed (Mac-side control)",
 }
 
 # (domain, key) -> label shown in "Verified Pitch Carriers" when the fact's
