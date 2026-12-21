@@ -298,7 +298,7 @@ def test_notes_played_of_which_none_was_timed_are_no_go_even_when_none_is_counte
 def test_the_cases_are_hosted_synthesizers_alone_and_melopresto_synth_is_one():
     import run_phone_latency
     assert "built_in" not in run_phone_latency.CASES
-    assert run_phone_latency.CASES["melopresto_synth"] == "MeloPresto Synth"
+    assert run_phone_latency.CASES["melopresto_synth"] == "MeloPresto DT_Synth"
     assert not any("built" in label.lower() for label in run_phone_latency.CASES.values())
 
 
@@ -341,10 +341,10 @@ def test_phone_latency_selects_none_when_a_midi_destination_is_set(monkeypatch):
 def test_phone_latency_opens_the_synthesizer_chooser_before_selecting(monkeypatch):
     import run_phone_latency
     taps = []
-    locations = {"Synthesizer": (100, 200), "MeloPresto Synth, version": (300, 400), "MeloPresto Synth plays.": (500, 600)}
+    locations = {"Synthesizer": (100, 200), "MeloPresto DT_Synth, version": (300, 400), "MeloPresto DT_Synth plays.": (500, 600)}
     monkeypatch.setattr(run_phone_latency, "wait_text", lambda text: (text, *locations[text]))
     monkeypatch.setattr(run_phone_latency, "shell", lambda command: taps.append(command))
-    assert run_phone_latency.choose("MeloPresto Synth") == "MeloPresto Synth plays."
+    assert run_phone_latency.choose("MeloPresto DT_Synth") == "MeloPresto DT_Synth plays."
     assert taps == ["input tap 100 200", "input tap 300 400"]
 
 

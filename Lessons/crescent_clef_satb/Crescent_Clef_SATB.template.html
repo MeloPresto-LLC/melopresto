@@ -137,7 +137,7 @@ const STAGES = [
   ...parts.slice(0, -1).map((p, i) => ({ lifted: i + 1, caption: SAID["clef." + p.name.toLowerCase()], say: ["clef." + p.name.toLowerCase()] })),
   { lifted: parts.length - 1, sound: "satb", caption: SAID["clef.sung"], say: ["clef.sung"], note: "Recorded from MeloPresto Score, playing MeloSinger." },
   { lifted: parts.length - 1, lead: true, sound: "lead", caption: SAID["clef.lead"] + " " + SAID["clef.phone"], say: ["clef.lead", "clef.phone"],
-    note: "Recorded from MeloPresto Score, playing MeloPresto Synth in 31-edo. The phone shows which note-buttons sound those notes; it adds no sound." },
+    note: "Recorded from MeloPresto Score, playing MeloPresto DT_Synth in 31-edo. The phone shows which note-buttons sound those notes; it adds no sound." },
 ];
 let stage = 0, playing = false, run = 0, timer = null, audio = null, frame = null;
 const MOVE_MS = 2800;   // how long a part takes to lift onto its own staff, on reading time

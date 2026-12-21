@@ -184,7 +184,7 @@ bundle_ver="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${
 [ -f "${bundle}/Contents/Resources/moduleinfo.json" ] || { echo "missing moduleinfo.json" >&2; exit 1; }
 sig="$(codesign -dv "${bundle}" 2>&1 | grep -E '^Signature=' || true)"
 receipt "signature: ${sig:-adhoc}; ${arch_line#*: }; CFBundleIdentifier=${bundle_id}; version=${bundle_ver}; moduleinfo.json present"
-grep -q '"Name": "MeloPresto Synth"' "${bundle}/Contents/Resources/moduleinfo.json" && receipt "moduleinfo.json names the class MeloPresto Synth"
+grep -q '"Name": "MeloPresto DT_Synth"' "${bundle}/Contents/Resources/moduleinfo.json" && receipt "moduleinfo.json names the class MeloPresto DT_Synth"
 
 # --- 5b. headless bundle host --------------------------------------------------------------
 say "5b. headless VST3 host over the signed bundle (matrix, modes, state, discovery)"
@@ -239,7 +239,7 @@ if [ "${do_install}" -eq 1 ]; then
   receipt "installed ${dest}; ${installed_arch#*: }; $(codesign -dv "${dest}" 2>&1 | grep -E '^Signature=' || echo 'Signature=adhoc')"
   cat <<EOF
 Next:
-  - Rescan in MuseScore: Preferences ▸ Audio & MIDI ▸ VST3 (or restart MuseScore); the instrument is "MeloPresto Synth".
+  - Rescan in MuseScore: Preferences ▸ Audio & MIDI ▸ VST3 (or restart MuseScore); the instrument is "MeloPresto DT_Synth".
   - Rollback: rm -rf "${dest}" && mv "${dest_dir}/MeloPresto Synth.vst3.prev-<stamp>" "${dest}"
   - Re-sign with a local developer signing identity when ready:
       codesign --force --deep --sign "MeloPresto Dev" "${dest}"

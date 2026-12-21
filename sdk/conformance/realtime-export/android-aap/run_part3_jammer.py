@@ -156,7 +156,7 @@ APPS = {
     "dexed_as_loaded": {"label": "Dexed AAP", "package": "org.androidaudioplugin.ports.juce.dexed", "preset": None, "gated": False},
     # MeloPresto Synth, the AAP plug-in inside MeloPresto Jammer's own package (process :synth), with the
     # sound it starts on (Pipes); held to a 1-cent pitch tolerance rather than the 5-cent general threshold.
-    "melopresto_synth": {"label": "MeloPresto Synth", "package": "com.melopresto.jammer", "preset": None, "tolerance_cents": 1.0},
+    "melopresto_synth": {"label": "MeloPresto DT_Synth", "package": "com.melopresto.jammer", "preset": None, "tolerance_cents": 1.0},
     # MeloPresto Singer, the second plug-in of the same library, which sings each note on its syllable.
     "melopresto_singer": {"label": "MeloPresto Singer", "package": "com.melopresto.jammer", "preset": None, "tolerance_cents": 1.0},
     # The same plug-in as MeloPresto Jammer starts it by itself on a new start with nothing stored: no row of the

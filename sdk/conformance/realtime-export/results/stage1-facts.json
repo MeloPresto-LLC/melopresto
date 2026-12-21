@@ -1030,7 +1030,7 @@
   },
   "melopresto-synth": {
    "plugin": {
-    "name": "MeloPresto Synth",
+    "name": "MeloPresto DT_Synth",
     "version_prefix": "0.",
     "measured_version": "0.1.0"
    },

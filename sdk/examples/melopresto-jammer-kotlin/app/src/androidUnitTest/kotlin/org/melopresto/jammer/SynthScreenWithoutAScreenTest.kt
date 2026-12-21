@@ -51,7 +51,7 @@ class SynthScreenWithoutAScreenTest {
     fun meloPrestoSingerAndMeloPrestoSynthEachReadAsHavingNoScreenOfTheirOwn() {
         for ((name, urn, profile, chooseIt) in listOf(
             Triple("MeloPresto Singer", "urn:org.melopresto/singer", "melopresto-singer-in-jammer-0-1").let { listOf(it.first, it.second, it.third, "no") },
-            listOf("MeloPresto Synth", "urn:org.melopresto/synth", "melopresto-synth-in-jammer-0-1", "yes"),
+            listOf("MeloPresto DT_Synth", "urn:org.melopresto/synth", "melopresto-synth-in-jammer-0-1", "yes"),
         )) {
             val engine = HostedSynthEngineFake().apply {
                 openReply =

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Jim Plamondon
 // SPDX-License-Identifier: Apache-2.0
 //! The AAP parameter list and `res/xml/aap_metadata.xml`, both made from
-//! MeloPresto Synth's own parameter registry and catalog, so that the
+//! MeloPresto DT_Synth's own parameter registry and catalog, so that the
 //! ranges the host reads and the ranges the plug-in decodes have one source.
-//! The file lists the library's two plug-ins, MeloPresto Synth and
+//! The file lists the library's two plug-ins, MeloPresto DT_Synth and
 //! MeloPresto Singer, in one service: each `plugin` element names the same
 //! library, and the factory is asked for one or the other by its unique id.
 //! The Gradle build writes the file with the binary
@@ -15,7 +15,7 @@ use melo_synth_bridge::melo_synth::registry::{PARAM_INSTRUMENT, PARAM_OUTPUT_VOL
 use melo_synth_bridge::melo_synth::MeloSynth;
 
 /// The plug-in's identity in AAP.
-pub const PLUGIN_NAME: &str = "MeloPresto Synth";
+pub const PLUGIN_NAME: &str = "MeloPresto DT_Synth";
 pub const PLUGIN_UNIQUE_ID: &str = "urn:org.melopresto/synth";
 pub const PLUGIN_DEVELOPER: &str = "MeloPresto";
 pub const PLUGIN_LIBRARY: &str = "libmelopresto_synth_aap.so";
@@ -119,7 +119,7 @@ pub fn aap_metadata_xml(synth: &MeloSynth, version: &str) -> String {
     let mut out = String::new();
     out.push_str("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");
     out.push_str("<!-- SPDX-FileCopyrightText: 2026 Jim Plamondon -->\n<!-- SPDX-License-Identifier: Apache-2.0 -->\n");
-    out.push_str("<!-- Written by melopresto_synth_aap_metadata from MeloPresto Synth's parameter registry; do not edit. -->\n");
+    out.push_str("<!-- Written by melopresto_synth_aap_metadata from MeloPresto DT_Synth's parameter registry; do not edit. -->\n");
     out.push_str("<plugins xmlns=\"urn:org.androidaudioplugin.core\">\n");
     out.push_str(&format!(
         "  <plugin name=\"{}\" category=\"Instrument\" developer=\"{}\" unique-id=\"{}\" version=\"{}\" library=\"{}\">\n",

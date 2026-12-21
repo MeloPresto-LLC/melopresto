@@ -95,7 +95,7 @@ internal class OutputChoiceStore(private val keyValue: OutputChoiceKeyValue) {
         private const val ReceiverPrefix = "receiver."
         /** The sound a plug-in loads by itself. */
         const val NoPreset = -1
-        const val MeloPrestoSynthLabel = "MeloPresto Synth"
+        const val MeloPrestoSynthLabel = "MeloPresto DT_Synth"
         /**
          * MeloPresto Synth: an AAP plug-in that ships inside MeloPresto
          * Jammer's own package (module `synth-plugin`), by the identity

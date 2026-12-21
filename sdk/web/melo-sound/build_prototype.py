@@ -113,7 +113,7 @@ assert len(panel_scripts) >= 9, f"expected the panel's inline scripts, found {le
 # (d) glue: when audio starts the keyboard publishes globalThis.__JMODAL; wire the panel's
 #     live-synth at the Rust keyboard engine so panel edits push tiny parameter deltas.
 GLUE = """<script>
-/* Wire the embedded 2032 control panel to the Rust MeloPresto Synth engine. */
+/* Wire the embedded 2032 control panel to the Rust MeloPresto DT_Synth engine. */
 (function () {
   var live = document.getElementById('sec-live'); if (live) live.style.display = 'none'; // keyboard is the player
   globalThis.__wireMeloControls = function () {
@@ -383,7 +383,7 @@ AUDIO_BLOCK = """  // ---------- audio (MeloPresto Simulator via Rust melo-wasm 
   function ensureMeloSynth(){
     if (JModal) return JModal;
     if (!W.WasmModalEngine || !W.dtf0_note_for_period_generator) {
-      throw new Error("Rust MeloPresto Synth WASM API is unavailable.");
+      throw new Error("Rust MeloPresto DT_Synth WASM API is unavailable.");
     }
     JModal = makeWasmApiModalEngine(W);
     if (actx) JModal.setSampleRate(actx.sampleRate);
@@ -454,7 +454,7 @@ AUDIO_BLOCK = """  // ---------- audio (MeloPresto Simulator via Rust melo-wasm 
   try {
     ensureMeloSynth();
   } catch (err) {
-    console.warn("MeloPresto Synth engine was not ready for initial control wiring:", err);
+    console.warn("MeloPresto DT_Synth engine was not ready for initial control wiring:", err);
   }
   function on(id, nPer, nGen) {
     if (!soundOn) return;

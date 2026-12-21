@@ -8,7 +8,7 @@
     <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-    <key>CFBundleName</key><string>MeloPresto Synth</string>
+    <key>CFBundleName</key><string>MeloPresto DT_Synth</string>
     <key>CFBundlePackageType</key><string>XPC!</string>
     <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
     <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
@@ -19,9 +19,9 @@
             <key>AudioComponents</key>
             <array>
                 <dict>
-                    <key>description</key><string>MeloPresto Synth</string>
+                    <key>description</key><string>MeloPresto DT_Synth</string>
                     <key>manufacturer</key><string>Melo</string>
-                    <key>name</key><string>MeloPresto: MeloPresto Synth</string>
+                    <key>name</key><string>MeloPresto: MeloPresto DT_Synth</string>
                     <key>sandboxSafe</key><true/>
                     <key>subtype</key><string>Synt</string>
                     <key>tags</key><array><string>Synthesizer</string></array>

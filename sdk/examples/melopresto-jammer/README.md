@@ -25,7 +25,7 @@ The dimension cycle starts with the actual minimum-target device resolutions fro
 
 Defaults: the Pipes sound (this example's own choice, the same sound the Android app starts on) with that sound's own tuning (syntonic temperament, 700 cent generator, 1200 cent period, `293.660004` Hz Reference Pitch), the Kernel's default 18 mm fingertip width (the `fingertip_width_mm` entry of `universal_defaults_json`), from which the Kernel derives the canonical button outline, the centre spacing and the pane membership (a button belongs when its centre is on the pane), and Kicka 4 4in landscape on first load. A touch sounds each button the fingertip overlaps by at least 20% of the fingertip width, the same rule the Android app applies.
 
-High-level wrapper services used or extended: note labels, octave numbers, diatonic styling, the jammer button-field layout and button outlines (`whobawi_pane_layout_json`), fingertip touch hits (`whobawi_touch_hits_json`), DTf0 lookup, bundled MeloPresto Sound catalog data, MeloPresto Synth modal playback, and shared generated WASM support.
+High-level wrapper services used or extended: note labels, octave numbers, diatonic styling, the jammer button-field layout and button outlines (`whobawi_pane_layout_json`), fingertip touch hits (`whobawi_touch_hits_json`), DTf0 lookup, bundled MeloPresto Sound catalog data, MeloPresto DT_Synth modal playback, and shared generated WASM support.
 
 If `melo-wasm` changes, rebuild the shared browser support from repo root:
 

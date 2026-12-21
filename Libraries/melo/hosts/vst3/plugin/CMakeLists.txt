@@ -74,7 +74,10 @@ if(SMTG_MAC)
     set_target_properties(MeloPrestoSynth PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in"
         MACOSX_BUNDLE_GUI_IDENTIFIER "org.melopresto.synth"
-        MACOSX_BUNDLE_BUNDLE_NAME "MeloPresto Synth"
+        # CFBundleName (the Finder display name) only; the bundle folder name
+        # comes from PACKAGE_NAME above and the executable name from
+        # MACOSX_BUNDLE_EXECUTABLE_NAME below, both frozen on-disk identifiers.
+        MACOSX_BUNDLE_BUNDLE_NAME "MeloPresto DT_Synth"
         MACOSX_BUNDLE_EXECUTABLE_NAME "MeloPresto Synth"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${MELO_SYNTH_VERSION}"
         MACOSX_BUNDLE_BUNDLE_VERSION "${MELO_SYNTH_VERSION}"

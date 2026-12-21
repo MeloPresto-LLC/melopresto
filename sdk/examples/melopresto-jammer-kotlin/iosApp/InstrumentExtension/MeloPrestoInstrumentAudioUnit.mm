@@ -377,7 +377,7 @@ void MeloPrestoRegisterBuiltInInstruments(void) {
                        version:version];
         [AUAudioUnit registerSubclass:MeloPrestoInstrumentAudioUnit.class
                        asComponentDescription:synthDescription
-                       name:@"MeloPresto: MeloPresto Synth"
+                       name:@"MeloPresto: MeloPresto DT_Synth"
                        version:version];
     });
 }

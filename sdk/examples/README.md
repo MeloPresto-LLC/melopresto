@@ -8,5 +8,5 @@ This directory is a home for those examples. Add each example in its own subfold
 
 ## Examples
 
-- `melopresto-jammer/` — MeloPresto™ Jammer sample with wrapper-routed jammer button-field layout, fingertip touch hits, labels, DTf0 lookup, and Pipes MeloPresto Synth playback.
-- `jammer-shujaa/` — Jammer Shujaa rhythm-game sample with wrapper-routed labels, pane geometry, keyboard mapping, DTf0 lookup, and Harpsichord MeloPresto Synth playback.
+- `melopresto-jammer/` — MeloPresto™ Jammer sample with wrapper-routed jammer button-field layout, fingertip touch hits, labels, DTf0 lookup, and Pipes MeloPresto DT_Synth playback.
+- `jammer-shujaa/` — Jammer Shujaa rhythm-game sample with wrapper-routed labels, pane geometry, keyboard mapping, DTf0 lookup, and Harpsichord MeloPresto DT_Synth playback.

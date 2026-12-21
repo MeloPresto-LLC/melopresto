@@ -302,12 +302,12 @@ fn every_shipped_aap_profile_selects_the_mode_its_measurements_support() {
         ("ob-xf-aap-0-9", OutputModeName::LegacyMidi1Basic, None, NoteIdentity::Key),
     ];
     assert_eq!(builds.len(), expected.len() + 2);
-    // MeloPresto Synth, the AAP plug-in inside MeloPresto Jammer's package, is measured to read MeloPresto
+    // MeloPresto DT_Synth, the AAP plug-in inside MeloPresto Jammer's package, is measured to read MeloPresto
     // Support: its own route, not the projector's. Its identity is Jammer's package and version.
-    let (_, endpoint) = builds.iter().find(|(id, _)| id == "melopresto-synth-in-jammer-0-1").expect("MeloPresto Synth");
+    let (_, endpoint) = builds.iter().find(|(id, _)| id == "melopresto-synth-in-jammer-0-1").expect("MeloPresto DT_Synth");
     assert!(endpoint.stable_id == "com.melopresto.jammer/urn:org.melopresto/synth", "{}", endpoint.stable_id);
     let route = select_hosted_plugin_route(&endpoint.stable_id, &endpoint.firmware, HostedPluginReport::aap(true), &profiles, "r").unwrap();
-    let HostedPluginRoute::MeloPrestoSupport(native) = route else { panic!("MeloPresto Synth: {route:?}") };
+    let HostedPluginRoute::MeloPrestoSupport(native) = route else { panic!("MeloPresto DT_Synth: {route:?}") };
     assert_eq!(native.selection.mode.name, OutputModeName::NativeMidi2);
     assert_eq!(native.selection.mode.selected_profile.as_deref(), Some("melopresto-synth-in-jammer-0-1"));
     assert_eq!(native.transport, HostedNativeTransport::NativeUniversalMidiPackets);
