@@ -10,20 +10,33 @@
            sdk/conformance/realtime-export/results/stage1-facts.json,
            sdk/conformance/realtime-export/results/stage2-facts.json,
            sdk/conformance/realtime-export/results/stage4-facts.json,
-           sdk/conformance/realtime-export/results/score-clap-e2e.json
+           sdk/conformance/realtime-export/results/score-clap-e2e.json,
+           sdk/conformance/realtime-export/hosted-synth/hosted-results.json
 -->
-# Synthesizers tested with MeloPresto's real-time microtonal pitch export
+# Synthesizer real-time pitch-export compatibility with MeloPresto™
 
-MeloPresto thanks every synthesizer project named below. Each row reports
-what was actually measured for that project's build, taken directly from
-this repository's conformance records (`sdk/realtime-export/profiles/`, `sdk/conformance/realtime-export/android-aap/part1-claims.json`, `sdk/conformance/realtime-export/results/stage1-facts.json`, `stage2-facts.json`, `stage4-facts.json` and `score-clap-e2e.json`); it is generated, never hand-edited, so the list can never drift from what was measured.
+MeloPresto™ thanks every synthesizer project named below for making
+microtonal real-time pitch export possible to measure and verify.
 
-A row's absence is not a claim that a synthesizer fails; it means no
+**Scope of this document:** The tables below report specific real-time
+pitch-export measurements only, not full MeloPresto™ synthesizer
+compatibility. No synthesizer has yet passed the future
+**MeloPresto™ Synth Compatibility Test Suite**. All synthesizers
+currently listed in this document are **Uncertified**: they have been
+observed working through this project's current real-time pitch-export
+conformance harness only.
+
+Each row reports what was actually measured or verified in CI for that
+project's build, taken directly from this repository's conformance records (`sdk/realtime-export/profiles/`, `sdk/conformance/realtime-export/android-aap/part1-claims.json`, `sdk/conformance/realtime-export/results/stage1-facts.json`, `stage2-facts.json`, `stage4-facts.json`, `score-clap-e2e.json`, and `sdk/conformance/realtime-export/hosted-synth/hosted-results.json`); it is generated, never hand-edited, so the tables can never drift from what was measured.
+
+A synthesizer's absence is not a claim that it fails; it means no
 measurement of it is recorded yet. See "How to test and add a synth" below.
 
 See [`COMPATIBLE_CONTROLLERS.md`](COMPATIBLE_CONTROLLERS.md) for the other
 side of this coin: what real-time controllers send, rather than what
 synthesizers accept.
+
+## Receiver profiles (local bench, probe and Android AAP records)
 
 | Synthesizer | Platform / Route | Verified Pitch Carriers | Status & Date | Caveats | Profile & Evidence |
 |---|---|---|---|---|---|
@@ -59,9 +72,41 @@ synthesizers accept.
 | Uhhyou IterativeSinCluster 0 | VST3 plug-in (hosted) | VST3 Note Expression tuning (note-on) | Legacy protocol — measured 2026-11-23 | None recorded for this route | [uhhyou-iterativesincluster-0.json](sdk/realtime-export/profiles/uhhyou-iterativesincluster-0.json); [stage1-facts.json](sdk/conformance/realtime-export/results/stage1-facts.json); [stage1-e2e.json](sdk/conformance/realtime-export/results/stage1-e2e.json) |
 | Uhhyou SyncSawSynth 0 | VST3 plug-in (hosted) | VST3 Note Expression tuning (note-on) | Legacy protocol — measured 2026-11-23 | Notes are told apart by note identifier rather than by MIDI channel and key. | [uhhyou-syncsawsynth-0.json](sdk/realtime-export/profiles/uhhyou-syncsawsynth-0.json); [stage1-facts.json](sdk/conformance/realtime-export/results/stage1-facts.json); [stage1-e2e.json](sdk/conformance/realtime-export/results/stage1-e2e.json) |
 
+## Hosted Linux/Windows conformance (GitHub-hosted CI)
+
+These passes run unattended on GitHub-hosted `ubuntu-24.04` and
+`windows-2025` runners via [`.github/workflows/synth-conformance-hosted.yml`](.github/workflows/synth-conformance-hosted.yml), as
+documented in [`sdk/conformance/realtime-export/hosted-synth/README.md`](sdk/conformance/realtime-export/hosted-synth/README.md) and recorded in
+[`hosted-results.json`](sdk/conformance/realtime-export/hosted-synth/hosted-results.json).
+Versions listed here reflect the exact upstream releases pinned and
+verified in hosted CI (for example, Odin 2 v2.4.2 rather than the earlier
+2.4.1 local probe record above, JS80P 4.1.1 VST3, and Helm 0.9.0 on
+`windows-2025` VST3).
+
+- **What hosted CI proves:** Offline headless rendering of MeloPresto production MIDI 1.0, MPE, MTS Single Note Tuning Change, CLAP tuning note expression, and VST3 note-on tuning routes on GitHub-hosted ubuntu-24.04 and windows-2025 runners, verifying untuned pitch accuracy, requested microtonal offsets, and note lifecycle attenuation.
+- **What hosted CI does not prove:** Live OS MIDI transport timing, live USB/Bluetooth/network MIDI phone-to-desktop connections, plug-in GUI or DAW host integration, real-time audio driver behavior, or full MeloPresto synthesizer compatibility.
+
+| Synthesizer | Format / Route | Hosted Runners | Verified Routes (Offline Headless) | Caveats | CI Evidence |
+|---|---|---|---|---|---|
+| FluidSynth 2.x | Standalone MIDI / SoundFont (offline SMF) | `ubuntu-24.04`, `windows-2025` | Universal Real-Time MTS Single Note Tuning Change (+50 cents on key 69) and MTS RPN tuning bank/program selection (RPN 00 04 / 00 03) with FluidR3_GM.sf2, plus chord and single-note lifecycle checks | Offline SMF-to-WAV headless render; ubuntu-24.04 uses apt fluidsynth and windows-2025 pins official release v2.6.4. | [hosted-results.json](sdk/conformance/realtime-export/hosted-synth/hosted-results.json); [README.md](sdk/conformance/realtime-export/hosted-synth/README.md); [synth-conformance-hosted.yml](.github/workflows/synth-conformance-hosted.yml); [run_hosted_synth_conformance.py](sdk/conformance/realtime-export/hosted-synth/run_hosted_synth_conformance.py) |
+| OpenJDK Gervill | Standalone MIDI / SoundFont (offline SMF) | `ubuntu-24.04`, `windows-2025` | Universal Real-Time MTS Single Note Tuning Change (+50 cents on key 69) and MTS RPN tuning bank/program selection (RPN 00 04 / 00 03) with FluidR3_GM.sf2, plus chord and single-note lifecycle checks | Offline headless SoftSynthesizer.openStream render using OpenJDK 17+ and FluidR3_GM.sf2. | [hosted-results.json](sdk/conformance/realtime-export/hosted-synth/hosted-results.json); [README.md](sdk/conformance/realtime-export/hosted-synth/README.md); [synth-conformance-hosted.yml](.github/workflows/synth-conformance-hosted.yml); [run_hosted_synth_conformance.py](sdk/conformance/realtime-export/hosted-synth/run_hosted_synth_conformance.py) |
+| TiMidity++ | Standalone MIDI / SoundFont (offline SMF) | `ubuntu-24.04`, `windows-2025` | Universal Real-Time MTS Single Note Tuning Change (+50 cents on key 69) and MTS RPN tuning bank/program selection (RPN 00 04 / 00 03) with FluidR3_GM.sf2, plus chord and single-note lifecycle checks | Offline SMF-to-WAV headless render; ubuntu-24.04 uses apt timidity and windows-2025 pins official release 2.15.0. Terminates WAV output shortly after active voices decay plus 1.0 s trailing silence. | [hosted-results.json](sdk/conformance/realtime-export/hosted-synth/hosted-results.json); [README.md](sdk/conformance/realtime-export/hosted-synth/README.md); [synth-conformance-hosted.yml](.github/workflows/synth-conformance-hosted.yml); [run_hosted_synth_conformance.py](sdk/conformance/realtime-export/hosted-synth/run_hosted_synth_conformance.py) |
+| Dexed v1.1.1 | CLAP plug-in (headless) | `ubuntu-24.04`, `windows-2025` | MPE per-note pitch bend as loaded (±2,400 cents, bend after Note On, via midi_port_bytes dexed-1-midi-port / LegacyMidi1Mpe) | Offline headless CLAP render via clap_pitch_probe; driven via dexed-1-midi-port MPE byte stream. | [hosted-results.json](sdk/conformance/realtime-export/hosted-synth/hosted-results.json); [README.md](sdk/conformance/realtime-export/hosted-synth/README.md); [synth-conformance-hosted.yml](.github/workflows/synth-conformance-hosted.yml); [run_hosted_clap_conformance.py](sdk/conformance/realtime-export/hosted-synth/run_hosted_clap_conformance.py) |
+| OB-Xf Nightly 1.1 | CLAP plug-in (headless) | `ubuntu-24.04`, `windows-2025` | MPE per-note pitch bend after MPE Configuration Message (±1,200 cents via RPN 0/0, bend one sample after Note On, via hosted_clap_bytes ob-xf-nightly-clap / LegacyMidi1Mpe) | Offline headless CLAP render via clap_pitch_probe; pins Nightly 1.1 build 2026-12-15-3d8505d because stable v1.0.3 does not follow MPE; does not follow CLAP tuning note expression. | [hosted-results.json](sdk/conformance/realtime-export/hosted-synth/hosted-results.json); [README.md](sdk/conformance/realtime-export/hosted-synth/README.md); [synth-conformance-hosted.yml](.github/workflows/synth-conformance-hosted.yml); [run_hosted_clap_conformance.py](sdk/conformance/realtime-export/hosted-synth/run_hosted_clap_conformance.py) |
+| Odin 2 v2.4.2 | CLAP plug-in (headless) | `ubuntu-24.04`, `windows-2025` | Whole-plug-in MIDI 1.0 channel pitch bend (±1,200 cents, profile odin2-2-clap / LegacyMidi1Basic via BasicMidi1Encoder MonophonicResidualBend: untuned A4, ±50 cents, +M2 (+200 cents), +600 cents, and full-scale ±1,200 cents) | Offline headless CLAP render via clap_pitch_probe; informational probes record that neither CLAP tuning note expression nor two-voice MPE is followed. Measures upstream v2.4.2 (distinct from the earlier 2.4.1 receiver-profile record). | [hosted-results.json](sdk/conformance/realtime-export/hosted-synth/hosted-results.json); [README.md](sdk/conformance/realtime-export/hosted-synth/README.md); [synth-conformance-hosted.yml](.github/workflows/synth-conformance-hosted.yml); [run_hosted_clap_conformance.py](sdk/conformance/realtime-export/hosted-synth/run_hosted_clap_conformance.py) |
+| Six Sines v1.2.1 | CLAP plug-in (headless) | `ubuntu-24.04`, `windows-2025` | CLAP tuning note expression (+50 cents on key 69, profile six-sines-1-clap) | Offline headless CLAP render via clap_pitch_probe (build 18ecb36); does not follow MPE. | [hosted-results.json](sdk/conformance/realtime-export/hosted-synth/hosted-results.json); [README.md](sdk/conformance/realtime-export/hosted-synth/README.md); [synth-conformance-hosted.yml](.github/workflows/synth-conformance-hosted.yml); [run_hosted_clap_conformance.py](sdk/conformance/realtime-export/hosted-synth/run_hosted_clap_conformance.py) |
+| Surge XT 1.3.4 | CLAP plug-in (headless) | `ubuntu-24.04`, `windows-2025` | CLAP tuning note expression (+50 cents on key 69); MPE per-note pitch bend (LegacyMidi1Mpe via midi_port_bytes mpe_synthesizer) | Offline headless CLAP render via clap_pitch_probe. | [hosted-results.json](sdk/conformance/realtime-export/hosted-synth/hosted-results.json); [README.md](sdk/conformance/realtime-export/hosted-synth/README.md); [synth-conformance-hosted.yml](.github/workflows/synth-conformance-hosted.yml); [run_hosted_clap_conformance.py](sdk/conformance/realtime-export/hosted-synth/run_hosted_clap_conformance.py) |
+| Helm 0.9.0 | VST3 plug-in (headless) | `windows-2025` | Whole-plug-in MIDI 1.0 channel pitch bend (±200 cents default as loaded via BasicMidi1Encoder MonophonicResidualBend: untuned A4, ±50 cents, +100 cents, full-scale -200 cents and +M2 (+200 cents), plus NoteOutOfRange refusal for unreachable +600 cents) | Offline headless VST3 render via vst3_pitch_probe on windows-2025 only; official Linux .deb ships no VST3 or CLAP binary (mtytel/helm is archived upstream). | [hosted-results.json](sdk/conformance/realtime-export/hosted-synth/hosted-results.json); [README.md](sdk/conformance/realtime-export/hosted-synth/README.md); [synth-conformance-hosted.yml](.github/workflows/synth-conformance-hosted.yml); [run_hosted_vst3_conformance.py](sdk/conformance/realtime-export/hosted-synth/run_hosted_vst3_conformance.py) |
+| JS80P 4.1.1 | VST3 plug-in (headless) | `ubuntu-24.04`, `windows-2025` | Single-note MPE pitch-bend delivery (js80p-4 / LegacyMidi1Mpe) and channel pitch bend (±1,200 cents nominal, ±1,188 cents effective via js80p-melo-mpe.js80p restored through VST3 IComponent::setState: untuned A4, ±50 cents, +M2 (+200 cents), +594 cents, and ±1,188 cents) | Offline headless VST3 render via vst3_pitch_probe (SSE2 single-file build); default Blank patch has no pitch-bend detune mapping (requires js80p-melo-mpe.js80p state, reserving 1% for CC 1 vibrato headroom), and two-voice MPE requires enabling MPE zone Lo 15 in the JS80P UI. | [hosted-results.json](sdk/conformance/realtime-export/hosted-synth/hosted-results.json); [README.md](sdk/conformance/realtime-export/hosted-synth/README.md); [synth-conformance-hosted.yml](.github/workflows/synth-conformance-hosted.yml); [run_hosted_vst3_conformance.py](sdk/conformance/realtime-export/hosted-synth/run_hosted_vst3_conformance.py); [js80p-melo-mpe.js80p](sdk/realtime-export/presets/js80p-melo-mpe.js80p) |
+| Resonarium 0.1.1 Instrument | VST3 plug-in (headless) | `ubuntu-24.04`, `windows-2025` | MPE per-note pitch bend (fixed ±4,800-cent range, profile resonarium-0 / LegacyMidi1Mpe via midi_port_bytes mpe_synthesizer and hosted_vst3_selection: untuned A4, ±50 cents, +M2 (+200 cents), and +600 cents; two-voice MPE confirmed) | Offline headless VST3 render via vst3_pitch_probe; loads silent until resonator/exciter parameters are enabled via --param-title; fixed ±4,800-cent MPE range (range messages not followed); native VST3 tuning not followed. | [hosted-results.json](sdk/conformance/realtime-export/hosted-synth/hosted-results.json); [README.md](sdk/conformance/realtime-export/hosted-synth/README.md); [synth-conformance-hosted.yml](.github/workflows/synth-conformance-hosted.yml); [run_hosted_vst3_conformance.py](sdk/conformance/realtime-export/hosted-synth/run_hosted_vst3_conformance.py) |
+| RipplerX v1.5.20 | VST3 plug-in (headless) | `ubuntu-24.04`, `windows-2025` | Whole-plug-in MIDI 1.0 channel pitch bend (±200 cents, profile ripplerx-1 / LegacyMidi1Basic via BasicMidi1Encoder MonophonicResidualBend: untuned A4, ±50 cents, +100 cents, full-scale -200 cents and +M2 (+200 cents), plus NoteOutOfRange refusal for unreachable +600 cents) | Offline headless VST3 render via vst3_pitch_probe; informational probes record that VST3 note-on tuning, VST3 tuning note expression, and two-voice MPE are not followed. | [hosted-results.json](sdk/conformance/realtime-export/hosted-synth/hosted-results.json); [README.md](sdk/conformance/realtime-export/hosted-synth/README.md); [synth-conformance-hosted.yml](.github/workflows/synth-conformance-hosted.yml); [run_hosted_vst3_conformance.py](sdk/conformance/realtime-export/hosted-synth/run_hosted_vst3_conformance.py) |
+| Uhhyou EnvelopedSine 0.1.29 | VST3 plug-in (headless) | `ubuntu-24.04`, `windows-2025` | VST3 note-on tuning field (Event::kNoteOnEvent.noteOn.tuning, profile uhhyou-envelopedsine-0 / Vst3NoteOnTuning via hosted_vst3_selection and vst3_pitch_probe noteon/vst3 modes: untuned A4, ±50 cents, and -31.2 cents) | Offline headless VST3 render via vst3_pitch_probe (UhhyouPlugins0.71.0); percussive envelope uses active_level_window_s [0.02, 0.20]; VST3 tuning note expression and MPE not followed. | [hosted-results.json](sdk/conformance/realtime-export/hosted-synth/hosted-results.json); [README.md](sdk/conformance/realtime-export/hosted-synth/README.md); [synth-conformance-hosted.yml](.github/workflows/synth-conformance-hosted.yml); [run_hosted_vst3_conformance.py](sdk/conformance/realtime-export/hosted-synth/run_hosted_vst3_conformance.py) |
+| Uhhyou IterativeSinCluster 0.1.31 | VST3 plug-in (headless) | `ubuntu-24.04`, `windows-2025` | VST3 note-on tuning field (Event::kNoteOnEvent.noteOn.tuning, profile uhhyou-iterativesincluster-0 / Vst3NoteOnTuning via hosted_vst3_selection and vst3_pitch_probe noteon/vst3 modes: key-60-vs-key-69 -900 cents, ±50 cents, and -31.2 cents via spectrum_shift) | Offline headless VST3 render via vst3_pitch_probe (UhhyouPlugins0.71.0); 512-sine cluster pitch shift measured via log-frequency spectral cross-correlation; MPE not followed. | [hosted-results.json](sdk/conformance/realtime-export/hosted-synth/hosted-results.json); [README.md](sdk/conformance/realtime-export/hosted-synth/README.md); [synth-conformance-hosted.yml](.github/workflows/synth-conformance-hosted.yml); [run_hosted_vst3_conformance.py](sdk/conformance/realtime-export/hosted-synth/run_hosted_vst3_conformance.py) |
+| Uhhyou SyncSawSynth 0.1.33 | VST3 plug-in (headless) | `ubuntu-24.04`, `windows-2025` | VST3 note-on tuning field (Event::kNoteOnEvent.noteOn.tuning, profile uhhyou-syncsawsynth-0 / Vst3NoteOnTuning via hosted_vst3_selection and vst3_pitch_probe noteon/vst3 modes: untuned A4, ±50 cents, and -31.2 cents) | Offline headless VST3 render via vst3_pitch_probe (UhhyouPlugins0.71.0); VST3 tuning note expression and MPE not followed. | [hosted-results.json](sdk/conformance/realtime-export/hosted-synth/hosted-results.json); [README.md](sdk/conformance/realtime-export/hosted-synth/README.md); [synth-conformance-hosted.yml](.github/workflows/synth-conformance-hosted.yml); [run_hosted_vst3_conformance.py](sdk/conformance/realtime-export/hosted-synth/run_hosted_vst3_conformance.py) |
+
 ## How to test and add a synth
 
-This table lists every synthesizer currently measured against MeloPresto's
+The tables above list every synthesizer currently measured against MeloPresto's
 real-time microtonal pitch export. Adding a new row means measuring a real
 build and recording the measurement, never editing this file by hand.
 
@@ -89,10 +134,18 @@ measure the installed build with `run_measure.py`, check the claims in
 and the build's profile, and `run_part2_e2e.py` for the end-to-end result
 each profile cites.
 
-### Regenerate this table
+### Hosted Linux/Windows conformance (CI)
 
-After the profile files change, regenerate this file from the repository
-root:
+Follow [`sdk/conformance/realtime-export/hosted-synth/README.md`](sdk/conformance/realtime-export/hosted-synth/README.md)
+to add a pinned, SHA-256-verified synthesizer build to
+[`.github/workflows/synth-conformance-hosted.yml`](.github/workflows/synth-conformance-hosted.yml)
+and record its verified routes in
+[`sdk/conformance/realtime-export/hosted-synth/hosted-results.json`](sdk/conformance/realtime-export/hosted-synth/hosted-results.json).
+
+### Regenerate this file
+
+After the conformance records or profile files change, regenerate this file
+from the repository root:
 
 ```sh
 python3 tools/generate_compatible_synths.py
@@ -106,8 +159,9 @@ python3 tools/generate_compatible_synths.py --check
 
 ### Open a pull request
 
-Commit the updated claims, facts, profile and this regenerated file
-together, and open a pull request following [`CONTRIBUTING.md`](CONTRIBUTING.md).
-Please credit the synthesizer project by its own name and version, and
-describe only what was measured — this table, like the records it comes
-from, states facts, not opinions, about the third-party projects it lists.
+Commit the updated claims, facts, profile (or hosted conformance record) and
+this regenerated file together, and open a pull request following
+[`CONTRIBUTING.md`](CONTRIBUTING.md). Please credit the synthesizer project
+by its own name and version, and describe only what was measured — these
+tables, like the records they come from, state facts, not opinions, about the
+third-party projects they list.

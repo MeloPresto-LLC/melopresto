@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""COMPATIBLE_SYNTHS.md is generated from the conformance records, never hand-edited."""
+"""SYNTH_COMPATIBILITY.md is generated from the conformance records, never hand-edited."""
 import re
 
 import pytest
@@ -8,6 +8,11 @@ import pytest
 from tools import generate_compatible_synths as gen
 
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+
+
+def test_output_path_is_synth_compatibility():
+    assert gen.OUTPUT == gen.ROOT / "SYNTH_COMPATIBILITY.md"
+    assert gen.OUTPUT.is_file()
 
 
 def test_generation_is_deterministic():
@@ -19,13 +24,13 @@ def test_check_passes_on_the_committed_file():
 
 
 def test_check_fails_when_the_file_is_missing(tmp_path, monkeypatch):
-    monkeypatch.setattr(gen, "OUTPUT", tmp_path / "COMPATIBLE_SYNTHS.md")
+    monkeypatch.setattr(gen, "OUTPUT", tmp_path / "SYNTH_COMPATIBILITY.md")
     with pytest.raises(SystemExit, match="is missing"):
         gen.check_output(gen.generate())
 
 
 def test_check_fails_on_a_stale_or_hand_edited_file(tmp_path, monkeypatch):
-    stale = tmp_path / "COMPATIBLE_SYNTHS.md"
+    stale = tmp_path / "SYNTH_COMPATIBILITY.md"
     content = gen.generate()
     stale.write_text(content.replace("Actuate 1", "Actuate 1, hand-edited"), encoding="utf-8")
     monkeypatch.setattr(gen, "OUTPUT", stale)
@@ -63,3 +68,59 @@ def test_no_row_invents_data_beyond_the_records():
                 assert fragment in {label for _, label in gen.BOOLEAN_CARRIERS} or any(
                     fragment.startswith(prefix) for prefix in ("Whole-plug-in pitch bend",)
                 )
+
+
+def test_framing_intro_states_scope_and_uncertified_status():
+    content = gen.generate()
+    intro = content.split("## Receiver profiles", 1)[0]
+    normalized = " ".join(intro.split())
+    assert "MeloPresto™" in content
+    assert "real-time pitch-export measurements only" in normalized
+    assert "No synthesizer has yet passed the future **MeloPresto™ Synth Compatibility Test Suite**" in normalized
+    assert "All synthesizers currently listed in this document are **Uncertified**" in normalized
+    assert "current real-time pitch-export conformance harness only" in normalized
+    assert re.search(r"\bwhole[\s-]+tone", content, re.IGNORECASE) is None
+
+
+def test_hosted_conformance_entries_are_rendered_and_linked():
+    content = gen.generate()
+    hosted = gen.load_hosted_results()
+    entries = hosted["entries"]
+    assert len(entries) == 15
+
+    assert "## Hosted Linux/Windows conformance (GitHub-hosted CI)" in content
+    assert "(sdk/conformance/realtime-export/hosted-synth/README.md)" in content
+    assert "(.github/workflows/synth-conformance-hosted.yml)" in content
+    assert "(sdk/conformance/realtime-export/hosted-synth/hosted-results.json)" in content
+    assert "What hosted CI proves:" in content
+    assert "What hosted CI does not prove:" in content
+
+    profile_ids = {p["profile_id"] for p in gen.load_profiles()}
+    by_id = {entry["id"]: entry for entry in entries}
+
+    for entry in entries:
+        assert entry["synthesizer"] in content
+        for runner in entry["runners"]:
+            assert f"`{runner}`" in content
+        for path in entry["evidence"]:
+            assert (gen.ROOT / path).is_file(), f"hosted evidence missing: {path}"
+        if entry["related_profile_id"] is not None:
+            assert entry["related_profile_id"] in profile_ids
+
+    # Key hosted entries explicitly required by version and runner matrix.
+    assert by_id["js80p-4-1-1-vst3"]["runners"] == ["ubuntu-24.04", "windows-2025"]
+    assert by_id["js80p-4-1-1-vst3"]["category"] == "vst3"
+    assert by_id["helm-0-9-0-vst3"]["runners"] == ["windows-2025"]
+    assert by_id["helm-0-9-0-vst3"]["category"] == "vst3"
+    assert by_id["odin2-2-4-2-clap"]["synthesizer"] == "Odin 2 v2.4.2"
+    assert by_id["odin2-2-4-2-clap"]["runners"] == ["ubuntu-24.04", "windows-2025"]
+
+    # Ensure Helm's rendered row lists windows-2025 only, not ubuntu-24.04.
+    helm_lines = [line for line in content.splitlines() if line.startswith("| Helm 0.9.0 |")]
+    assert len(helm_lines) == 1
+    assert "`windows-2025`" in helm_lines[0]
+    assert "`ubuntu-24.04`" not in helm_lines[0]
+
+    # Ensure Odin 2 2.4.1 remains distinct from hosted 2.4.2.
+    assert "| Odin 2 (2.4.1, CLAP) |" in content
+    assert "| Odin 2 v2.4.2 |" in content

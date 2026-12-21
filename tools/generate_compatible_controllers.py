@@ -314,7 +314,7 @@ def build_standards_section() -> list[str]:
 MATCHING_SECTION = """\
 ## Matching controllers to synths
 
-This table and [`COMPATIBLE_SYNTHS.md`](COMPATIBLE_SYNTHS.md) are two sides of the
+This table and [`SYNTH_COMPATIBILITY.md`](SYNTH_COMPATIBILITY.md) are two sides of the
 same coin: one records what a controller sends, the other what a synthesizer
 accepts. Both use the same `(domain, key, value)` fact vocabulary, drawn from
 [`sdk/realtime-export/controller-profiles/schema.json`](sdk/realtime-export/controller-profiles/schema.json)
@@ -357,7 +357,7 @@ def render(profiles: list[dict[str, Any]]) -> str:
         "# Controllers whose real-time output MeloPresto has documented",
         "",
         "MeloPresto thanks every controller project named below. This is the other",
-        "side of the coin from [`COMPATIBLE_SYNTHS.md`](COMPATIBLE_SYNTHS.md): instead",
+        "side of the coin from [`SYNTH_COMPATIBILITY.md`](SYNTH_COMPATIBILITY.md): instead",
         "of what a synthesizer accepts, each row here reports what one controller",
         "(a hardware or software instrument a performer plays) sends, taken directly",
         "from this repository's controller output profiles",
