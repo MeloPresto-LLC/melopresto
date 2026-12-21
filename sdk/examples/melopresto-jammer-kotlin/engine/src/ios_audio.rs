@@ -142,6 +142,11 @@ pub(crate) struct IosAudioOutput {
     midi_port: Option<crate::midi_port::JammerMidiPort>,
     #[cfg(feature = "score-pairing")]
     score: Option<super::score_sender::ScoreSender>,
+    /// The explicit USB-vs-Wi-Fi transport state machine for this phone,
+    /// mirrored against MeloPresto Score's own copy (`USB_TRANSPORT_UX_SPEC.md`
+    /// §4). See the matching field on Android's `NativeAudioHandle`.
+    #[cfg(feature = "score-usb")]
+    usb_transport: melo_realtime_session::score_usb_transport::TransportMachine,
     hosted_channel: HostedChannel,
     hosted_serial: Option<u64>,
     running: bool,
@@ -239,6 +244,11 @@ impl IosAudioOutput {
             midi_port: None,
             #[cfg(feature = "score-pairing")]
             score: None,
+            // One desktop pairing at a time, matching `score` above;
+            // "jammer" is the fixed device key until multi-desktop pairing
+            // exists, at which point this takes the desktop's key.
+            #[cfg(feature = "score-usb")]
+            usb_transport: melo_realtime_session::score_usb_transport::TransportMachine::new("jammer"),
             hosted_channel,
             hosted_serial: None,
             running: false,
@@ -941,6 +951,58 @@ pub unsafe extern "C" fn melo_ios_audio_score_close(handle: *mut IosAudioOutput)
         if let Some(output) = handle.as_mut() {
             output.score_close();
         }
+    }
+}
+
+/// The current USB-vs-Wi-Fi transport snapshot (`USB_TRANSPORT_UX_SPEC.md`
+/// §3), read without moving the state machine. The shared Compose UI polls
+/// this through Kotlin/Native cinterop after a diagnostic clears or a cable
+/// re-enumerates — see Android's `native_usb_transport_state_json` for the
+/// matching JNI entry point.
+#[no_mangle]
+pub unsafe extern "C" fn melo_ios_audio_usb_transport_state_json(
+    handle: *mut IosAudioOutput,
+) -> *mut c_char {
+    #[cfg(not(feature = "score-usb"))]
+    {
+        let _ = handle;
+        json_string(error_json("USB transport is not enabled in this build."))
+    }
+    #[cfg(feature = "score-usb")]
+    {
+        json_string(
+            handle
+                .as_ref()
+                .map_or_else(|| r#"{"error":"iPhone audio is unavailable"}"#.to_owned(), |output| {
+                    output.usb_transport.snapshot_json()
+                }),
+        )
+    }
+}
+
+/// Applies one transport event — a segment tap, a verified USB link, a
+/// cable drop — and returns the moved snapshot. `event_json` is the
+/// `{"event":"...","diagnostic_code":"..."}` contract `TransportEvent::from_json`
+/// parses; a malformed or unknown event returns an `error` snapshot rather
+/// than silently doing nothing, so the UI never freezes without a reason.
+#[no_mangle]
+pub unsafe extern "C" fn melo_ios_audio_usb_transport_apply_event_json(
+    handle: *mut IosAudioOutput,
+    event_json: *const c_char,
+) -> *mut c_char {
+    #[cfg(not(feature = "score-usb"))]
+    {
+        let _ = (handle, event_json);
+        json_string(error_json("USB transport is not enabled in this build."))
+    }
+    #[cfg(feature = "score-usb")]
+    {
+        let result = (|| {
+            let output = handle.as_mut().ok_or("iPhone audio is unavailable")?;
+            let event_json = cstr_arg(event_json, "transport event")?;
+            output.usb_transport.apply_json(&event_json)
+        })();
+        json_string(result.unwrap_or_else(error_json))
     }
 }
 
