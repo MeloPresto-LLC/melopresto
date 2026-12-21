@@ -67,6 +67,7 @@ fn every_built_in_receiver_profile_is_validated_and_evidence_backed() {
             "ob-xf-aap-0-9",
             "ob-xf-nightly",
             "ob-xf-nightly-clap",
+            "ob-xf-nightly-midi-port",
             "odin2-2",
             "odin2-2-clap",
             "odin2-aap-0-9",

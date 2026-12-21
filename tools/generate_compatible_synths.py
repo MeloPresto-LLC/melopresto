@@ -68,6 +68,18 @@ HOSTED_CATEGORY_ORDER = {
     "vst3": 2,
 }
 
+# Status strings recorded in live USB-MIDI conformance JSON -> human-readable
+# Result & Date prefix. Third-party default patches and generic-MPE negative
+# controls render as clear non-failure labels, never "FAIL".
+LIVE_STATUS_LABELS = {
+    "pass": "PASS",
+    "fail": "FAIL",
+    "not_applicable": "Not applicable (third-party default)",
+    "requires_named_profile": "Requires named profile",
+    "mac_control_pass": "PASS (Mac-side control)",
+    "mac_control_solo_pass": "PASS — solos (Mac-side control)",
+}
+
 # (domain, key) -> label shown in "Verified Pitch Carriers" when the fact's
 # recorded value is boolean True.
 BOOLEAN_CARRIERS: list[tuple[tuple[str, str], str]] = [
@@ -430,7 +442,8 @@ def _build_live_usb_midi_section(
     date_measured = usb_live.get("date_measured", NOT_RECORDED)
     for entry in usb_live.get("entries", []):
         status_raw = str(entry.get("status", NOT_RECORDED))
-        status_label = f"{status_raw.upper()} — measured {date_measured}"
+        status_text = LIVE_STATUS_LABELS.get(status_raw, status_raw.upper())
+        status_label = f"{status_text} — measured {date_measured}"
         row = [
             entry.get("synthesizer", NOT_RECORDED),
             entry.get("format_host", NOT_RECORDED),

@@ -9,7 +9,7 @@
 use melo_realtime_session::{
     load_receiver_profiles, midi_port_receiver_choices, select_midi_port, select_midi_port_for_receiver,
     CapabilityDomain, CapabilityProvenance, EndpointIdentity, MidiPortOutput, MidiPortReport, MidiPortSelection,
-    OutputModeName, ReceiverProfile, ReceiverStatement, RealtimeProjectorRoute, SelectionConfidence,
+    MpeEnable, OutputModeName, ReceiverProfile, ReceiverStatement, RealtimeProjectorRoute, SelectionConfidence,
 };
 
 fn shipped() -> Vec<ReceiverProfile> {
@@ -124,6 +124,58 @@ fn dexed_on_a_port_bends_each_voice_after_note_on_at_the_receiver_range() {
 }
 
 #[test]
+fn ob_xf_on_a_port_configures_mpe_at_twelve_semitones_and_bends_after_note_on() {
+    let id = "ob-xf-nightly-midi-port";
+    let named = select(EndpointIdentity::new("OB-Xf", "1.1.0", "coremidi:OB-Xf"), &ReceiverStatement::Nothing).unwrap();
+    assert_eq!(named.selection.mode.selected_profile.as_deref(), Some(id));
+    // Stable release 1.0.3 does not match the 1.1. nightly prefix and falls back to key numbers alone.
+    let older = select(EndpointIdentity::new("OB-Xf", "1.0.3", "coremidi:OB-Xf"), &ReceiverStatement::Nothing).unwrap();
+    assert_eq!(older.selection.mode.selected_profile, None);
+    assert_eq!(older.selection.mode.name, OutputModeName::LegacyMidi1Basic);
+
+    let stated = select(phone_port(), &stated_profile(id)).unwrap();
+    assert_eq!(stated.selection.mode.name, OutputModeName::LegacyMidi1Mpe);
+    assert_eq!(stated.selection.mode.selected_profile.as_deref(), Some(id));
+    assert_eq!(stated.policy, named.policy);
+    let policy = stated.policy.unwrap();
+    let RealtimeProjectorRoute::Mpe(mpe) = policy.route else { panic!("an MPE route") };
+    assert_eq!(mpe.pitch_bend_range_cents(), 1200);
+    assert!(mpe.pitch_bend_follows_note_on());
+    assert_eq!(mpe.enable(), MpeEnable::ConfigurationMessage);
+    assert!(mpe.pitch_bend_range_settable());
+
+    let mut output = MidiPortOutput::new(policy);
+    let setup = bytes(&output.setup().unwrap());
+    // MPE Configuration Message on manager channel 1 (0xB0) for 15 member channels.
+    assert_eq!(
+        &setup[..6],
+        &[[0xB0, 101, 0], [0xB0, 100, 6], [0xB0, 6, 15], [0xB0, 38, 0], [0xB0, 101, 127], [0xB0, 100, 127]]
+    );
+    // RPN 0/0 pitch-bend sensitivity = 12 semitones on each member channel (0xB1..=0xBF).
+    assert_eq!(setup.len(), 6 + 15 * 6);
+    for (member, messages) in setup[6..].chunks(6).enumerate() {
+        let status = 0xB1 + u8::try_from(member).unwrap();
+        assert_eq!(
+            messages,
+            &[[status, 101, 0], [status, 100, 0], [status, 6, 12], [status, 38, 0], [status, 101, 127], [status, 100, 127]]
+        );
+    }
+
+    // Ri and Me share key 63. At ±1200 cents the bends are 8192 - 164 = 8028 (0x5C, 0x3E)
+    // and 8192 + 117 = 8309 (0x75, 0x40), each emitted after its Note On.
+    let ri = output.note_start(1, 63, -23.954, 0.8).unwrap();
+    let me = output.note_start(2, 63, 17.110, 0.8).unwrap();
+    assert_eq!(bytes(&ri), [vec![0x91, 63, 102], vec![0xE1, 92, 62]]);
+    assert_eq!(bytes(&me), [vec![0x92, 63, 102], vec![0xE2, 117, 64]]);
+    for packets in [ri, me] {
+        assert!(!packets[0].after_note_on);
+        assert!(packets[1].after_note_on);
+    }
+    assert_eq!(bytes(&output.note_end(1).unwrap()), [vec![0x81, 63, 0]]);
+    assert_eq!(bytes(&output.note_end(2).unwrap()), [vec![0x82, 63, 0]]);
+}
+
+#[test]
 fn a_port_stated_as_a_profile_gets_what_a_port_named_for_that_profile_gets() {
     let named = select(EndpointIdentity::new("surge-xt", "1.3.4", "coremidi:surge-xt"), &ReceiverStatement::Nothing).unwrap();
     assert_eq!(named.selection.mode.selected_profile.as_deref(), Some("surge-xt-1-midi-port"));
@@ -182,7 +234,17 @@ fn key_numbers_alone_stated_for_a_port_whose_name_matches_a_profile_outranks_the
 
 #[test]
 fn a_hosted_plug_in_s_profile_or_an_unknown_profile_stated_for_a_port_is_refused() {
-    for hosted in ["dexed-1", "dexed-1-clap", "dexed-aap-0-9", "surge-xt-1", "surge-xt-1-clap", "surge-xt-aap-0-9"] {
+    for hosted in [
+        "dexed-1",
+        "dexed-1-clap",
+        "dexed-aap-0-9",
+        "ob-xf-nightly",
+        "ob-xf-nightly-clap",
+        "ob-xf-aap-0-9",
+        "surge-xt-1",
+        "surge-xt-1-clap",
+        "surge-xt-aap-0-9",
+    ] {
         let error = select(phone_port(), &stated_profile(hosted)).unwrap_err();
         assert!(error.contains("hosted") && error.contains(hosted), "{hosted}: {error}");
     }
@@ -207,6 +269,8 @@ fn the_receiver_choices_are_the_name_deciding_one_the_three_general_ones_then_ea
     assert_eq!(choices[2].label, "MPE synthesizer");
     let dexed = choices.iter().find(|choice| choice.receiver == stated_profile("dexed-1-midi-port")).expect("Dexed on a port");
     assert_eq!(dexed.label, "Dexed 1 on a MIDI port");
+    let ob_xf = choices.iter().find(|choice| choice.receiver == stated_profile("ob-xf-nightly-midi-port")).expect("OB-Xf on a port");
+    assert_eq!(ob_xf.label, "OB-Xf nightly on a MIDI port");
     let surge = choices.iter().find(|choice| choice.receiver == stated_profile("surge-xt-1-midi-port")).expect("Surge XT on a port");
     assert_eq!(surge.label, "Surge XT 1 on a MIDI port");
     assert_eq!(choices[3].receiver, ReceiverStatement::Midi2AbsolutePitch);
@@ -245,6 +309,7 @@ fn a_statement_is_stored_as_plain_json() {
         (ReceiverStatement::KeyNumbersAlone, r#"{"kind":"key_numbers_alone"}"#),
         (ReceiverStatement::MpeSynthesizer, r#"{"kind":"mpe_synthesizer"}"#),
         (stated_profile("dexed-1-midi-port"), r#"{"kind":"profile","profile_id":"dexed-1-midi-port"}"#),
+        (stated_profile("ob-xf-nightly-midi-port"), r#"{"kind":"profile","profile_id":"ob-xf-nightly-midi-port"}"#),
         (stated_profile("surge-xt-1-midi-port"), r#"{"kind":"profile","profile_id":"surge-xt-1-midi-port"}"#),
     ] {
         assert_eq!(serde_json::to_string(&statement).unwrap(), json);

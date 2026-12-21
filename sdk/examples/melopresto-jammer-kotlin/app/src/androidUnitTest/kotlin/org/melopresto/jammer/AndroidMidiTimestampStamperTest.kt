@@ -345,6 +345,66 @@ class AndroidMidiTimestampStamperTest {
     }
 
     @Test
+    fun obXfMidiPortProfileStampsAfterNoteOnBendThreeMillisecondsAheadOfNoteOn() {
+        val clock = FakeClock(now = 8_000_000_000L)
+        val events = mutableListOf<String>()
+        val engine = object : MidiPortEngine {
+            override fun openJson(
+                name: String,
+                version: String,
+                route: String,
+                transport: String,
+                profilesJson: String,
+                receiverJson: String,
+            ): String = """{"mode":"Mpe","route":"mpe","profile":"ob-xf-nightly-midi-port","reason":"confirmed","setup":[],"receiver_in_effect":null,"receiver_decided_by":"user","receiver_stated":"{}","stored_receiver_not_used":null}"""
+
+            override fun routesJson(
+                name: String,
+                version: String,
+                route: String,
+                transport: String,
+                profilesJson: String,
+            ): String = "[]"
+
+            private var pumped = false
+            override fun takeJson(): String {
+                if (pumped) return "[]"
+                pumped = true
+                // OB-Xf ±12 ST Ri0 (-23.95c) on key 63 channel 2: Note On then Pitch Bend 0x5C 0x3E.
+                return """[{"bytes":[145,63,102],"after_note_on":false},{"bytes":[225,92,62],"after_note_on":true}]"""
+            }
+
+            override fun closeJson(): String = """[{"bytes":[129,63,0],"after_note_on":false}]"""
+        }
+
+        val inner = StampedMidiPacketSink(
+            transport = AndroidMidiTransport.MIDI1_BYTES,
+            emit = { packet, _, _, stamp ->
+                val hex = packet.joinToString(" ") { "%02X".format(it.toInt() and 0xFF) }
+                events += "$hex@$stamp"
+            },
+            onClose = { events += "close" },
+            stamper = AndroidMidiTimestampStamper(nanoTime = { clock.now }),
+        )
+        val paced = PacedMidiPacketSink(inner, nanoTime = { clock.now }, sleepNanos = clock::sleep)
+        val output = JammerMidiPortOutput(engine, waitNanos = { })
+
+        output.connect(MidiPortTarget("OB-Xf", "1.1.0", "android-midi:2:MIDI1_BYTES", "MIDI1_BYTES"), "[]", "{}", paced)
+        assertTrue(output.pump())
+        output.close()
+
+        assertEquals(
+            listOf(
+                "91 3F 66@8000000000",
+                "E1 5C 3E@8003000000",
+                "81 3F 00@8003000000",
+                "close",
+            ),
+            events,
+        )
+    }
+
+    @Test
     fun concurrentSendsEmitStrictlyMonotonicTimestamps() {
         val emittedTimestamps = Collections.synchronizedList(mutableListOf<Long>())
         val sink = StampedMidiPacketSink(
