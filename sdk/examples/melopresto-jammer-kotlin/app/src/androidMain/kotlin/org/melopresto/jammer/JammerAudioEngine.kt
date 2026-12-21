@@ -120,15 +120,19 @@ class JammerAudioEngine private constructor(
         private external fun nativeScorePairClose(handle: Long)
 
         /** The current USB-vs-Wi-Fi transport snapshot (`USB_TRANSPORT_UX_SPEC.md` §3). */
+        @JvmStatic
         private external fun nativeUsbTransportStateJson(handle: Long): String
 
         /** Applies one transport event; `eventJson` is `{"event":"...","diagnostic_code":"..."}`. */
+        @JvmStatic
         private external fun nativeUsbTransportApplyEventJson(handle: Long, eventJson: String): String
 
         /** Encodes one payload as class-compliant USB-MIDI SysEx messages; returns a JSON array of base64 messages. */
+        @JvmStatic
         private external fun nativeUsbMidiEncodeJson(kind: String, messageId: Int, payload: ByteArray): String
 
         /** Feeds one received USB-MIDI SysEx message to this handle's reassembler; null while a message is incomplete. */
+        @JvmStatic
         private external fun nativeUsbMidiFeedSysexJson(handle: Long, sysex: ByteArray): String?
 
         @JvmStatic
