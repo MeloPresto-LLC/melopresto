@@ -10,8 +10,15 @@ description = "Receiver capabilities, receiver profiles, discovery and output-mo
 workspace = "../../../Libraries/melo"
 
 [features]
-# iOS ships the Network.framework client only. The host runs on desktop.
+# Non-iOS dials out with this crypto stack directly; iOS dials out over
+# `Network.framework` instead (`score_tls/apple.rs`) but also needs this
+# stack's TLS *client* role for the `score-usb` iOS usbmuxd tunnel below.
 score-tls = ["dep:rustls", "dep:rcgen", "dep:subtle", "dep:zeroize", "dep:ring"]
+# The USB transports: the usbmuxd tunnel (reuses `score-tls`'s TLS client
+# unchanged, just over an accepted rather than a dialed socket) plus the
+# class-compliant USB-MIDI ScoreWire SysEx envelope and the shared USB
+# transport state machine (both pure `std`, no extra dependencies).
+score-usb = ["score-tls"]
 
 [dependencies]
 melo-api = { path = "../../../Libraries/melo/crates/melo-api" }
@@ -20,8 +27,12 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 subtle = { version = "2.6", optional = true }
 zeroize = { version = "1.8", optional = true }
-
-[target.'cfg(not(target_os = "ios"))'.dependencies]
+# Available on every target, including iOS: the iOS usbmuxd USB tunnel
+# (feature `score-usb`) needs this same rustls stack to play the TLS
+# *client* role over an *accepted* loopback socket, a role/direction split
+# Network.framework's TLS integration has no public API to request. The
+# Wi-Fi dial-out path keeps using the Network.framework `apple` client
+# (`score_tls/apple.rs`) on iOS unchanged; both coexist.
 rustls = { version = "0.23.49", default-features = false, features = ["ring", "std"], optional = true }
 rcgen = { version = "0.14", default-features = false, features = ["ring"], optional = true }
 ring = { version = "0.17", optional = true }

@@ -21,6 +21,12 @@ pub mod score_host;
 pub mod score_link;
 #[cfg(all(feature = "score-tls", not(target_os = "ios")))]
 pub mod compat_baseline;
+#[cfg(feature = "score-usb")]
+pub mod score_usb_diagnostics;
+#[cfg(feature = "score-usb")]
+pub mod score_usb_midi;
+#[cfg(feature = "score-usb")]
+pub mod score_usb_transport;
 mod melo_support;
 pub mod continuous;
 pub mod continuous_midi1;

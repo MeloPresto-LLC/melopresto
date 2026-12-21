@@ -8,19 +8,20 @@
 
 #[cfg(not(target_os = "ios"))]
 use rcgen::generate_simple_self_signed;
+#[cfg(any(not(target_os = "ios"), feature = "score-usb"))]
+use rustls::pki_types::{CertificateDer, ServerName};
 #[cfg(not(target_os = "ios"))]
-use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer, ServerName};
+use rustls::pki_types::{PrivateKeyDer, PrivatePkcs8KeyDer};
+use rustls::Connection;
+#[cfg(any(not(target_os = "ios"), feature = "score-usb"))]
+use rustls::{ClientConfig, ClientConnection, RootCertStore};
 #[cfg(not(target_os = "ios"))]
-use rustls::{
-    ClientConfig, ClientConnection, Connection, RootCertStore, ServerConfig, ServerConnection,
-};
+use rustls::{ServerConfig, ServerConnection};
 use std::collections::VecDeque;
 use std::io;
-#[cfg(not(target_os = "ios"))]
 use std::io::{Read, Write};
-#[cfg(not(target_os = "ios"))]
 use std::net::TcpStream;
-#[cfg(not(target_os = "ios"))]
+#[cfg(any(not(target_os = "ios"), feature = "score-usb"))]
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 #[cfg(not(target_os = "ios"))]
@@ -30,9 +31,14 @@ use zeroize::Zeroizing;
 #[cfg(target_os = "ios")]
 mod apple;
 
-#[cfg(not(target_os = "ios"))]
+// On iOS with `score-tls` but not `score-usb` (Wi-Fi only, no rustls
+// consumer at all — the Wi-Fi path there is `apple::Client`), these and
+// `PairedTransport::Tls` are unreachable; `score-usb` is the mobile default
+// (see the Jammer engine's `Cargo.toml`), so this combination is a
+// deliberately narrow, non-shipping configuration.
+#[cfg_attr(target_os = "ios", allow(dead_code))]
 const TLS_NAME: &str = "score-pairing.invalid";
-#[cfg(not(target_os = "ios"))]
+#[cfg_attr(target_os = "ios", allow(dead_code))]
 const ALPN: &[u8] = b"melopresto-score/2";
 const PAIRING_SECRET_BYTES: usize = 32;
 const MAX_CERT_DER: usize = 4096;
@@ -79,7 +85,17 @@ impl PairingInvitation {
         (self.certificate.as_ref(), &self.secret)
     }
 
-    #[cfg(not(target_os = "ios"))]
+    /// TLS *client* role over any already-connected stream, independent of
+    /// which side dialed the TCP connection. The iOS usbmuxd USB tunnel
+    /// needs exactly this: Jammer listens on a loopback socket and accepts
+    /// the desktop's incoming usbmuxd-tunnelled connection, yet must still
+    /// play the TLS client here (Score plays TLS server over that same
+    /// tunnel, unchanged from the Wi-Fi case) — a role/direction split that
+    /// Apple's `Network.framework` TLS integration does not expose a public
+    /// API to request, which is why this rustls path (already used for
+    /// every non-iOS dial) is also compiled for iOS behind `score-usb`,
+    /// alongside the existing `apple::Client` Wi-Fi dial-out path.
+    #[cfg(any(not(target_os = "ios"), feature = "score-usb"))]
     pub fn connect(self, mut socket: TcpStream, deadline: Instant) -> io::Result<PairedSocket> {
         let mut pinned = RootCertStore::empty();
         pinned
@@ -111,8 +127,7 @@ impl PairingInvitation {
             return Err(denied());
         }
         Ok(PairedSocket {
-            socket,
-            connection,
+            connection: PairedTransport::Tls { socket, connection },
             failed: false,
         })
     }
@@ -194,21 +209,27 @@ impl PairingWindow {
         stream.write_all(&[1])?;
         stream.flush()?;
         Ok(PairedSocket {
-            socket,
-            connection,
+            connection: PairedTransport::Tls { socket, connection },
             failed: false,
         })
     }
 }
 
+/// Which concrete backend carries this paired connection's TLS-protected
+/// byte stream: the rustls client/server used by every non-iOS dial and,
+/// behind `score-usb`, the iOS usbmuxd USB tunnel's accepted socket; or the
+/// `Network.framework`-backed `apple::Client` used only for the iOS Wi-Fi
+/// dial-out path. Both can be compiled into the same iOS build at once.
+enum PairedTransport {
+    #[cfg_attr(target_os = "ios", allow(dead_code))]
+    Tls { socket: TcpStream, connection: Connection },
+    #[cfg(target_os = "ios")]
+    Apple(apple::Client),
+}
+
 /// Only a successfully paired connection can read or write a frame.
 pub struct PairedSocket {
-    #[cfg(not(target_os = "ios"))]
-    socket: TcpStream,
-    #[cfg(not(target_os = "ios"))]
-    connection: Connection,
-    #[cfg(target_os = "ios")]
-    connection: apple::Client,
+    connection: PairedTransport,
     failed: bool,
 }
 
@@ -218,8 +239,11 @@ impl PairedSocket {
         if self.failed {
             return Err(io::ErrorKind::NotConnected.into());
         }
-        #[cfg(not(target_os = "ios"))]
-        self.socket.set_nonblocking(true)?;
+        // Refutable only on iOS, where `PairedTransport::Apple` also exists.
+        #[allow(irrefutable_let_patterns)]
+        if let PairedTransport::Tls { socket, .. } = &self.connection {
+            socket.set_nonblocking(true)?;
+        }
         let now = Instant::now();
         Ok(PollingPairedSocket {
             inner: self,
@@ -276,15 +300,13 @@ impl PairedSocket {
                 "paired operation expired",
             ));
         }
-        let result = f(&mut tls_stream(
-            &mut self.connection,
-            &mut self.socket,
-            deadline,
-        ));
+        let PairedTransport::Tls { socket, connection } = &mut self.connection;
+        let result = f(&mut tls_stream(connection, socket, deadline));
         if result.is_err() {
             // An error after a partial frame cannot safely be retried.
             self.failed = true;
-            let _ = self.socket.shutdown(std::net::Shutdown::Both);
+            let PairedTransport::Tls { socket, .. } = &self.connection;
+            let _ = socket.shutdown(std::net::Shutdown::Both);
         }
         result
     }
@@ -305,6 +327,18 @@ enum PairedRead {
     Pending,
     Heartbeat,
     Frame(Vec<u8>),
+}
+
+/// One raw-byte read attempt against whichever `PairedTransport` backs this
+/// socket, kept free of any borrow on `self` so the boundary scan in
+/// [`PollingPairedSocket::read_once`] can call back into `self` between
+/// attempts.
+enum ReadStep {
+    Data(usize),
+    Pending,
+    /// The TLS record layer consumed raw bytes but produced no application
+    /// data yet (rustls-backed transport only); try decoding again.
+    Retry,
 }
 
 impl PollingPairedSocket {
@@ -355,46 +389,48 @@ impl PollingPairedSocket {
         self.close_on_failure(result)
     }
 
-    #[cfg(not(target_os = "ios"))]
     fn flush_once(&mut self) -> io::Result<()> {
-        let connection = &mut self.inner.connection;
-        for _ in 0..8 {
-            if !connection.wants_write() {
-                let Some(frame) = self.send_queue.pop_front() else {
-                    break;
-                };
-                self.send_bytes -= frame.len();
-                connection.writer().write_all(&frame)?;
-            }
-            if connection.wants_write() {
-                match connection.write_tls(&mut self.inner.socket) {
-                    Ok(0) => return Err(io::ErrorKind::WriteZero.into()),
-                    Ok(_) => {}
-                    Err(e) if e.kind() == io::ErrorKind::WouldBlock => break,
-                    Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
-                    Err(e) => return Err(e),
+        match &mut self.inner.connection {
+            PairedTransport::Tls { socket, connection } => {
+                for _ in 0..8 {
+                    if !connection.wants_write() {
+                        let Some(frame) = self.send_queue.pop_front() else {
+                            break;
+                        };
+                        self.send_bytes -= frame.len();
+                        connection.writer().write_all(&frame)?;
+                    }
+                    if connection.wants_write() {
+                        match connection.write_tls(socket) {
+                            Ok(0) => return Err(io::ErrorKind::WriteZero.into()),
+                            Ok(_) => {}
+                            Err(e) if e.kind() == io::ErrorKind::WouldBlock => break,
+                            Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+                            Err(e) => return Err(e),
+                        }
+                    }
                 }
+                Ok(())
+            }
+            #[cfg(target_os = "ios")]
+            PairedTransport::Apple(client) => {
+                if client.writable()? {
+                    if let Some(frame) = self.send_queue.pop_front() {
+                        self.send_bytes -= frame.len();
+                        client.send(&frame)?;
+                    }
+                }
+                Ok(())
             }
         }
-        Ok(())
-    }
-
-    #[cfg(target_os = "ios")]
-    fn flush_once(&mut self) -> io::Result<()> {
-        if self.inner.connection.writable()? {
-            if let Some(frame) = self.send_queue.pop_front() {
-                self.send_bytes -= frame.len();
-                self.inner.connection.send(&frame)?;
-            }
-        }
-        Ok(())
     }
 
     pub fn has_pending_writes(&self) -> bool {
-        #[cfg(target_os = "ios")]
-        let busy = !self.inner.connection.writable().unwrap_or(false);
-        #[cfg(not(target_os = "ios"))]
-        let busy = self.inner.connection.wants_write();
+        let busy = match &self.inner.connection {
+            PairedTransport::Tls { connection, .. } => connection.wants_write(),
+            #[cfg(target_os = "ios")]
+            PairedTransport::Apple(client) => !client.writable().unwrap_or(false),
+        };
         !self.send_queue.is_empty() || busy
     }
 
@@ -439,56 +475,58 @@ impl PollingPairedSocket {
     fn close_on_failure<T>(&mut self, result: io::Result<T>) -> io::Result<T> {
         if result.is_err() {
             self.inner.failed = true;
-            #[cfg(not(target_os = "ios"))]
-            let _ = self.inner.socket.shutdown(std::net::Shutdown::Both);
+            // Refutable only on iOS, where `PairedTransport::Apple` also exists.
+            #[allow(irrefutable_let_patterns)]
+            if let PairedTransport::Tls { socket, .. } = &self.inner.connection {
+                let _ = socket.shutdown(std::net::Shutdown::Both);
+            }
         }
         result
     }
 
-    fn read_once(&mut self) -> io::Result<PairedRead> {
-        let connection = &mut self.inner.connection;
-        #[cfg(not(target_os = "ios"))]
-        let mut may_read_socket = true;
-        let mut block = [0u8; 4096];
-        loop {
-            let expected = if self.receive.len() < 2 {
-                2
-            } else {
-                let n = usize::from(u16::from_be_bytes([self.receive[0], self.receive[1]]));
-                if n == 0 {
-                    self.receive.clear();
-                    return Ok(PairedRead::Heartbeat);
-                }
-                if n > MAX_FRAME {
-                    return Err(invalid("invalid paired frame size"));
-                }
-                if self.receive.len() == n + 2 {
-                    let decoded = self.receive[2..].to_vec();
-                    self.receive.clear();
-                    return Ok(PairedRead::Frame(decoded));
-                }
-                n + 2
-            };
-            let count = (expected - self.receive.len()).min(block.len());
-            #[cfg(target_os = "ios")]
-            let result = connection.read(&mut block[..count]);
-            #[cfg(not(target_os = "ios"))]
-            let result = connection.reader().read(&mut block[..count]);
-            match result {
-                #[cfg(target_os = "ios")]
-                Err(e) if e.kind() == io::ErrorKind::WouldBlock => return Ok(PairedRead::Pending),
-                Ok(0) => return Err(io::ErrorKind::UnexpectedEof.into()),
-                Ok(n) => self.receive.extend_from_slice(&block[..n]),
-                #[cfg(not(target_os = "ios"))]
+    /// The next frame-boundary byte count needed from `self.receive`, or a
+    /// terminal `Heartbeat`/`Frame` result when enough is already buffered.
+    fn next_boundary(&mut self) -> io::Result<Result<usize, PairedRead>> {
+        if self.receive.len() < 2 {
+            return Ok(Ok(2));
+        }
+        let n = usize::from(u16::from_be_bytes([self.receive[0], self.receive[1]]));
+        if n == 0 {
+            self.receive.clear();
+            return Ok(Err(PairedRead::Heartbeat));
+        }
+        if n > MAX_FRAME {
+            return Err(invalid("invalid paired frame size"));
+        }
+        if self.receive.len() == n + 2 {
+            let decoded = self.receive[2..].to_vec();
+            self.receive.clear();
+            return Ok(Err(PairedRead::Frame(decoded)));
+        }
+        Ok(Ok(n + 2))
+    }
+
+    /// One raw read, kept free of any `self` borrow across the call so the
+    /// boundary scan can still call back into `self` between attempts.
+    fn read_step(
+        connection: &mut PairedTransport,
+        block: &mut [u8],
+        may_read_socket: &mut bool,
+    ) -> io::Result<ReadStep> {
+        match connection {
+            PairedTransport::Tls { socket, connection } => match connection.reader().read(block) {
+                Ok(0) => Err(io::ErrorKind::UnexpectedEof.into()),
+                Ok(n) => Ok(ReadStep::Data(n)),
                 Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
-                    if !may_read_socket {
-                        return Ok(PairedRead::Pending);
+                    if !*may_read_socket {
+                        return Ok(ReadStep::Pending);
                     }
-                    may_read_socket = false;
-                    match connection.read_tls(&mut self.inner.socket) {
-                        Ok(0) => return Err(io::ErrorKind::UnexpectedEof.into()),
+                    *may_read_socket = false;
+                    match connection.read_tls(socket) {
+                        Ok(0) => Err(io::ErrorKind::UnexpectedEof.into()),
                         Ok(_) => {
                             connection.process_new_packets().map_err(other)?;
+                            Ok(ReadStep::Retry)
                         }
                         Err(e)
                             if matches!(
@@ -496,12 +534,39 @@ impl PollingPairedSocket {
                                 io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted
                             ) =>
                         {
-                            return Ok(PairedRead::Pending)
+                            Ok(ReadStep::Pending)
                         }
-                        Err(e) => return Err(e),
+                        Err(e) => Err(e),
                     }
                 }
-                Err(e) => return Err(e),
+                Err(e) => Err(e),
+            },
+            #[cfg(target_os = "ios")]
+            PairedTransport::Apple(client) => match client.read(block) {
+                Err(e) if e.kind() == io::ErrorKind::WouldBlock => Ok(ReadStep::Pending),
+                Ok(0) => Err(io::ErrorKind::UnexpectedEof.into()),
+                Ok(n) => Ok(ReadStep::Data(n)),
+                Err(e) => Err(e),
+            },
+        }
+    }
+
+    fn read_once(&mut self) -> io::Result<PairedRead> {
+        // Only meaningful for the `Tls` variant: at most one socket-level
+        // TLS record pump per `read_once` call, so a peer with nothing new
+        // to say yields `Pending` instead of spinning.
+        let mut may_read_socket = true;
+        loop {
+            let expected = match self.next_boundary()? {
+                Err(done) => return Ok(done),
+                Ok(expected) => expected,
+            };
+            let mut block = [0u8; 4096];
+            let count = (expected - self.receive.len()).min(block.len());
+            match Self::read_step(&mut self.inner.connection, &mut block[..count], &mut may_read_socket)? {
+                ReadStep::Data(n) => self.receive.extend_from_slice(&block[..n]),
+                ReadStep::Pending => return Ok(PairedRead::Pending),
+                ReadStep::Retry => {}
             }
         }
     }
@@ -512,14 +577,14 @@ trait Duplex: Read + Write {}
 #[cfg(not(target_os = "ios"))]
 impl<T: Read + Write> Duplex for T {}
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(any(not(target_os = "ios"), feature = "score-usb"))]
 fn provider() -> Arc<rustls::crypto::CryptoProvider> {
     // Ring is the prototype's cross-platform provider, not a shipping decision.
     #[allow(deprecated)]
     Arc::new(rustls::crypto::ring::default_provider())
 }
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(any(not(target_os = "ios"), feature = "score-usb"))]
 fn handshake(
     connection: &mut Connection,
     socket: &mut TcpStream,
@@ -535,7 +600,7 @@ fn handshake(
     Ok(())
 }
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(any(not(target_os = "ios"), feature = "score-usb"))]
 fn tls_stream<'a>(
     connection: &'a mut Connection,
     socket: &'a mut TcpStream,
@@ -547,13 +612,13 @@ fn tls_stream<'a>(
     }
 }
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(any(not(target_os = "ios"), feature = "score-usb"))]
 struct RoleStream<'a> {
     connection: &'a mut Connection,
     io: DeadlineIo<'a>,
 }
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(any(not(target_os = "ios"), feature = "score-usb"))]
 impl Read for RoleStream<'_> {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         match self.connection {
@@ -563,7 +628,7 @@ impl Read for RoleStream<'_> {
     }
 }
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(any(not(target_os = "ios"), feature = "score-usb"))]
 impl Write for RoleStream<'_> {
     fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
         match self.connection {
@@ -580,13 +645,13 @@ impl Write for RoleStream<'_> {
     }
 }
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(any(not(target_os = "ios"), feature = "score-usb"))]
 struct DeadlineIo<'a> {
     socket: &'a mut TcpStream,
     deadline: Instant,
 }
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(any(not(target_os = "ios"), feature = "score-usb"))]
 impl DeadlineIo<'_> {
     fn remaining(&self) -> io::Result<Duration> {
         self.deadline
@@ -596,7 +661,7 @@ impl DeadlineIo<'_> {
     }
 }
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(any(not(target_os = "ios"), feature = "score-usb"))]
 impl Read for DeadlineIo<'_> {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         self.socket.set_read_timeout(Some(self.remaining()?))?;
@@ -604,7 +669,7 @@ impl Read for DeadlineIo<'_> {
     }
 }
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(any(not(target_os = "ios"), feature = "score-usb"))]
 impl Write for DeadlineIo<'_> {
     fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
         self.socket.set_write_timeout(Some(self.remaining()?))?;
@@ -625,7 +690,10 @@ fn denied() -> io::Error {
     io::Error::new(io::ErrorKind::PermissionDenied, "pairing not accepted")
 }
 
-#[cfg(not(target_os = "ios"))]
+// Always compiled: `PairedTransport::Tls`'s read/write arms in
+// `PollingPairedSocket` call this unconditionally (every target has the
+// `Tls` variant in scope, even on iOS without `score-usb`, where it is
+// simply never constructed).
 fn other(error: impl std::fmt::Display) -> io::Error {
     io::Error::other(error.to_string())
 }
