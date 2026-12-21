@@ -142,3 +142,21 @@ def test_live_android_usb_midi_section_is_rendered_and_linked():
         assert entry["format_host"] in content
         assert entry["measured_pitch_summary"] in content
 
+
+def test_live_ios_usb_midi_section_is_rendered_and_linked():
+    content = gen.generate()
+    usb_live = gen.load_ios_usb_midi_mac_results()
+    entries = usb_live["entries"]
+    assert len(entries) >= 8
+
+    assert "## Live iOS USB-MIDI conformance (macOS synthesizers)" in content
+    assert "(sdk/conformance/realtime-export/results/ios-usb-midi-mac-synths.json)" in content
+    assert "What live USB-MIDI proves:" in content
+    assert "What live USB-MIDI does not prove:" in content
+
+    for entry in entries:
+        assert entry["synthesizer"] in content
+        assert entry["format_host"] in content
+        assert entry["measured_pitch_summary"] in content
+
+

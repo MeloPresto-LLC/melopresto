@@ -1,0 +1,1915 @@
+{
+ "schema_version": "melo-live-usb-midi-conformance/v1",
+ "what": "Live real-time pitch-export conformance measurements with MeloPresto Jammer on a physical iOS device sending MIDI 1.0 over USB-MIDI (IDAM MIDI Host) to macOS CoreMIDI synthesizer plug-ins and FluidSynth 2.6.0, with synchronous 48 kHz digital audio capture and independent Hann/Blackman FFT pitch verification.",
+ "date_measured": "2026-12-21",
+ "recorded_by": "MeloPresto Jammer on a physical iOS device connected over USB (IDAM MIDI Host, MIDI 1.0) playing the quarter-comma meantone external-route probe phrase (Re0, Ri0, Me0 single notes followed by Re0 + Ri0 + Me0 as a simultaneous 3-note chord), captured digitally at 48 kHz / 128-frame blocks across native macOS CLAP, AUv2, Carla 2.5.10 VST3, and libfluidsynth 2.6.0 hosts with zero xruns; raw audio files are not included in this repository.",
+ "transport": "USB-MIDI (IDAM MIDI Host, MIDI 1.0 -> macOS CoreMIDI USB)",
+ "scope": {
+  "proves": "Live end-to-end iOS USB-MIDI (IDAM) transport, preservation of iOS's 3 ms after-Note-On pitch-bend spacing into macOS CoreMIDI and JACK, and digital rendered pitch accuracy across macOS CLAP, AUv2, VST3, and FluidSynth 2.6.0 receivers for single notes, simultaneous chords (including 41.06-cent Ri0/Me0 separation on shared key 63 in MPE mode), and release to silence.",
+  "does_not_prove": "Full MeloPresto synthesizer compatibility, acoustic transducer playback, DAW host integration beyond the measured live hosts, or certification under any future MeloPresto Synth Compatibility Test Suite."
+ },
+ "phrase_sent": {
+  "quarter_comma_meantone": "Syntonic temperament with period 1200 cents, generator 696.578428 cents, Reference Pitch Re0 = D4 = 293.664768 Hz; three single notes Re0 (0,0) = key 62 (293.665 Hz), Ri0 (-4,7) = key 63 -23.951c (306.852 Hz), and Me0 (3,-5) = key 63 +17.108c (314.217 Hz) (41.059c apart on shared key 63), followed by Re0 + Ri0 + Me0 together as a simultaneous 3-note chord."
+ },
+ "entries": [
+  {
+   "id": "surge-xt-1-3-4-clap-mpe-generic",
+   "synthesizer": "Surge XT 1.3.4",
+   "format_host": "CLAP (live JACK CLAP host)",
+   "mode_profile": "LegacyMidi1Mpe / generic MPE (\u00b148 semitones)",
+   "status": "pass",
+   "measured_pitch_summary": "Solos <= 0.12c, chord <= 0.11c vs quarter-comma meantone; Ri0-Me0 sep 41.01c / 41.02c (target 41.06c)",
+   "max_solo_error_cents": 0.12,
+   "max_chord_error_cents": 0.11,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 41.01,
+    "chord": 41.02
+   },
+   "tail_dbfs": -237.4,
+   "midi_events_received": 122,
+   "notes": "Full live polyphonic quarter-comma meantone MPE pass across 3 single notes and a 3-note chord (separating Ri0 and Me0 on shared key 63); digital silence on release (-237.4 dBFS tail, 0 xruns)."
+  },
+  {
+   "id": "surge-xt-1-3-4-clap-mpe-named",
+   "synthesizer": "Surge XT 1.3.4",
+   "format_host": "CLAP (live JACK CLAP host)",
+   "mode_profile": "LegacyMidi1Mpe / surge-xt-1-midi-port (\u00b12 semitones)",
+   "status": "pass",
+   "measured_pitch_summary": "Solos <= 0.01c, chord <= 0.01c vs quarter-comma meantone; Ri0-Me0 sep 41.06c / 41.06c (target 41.06c)",
+   "max_solo_error_cents": 0.01,
+   "max_chord_error_cents": 0.01,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 41.06,
+    "chord": 41.06
+   },
+   "tail_dbfs": -238.59,
+   "midi_events_received": 122,
+   "notes": "Full live polyphonic quarter-comma meantone MPE pass using the named \u00b12-semitone profile; iOS +3 ms after-Note-On pitch-bend spacing preserved over USB-MIDI (2.78-3.21 ms CoreMIDI / 133-154 frames JACK; -238.6 dBFS tail, 0 xruns)."
+  },
+  {
+   "id": "surge-xt-1-3-4-auv2-mpe-generic",
+   "synthesizer": "Surge XT 1.3.4",
+   "format_host": "AUv2 (live CoreMIDI AUv2 host)",
+   "mode_profile": "LegacyMidi1Mpe / generic MPE (\u00b148 semitones)",
+   "status": "pass",
+   "measured_pitch_summary": "Solos <= 0.12c, chord <= 0.11c vs quarter-comma meantone; Ri0-Me0 sep 41.01c / 41.02c (target 41.06c)",
+   "max_solo_error_cents": 0.12,
+   "max_chord_error_cents": 0.11,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 41.01,
+    "chord": 41.02
+   },
+   "tail_dbfs": -237.74,
+   "midi_events_received": 120,
+   "notes": "Full live polyphonic quarter-comma meantone MPE pass without JACK; digital silence on release (-237.7 dBFS tail)."
+  },
+  {
+   "id": "surge-xt-1-3-4-auv2-mpe-named",
+   "synthesizer": "Surge XT 1.3.4",
+   "format_host": "AUv2 (live CoreMIDI AUv2 host)",
+   "mode_profile": "LegacyMidi1Mpe / surge-xt-1-midi-port (\u00b12 semitones)",
+   "status": "pass",
+   "measured_pitch_summary": "Solos <= 0.01c, chord <= 0.00c vs quarter-comma meantone; Ri0-Me0 sep 41.06c / 41.06c (target 41.06c)",
+   "max_solo_error_cents": 0.01,
+   "max_chord_error_cents": 0.0,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 41.06,
+    "chord": 41.06
+   },
+   "tail_dbfs": -236.56,
+   "midi_events_received": 120,
+   "notes": "Full live polyphonic quarter-comma meantone MPE pass using the named \u00b12-semitone profile without JACK (2.55-3.05 ms CoreMIDI Note On to Pitch Bend spacing; -236.6 dBFS tail)."
+  },
+  {
+   "id": "dexed-1-1-0-clap-mpe-named",
+   "synthesizer": "Dexed 1.1.0",
+   "format_host": "CLAP (live JACK CLAP host, Program 16 'ARP 2600')",
+   "mode_profile": "LegacyMidi1Mpe / dexed-1-midi-port (\u00b124 semitones)",
+   "status": "pass",
+   "measured_pitch_summary": "Solos <= 0.09c, chord <= 0.09c vs quarter-comma meantone; Ri0-Me0 sep 41.01c / 41.01c (target 41.06c)",
+   "max_solo_error_cents": 0.09,
+   "max_chord_error_cents": 0.09,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 41.01,
+    "chord": 41.01
+   },
+   "tail_dbfs": -240.0,
+   "midi_events_received": 24,
+   "notes": "Full live polyphonic quarter-comma meantone MPE pass; iOS +3 ms after-Note-On pitch-bend spacing arrived at 2.92-3.05 ms in CoreMIDI and 140-147 frames in JACK (-240.0 dBFS tail, 0 xruns)."
+  },
+  {
+   "id": "dexed-1-1-0-vst3-mpe-named",
+   "synthesizer": "Dexed 1.1.0",
+   "format_host": "VST3 (Carla 2.5.10 on JACK, Program 16 'ARP 2600')",
+   "mode_profile": "LegacyMidi1Mpe / dexed-1-midi-port (\u00b124 semitones)",
+   "status": "pass",
+   "measured_pitch_summary": "Solos <= 0.12c, chord <= 0.15c vs quarter-comma meantone; Ri0-Me0 sep 41.03c / 40.99c (target 41.06c)",
+   "max_solo_error_cents": 0.12,
+   "max_chord_error_cents": 0.15,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 41.03,
+    "chord": 40.99
+   },
+   "tail_dbfs": -240.0,
+   "midi_events_received": 24,
+   "notes": "Full live polyphonic quarter-comma meantone MPE pass natively on JACK -X coremidi without a jitter bridge: iOS +3 ms after-Note-On pitch-bend spacing preserved across USB-MIDI at 2.91-3.08 ms CoreMIDI and 140-147 frames JACK (identical pass confirmed with a 15 ms CoreMIDI-to-JACK bridge; -240.0 dBFS tail, 0 xruns)."
+  },
+  {
+   "id": "resonarium-0-1-1-vst3-mpe-generic",
+   "synthesizer": "Resonarium 0.1.1",
+   "format_host": "VST3 (Carla 2.5.10 on JACK, wb0r0 + impExciter0 enabled)",
+   "mode_profile": "LegacyMidi1Mpe / generic MPE (\u00b148 semitones)",
+   "status": "pass",
+   "measured_pitch_summary": "Solos <= 0.32c, chord <= 0.33c vs quarter-comma meantone; Ri0-Me0 sep 41.01c / 41.03c (target 41.06c)",
+   "max_solo_error_cents": 0.32,
+   "max_chord_error_cents": 0.33,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 41.01,
+    "chord": 41.03
+   },
+   "tail_dbfs": -90.92,
+   "midi_events_received": 122,
+   "notes": "Full live polyphonic quarter-comma meantone MPE pass across 3 single notes and a 3-note chord; requires enabling resonator and impulse exciter parameters; clean waveguide decay (-90.9 dBFS tail, 0 xruns)."
+  },
+  {
+   "id": "odin2-2-4-1-clap-basic",
+   "synthesizer": "Odin 2 (2.4.1)",
+   "format_host": "CLAP (live JACK CLAP host)",
+   "mode_profile": "LegacyMidi1Basic / MIDI 1.0 key numbers",
+   "status": "pass",
+   "measured_pitch_summary": "Solos <= 0.00c, chord <= 0.00c vs nearest 12-TET key (tail -240.0 dBFS)",
+   "max_solo_error_cents": 0.0,
+   "max_chord_error_cents": 0.0,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 0.0,
+    "chord": null
+   },
+   "tail_dbfs": -240.0,
+   "midi_events_received": 12,
+   "notes": "Honest polyphonic key-quantized 12-TET pass (non-MPE receiver per odin2-2-clap); digital silence on release (-240.0 dBFS tail, 0 xruns)."
+  },
+  {
+   "id": "odin2-2-4-1-vst3-basic",
+   "synthesizer": "Odin 2 (2.4.1)",
+   "format_host": "VST3 (Carla 2.5.10 on JACK)",
+   "mode_profile": "LegacyMidi1Basic / MIDI 1.0 key numbers",
+   "status": "pass",
+   "measured_pitch_summary": "Solos <= 0.00c, chord <= 0.00c vs nearest 12-TET key (tail -240.0 dBFS)",
+   "max_solo_error_cents": 0.0,
+   "max_chord_error_cents": 0.0,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 0.0,
+    "chord": null
+   },
+   "tail_dbfs": -240.0,
+   "midi_events_received": 12,
+   "notes": "Honest polyphonic key-quantized 12-TET pass (non-MPE receiver per odin2-2); digital silence on release (-240.0 dBFS tail, 0 xruns)."
+  },
+  {
+   "id": "ripplerx-1-5-18-vst3-basic",
+   "synthesizer": "RipplerX 1.5.18",
+   "format_host": "VST3 (Carla 2.5.10 on JACK)",
+   "mode_profile": "LegacyMidi1Basic / MIDI 1.0 key numbers",
+   "status": "pass",
+   "measured_pitch_summary": "Solos <= 0.01c, chord <= 0.01c vs nearest 12-TET key (tail -153.18 dBFS)",
+   "max_solo_error_cents": 0.01,
+   "max_chord_error_cents": 0.01,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 0.0,
+    "chord": null
+   },
+   "tail_dbfs": -153.18,
+   "midi_events_received": 12,
+   "notes": "Honest polyphonic key-quantized 12-TET pass (non-MPE receiver per ripplerx-1); clean decay (-153.2 dBFS tail, 0 xruns)."
+  },
+  {
+   "id": "fluidsynth-2-6-0-basic",
+   "synthesizer": "FluidSynth 2.6.0",
+   "format_host": "Standalone library host (libfluidsynth 2.6.0 on JACK, Program 14 'Thin Sawtooth')",
+   "mode_profile": "LegacyMidi1Basic / fluidsynth-2 (MIDI 1.0 key numbers)",
+   "status": "pass",
+   "measured_pitch_summary": "Solos <= 0.39c, chord <= 0.39c vs nearest 12-TET key (tail -84.49 dBFS)",
+   "max_solo_error_cents": 0.39,
+   "max_chord_error_cents": 0.39,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 0.0,
+    "chord": null
+   },
+   "tail_dbfs": -84.49,
+   "midi_events_received": 12,
+   "notes": "Honest polyphonic key-quantized 12-TET pass via the MIDI 1.0 route selected by the fluidsynth-2 profile; Program 14 avoids the \u00b140-cent vibrato LFO on Program 0 'FM Bells 1' (-84.5 dBFS tail, 0 xruns)."
+  },
+  {
+   "id": "six-sines-1-clap-basic",
+   "synthesizer": "Six Sines 1",
+   "format_host": "CLAP (live JACK CLAP host)",
+   "mode_profile": "LegacyMidi1Basic / MIDI 1.0 key numbers",
+   "status": "pass",
+   "measured_pitch_summary": "Solos <= 0.01c, chord <= 0.01c vs nearest 12-TET key (tail -240.0 dBFS)",
+   "max_solo_error_cents": 0.01,
+   "max_chord_error_cents": 0.01,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 0.0,
+    "chord": null
+   },
+   "tail_dbfs": -240.0,
+   "midi_events_received": 12,
+   "notes": "Honest polyphonic key-quantized 12-TET pass (non-MPE over MIDI 1.0 per six-sines-1-clap; CLAP tuning expression applies only to hosted CLAP)."
+  },
+  {
+   "id": "actuate-1-vst3-basic",
+   "synthesizer": "Actuate 1.4.5",
+   "format_host": "VST3 (Carla 2.5.10 on JACK)",
+   "mode_profile": "LegacyMidi1Basic / MIDI 1.0 key numbers",
+   "status": "pass",
+   "measured_pitch_summary": "Solos <= 0.00c, chord <= 0.00c vs nearest 12-TET key (tail -200.37 dBFS)",
+   "max_solo_error_cents": 0.0,
+   "max_chord_error_cents": 0.0,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 0.0,
+    "chord": null
+   },
+   "tail_dbfs": -200.37,
+   "midi_events_received": 12,
+   "notes": "Honest polyphonic key-quantized 12-TET pass (non-MPE receiver per actuate-1; tail -200.4 dBFS, 0 xruns). Its CLAP build remained silent under raw CLAP_EVENT_MIDI without native CLAP note events."
+  },
+  {
+   "id": "ob-xf-nightly-1-1-clap-mpe-generic",
+   "synthesizer": "OB-Xf Nightly 1.1",
+   "format_host": "CLAP (live JACK CLAP host)",
+   "mode_profile": "LegacyMidi1Mpe / generic MPE (\u00b148 semitones)",
+   "status": "fail",
+   "measured_pitch_summary": "Unbent 12-TET (solo err up to 26.93c vs quarter-comma meantone; Ri0-Me0 sep -2.92c / 5.95c)",
+   "max_solo_error_cents": 26.93,
+   "max_chord_error_cents": 24.8,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": -2.92,
+    "chord": 5.95
+   },
+   "tail_dbfs": -240.0,
+   "midi_events_received": 120,
+   "notes": "Observed FAIL on generic MPE (unbent 12-TET): generic MPE places pitch bend before Note On, whereas OB-Xf requires pitch bend after Note On (mpe_pitch_bend_follows_note_on = true in ob-xf-nightly-clap)."
+  },
+  {
+   "id": "js80p-4-vst3-mpe-named",
+   "synthesizer": "JS80P 4",
+   "format_host": "VST3 (Carla 2.5.10 on JACK, default Blank patch)",
+   "mode_profile": "LegacyMidi1Mpe / js80p-4 (\u00b112 semitones)",
+   "status": "fail",
+   "measured_pitch_summary": "Unbent 12-TET (solo err up to 23.95c vs quarter-comma meantone; Ri0-Me0 sep 0.0c / 3.99c)",
+   "max_solo_error_cents": 23.95,
+   "max_chord_error_cents": 23.95,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 0.0,
+    "chord": 3.99
+   },
+   "tail_dbfs": -240.0,
+   "midi_events_received": 132,
+   "notes": "Observed FAIL on default Blank patch (unbent 12-TET): JS80P's Blank patch has no pitch-bend detune mapping until a pitch-bend preset such as js80p-melo-mpe.js80p is loaded and MPE zone Lo 15 is enabled (iOS delivered 2.77-3.04 ms / 132-146 frame Note On to Pitch Bend spacing)."
+  }
+ ],
+ "receivers": {
+  "surge-xt-1-3-4-clap-mpe-generic": {
+   "plugin": "Surge XT 1.3.4 (CLAP (live JACK CLAP host))",
+   "host_path": "JACK 1.9.22 (-X coremidi, 48 kHz, 128-frame buffer) -> live JACK CLAP host (CLAP_EVENT_MIDI)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "generic MPE synthesizer (\u00b148 semitones)",
+   "tuning": "quarter_comma_meantone",
+   "status": "pass",
+   "midi_events_received": 122,
+   "midi_counts_by_type": {
+    "other_0xf0": 2,
+    "cc": 96,
+    "other_0xd1": 1,
+    "pitch_bend": 6,
+    "note_on": 6,
+    "note_off": 6,
+    "other_0xd2": 1,
+    "other_0xd3": 1,
+    "other_0xd4": 1,
+    "other_0xd5": 1,
+    "other_0xd6": 1
+   },
+   "peak_dbfs": -3.55,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -237.4,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 41.01,
+    "chord": 41.02
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.665,
+     "blackman_hz": 293.665,
+     "target_hz": 293.665,
+     "error_vs_target_cents": 0.0,
+     "error_vs_qc_cents": 0.0,
+     "error_vs_12tet_cents": 0.0,
+     "post_note_gap_dbfs": -114.08
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 3,
+     "key": 63,
+     "measured_hz": 306.84,
+     "blackman_hz": 306.84,
+     "target_hz": 306.852,
+     "error_vs_target_cents": -0.07,
+     "error_vs_qc_cents": -0.07,
+     "error_vs_12tet_cents": -24.02,
+     "post_note_gap_dbfs": -116.53
+    },
+    {
+     "note_button": "Me0",
+     "channel": 4,
+     "key": 63,
+     "measured_hz": 314.196,
+     "blackman_hz": 314.196,
+     "target_hz": 314.217,
+     "error_vs_target_cents": -0.12,
+     "error_vs_qc_cents": -0.12,
+     "error_vs_12tet_cents": 16.99,
+     "post_note_gap_dbfs": -116.32
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "target_hz": 293.665,
+       "measured_hz": 293.665,
+       "blackman_hz": 293.665,
+       "error_vs_target_cents": 0.0
+      },
+      {
+       "name": "Ri0",
+       "target_hz": 306.852,
+       "measured_hz": 306.839,
+       "blackman_hz": 306.839,
+       "error_vs_target_cents": -0.08
+      },
+      {
+       "name": "Me0",
+       "target_hz": 314.217,
+       "measured_hz": 314.197,
+       "blackman_hz": 314.196,
+       "error_vs_target_cents": -0.11
+      }
+     ],
+     "post_chord_gap_dbfs": -113.63
+    }
+   ],
+   "note": "Full live polyphonic quarter-comma meantone MPE pass across 3 single notes and a 3-note chord (separating Ri0 and Me0 on shared key 63); digital silence on release (-237.4 dBFS tail, 0 xruns).",
+   "note_bend_order": "bend_before_note_on",
+   "coremidi_note_bend_deltas_ms": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "host_note_bend_deltas_frames": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "surge-xt-1-3-4-clap-mpe-named": {
+   "plugin": "Surge XT 1.3.4 (CLAP (live JACK CLAP host))",
+   "host_path": "JACK 1.9.22 (-X coremidi, 48 kHz, 128-frame buffer) -> live JACK CLAP host (CLAP_EVENT_MIDI)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "surge-xt-1-midi-port (\u00b12 semitones)",
+   "tuning": "quarter_comma_meantone",
+   "status": "pass",
+   "midi_events_received": 122,
+   "midi_counts_by_type": {
+    "other_0xf0": 2,
+    "cc": 96,
+    "other_0xd1": 1,
+    "note_on": 6,
+    "pitch_bend": 6,
+    "note_off": 6,
+    "other_0xd2": 1,
+    "other_0xd3": 1,
+    "other_0xd4": 1,
+    "other_0xd5": 1,
+    "other_0xd6": 1
+   },
+   "peak_dbfs": -3.9,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -238.59,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 41.06,
+    "chord": 41.06
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.665,
+     "blackman_hz": 293.665,
+     "target_hz": 293.665,
+     "error_vs_target_cents": 0.0,
+     "error_vs_qc_cents": 0.0,
+     "error_vs_12tet_cents": 0.0,
+     "post_note_gap_dbfs": -116.4
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 3,
+     "key": 63,
+     "measured_hz": 306.853,
+     "blackman_hz": 306.853,
+     "target_hz": 306.852,
+     "error_vs_target_cents": 0.0,
+     "error_vs_qc_cents": 0.0,
+     "error_vs_12tet_cents": -23.95,
+     "post_note_gap_dbfs": -115.94
+    },
+    {
+     "note_button": "Me0",
+     "channel": 4,
+     "key": 63,
+     "measured_hz": 314.218,
+     "blackman_hz": 314.218,
+     "target_hz": 314.217,
+     "error_vs_target_cents": 0.01,
+     "error_vs_qc_cents": 0.01,
+     "error_vs_12tet_cents": 17.11,
+     "post_note_gap_dbfs": -113.84
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "target_hz": 293.665,
+       "measured_hz": 293.665,
+       "blackman_hz": 293.665,
+       "error_vs_target_cents": 0.0
+      },
+      {
+       "name": "Ri0",
+       "target_hz": 306.852,
+       "measured_hz": 306.852,
+       "blackman_hz": 306.853,
+       "error_vs_target_cents": -0.0
+      },
+      {
+       "name": "Me0",
+       "target_hz": 314.217,
+       "measured_hz": 314.219,
+       "blackman_hz": 314.218,
+       "error_vs_target_cents": 0.01
+      }
+     ],
+     "post_chord_gap_dbfs": -114.72
+    }
+   ],
+   "note": "Full live polyphonic quarter-comma meantone MPE pass using the named \u00b12-semitone profile; iOS +3 ms after-Note-On pitch-bend spacing preserved over USB-MIDI (2.78-3.21 ms CoreMIDI / 133-154 frames JACK; -238.6 dBFS tail, 0 xruns).",
+   "note_bend_order": "bend_after_note_on",
+   "coremidi_note_bend_deltas_ms": [
+    3.2089,
+    3.0269,
+    2.8891,
+    2.7767,
+    2.9665,
+    2.996
+   ],
+   "host_note_bend_deltas_frames": [
+    154,
+    145,
+    139,
+    133,
+    142,
+    144
+   ]
+  },
+  "surge-xt-1-3-4-auv2-mpe-generic": {
+   "plugin": "Surge XT 1.3.4 (AUv2 (live CoreMIDI AUv2 host))",
+   "host_path": "Direct CoreMIDI -> live AUv2 host (aumu/SgXT/VmbA, 48 kHz, 128-frame blocks)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "generic MPE synthesizer (\u00b148 semitones)",
+   "tuning": "quarter_comma_meantone",
+   "status": "pass",
+   "midi_events_received": 120,
+   "midi_counts_by_type": {
+    "cc": 96,
+    "other_0xd1": 1,
+    "pitch_bend": 6,
+    "note_on": 6,
+    "note_off": 6,
+    "other_0xd2": 1,
+    "other_0xd3": 1,
+    "other_0xd4": 1,
+    "other_0xd5": 1,
+    "other_0xd6": 1
+   },
+   "peak_dbfs": -3.79,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -237.74,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 41.01,
+    "chord": 41.02
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.665,
+     "blackman_hz": 293.665,
+     "target_hz": 293.665,
+     "error_vs_target_cents": 0.0,
+     "error_vs_qc_cents": 0.0,
+     "error_vs_12tet_cents": 0.0,
+     "post_note_gap_dbfs": -115.1
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 3,
+     "key": 63,
+     "measured_hz": 306.84,
+     "blackman_hz": 306.84,
+     "target_hz": 306.852,
+     "error_vs_target_cents": -0.07,
+     "error_vs_qc_cents": -0.07,
+     "error_vs_12tet_cents": -24.02,
+     "post_note_gap_dbfs": -114.21
+    },
+    {
+     "note_button": "Me0",
+     "channel": 4,
+     "key": 63,
+     "measured_hz": 314.196,
+     "blackman_hz": 314.196,
+     "target_hz": 314.217,
+     "error_vs_target_cents": -0.12,
+     "error_vs_qc_cents": -0.12,
+     "error_vs_12tet_cents": 16.99,
+     "post_note_gap_dbfs": -113.69
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "target_hz": 293.665,
+       "measured_hz": 293.665,
+       "blackman_hz": 293.665,
+       "error_vs_target_cents": 0.0
+      },
+      {
+       "name": "Ri0",
+       "target_hz": 306.852,
+       "measured_hz": 306.839,
+       "blackman_hz": 306.839,
+       "error_vs_target_cents": -0.07
+      },
+      {
+       "name": "Me0",
+       "target_hz": 314.217,
+       "measured_hz": 314.196,
+       "blackman_hz": 314.196,
+       "error_vs_target_cents": -0.11
+      }
+     ],
+     "post_chord_gap_dbfs": -114.31
+    }
+   ],
+   "note": "Full live polyphonic quarter-comma meantone MPE pass without JACK; digital silence on release (-237.7 dBFS tail).",
+   "note_bend_order": "bend_before_note_on",
+   "coremidi_note_bend_deltas_ms": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "host_note_bend_deltas_frames": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "surge-xt-1-3-4-auv2-mpe-named": {
+   "plugin": "Surge XT 1.3.4 (AUv2 (live CoreMIDI AUv2 host))",
+   "host_path": "Direct CoreMIDI -> live AUv2 host (aumu/SgXT/VmbA, 48 kHz, 128-frame blocks)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "surge-xt-1-midi-port (\u00b12 semitones)",
+   "tuning": "quarter_comma_meantone",
+   "status": "pass",
+   "midi_events_received": 120,
+   "midi_counts_by_type": {
+    "cc": 96,
+    "other_0xd1": 1,
+    "note_on": 6,
+    "pitch_bend": 6,
+    "note_off": 6,
+    "other_0xd2": 1,
+    "other_0xd3": 1,
+    "other_0xd4": 1,
+    "other_0xd5": 1,
+    "other_0xd6": 1
+   },
+   "peak_dbfs": -3.71,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -236.56,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 41.06,
+    "chord": 41.06
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.665,
+     "blackman_hz": 293.665,
+     "target_hz": 293.665,
+     "error_vs_target_cents": 0.0,
+     "error_vs_qc_cents": 0.0,
+     "error_vs_12tet_cents": 0.0,
+     "post_note_gap_dbfs": -114.63
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 3,
+     "key": 63,
+     "measured_hz": 306.853,
+     "blackman_hz": 306.853,
+     "target_hz": 306.852,
+     "error_vs_target_cents": 0.0,
+     "error_vs_qc_cents": 0.0,
+     "error_vs_12tet_cents": -23.95,
+     "post_note_gap_dbfs": -114.54
+    },
+    {
+     "note_button": "Me0",
+     "channel": 4,
+     "key": 63,
+     "measured_hz": 314.218,
+     "blackman_hz": 314.218,
+     "target_hz": 314.217,
+     "error_vs_target_cents": 0.01,
+     "error_vs_qc_cents": 0.01,
+     "error_vs_12tet_cents": 17.11,
+     "post_note_gap_dbfs": -115.79
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "target_hz": 293.665,
+       "measured_hz": 293.665,
+       "blackman_hz": 293.665,
+       "error_vs_target_cents": 0.0
+      },
+      {
+       "name": "Ri0",
+       "target_hz": 306.852,
+       "measured_hz": 306.853,
+       "blackman_hz": 306.853,
+       "error_vs_target_cents": 0.0
+      },
+      {
+       "name": "Me0",
+       "target_hz": 314.217,
+       "measured_hz": 314.217,
+       "blackman_hz": 314.218,
+       "error_vs_target_cents": 0.0
+      }
+     ],
+     "post_chord_gap_dbfs": -113.09
+    }
+   ],
+   "note": "Full live polyphonic quarter-comma meantone MPE pass using the named \u00b12-semitone profile without JACK (2.55-3.05 ms CoreMIDI Note On to Pitch Bend spacing; -236.6 dBFS tail).",
+   "note_bend_order": "bend_after_note_on",
+   "coremidi_note_bend_deltas_ms": [
+    2.9986,
+    2.6761,
+    2.5549,
+    2.7762,
+    3.0467,
+    2.9084
+   ],
+   "host_note_bend_deltas_frames": [
+    128,
+    128,
+    128,
+    128,
+    128,
+    128
+   ]
+  },
+  "dexed-1-1-0-clap-mpe-named": {
+   "plugin": "Dexed 1.1.0 (CLAP (live JACK CLAP host, Program 16 'ARP 2600'))",
+   "host_path": "JACK 1.9.22 (-X coremidi, 48 kHz, 128-frame buffer) -> live JACK CLAP host (CLAP_EVENT_MIDI, Program 16)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "dexed-1-midi-port (\u00b124 semitones, bend after Note On)",
+   "tuning": "quarter_comma_meantone",
+   "status": "pass",
+   "midi_events_received": 24,
+   "midi_counts_by_type": {
+    "other_0xd1": 1,
+    "note_on": 6,
+    "pitch_bend": 6,
+    "note_off": 6,
+    "other_0xd2": 1,
+    "other_0xd3": 1,
+    "other_0xd4": 1,
+    "other_0xd5": 1,
+    "other_0xd6": 1
+   },
+   "peak_dbfs": -8.63,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -240.0,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 41.01,
+    "chord": 41.01
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.675,
+     "blackman_hz": 293.67,
+     "target_hz": 293.665,
+     "error_vs_target_cents": 0.06,
+     "error_vs_qc_cents": 0.06,
+     "error_vs_12tet_cents": 0.06,
+     "post_note_gap_dbfs": -215.98
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 3,
+     "key": 63,
+     "measured_hz": 306.845,
+     "blackman_hz": 306.843,
+     "target_hz": 306.852,
+     "error_vs_target_cents": -0.04,
+     "error_vs_qc_cents": -0.04,
+     "error_vs_12tet_cents": -23.99,
+     "post_note_gap_dbfs": -223.16
+    },
+    {
+     "note_button": "Me0",
+     "channel": 4,
+     "key": 63,
+     "measured_hz": 314.2,
+     "blackman_hz": 314.199,
+     "target_hz": 314.217,
+     "error_vs_target_cents": -0.09,
+     "error_vs_qc_cents": -0.09,
+     "error_vs_12tet_cents": 17.02,
+     "post_note_gap_dbfs": -224.01
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "target_hz": 293.665,
+       "measured_hz": 293.675,
+       "blackman_hz": 293.67,
+       "error_vs_target_cents": 0.06
+      },
+      {
+       "name": "Ri0",
+       "target_hz": 306.852,
+       "measured_hz": 306.846,
+       "blackman_hz": 306.843,
+       "error_vs_target_cents": -0.03
+      },
+      {
+       "name": "Me0",
+       "target_hz": 314.217,
+       "measured_hz": 314.2,
+       "blackman_hz": 314.198,
+       "error_vs_target_cents": -0.09
+      }
+     ],
+     "post_chord_gap_dbfs": -219.23
+    }
+   ],
+   "note": "Full live polyphonic quarter-comma meantone MPE pass; iOS +3 ms after-Note-On pitch-bend spacing arrived at 2.92-3.05 ms in CoreMIDI and 140-147 frames in JACK (-240.0 dBFS tail, 0 xruns).",
+   "note_bend_order": "bend_after_note_on",
+   "coremidi_note_bend_deltas_ms": [
+    3.0297,
+    2.9619,
+    2.9753,
+    3.0472,
+    2.917,
+    3.0543
+   ],
+   "host_note_bend_deltas_frames": [
+    145,
+    142,
+    143,
+    146,
+    140,
+    147
+   ]
+  },
+  "dexed-1-1-0-vst3-mpe-named": {
+   "plugin": "Dexed 1.1.0 (VST3 (Carla 2.5.10 on JACK, Program 16 'ARP 2600'))",
+   "host_path": "JACK 1.9.22 (-X coremidi, 48 kHz, 128-frame buffer) -> Carla 2.5.10 VST3 host (Program 16)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "dexed-1-midi-port (\u00b124 semitones, bend after Note On)",
+   "tuning": "quarter_comma_meantone",
+   "status": "pass",
+   "midi_events_received": 24,
+   "midi_counts_by_type": {
+    "other_0xd1": 1,
+    "note_on": 6,
+    "pitch_bend": 6,
+    "note_off": 6,
+    "other_0xd2": 1,
+    "other_0xd3": 1,
+    "other_0xd4": 1,
+    "other_0xd5": 1,
+    "other_0xd6": 1
+   },
+   "peak_dbfs": -8.78,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -240.0,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 41.03,
+    "chord": 40.99
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.666,
+     "blackman_hz": 293.666,
+     "target_hz": 293.665,
+     "error_vs_target_cents": 0.01,
+     "error_vs_qc_cents": 0.01,
+     "error_vs_12tet_cents": 0.01,
+     "post_note_gap_dbfs": -231.85
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 3,
+     "key": 63,
+     "measured_hz": 306.838,
+     "blackman_hz": 306.837,
+     "target_hz": 306.852,
+     "error_vs_target_cents": -0.08,
+     "error_vs_qc_cents": -0.08,
+     "error_vs_12tet_cents": -24.03,
+     "post_note_gap_dbfs": -231.93
+    },
+    {
+     "note_button": "Me0",
+     "channel": 4,
+     "key": 63,
+     "measured_hz": 314.196,
+     "blackman_hz": 314.195,
+     "target_hz": 314.217,
+     "error_vs_target_cents": -0.12,
+     "error_vs_qc_cents": -0.12,
+     "error_vs_12tet_cents": 16.99,
+     "post_note_gap_dbfs": -231.25
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "target_hz": 293.665,
+       "measured_hz": 293.671,
+       "blackman_hz": 293.669,
+       "error_vs_target_cents": 0.04
+      },
+      {
+       "name": "Ri0",
+       "target_hz": 306.852,
+       "measured_hz": 306.826,
+       "blackman_hz": 306.84,
+       "error_vs_target_cents": -0.15
+      },
+      {
+       "name": "Me0",
+       "target_hz": 314.217,
+       "measured_hz": 314.204,
+       "blackman_hz": 314.192,
+       "error_vs_target_cents": -0.07
+      }
+     ],
+     "post_chord_gap_dbfs": -240.0
+    }
+   ],
+   "note": "Full live polyphonic quarter-comma meantone MPE pass natively on JACK -X coremidi without a jitter bridge: iOS +3 ms after-Note-On pitch-bend spacing preserved across USB-MIDI at 2.91-3.08 ms CoreMIDI and 140-147 frames JACK (identical pass confirmed with a 15 ms CoreMIDI-to-JACK bridge; -240.0 dBFS tail, 0 xruns).",
+   "note_bend_order": "bend_after_note_on",
+   "coremidi_note_bend_deltas_ms": [
+    3.0004,
+    3.0197,
+    2.9114,
+    2.9893,
+    2.9228,
+    3.0759
+   ],
+   "host_note_bend_deltas_frames": [
+    144,
+    145,
+    140,
+    143,
+    141,
+    147
+   ]
+  },
+  "resonarium-0-1-1-vst3-mpe-generic": {
+   "plugin": "Resonarium 0.1.1 (VST3 (Carla 2.5.10 on JACK, wb0r0 + impExciter0 enabled))",
+   "host_path": "JACK 1.9.22 (-X coremidi, 48 kHz, 128-frame buffer) -> Carla 2.5.10 VST3 host (Enabled wb0r0=1.0, impExciter0 Enabled=1.0)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "generic MPE synthesizer (\u00b148 semitones)",
+   "tuning": "quarter_comma_meantone",
+   "status": "pass",
+   "midi_events_received": 122,
+   "midi_counts_by_type": {
+    "other_0xf0": 2,
+    "cc": 96,
+    "other_0xd1": 1,
+    "pitch_bend": 6,
+    "note_on": 6,
+    "note_off": 6,
+    "other_0xd2": 1,
+    "other_0xd3": 1,
+    "other_0xd4": 1,
+    "other_0xd5": 1,
+    "other_0xd6": 1
+   },
+   "peak_dbfs": -11.55,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -90.92,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 41.01,
+    "chord": 41.03
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.719,
+     "blackman_hz": 293.719,
+     "target_hz": 293.665,
+     "error_vs_target_cents": 0.32,
+     "error_vs_qc_cents": 0.32,
+     "error_vs_12tet_cents": 0.32,
+     "post_note_gap_dbfs": -74.07
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 3,
+     "key": 63,
+     "measured_hz": 306.898,
+     "blackman_hz": 306.898,
+     "target_hz": 306.852,
+     "error_vs_target_cents": 0.26,
+     "error_vs_qc_cents": 0.26,
+     "error_vs_12tet_cents": -23.69,
+     "post_note_gap_dbfs": -74.0
+    },
+    {
+     "note_button": "Me0",
+     "channel": 4,
+     "key": 63,
+     "measured_hz": 314.254,
+     "blackman_hz": 314.254,
+     "target_hz": 314.217,
+     "error_vs_target_cents": 0.21,
+     "error_vs_qc_cents": 0.21,
+     "error_vs_12tet_cents": 17.32,
+     "post_note_gap_dbfs": -73.94
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "target_hz": 293.665,
+       "measured_hz": 293.72,
+       "blackman_hz": 293.72,
+       "error_vs_target_cents": 0.33
+      },
+      {
+       "name": "Ri0",
+       "target_hz": 306.852,
+       "measured_hz": 306.897,
+       "blackman_hz": 306.898,
+       "error_vs_target_cents": 0.25
+      },
+      {
+       "name": "Me0",
+       "target_hz": 314.217,
+       "measured_hz": 314.259,
+       "blackman_hz": 314.258,
+       "error_vs_target_cents": 0.23
+      }
+     ],
+     "post_chord_gap_dbfs": -75.55
+    }
+   ],
+   "note": "Full live polyphonic quarter-comma meantone MPE pass across 3 single notes and a 3-note chord; requires enabling resonator and impulse exciter parameters; clean waveguide decay (-90.9 dBFS tail, 0 xruns).",
+   "note_bend_order": "bend_before_note_on",
+   "coremidi_note_bend_deltas_ms": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "host_note_bend_deltas_frames": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "odin2-2-4-1-clap-basic": {
+   "plugin": "Odin 2 (2.4.1) (CLAP (live JACK CLAP host))",
+   "host_path": "JACK 1.9.22 (-X coremidi, 48 kHz, 128-frame buffer) -> live JACK CLAP host",
+   "mode": "LegacyMidi1Basic",
+   "profile": "MIDI 1.0 key numbers (polyphonic quantized)",
+   "tuning": "quarter_comma_meantone",
+   "status": "pass",
+   "midi_events_received": 12,
+   "midi_counts_by_type": {
+    "note_on": 6,
+    "note_off": 6
+   },
+   "peak_dbfs": -0.92,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -240.0,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 0.0,
+    "chord": null
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 1,
+     "key": 62,
+     "measured_hz": 293.665,
+     "blackman_hz": 293.665,
+     "target_hz": 293.665,
+     "error_vs_target_cents": 0.0,
+     "error_vs_qc_cents": 0.0,
+     "error_vs_12tet_cents": 0.0,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 1,
+     "key": 63,
+     "measured_hz": 311.128,
+     "blackman_hz": 311.128,
+     "target_hz": 311.127,
+     "error_vs_target_cents": 0.0,
+     "error_vs_qc_cents": 23.95,
+     "error_vs_12tet_cents": 0.0,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "Me0",
+     "channel": 1,
+     "key": 63,
+     "measured_hz": 311.128,
+     "blackman_hz": 311.128,
+     "target_hz": 311.127,
+     "error_vs_target_cents": 0.0,
+     "error_vs_qc_cents": -17.1,
+     "error_vs_12tet_cents": 0.0,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      1,
+      1,
+      1
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "D4(62)",
+       "target_hz": 293.665,
+       "measured_hz": 293.665,
+       "error_vs_target_cents": 0.0
+      },
+      {
+       "name": "D#4(63)",
+       "target_hz": 311.127,
+       "measured_hz": 311.128,
+       "error_vs_target_cents": 0.0
+      }
+     ],
+     "post_chord_gap_dbfs": -240.0
+    }
+   ],
+   "note": "Honest polyphonic key-quantized 12-TET pass (non-MPE receiver per odin2-2-clap); digital silence on release (-240.0 dBFS tail, 0 xruns)."
+  },
+  "odin2-2-4-1-vst3-basic": {
+   "plugin": "Odin 2 (2.4.1) (VST3 (Carla 2.5.10 on JACK))",
+   "host_path": "JACK 1.9.22 (-X coremidi, 48 kHz, 128-frame buffer) -> Carla 2.5.10 VST3 host",
+   "mode": "LegacyMidi1Basic",
+   "profile": "MIDI 1.0 key numbers (polyphonic quantized)",
+   "tuning": "quarter_comma_meantone",
+   "status": "pass",
+   "midi_events_received": 12,
+   "midi_counts_by_type": {
+    "note_on": 6,
+    "note_off": 6
+   },
+   "peak_dbfs": 0.01,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -240.0,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 0.0,
+    "chord": null
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 1,
+     "key": 62,
+     "measured_hz": 293.665,
+     "blackman_hz": 293.665,
+     "target_hz": 293.665,
+     "error_vs_target_cents": 0.0,
+     "error_vs_qc_cents": 0.0,
+     "error_vs_12tet_cents": 0.0,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 1,
+     "key": 63,
+     "measured_hz": 311.128,
+     "blackman_hz": 311.128,
+     "target_hz": 311.127,
+     "error_vs_target_cents": 0.0,
+     "error_vs_qc_cents": 23.95,
+     "error_vs_12tet_cents": 0.0,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "Me0",
+     "channel": 1,
+     "key": 63,
+     "measured_hz": 311.128,
+     "blackman_hz": 311.128,
+     "target_hz": 311.127,
+     "error_vs_target_cents": 0.0,
+     "error_vs_qc_cents": -17.1,
+     "error_vs_12tet_cents": 0.0,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      1,
+      1,
+      1
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "D4(62)",
+       "target_hz": 293.665,
+       "measured_hz": 293.665,
+       "error_vs_target_cents": 0.0
+      },
+      {
+       "name": "D#4(63)",
+       "target_hz": 311.127,
+       "measured_hz": 311.128,
+       "error_vs_target_cents": 0.0
+      }
+     ],
+     "post_chord_gap_dbfs": -240.0
+    }
+   ],
+   "note": "Honest polyphonic key-quantized 12-TET pass (non-MPE receiver per odin2-2); digital silence on release (-240.0 dBFS tail, 0 xruns)."
+  },
+  "ripplerx-1-5-18-vst3-basic": {
+   "plugin": "RipplerX 1.5.18 (VST3 (Carla 2.5.10 on JACK))",
+   "host_path": "JACK 1.9.22 (-X coremidi, 48 kHz, 128-frame buffer) -> Carla 2.5.10 VST3 host",
+   "mode": "LegacyMidi1Basic",
+   "profile": "MIDI 1.0 key numbers (polyphonic quantized)",
+   "tuning": "quarter_comma_meantone",
+   "status": "pass",
+   "midi_events_received": 12,
+   "midi_counts_by_type": {
+    "note_on": 6,
+    "note_off": 6
+   },
+   "peak_dbfs": -4.95,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -153.18,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 0.0,
+    "chord": null
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 1,
+     "key": 62,
+     "measured_hz": 293.663,
+     "blackman_hz": 293.663,
+     "target_hz": 293.665,
+     "error_vs_target_cents": -0.01,
+     "error_vs_qc_cents": -0.01,
+     "error_vs_12tet_cents": -0.01,
+     "post_note_gap_dbfs": -111.14
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 1,
+     "key": 63,
+     "measured_hz": 311.125,
+     "blackman_hz": 311.125,
+     "target_hz": 311.127,
+     "error_vs_target_cents": -0.01,
+     "error_vs_qc_cents": 23.94,
+     "error_vs_12tet_cents": -0.01,
+     "post_note_gap_dbfs": -111.5
+    },
+    {
+     "note_button": "Me0",
+     "channel": 1,
+     "key": 63,
+     "measured_hz": 311.125,
+     "blackman_hz": 311.125,
+     "target_hz": 311.127,
+     "error_vs_target_cents": -0.01,
+     "error_vs_qc_cents": -17.12,
+     "error_vs_12tet_cents": -0.01,
+     "post_note_gap_dbfs": -111.5
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      1,
+      1,
+      1
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "D4(62)",
+       "target_hz": 293.665,
+       "measured_hz": 293.663,
+       "error_vs_target_cents": -0.01
+      },
+      {
+       "name": "D#4(63)",
+       "target_hz": 311.127,
+       "measured_hz": 311.126,
+       "error_vs_target_cents": -0.01
+      }
+     ],
+     "post_chord_gap_dbfs": -115.78
+    }
+   ],
+   "note": "Honest polyphonic key-quantized 12-TET pass (non-MPE receiver per ripplerx-1); clean decay (-153.2 dBFS tail, 0 xruns)."
+  },
+  "fluidsynth-2-6-0-basic": {
+   "plugin": "FluidSynth 2.6.0 (Standalone library host (libfluidsynth 2.6.0 on JACK, Program 14 'Thin Sawtooth'))",
+   "host_path": "JACK 1.9.22 (-X coremidi, 48 kHz, 128-frame buffer) -> live libfluidsynth 2.6.0 JACK host (VintageDreamsWaves-v2.sf2, Program 14)",
+   "mode": "LegacyMidi1Basic",
+   "profile": "fluidsynth-2 (MIDI 1.0 key numbers)",
+   "tuning": "quarter_comma_meantone",
+   "status": "pass",
+   "midi_events_received": 12,
+   "midi_counts_by_type": {
+    "note_on": 6,
+    "note_off": 6
+   },
+   "peak_dbfs": -5.45,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -84.49,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 0.0,
+    "chord": null
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 1,
+     "key": 62,
+     "measured_hz": 293.598,
+     "blackman_hz": 293.598,
+     "target_hz": 293.665,
+     "error_vs_target_cents": -0.39,
+     "error_vs_qc_cents": -0.39,
+     "error_vs_12tet_cents": -0.39,
+     "post_note_gap_dbfs": -36.25
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 1,
+     "key": 63,
+     "measured_hz": 311.056,
+     "blackman_hz": 311.056,
+     "target_hz": 311.127,
+     "error_vs_target_cents": -0.39,
+     "error_vs_qc_cents": 23.56,
+     "error_vs_12tet_cents": -0.39,
+     "post_note_gap_dbfs": -36.23
+    },
+    {
+     "note_button": "Me0",
+     "channel": 1,
+     "key": 63,
+     "measured_hz": 311.056,
+     "blackman_hz": 311.056,
+     "target_hz": 311.127,
+     "error_vs_target_cents": -0.39,
+     "error_vs_qc_cents": -17.5,
+     "error_vs_12tet_cents": -0.39,
+     "post_note_gap_dbfs": -36.23
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      1,
+      1,
+      1
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "D4(62)",
+       "target_hz": 293.665,
+       "measured_hz": 293.598,
+       "error_vs_target_cents": -0.39
+      },
+      {
+       "name": "D#4(63)",
+       "target_hz": 311.127,
+       "measured_hz": 311.056,
+       "error_vs_target_cents": -0.39
+      }
+     ],
+     "post_chord_gap_dbfs": -41.33
+    }
+   ],
+   "note": "Honest polyphonic key-quantized 12-TET pass via the MIDI 1.0 route selected by the fluidsynth-2 profile; Program 14 avoids the \u00b140-cent vibrato LFO on Program 0 'FM Bells 1' (-84.5 dBFS tail, 0 xruns)."
+  },
+  "six-sines-1-clap-basic": {
+   "plugin": "Six Sines 1 (CLAP (live JACK CLAP host))",
+   "host_path": "JACK 1.9.22 (-X coremidi, 48 kHz, 128-frame buffer) -> live JACK CLAP host",
+   "mode": "LegacyMidi1Basic",
+   "profile": "MIDI 1.0 key numbers (polyphonic quantized)",
+   "tuning": "quarter_comma_meantone",
+   "status": "pass",
+   "midi_events_received": 12,
+   "midi_counts_by_type": {
+    "note_on": 6,
+    "note_off": 6
+   },
+   "peak_dbfs": -6.14,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -240.0,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 0.0,
+    "chord": null
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 1,
+     "key": 62,
+     "measured_hz": 293.664,
+     "blackman_hz": 293.664,
+     "target_hz": 293.665,
+     "error_vs_target_cents": -0.0,
+     "error_vs_qc_cents": -0.0,
+     "error_vs_12tet_cents": -0.0,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 1,
+     "key": 63,
+     "measured_hz": 311.126,
+     "blackman_hz": 311.126,
+     "target_hz": 311.127,
+     "error_vs_target_cents": -0.01,
+     "error_vs_qc_cents": 23.94,
+     "error_vs_12tet_cents": -0.01,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "Me0",
+     "channel": 1,
+     "key": 63,
+     "measured_hz": 311.126,
+     "blackman_hz": 311.126,
+     "target_hz": 311.127,
+     "error_vs_target_cents": -0.01,
+     "error_vs_qc_cents": -17.12,
+     "error_vs_12tet_cents": -0.01,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      1,
+      1,
+      1
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "D4(62)",
+       "target_hz": 293.665,
+       "measured_hz": 293.664,
+       "error_vs_target_cents": -0.0
+      },
+      {
+       "name": "D#4(63)",
+       "target_hz": 311.127,
+       "measured_hz": 311.126,
+       "error_vs_target_cents": -0.01
+      }
+     ],
+     "post_chord_gap_dbfs": -240.0
+    }
+   ],
+   "note": "Honest polyphonic key-quantized 12-TET pass (non-MPE over MIDI 1.0 per six-sines-1-clap; CLAP tuning expression applies only to hosted CLAP)."
+  },
+  "actuate-1-vst3-basic": {
+   "plugin": "Actuate 1.4.5 (VST3 (Carla 2.5.10 on JACK))",
+   "host_path": "JACK 1.9.22 (-X coremidi, 48 kHz, 128-frame buffer) -> Carla 2.5.10 VST3 host",
+   "mode": "LegacyMidi1Basic",
+   "profile": "MIDI 1.0 key numbers (polyphonic quantized)",
+   "tuning": "quarter_comma_meantone",
+   "status": "pass",
+   "midi_events_received": 12,
+   "midi_counts_by_type": {
+    "note_on": 6,
+    "note_off": 6
+   },
+   "peak_dbfs": -20.04,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -200.37,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 0.0,
+    "chord": null
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 1,
+     "key": 62,
+     "measured_hz": 293.665,
+     "blackman_hz": 293.665,
+     "target_hz": 293.665,
+     "error_vs_target_cents": -0.0,
+     "error_vs_qc_cents": -0.0,
+     "error_vs_12tet_cents": -0.0,
+     "post_note_gap_dbfs": -105.09
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 1,
+     "key": 63,
+     "measured_hz": 311.127,
+     "blackman_hz": 311.127,
+     "target_hz": 311.127,
+     "error_vs_target_cents": 0.0,
+     "error_vs_qc_cents": 23.95,
+     "error_vs_12tet_cents": 0.0,
+     "post_note_gap_dbfs": -107.15
+    },
+    {
+     "note_button": "Me0",
+     "channel": 1,
+     "key": 63,
+     "measured_hz": 311.127,
+     "blackman_hz": 311.127,
+     "target_hz": 311.127,
+     "error_vs_target_cents": 0.0,
+     "error_vs_qc_cents": -17.11,
+     "error_vs_12tet_cents": 0.0,
+     "post_note_gap_dbfs": -107.14
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      1,
+      1,
+      1
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "D4(62)",
+       "target_hz": 293.665,
+       "measured_hz": 293.664,
+       "error_vs_target_cents": -0.0
+      },
+      {
+       "name": "D#4(63)",
+       "target_hz": 311.127,
+       "measured_hz": 311.128,
+       "error_vs_target_cents": 0.0
+      }
+     ],
+     "post_chord_gap_dbfs": -108.77
+    }
+   ],
+   "note": "Honest polyphonic key-quantized 12-TET pass (non-MPE receiver per actuate-1; tail -200.4 dBFS, 0 xruns). Its CLAP build remained silent under raw CLAP_EVENT_MIDI without native CLAP note events."
+  },
+  "ob-xf-nightly-1-1-clap-mpe-generic": {
+   "plugin": "OB-Xf Nightly 1.1 (CLAP (live JACK CLAP host))",
+   "host_path": "JACK 1.9.22 (-X coremidi, 48 kHz, 128-frame buffer) -> live JACK CLAP host",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "generic MPE synthesizer (\u00b148 semitones)",
+   "tuning": "quarter_comma_meantone",
+   "status": "fail",
+   "midi_events_received": 120,
+   "midi_counts_by_type": {
+    "cc": 96,
+    "other_0xd1": 1,
+    "pitch_bend": 6,
+    "note_on": 6,
+    "note_off": 6,
+    "other_0xd2": 1,
+    "other_0xd3": 1,
+    "other_0xd4": 1,
+    "other_0xd5": 1,
+    "other_0xd6": 1
+   },
+   "peak_dbfs": -11.09,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -240.0,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": -2.92,
+    "chord": 5.95
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.389,
+     "blackman_hz": 293.39,
+     "target_hz": 293.665,
+     "error_vs_target_cents": -1.63,
+     "error_vs_qc_cents": -1.63,
+     "error_vs_12tet_cents": -1.63,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 3,
+     "key": 63,
+     "measured_hz": 311.663,
+     "blackman_hz": 311.662,
+     "target_hz": 306.852,
+     "error_vs_target_cents": 26.93,
+     "error_vs_qc_cents": 26.93,
+     "error_vs_12tet_cents": 2.98,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "Me0",
+     "channel": 4,
+     "key": 63,
+     "measured_hz": 311.136,
+     "blackman_hz": 311.137,
+     "target_hz": 314.217,
+     "error_vs_target_cents": -17.06,
+     "error_vs_qc_cents": -17.06,
+     "error_vs_12tet_cents": 0.05,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "target_hz": 293.665,
+       "measured_hz": 293.726,
+       "blackman_hz": 293.726,
+       "error_vs_target_cents": 0.36
+      },
+      {
+       "name": "Ri0",
+       "target_hz": 306.852,
+       "measured_hz": 311.279,
+       "blackman_hz": 310.41,
+       "error_vs_target_cents": 24.8
+      },
+      {
+       "name": "Me0",
+       "target_hz": 314.217,
+       "measured_hz": 311.479,
+       "blackman_hz": 311.479,
+       "error_vs_target_cents": -15.15
+      }
+     ],
+     "post_chord_gap_dbfs": -240.0
+    }
+   ],
+   "note": "Observed FAIL on generic MPE (unbent 12-TET): generic MPE places pitch bend before Note On, whereas OB-Xf requires pitch bend after Note On (mpe_pitch_bend_follows_note_on = true in ob-xf-nightly-clap).",
+   "note_bend_order": "bend_before_note_on",
+   "coremidi_note_bend_deltas_ms": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "host_note_bend_deltas_frames": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "js80p-4-vst3-mpe-named": {
+   "plugin": "JS80P 4 (VST3 (Carla 2.5.10 on JACK, default Blank patch))",
+   "host_path": "JACK 1.9.22 (-X coremidi, 48 kHz, 128-frame buffer) -> Carla 2.5.10 VST3 host (default Blank patch)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "js80p-4 (\u00b112 semitones)",
+   "tuning": "quarter_comma_meantone",
+   "status": "fail",
+   "midi_events_received": 132,
+   "midi_counts_by_type": {
+    "cc": 108,
+    "other_0xd1": 1,
+    "note_on": 6,
+    "pitch_bend": 6,
+    "note_off": 6,
+    "other_0xd2": 1,
+    "other_0xd3": 1,
+    "other_0xd4": 1,
+    "other_0xd5": 1,
+    "other_0xd6": 1
+   },
+   "peak_dbfs": -3.47,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -240.0,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 0.0,
+    "chord": 3.99
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.665,
+     "blackman_hz": 293.665,
+     "target_hz": 293.665,
+     "error_vs_target_cents": 0.0,
+     "error_vs_qc_cents": 0.0,
+     "error_vs_12tet_cents": 0.0,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 3,
+     "key": 63,
+     "measured_hz": 311.127,
+     "blackman_hz": 311.127,
+     "target_hz": 306.852,
+     "error_vs_target_cents": 23.95,
+     "error_vs_qc_cents": 23.95,
+     "error_vs_12tet_cents": -0.0,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "Me0",
+     "channel": 4,
+     "key": 63,
+     "measured_hz": 311.127,
+     "blackman_hz": 311.127,
+     "target_hz": 314.217,
+     "error_vs_target_cents": -17.11,
+     "error_vs_qc_cents": -17.11,
+     "error_vs_12tet_cents": -0.0,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "target_hz": 293.665,
+       "measured_hz": 293.665,
+       "blackman_hz": 293.665,
+       "error_vs_target_cents": -0.0
+      },
+      {
+       "name": "Ri0",
+       "target_hz": 306.852,
+       "measured_hz": 311.127,
+       "blackman_hz": 310.41,
+       "error_vs_target_cents": 23.95
+      },
+      {
+       "name": "Me0",
+       "target_hz": 314.217,
+       "measured_hz": 311.127,
+       "blackman_hz": 311.127,
+       "error_vs_target_cents": -17.11
+      }
+     ],
+     "post_chord_gap_dbfs": -240.0
+    }
+   ],
+   "note": "Observed FAIL on default Blank patch (unbent 12-TET): JS80P's Blank patch has no pitch-bend detune mapping until a pitch-bend preset such as js80p-melo-mpe.js80p is loaded and MPE zone Lo 15 is enabled (iOS delivered 2.77-3.04 ms / 132-146 frame Note On to Pitch Bend spacing).",
+   "note_bend_order": "bend_after_note_on",
+   "coremidi_note_bend_deltas_ms": [
+    3.0415,
+    2.9156,
+    2.7655,
+    2.92,
+    2.9411,
+    3.011
+   ],
+   "host_note_bend_deltas_frames": [
+    146,
+    140,
+    132,
+    140,
+    141,
+    145
+   ]
+  }
+ }
+}

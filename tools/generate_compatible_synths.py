@@ -13,6 +13,7 @@ JSON records, never guessed or embellished:
   sdk/conformance/realtime-export/results/stage4-facts.json
   sdk/conformance/realtime-export/results/score-clap-e2e.json
   sdk/conformance/realtime-export/results/android-usb-midi-mac-synths.json
+  sdk/conformance/realtime-export/results/ios-usb-midi-mac-synths.json
   sdk/conformance/realtime-export/hosted-synth/hosted-results.json
 
 A profile's own facts (domain, key, value) decide its "Verified Pitch
@@ -41,6 +42,7 @@ SCORE_CLAP_E2E = RESULTS_DIR / "score-clap-e2e.json"
 CONFORMANCE_DIR = ROOT / "sdk/conformance/realtime-export"
 HOSTED_RESULTS = CONFORMANCE_DIR / "hosted-synth/hosted-results.json"
 ANDROID_USB_MIDI_MAC_RESULTS = RESULTS_DIR / "android-usb-midi-mac-synths.json"
+IOS_USB_MIDI_MAC_RESULTS = RESULTS_DIR / "ios-usb-midi-mac-synths.json"
 OUTPUT = ROOT / "SYNTH_COMPATIBILITY.md"
 
 GENERATE_COMMAND = "python3 tools/generate_compatible_synths.py"
@@ -202,13 +204,20 @@ def load_hosted_results() -> dict[str, Any]:
 
 def load_android_usb_midi_mac_results() -> dict[str, Any]:
     """Load the live Android USB-MIDI to macOS synthesizer conformance record."""
-    if not ANDROID_USB_MIDI_MAC_RESULTS.exists():
-        raise SystemExit(f"{_display(ANDROID_USB_MIDI_MAC_RESULTS)} is missing")
-    doc = load_json(ANDROID_USB_MIDI_MAC_RESULTS)
+    return _load_usb_midi_mac_results(ANDROID_USB_MIDI_MAC_RESULTS)
+
+
+def load_ios_usb_midi_mac_results() -> dict[str, Any]:
+    """Load the live iOS USB-MIDI to macOS synthesizer conformance record."""
+    return _load_usb_midi_mac_results(IOS_USB_MIDI_MAC_RESULTS)
+
+
+def _load_usb_midi_mac_results(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        raise SystemExit(f"{_display(path)} is missing")
+    doc = load_json(path)
     if doc.get("schema_version") != "melo-live-usb-midi-conformance/v1":
-        raise SystemExit(
-            f"{_display(ANDROID_USB_MIDI_MAC_RESULTS)} has unexpected schema_version"
-        )
+        raise SystemExit(f"{_display(path)} has unexpected schema_version")
     entries = list(doc.get("entries", []))
     entries.sort(key=lambda entry: entry.get("id", ""))
     return {**doc, "entries": entries}
@@ -367,15 +376,38 @@ def build_hosted_section(hosted: dict[str, Any]) -> list[str]:
 
 
 def build_android_usb_midi_section(usb_live: dict[str, Any]) -> list[str]:
+    return _build_live_usb_midi_section(
+        usb_live=usb_live,
+        heading="## Live Android USB-MIDI conformance (macOS synthesizers)",
+        device_phrase="an Android device sending MIDI 1.0 over USB-MIDI to macOS CoreMIDI hosts",
+        results_path=ANDROID_USB_MIDI_MAC_RESULTS,
+    )
+
+
+def build_ios_usb_midi_section(usb_live: dict[str, Any]) -> list[str]:
+    return _build_live_usb_midi_section(
+        usb_live=usb_live,
+        heading="## Live iOS USB-MIDI conformance (macOS synthesizers)",
+        device_phrase="an iOS device sending MIDI 1.0 over USB-MIDI (IDAM) to macOS CoreMIDI hosts",
+        results_path=IOS_USB_MIDI_MAC_RESULTS,
+    )
+
+
+def _build_live_usb_midi_section(
+    usb_live: dict[str, Any],
+    heading: str,
+    device_phrase: str,
+    results_path: Path,
+) -> list[str]:
     scope = usb_live.get("scope", {})
-    evidence_rel = _display(ANDROID_USB_MIDI_MAC_RESULTS)
+    evidence_rel = _display(results_path)
     lines = [
-        "## Live Android USB-MIDI conformance (macOS synthesizers)",
+        heading,
         "",
-        "These live rows were measured with MeloPresto™ Jammer running on an",
-        "Android device sending MIDI 1.0 over USB-MIDI to macOS CoreMIDI hosts",
+        "These live rows were measured with MeloPresto™ Jammer running on",
+        f"{device_phrase}",
         "with synchronous digital audio capture, as recorded in",
-        f"[`{ANDROID_USB_MIDI_MAC_RESULTS.name}`]({evidence_rel}).",
+        f"[`{results_path.name}`]({evidence_rel}).",
         "",
     ]
     if scope.get("proves"):
@@ -482,7 +514,8 @@ def render(
     measured_on: dict[str, str],
     score_clap: dict[str, tuple[str, int, int]],
     hosted: dict[str, Any],
-    usb_live: dict[str, Any],
+    android_usb_live: dict[str, Any],
+    ios_usb_live: dict[str, Any],
 ) -> str:
     lines = [
         "<!-- SPDX-FileCopyrightText: 2026 MeloPresto LLC -->",
@@ -499,6 +532,7 @@ def render(
         "           sdk/conformance/realtime-export/results/stage4-facts.json,",
         "           sdk/conformance/realtime-export/results/score-clap-e2e.json,",
         "           sdk/conformance/realtime-export/results/android-usb-midi-mac-synths.json,",
+        "           sdk/conformance/realtime-export/results/ios-usb-midi-mac-synths.json,",
         "           sdk/conformance/realtime-export/hosted-synth/hosted-results.json",
         "-->",
         "# Synthesizer real-time pitch-export compatibility with MeloPresto™",
@@ -518,7 +552,7 @@ def render(
         "project's build, taken directly from this repository's conformance records "
         "(`sdk/realtime-export/profiles/`, `sdk/conformance/realtime-export/android-aap/part1-claims.json`, "
         "`sdk/conformance/realtime-export/results/stage1-facts.json`, `stage2-facts.json`, `stage4-facts.json`, "
-        "`score-clap-e2e.json`, `android-usb-midi-mac-synths.json`, and "
+        "`score-clap-e2e.json`, `android-usb-midi-mac-synths.json`, `ios-usb-midi-mac-synths.json`, and "
         "`sdk/conformance/realtime-export/hosted-synth/hosted-results.json`); "
         "it is generated, never hand-edited, so the tables can never drift from what was measured.",
         "",
@@ -534,7 +568,8 @@ def render(
     ]
     lines += build_table(profiles, measured_on, score_clap)
     lines += ["", *build_hosted_section(hosted)]
-    lines += ["", *build_android_usb_midi_section(usb_live)]
+    lines += ["", *build_android_usb_midi_section(android_usb_live)]
+    lines += ["", *build_ios_usb_midi_section(ios_usb_live)]
     lines += ["", HOW_TO_TEST.rstrip("\n")]
     return "\n".join(lines) + "\n"
 
@@ -544,8 +579,9 @@ def generate() -> str:
     measured_on = collect_measured_on()
     score_clap = collect_score_clap_confirmations()
     hosted = load_hosted_results()
-    usb_live = load_android_usb_midi_mac_results()
-    return render(profiles, measured_on, score_clap, hosted, usb_live)
+    android_usb_live = load_android_usb_midi_mac_results()
+    ios_usb_live = load_ios_usb_midi_mac_results()
+    return render(profiles, measured_on, score_clap, hosted, android_usb_live, ios_usb_live)
 
 
 def _display(path: Path) -> str:
