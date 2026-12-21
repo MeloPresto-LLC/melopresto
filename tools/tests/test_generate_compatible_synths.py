@@ -160,3 +160,42 @@ def test_live_ios_usb_midi_section_is_rendered_and_linked():
         assert entry["measured_pitch_summary"] in content
 
 
+def test_non_failure_statuses_never_render_as_fail():
+    content = gen.generate()
+    # Non-failure status keys must map to explicit non-FAIL labels.
+    for key in ("not_applicable", "requires_named_profile", "mac_control_pass", "mac_control_solo_pass"):
+        label = gen.LIVE_STATUS_LABELS[key]
+        assert "FAIL" not in label.upper()
+
+    # Check rendered rows in both live USB-MIDI tables (Android + iOS = 2 each).
+    js80p_blank_rows = 0
+    obxf_generic_rows = 0
+    obxf_control_rows = 0
+    js80p_control_rows = 0
+    for line in content.splitlines():
+        if "| JS80P 4 | VST3 (Carla 2.5.10 on JACK, default Blank patch) |" in line:
+            js80p_blank_rows += 1
+            assert "Not applicable (third-party default) — measured" in line
+            assert "| FAIL" not in line
+        if "| OB-Xf Nightly 1.1 | CLAP (live JACK CLAP host) | LegacyMidi1Mpe / generic MPE" in line:
+            obxf_generic_rows += 1
+            assert "Requires named profile — measured" in line
+            assert "| FAIL" not in line
+        if "| OB-Xf Nightly 1.1 | CLAP (live JACK CLAP host, Mac-side control" in line:
+            obxf_control_rows += 1
+            assert "PASS (Mac-side control) — measured" in line
+        if "| JS80P 4 | VST3 (Carla 2.5.10 on JACK, js80p-melo-mpe.js80p preset, Mac-side control" in line:
+            js80p_control_rows += 1
+            assert "Solos PASS, chord not passed (Mac-side control) — measured" in line
+    assert js80p_blank_rows == 2
+    assert obxf_generic_rows == 2
+    assert obxf_control_rows == 2
+    assert js80p_control_rows == 2
+
+    # OB-Xf MIDI-port profile row must appear in the receiver profiles table.
+    assert "| OB-Xf nightly on a MIDI port | MIDI port |" in content
+    assert "(sdk/realtime-export/profiles/ob-xf-nightly-midi-port.json)" in content
+    assert "(sdk/conformance/realtime-export/evidence/ob-xf-midi-port.md)" in content
+
+
+

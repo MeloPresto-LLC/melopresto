@@ -251,7 +251,7 @@
    "synthesizer": "OB-Xf Nightly 1.1",
    "format_host": "CLAP (live JACK CLAP host)",
    "mode_profile": "LegacyMidi1Mpe / generic MPE (\u00b148 semitones)",
-   "status": "fail",
+   "status": "requires_named_profile",
    "measured_pitch_summary": "Unbent 12-TET (solo err up to 26.04c vs quarter-comma meantone; Ri0-Me0 sep -2.71c / 2.95c)",
    "max_solo_error_cents": 26.04,
    "max_chord_error_cents": 22.0,
@@ -262,14 +262,14 @@
    },
    "tail_dbfs": -240.0,
    "midi_events_received": 136,
-   "notes": "Observed FAIL on generic MPE (unbent 12-TET): generic MPE places pitch bend before Note On, whereas OB-Xf requires pitch bend after Note On (mpe_pitch_bend_follows_note_on = true in ob-xf-nightly-clap)."
+   "notes": "Generic MPE sends pitch bend before Note On, whereas OB-Xf requires pitch bend after Note On; this measurement confirms OB-Xf needs its named after-Note-On profile (ob-xf-nightly-midi-port), which passes in the Mac-side control row."
   },
   {
    "id": "js80p-4-vst3-mpe-named",
    "synthesizer": "JS80P 4",
    "format_host": "VST3 (Carla 2.5.10 on JACK, default Blank patch)",
    "mode_profile": "LegacyMidi1Mpe / js80p-4 (\u00b112 semitones)",
-   "status": "fail",
+   "status": "not_applicable",
    "measured_pitch_summary": "Unbent 12-TET (solo err up to 23.95c vs quarter-comma meantone; Ri0-Me0 sep -0.0c / 1.96c)",
    "max_solo_error_cents": 23.95,
    "max_chord_error_cents": 22.0,
@@ -280,7 +280,45 @@
    },
    "tail_dbfs": -240.0,
    "midi_events_received": 156,
-   "notes": "Observed FAIL on default Blank patch (unbent 12-TET): JS80P's Blank patch has no pitch-bend detune mapping until a pitch-bend preset such as js80p-melo-mpe.js80p is loaded and MPE zone Lo 15 is enabled."
+   "notes": "Default Blank patch has no pitch-bend mapping; third-party default patch, not a MeloPresto failure. Pitch-bend delivery requires loading a pitch-bend-mapped preset such as js80p-melo-mpe.js80p (see Mac-side control row; polyphonic MPE also requires enabling MPE zone Lo 15 in the JS80P UI)."
+  },
+  {
+   "id": "ob-xf-nightly-1-1-clap-mpe-named-mac-control",
+   "synthesizer": "OB-Xf Nightly 1.1",
+   "format_host": "CLAP (live JACK CLAP host, Mac-side control \u2014 not a live phone run)",
+   "mode_profile": "LegacyMidi1Mpe / ob-xf-nightly-midi-port (\u00b112 semitones, bend +3 ms after Note On)",
+   "status": "mac_control_pass",
+   "measurement_origin": "mac_side_control",
+   "measured_pitch_summary": "Solos <= 2.91c, chord <= 2.10c vs quarter-comma meantone; Ri0-Me0 sep 38.22c / 41.40c (target 41.06c)",
+   "max_solo_error_cents": 2.91,
+   "max_chord_error_cents": 2.1,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 38.22,
+    "chord": 41.4
+   },
+   "tail_dbfs": -240.0,
+   "midi_events_received": 114,
+   "notes": "Mac-side control measurement (not a live phone run) using production melo-realtime-session midi_port_bytes for ob-xf-nightly-midi-port (MCM + RPN 0/0 = 12 semitones, +3 ms / +144-frame after-Note-On pitch bend). Full polyphonic quarter-comma meantone pass within OB-Xf's intrinsic ~2-3c analog voice detune; digital silence on release (-240.0 dBFS tail, 0 xruns)."
+  },
+  {
+   "id": "js80p-4-vst3-mpe-preset-mac-control",
+   "synthesizer": "JS80P 4",
+   "format_host": "VST3 (Carla 2.5.10 on JACK, js80p-melo-mpe.js80p preset, Mac-side control \u2014 not a live phone run)",
+   "mode_profile": "LegacyMidi1Mpe / js80p-4 (\u00b112 semitones)",
+   "status": "mac_control_solo_pass",
+   "measurement_origin": "mac_side_control",
+   "measured_pitch_summary": "Solos <= 0.19c vs quarter-comma meantone; Ri0-Me0 solo sep 41.03c (target 41.06c); polyphonic chord requires interactive UI MPE zone Lo 15",
+   "max_solo_error_cents": 0.19,
+   "max_chord_error_cents": 17.08,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 41.03,
+    "chord": 27.65
+   },
+   "tail_dbfs": -240.0,
+   "midi_events_received": 114,
+   "notes": "Mac-side control measurement (not a live phone run) using production melo-realtime-session midi_port_bytes for js80p-4 with sdk/realtime-export/presets/js80p-melo-mpe.js80p loaded via VST3 state chunk. All single notes pass within 0.19c (Ri0-Me0 solo sep 41.03c vs 41.06c target, -240.0 dBFS tail); simultaneous chord separation requires enabling JS80P's interactive UI-only MPE zone Lo 15 setting, which is not stored in .js80p preset files."
   }
  ],
  "receivers": {
@@ -2218,7 +2256,7 @@
    "mode": "LegacyMidi1Mpe",
    "profile": "generic MPE synthesizer (\u00b148 semitones)",
    "tuning": "quarter_comma_meantone",
-   "status": "fail",
+   "status": "requires_named_profile",
    "midi_events_received": 136,
    "midi_counts_by_type": {
     "cc": 96,
@@ -2367,7 +2405,7 @@
      "post_chord_gap_dbfs": -240.0
     }
    ],
-   "note": "Observed FAIL on generic MPE (unbent 12-TET): generic MPE places pitch bend before Note On, whereas OB-Xf requires pitch bend after Note On (mpe_pitch_bend_follows_note_on = true in ob-xf-nightly-clap)."
+   "note": "Generic MPE sends pitch bend before Note On, whereas OB-Xf requires pitch bend after Note On; this measurement confirms OB-Xf needs its named after-Note-On profile (ob-xf-nightly-midi-port), which passes in the Mac-side control row."
   },
   "js80p-4-vst3-mpe-named": {
    "plugin": "JS80P 4 (VST3 (Carla 2.5.10 on JACK, default Blank patch))",
@@ -2375,7 +2413,7 @@
    "mode": "LegacyMidi1Mpe",
    "profile": "js80p-4 (\u00b112 semitones)",
    "tuning": "quarter_comma_meantone",
-   "status": "fail",
+   "status": "not_applicable",
    "midi_events_received": 156,
    "midi_counts_by_type": {
     "cc": 116,
@@ -2524,7 +2562,225 @@
      "post_chord_gap_dbfs": -240.0
     }
    ],
-   "note": "Observed FAIL on default Blank patch (unbent 12-TET): JS80P's Blank patch has no pitch-bend detune mapping until a pitch-bend preset such as js80p-melo-mpe.js80p is loaded and MPE zone Lo 15 is enabled."
+   "note": "Default Blank patch has no pitch-bend mapping; third-party default patch, not a MeloPresto failure. Pitch-bend delivery requires loading a pitch-bend-mapped preset such as js80p-melo-mpe.js80p (see Mac-side control row; polyphonic MPE also requires enabling MPE zone Lo 15 in the JS80P UI)."
+  },
+  "ob-xf-nightly-1-1-clap-mpe-named-mac-control": {
+   "plugin": "OB-Xf Nightly 1.1 (CLAP, live JACK CLAP host, Mac-side control)",
+   "measurement_origin": "mac_side_control",
+   "host_path": "Mac-side production midi_port_bytes schedule -> JACK 1.9.22 (48 kHz, 128-frame buffer) -> live JACK CLAP host (CLAP_EVENT_MIDI)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "ob-xf-nightly-midi-port (\u00b112 semitones, bend +3 ms after Note On)",
+   "tuning": "quarter_comma_meantone",
+   "status": "mac_control_pass",
+   "midi_events_received": 114,
+   "midi_counts_by_type": {
+    "cc": 96,
+    "note_on": 6,
+    "pitch_bend": 6,
+    "note_off": 6
+   },
+   "peak_dbfs": -9.87,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -240.0,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 38.22,
+    "chord": 41.4
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.389,
+     "blackman_hz": 293.389,
+     "target_hz": 293.665,
+     "error_vs_target_cents": -1.63,
+     "error_vs_qc_cents": -1.63,
+     "error_vs_12tet_cents": -1.63,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 3,
+     "key": 63,
+     "measured_hz": 307.369,
+     "blackman_hz": 307.368,
+     "target_hz": 306.852,
+     "error_vs_target_cents": 2.91,
+     "error_vs_qc_cents": 2.91,
+     "error_vs_12tet_cents": -21.04,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "Me0",
+     "channel": 4,
+     "key": 63,
+     "measured_hz": 314.229,
+     "blackman_hz": 314.23,
+     "target_hz": 314.217,
+     "error_vs_target_cents": 0.08,
+     "error_vs_qc_cents": 0.08,
+     "error_vs_12tet_cents": 17.18,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "target_hz": 293.665,
+       "measured_hz": 293.726,
+       "blackman_hz": 293.725,
+       "error_vs_target_cents": 0.36
+      },
+      {
+       "name": "Ri0",
+       "target_hz": 306.852,
+       "measured_hz": 307.163,
+       "blackman_hz": 307.165,
+       "error_vs_target_cents": 1.76
+      },
+      {
+       "name": "Me0",
+       "target_hz": 314.217,
+       "measured_hz": 314.601,
+       "blackman_hz": 314.599,
+       "error_vs_target_cents": 2.1
+      }
+     ],
+     "post_chord_gap_dbfs": -240.0
+    }
+   ],
+   "note": "Mac-side control measurement (not a live phone run) using production melo-realtime-session midi_port_bytes for ob-xf-nightly-midi-port (MCM + RPN 0/0 = 12 semitones, +3 ms / +144-frame after-Note-On pitch bend). Full polyphonic quarter-comma meantone pass within OB-Xf's intrinsic ~2-3c analog voice detune; digital silence on release (-240.0 dBFS tail, 0 xruns).",
+   "note_bend_order": "bend_after_note_on",
+   "host_note_bend_deltas_frames": [
+    144,
+    144,
+    144,
+    144,
+    144,
+    144
+   ]
+  },
+  "js80p-4-vst3-mpe-preset-mac-control": {
+   "plugin": "JS80P 4 (VST3, Carla 2.5.10 on JACK, js80p-melo-mpe.js80p preset, Mac-side control)",
+   "measurement_origin": "mac_side_control",
+   "host_path": "Mac-side production midi_port_bytes schedule -> JACK 1.9.22 (48 kHz, 128-frame buffer) -> Carla 2.5.10 VST3 host (js80p-melo-mpe.js80p restored via VST3 IComponent state)",
+   "mode": "LegacyMidi1Mpe",
+   "profile": "js80p-4 (\u00b112 semitones)",
+   "tuning": "quarter_comma_meantone",
+   "status": "mac_control_solo_pass",
+   "midi_events_received": 114,
+   "midi_counts_by_type": {
+    "cc": 96,
+    "note_on": 6,
+    "pitch_bend": 6,
+    "note_off": 6
+   },
+   "peak_dbfs": -9.88,
+   "pre_silence_dbfs": -240.0,
+   "post_tail_silence_dbfs": -240.0,
+   "ri0_me0_separation_cents": {
+    "target": 41.06,
+    "solo": 41.03,
+    "chord": 27.65
+   },
+   "segments": [
+    {
+     "note_button": "Re0",
+     "channel": 2,
+     "key": 62,
+     "measured_hz": 293.694,
+     "blackman_hz": 293.696,
+     "target_hz": 293.665,
+     "error_vs_target_cents": 0.19,
+     "error_vs_qc_cents": 0.19,
+     "error_vs_12tet_cents": 0.19,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "Ri0",
+     "channel": 3,
+     "key": 63,
+     "measured_hz": 306.874,
+     "blackman_hz": 306.872,
+     "target_hz": 306.852,
+     "error_vs_target_cents": 0.11,
+     "error_vs_qc_cents": 0.11,
+     "error_vs_12tet_cents": -23.84,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "Me0",
+     "channel": 4,
+     "key": 63,
+     "measured_hz": 314.23,
+     "blackman_hz": 314.232,
+     "target_hz": 314.217,
+     "error_vs_target_cents": 0.08,
+     "error_vs_qc_cents": 0.08,
+     "error_vs_12tet_cents": 17.18,
+     "post_note_gap_dbfs": -240.0
+    },
+    {
+     "note_button": "chord (Re0 + Ri0 + Me0)",
+     "channels": [
+      5,
+      6,
+      7
+     ],
+     "keys": [
+      62,
+      63,
+      63
+     ],
+     "chord_peaks": [
+      {
+       "name": "Re0",
+       "target_hz": 293.665,
+       "measured_hz": 296.574,
+       "blackman_hz": 296.576,
+       "error_vs_target_cents": 17.08
+      },
+      {
+       "name": "Ri0",
+       "target_hz": 306.852,
+       "measured_hz": 309.453,
+       "blackman_hz": 309.233,
+       "error_vs_target_cents": 13.38
+      },
+      {
+       "name": "Me0",
+       "target_hz": 314.217,
+       "measured_hz": 314.21,
+       "blackman_hz": 314.211,
+       "error_vs_target_cents": -0.03
+      }
+     ],
+     "post_chord_gap_dbfs": -240.0
+    }
+   ],
+   "note": "Mac-side control measurement (not a live phone run) using production melo-realtime-session midi_port_bytes for js80p-4 with sdk/realtime-export/presets/js80p-melo-mpe.js80p loaded via VST3 state chunk. All single notes pass within 0.19c (Ri0-Me0 solo sep 41.03c vs 41.06c target, -240.0 dBFS tail); simultaneous chord separation requires enabling JS80P's interactive UI-only MPE zone Lo 15 setting, which is not stored in .js80p preset files.",
+   "note_bend_order": "bend_after_note_on",
+   "host_note_bend_deltas_frames": [
+    144,
+    144,
+    144,
+    144,
+    144,
+    144
+   ]
   }
  }
 }
