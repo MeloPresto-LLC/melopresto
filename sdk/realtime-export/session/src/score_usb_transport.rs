@@ -84,6 +84,55 @@ pub enum Action {
     UseUsb,
 }
 
+/// Mirrors a `TransportEvent` for the FFI boundary: Kotlin (JNI, Android)
+/// and the `melo_ios_audio_*` C ABI (iOS) both send one JSON object shaped
+/// `{"event":"<name>"}` or, for the three events that carry a diagnostic
+/// reason, `{"event":"<name>","diagnostic_code":"<code>"}`. Keeping the
+/// wire shape and its parser here, beside the machine, means both platform
+/// bindings stay thin pass-throughs rather than each re-encoding the event
+/// catalogue.
+#[derive(Debug, Clone, Deserialize)]
+struct WireEvent {
+    event: String,
+    #[serde(default)]
+    diagnostic_code: Option<String>,
+}
+
+impl TransportEvent {
+    /// Parses one wire event. Returns `Err` naming exactly what was wrong,
+    /// never a silent `None`, so a platform binding can surface a real
+    /// error instead of a frozen UI.
+    pub fn from_json(json: &str) -> Result<Self, String> {
+        let wire: WireEvent =
+            serde_json::from_str(json).map_err(|e| format!("malformed transport event: {e}"))?;
+        let code = || {
+            wire.diagnostic_code
+                .as_deref()
+                .and_then(DiagnosticCode::parse)
+                .ok_or_else(|| format!("{} requires a known diagnostic_code", wire.event))
+        };
+        match wire.event.as_str() {
+            "SelectUsb" => Ok(Self::SelectUsb),
+            "SelectWifi" => Ok(Self::SelectWifi),
+            "UsbLinkVerified" => Ok(Self::UsbLinkVerified),
+            "UsbCableUnusable" => Ok(Self::UsbCableUnusable(code()?)),
+            "UsbNoCableAfterWait" => Ok(Self::UsbNoCableAfterWait(code()?)),
+            "UsbCableUnplugged" => Ok(Self::UsbCableUnplugged),
+            "UsbTransportError" => Ok(Self::UsbTransportError(code()?)),
+            "CableAttached" => Ok(Self::CableAttached),
+            "CableDetached" => Ok(Self::CableDetached),
+            "WifiPaired" => Ok(Self::WifiPaired),
+            "WifiDropped" => Ok(Self::WifiDropped),
+            "RetryUsb" => Ok(Self::RetryUsb),
+            "SwitchToWifi" => Ok(Self::SwitchToWifi),
+            "CheckAgain" => Ok(Self::CheckAgain),
+            "UseUsb" => Ok(Self::UseUsb),
+            "Disconnect" => Ok(Self::Disconnect),
+            other => Err(format!("unknown transport event {other:?}")),
+        }
+    }
+}
+
 impl Action {
     pub const fn as_str(self) -> &'static str {
         match self {
@@ -361,6 +410,22 @@ impl TransportMachine {
         self.usb_offer = false;
     }
 
+    /// The FFI entry point: parses one wire event, applies it, and returns
+    /// the resulting snapshot as JSON — the exact shape both the Kotlin
+    /// (JNI) and the `melo_ios_audio_*` (C ABI) bindings hand to their
+    /// view layer, so neither platform touches `TransportEvent` directly.
+    pub fn apply_json(&mut self, event_json: &str) -> Result<String, String> {
+        let event = TransportEvent::from_json(event_json)?;
+        self.apply(event);
+        serde_json::to_string(&self.snapshot()).map_err(|e| e.to_string())
+    }
+
+    /// The FFI entry point for reading the current state without moving
+    /// it — polled after a diagnostic clears or a cable re-enumerates.
+    pub fn snapshot_json(&self) -> String {
+        serde_json::to_string(&self.snapshot()).unwrap_or_else(|_| "{}".to_owned())
+    }
+
     /// Applies one event. Returns true when anything the view binds to moved.
     pub fn apply(&mut self, event: TransportEvent) -> bool {
         let before = self.snapshot();
@@ -610,6 +675,32 @@ mod tests {
         assert_eq!(machine.actions(), vec![Action::Disconnect]);
         machine.apply(TransportEvent::UsbCableUnplugged);
         assert_eq!(machine.actions(), vec![Action::RetryUsb, Action::SwitchToWifi]);
+    }
+
+    #[test]
+    fn apply_json_round_trips_the_exact_ffi_contract_both_platforms_send() {
+        let mut machine = TransportMachine::new("desktop-1");
+        let text = machine.apply_json(r#"{"event":"SelectUsb"}"#).unwrap();
+        let value: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(value["state"], "USB_CableDetected_ActionRequired");
+
+        let text = machine
+            .apply_json(r#"{"event":"UsbCableUnusable","diagnostic_code":"usbmidi.android-usb-mode-charging"}"#)
+            .unwrap();
+        let value: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(value["diagnostic"]["code"], "usbmidi.android-usb-mode-charging");
+        assert_eq!(machine.snapshot_json(), text, "snapshot_json must agree with the last apply_json result");
+    }
+
+    #[test]
+    fn apply_json_names_the_exact_problem_rather_than_failing_silently() {
+        let mut machine = TransportMachine::new("desktop-1");
+        let error = machine.apply_json(r#"{"event":"NotARealEvent"}"#).unwrap_err();
+        assert!(error.contains("NotARealEvent"), "{error}");
+        let error = machine.apply_json(r#"{"event":"UsbCableUnusable"}"#).unwrap_err();
+        assert!(error.contains("diagnostic_code"), "{error}");
+        let error = machine.apply_json("not json").unwrap_err();
+        assert!(error.contains("malformed"), "{error}");
     }
 
     #[test]
