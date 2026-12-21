@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Jim Plamondon
 # SPDX-License-Identifier: Apache-2.0
-"""Generate the root COMPATIBLE_SYNTHS.md from the real-time export conformance records.
+"""Generate the root SYNTH_COMPATIBILITY.md from the real-time export conformance records.
 
-Standard library only. Every fact in the generated table is read from these
+Standard library only. Every fact in the generated tables is read from these
 JSON records, never guessed or embellished:
 
   sdk/realtime-export/profiles/*.json
@@ -12,15 +12,16 @@ JSON records, never guessed or embellished:
   sdk/conformance/realtime-export/results/stage2-facts.json
   sdk/conformance/realtime-export/results/stage4-facts.json
   sdk/conformance/realtime-export/results/score-clap-e2e.json
+  sdk/conformance/realtime-export/hosted-synth/hosted-results.json
 
 A profile's own facts (domain, key, value) decide its "Verified Pitch
 Carriers" and "Caveats" cells through the small fixed tables below; a field
 this script cannot find in the records is written as "Not recorded" rather
-than invented. A link in the "Profile & Evidence" column is included only
-when the file it names exists in this checkout.
+than invented. A link in an evidence column is included only when the file
+it names exists in this checkout.
 
 Usage:
-    python3 tools/generate_compatible_synths.py            (write COMPATIBLE_SYNTHS.md)
+    python3 tools/generate_compatible_synths.py            (write SYNTH_COMPATIBILITY.md)
     python3 tools/generate_compatible_synths.py --check     (verify it is current; exit 1 if stale)
 """
 from __future__ import annotations
@@ -37,7 +38,8 @@ RESULTS_DIR = ROOT / "sdk/conformance/realtime-export/results"
 PART1_CLAIMS = ROOT / "sdk/conformance/realtime-export/android-aap/part1-claims.json"
 SCORE_CLAP_E2E = RESULTS_DIR / "score-clap-e2e.json"
 CONFORMANCE_DIR = ROOT / "sdk/conformance/realtime-export"
-OUTPUT = ROOT / "COMPATIBLE_SYNTHS.md"
+HOSTED_RESULTS = CONFORMANCE_DIR / "hosted-synth/hosted-results.json"
+OUTPUT = ROOT / "SYNTH_COMPATIBILITY.md"
 
 GENERATE_COMMAND = "python3 tools/generate_compatible_synths.py"
 CHECK_COMMAND = "python3 tools/generate_compatible_synths.py --check"
@@ -54,6 +56,12 @@ ROUTE_LABELS = {
 CATEGORY_LABELS = {
     "melo_compatible": "MeloPresto-native route",
     "legacy": "Legacy protocol",
+}
+
+HOSTED_CATEGORY_ORDER = {
+    "standalone": 0,
+    "clap": 1,
+    "vst3": 2,
 }
 
 # (domain, key) -> label shown in "Verified Pitch Carriers" when the fact's
@@ -173,6 +181,23 @@ def load_profiles() -> list[dict[str, Any]]:
     return profiles
 
 
+def load_hosted_results() -> dict[str, Any]:
+    """Load the hosted Linux/Windows CI conformance summary record."""
+    if not HOSTED_RESULTS.exists():
+        raise SystemExit(f"{_display(HOSTED_RESULTS)} is missing")
+    doc = load_json(HOSTED_RESULTS)
+    if doc.get("schema_version") != "melo-hosted-synth-conformance/v1":
+        raise SystemExit(f"{_display(HOSTED_RESULTS)} has unexpected schema_version")
+    entries = list(doc.get("entries", []))
+    entries.sort(
+        key=lambda entry: (
+            HOSTED_CATEGORY_ORDER.get(entry.get("category", ""), 99),
+            entry.get("id", ""),
+        )
+    )
+    return {**doc, "entries": entries}
+
+
 def route_label(route_prefix: str | None) -> str:
     if route_prefix is None:
         return "MIDI port"
@@ -216,7 +241,7 @@ def status_and_date(profile: dict[str, Any], measured_on: dict[str, str]) -> str
     return f"{label} — measured {date}" if date else f"{label} — date {NOT_RECORDED.lower()}"
 
 
-def profile_and_evidence(profile: dict[str, Any]) -> str:
+def format_evidence_links(paths: list[str]) -> str:
     links: list[str] = []
     seen: set[str] = set()
 
@@ -239,10 +264,21 @@ def profile_and_evidence(profile: dict[str, Any]) -> str:
         seen.add(base)
         links.append(f"[{Path(base).name}]({base})")
 
-    add(f"sdk/realtime-export/profiles/{profile['profile_id']}.json")
-    for entry in profile.get("source_evidence", []):
+    for entry in paths:
         add(entry)
     return "; ".join(links) if links else NOT_RECORDED
+
+
+def profile_and_evidence(profile: dict[str, Any]) -> str:
+    paths = [f"sdk/realtime-export/profiles/{profile['profile_id']}.json"]
+    paths.extend(profile.get("source_evidence", []))
+    return format_evidence_links(paths)
+
+
+def hosted_evidence(entry: dict[str, Any]) -> str:
+    paths = ["sdk/conformance/realtime-export/hosted-synth/hosted-results.json"]
+    paths.extend(entry.get("evidence", []))
+    return format_evidence_links(paths)
 
 
 def escape_cell(text: str) -> str:
@@ -265,10 +301,59 @@ def build_table(profiles: list[dict[str, Any]], measured_on: dict[str, str], sco
     return lines
 
 
+def build_hosted_section(hosted: dict[str, Any]) -> list[str]:
+    doc_path = hosted.get("documentation", "sdk/conformance/realtime-export/hosted-synth/README.md")
+    workflow_path = hosted.get("workflow", ".github/workflows/synth-conformance-hosted.yml")
+    scope = hosted.get("scope", {})
+    lines = [
+        "## Hosted Linux/Windows conformance (GitHub-hosted CI)",
+        "",
+        "These passes run unattended on GitHub-hosted `ubuntu-24.04` and",
+        f"`windows-2025` runners via [`{workflow_path}`]({workflow_path}), as",
+        f"documented in [`{doc_path}`]({doc_path}) and recorded in",
+        "[`hosted-results.json`](sdk/conformance/realtime-export/hosted-synth/hosted-results.json).",
+        "Versions listed here reflect the exact upstream releases pinned and",
+        "verified in hosted CI (for example, Odin 2 v2.4.2 rather than the earlier",
+        "2.4.1 local probe record above, JS80P 4.1.1 VST3, and Helm 0.9.0 on",
+        "`windows-2025` VST3).",
+        "",
+    ]
+    if scope.get("proves"):
+        lines.append(f"- **What hosted CI proves:** {scope['proves']}")
+    if scope.get("does_not_prove"):
+        lines.append(f"- **What hosted CI does not prove:** {scope['does_not_prove']}")
+    if scope.get("proves") or scope.get("does_not_prove"):
+        lines.append("")
+
+    header = [
+        "Synthesizer",
+        "Format / Route",
+        "Hosted Runners",
+        "Verified Routes (Offline Headless)",
+        "Caveats",
+        "CI Evidence",
+    ]
+    lines += ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    for entry in hosted.get("entries", []):
+        runners = ", ".join(f"`{r}`" for r in entry.get("runners", [])) or NOT_RECORDED
+        routes = "; ".join(entry.get("verified_routes", [])) or NOT_RECORDED
+        notes = " ".join(entry.get("caveats", [])) or "None recorded for this hosted run"
+        row = [
+            entry.get("synthesizer", NOT_RECORDED),
+            entry.get("format_route", NOT_RECORDED),
+            runners,
+            routes,
+            notes,
+            hosted_evidence(entry),
+        ]
+        lines.append("| " + " | ".join(escape_cell(cell) for cell in row) + " |")
+    return lines
+
+
 HOW_TO_TEST = """\
 ## How to test and add a synth
 
-This table lists every synthesizer currently measured against MeloPresto's
+The tables above list every synthesizer currently measured against MeloPresto's
 real-time microtonal pitch export. Adding a new row means measuring a real
 build and recording the measurement, never editing this file by hand.
 
@@ -296,10 +381,18 @@ measure the installed build with `run_measure.py`, check the claims in
 and the build's profile, and `run_part2_e2e.py` for the end-to-end result
 each profile cites.
 
-### Regenerate this table
+### Hosted Linux/Windows conformance (CI)
 
-After the profile files change, regenerate this file from the repository
-root:
+Follow [`sdk/conformance/realtime-export/hosted-synth/README.md`](sdk/conformance/realtime-export/hosted-synth/README.md)
+to add a pinned, SHA-256-verified synthesizer build to
+[`.github/workflows/synth-conformance-hosted.yml`](.github/workflows/synth-conformance-hosted.yml)
+and record its verified routes in
+[`sdk/conformance/realtime-export/hosted-synth/hosted-results.json`](sdk/conformance/realtime-export/hosted-synth/hosted-results.json).
+
+### Regenerate this file
+
+After the conformance records or profile files change, regenerate this file
+from the repository root:
 
 ```sh
 {generate_command}
@@ -313,15 +406,21 @@ CI enforces that the committed file matches the records with:
 
 ### Open a pull request
 
-Commit the updated claims, facts, profile and this regenerated file
-together, and open a pull request following [`CONTRIBUTING.md`](CONTRIBUTING.md).
-Please credit the synthesizer project by its own name and version, and
-describe only what was measured — this table, like the records it comes
-from, states facts, not opinions, about the third-party projects it lists.
+Commit the updated claims, facts, profile (or hosted conformance record) and
+this regenerated file together, and open a pull request following
+[`CONTRIBUTING.md`](CONTRIBUTING.md). Please credit the synthesizer project
+by its own name and version, and describe only what was measured — these
+tables, like the records they come from, state facts, not opinions, about the
+third-party projects they list.
 """.format(generate_command=GENERATE_COMMAND, check_command=CHECK_COMMAND)
 
 
-def render(profiles: list[dict[str, Any]], measured_on: dict[str, str], score_clap: dict[str, tuple[str, int, int]]) -> str:
+def render(
+    profiles: list[dict[str, Any]],
+    measured_on: dict[str, str],
+    score_clap: dict[str, tuple[str, int, int]],
+    hosted: dict[str, Any],
+) -> str:
     lines = [
         "<!-- SPDX-FileCopyrightText: 2026 MeloPresto LLC -->",
         "<!-- SPDX-License-Identifier: CC-BY-4.0 -->",
@@ -335,26 +434,41 @@ def render(profiles: list[dict[str, Any]], measured_on: dict[str, str], score_cl
         "           sdk/conformance/realtime-export/results/stage1-facts.json,",
         "           sdk/conformance/realtime-export/results/stage2-facts.json,",
         "           sdk/conformance/realtime-export/results/stage4-facts.json,",
-        "           sdk/conformance/realtime-export/results/score-clap-e2e.json",
+        "           sdk/conformance/realtime-export/results/score-clap-e2e.json,",
+        "           sdk/conformance/realtime-export/hosted-synth/hosted-results.json",
         "-->",
-        "# Synthesizers tested with MeloPresto's real-time microtonal pitch export",
+        "# Synthesizer real-time pitch-export compatibility with MeloPresto™",
         "",
-        "MeloPresto thanks every synthesizer project named below. Each row reports",
-        "what was actually measured for that project's build, taken directly from",
-        "this repository's conformance records "
+        "MeloPresto™ thanks every synthesizer project named below for making",
+        "microtonal real-time pitch export possible to measure and verify.",
+        "",
+        "**Scope of this document:** The tables below report specific real-time",
+        "pitch-export measurements only, not full MeloPresto™ synthesizer",
+        "compatibility. No synthesizer has yet passed the future",
+        "**MeloPresto™ Synth Compatibility Test Suite**. All synthesizers",
+        "currently listed in this document are **Uncertified**: they have been",
+        "observed working through this project's current real-time pitch-export",
+        "conformance harness only.",
+        "",
+        "Each row reports what was actually measured or verified in CI for that",
+        "project's build, taken directly from this repository's conformance records "
         "(`sdk/realtime-export/profiles/`, `sdk/conformance/realtime-export/android-aap/part1-claims.json`, "
-        "`sdk/conformance/realtime-export/results/stage1-facts.json`, `stage2-facts.json`, `stage4-facts.json` and "
-        "`score-clap-e2e.json`); it is generated, never hand-edited, so the list can never drift from what was measured.",
+        "`sdk/conformance/realtime-export/results/stage1-facts.json`, `stage2-facts.json`, `stage4-facts.json`, "
+        "`score-clap-e2e.json`, and `sdk/conformance/realtime-export/hosted-synth/hosted-results.json`); "
+        "it is generated, never hand-edited, so the tables can never drift from what was measured.",
         "",
-        "A row's absence is not a claim that a synthesizer fails; it means no",
+        "A synthesizer's absence is not a claim that it fails; it means no",
         "measurement of it is recorded yet. See \"How to test and add a synth\" below.",
         "",
         "See [`COMPATIBLE_CONTROLLERS.md`](COMPATIBLE_CONTROLLERS.md) for the other",
         "side of this coin: what real-time controllers send, rather than what",
         "synthesizers accept.",
         "",
+        "## Receiver profiles (local bench, probe and Android AAP records)",
+        "",
     ]
     lines += build_table(profiles, measured_on, score_clap)
+    lines += ["", *build_hosted_section(hosted)]
     lines += ["", HOW_TO_TEST.rstrip("\n")]
     return "\n".join(lines) + "\n"
 
@@ -363,7 +477,8 @@ def generate() -> str:
     profiles = load_profiles()
     measured_on = collect_measured_on()
     score_clap = collect_score_clap_confirmations()
-    return render(profiles, measured_on, score_clap)
+    hosted = load_hosted_results()
+    return render(profiles, measured_on, score_clap, hosted)
 
 
 def _display(path: Path) -> str:

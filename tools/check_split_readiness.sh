@@ -84,7 +84,7 @@ cargo run --manifest-path Libraries/melo/Cargo.toml -p jammer-shujaa-bindings --
 echo "== real-time export canonical contract + tracked platform sources =="
 python3 tools/check_realtime_export.py --mode final
 python3 -m unittest tools.test_check_realtime_export
-echo "== generated compatible-synths table matches the conformance records =="
+echo "== generated synth-compatibility table matches the conformance records =="
 python3 tools/generate_compatible_synths.py --check
 python3 -m pytest tools/tests/test_generate_compatible_synths.py -q
 
