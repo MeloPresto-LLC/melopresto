@@ -29,6 +29,8 @@ import melo_ios_kernel.melo_ios_audio_score_pair_available
 import melo_ios_kernel.melo_ios_audio_score_pair_json
 import melo_ios_kernel.melo_ios_audio_score_status_json
 import melo_ios_kernel.melo_ios_audio_score_close
+import melo_ios_kernel.melo_ios_audio_usb_transport_state_json
+import melo_ios_kernel.melo_ios_audio_usb_transport_apply_event_json
 import melo_ios_kernel.melo_ios_audio_note_off
 import melo_ios_kernel.melo_ios_audio_process_controls
 import melo_ios_kernel.melo_ios_audio_note_on
@@ -78,6 +80,11 @@ class IosAudioOutput(libraryJson: String) {
     fun scoreStatusJson(): String = ownedString(melo_ios_audio_score_status_json(requireHandle()))
 
     fun closeScore() = melo_ios_audio_score_close(requireHandle())
+
+    fun usbTransportStateJson(): String = ownedString(melo_ios_audio_usb_transport_state_json(requireHandle()))
+
+    fun applyUsbTransportEventJson(eventJson: String): String =
+        ownedString(melo_ios_audio_usb_transport_apply_event_json(requireHandle(), eventJson))
 
     fun start(): Boolean = melo_ios_audio_start(requireHandle()) == 0
 
@@ -262,4 +269,10 @@ class IosNoteEventSinkMotionAxisPort(private val sink: IosNoteEventSink) : Jamme
     override fun notableTuningLandmarks() = IosAudioOutput.notableTuningLandmarks()
     override fun edoGeneratorCents(stepsPerOctave: Int): Float = IosAudioOutput.edoGeneratorCents(stepsPerOctave)
     override fun pitchBendRangePresets(): List<PitchBendRangePreset> = IosAudioOutput.pitchBendRangePresets()
+}
+
+/** [JammerScoreUsbPort] over the `melo_ios_audio_usb_transport_*` C ABI. */
+class IosAudioOutputScoreUsbPort(private val output: IosAudioOutput) : JammerScoreUsbPort {
+    override fun transportSnapshotJson(): String = output.usbTransportStateJson()
+    override fun applyTransportEvent(eventJson: String): String = output.applyUsbTransportEventJson(eventJson)
 }
