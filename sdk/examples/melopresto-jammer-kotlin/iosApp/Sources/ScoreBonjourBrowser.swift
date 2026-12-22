@@ -28,7 +28,14 @@ final class ScoreBonjourBrowser {
                 switch state {
                 case .ready: self.publish(ScoreLinkStrings.discoveryLooking)
                 case .failed: self.publish(ScoreLinkStrings.discoveryUnavailable)
-                case .waiting: self.publish(ScoreLinkStrings.discoveryWaiting)
+                case let .waiting(error):
+                    // iOS reports a refused Local Network permission as a DNS
+                    // policy denial while the browser waits.
+                    if case let .dns(code) = error, code == kDNSServiceErr_PolicyDenied {
+                        self.publish(ScoreLinkStrings.discoveryLocalNetworkDenied)
+                    } else {
+                        self.publish(ScoreLinkStrings.discoveryWaiting)
+                    }
                 default: break
                 }
             }
