@@ -10,9 +10,11 @@ import android.media.midi.MidiManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
+import java.util.concurrent.atomic.AtomicBoolean
 import org.melopresto.jammer.uniffi.RealtimePlatformSessionBridge
 import org.json.JSONArray
 import org.json.JSONObject
@@ -442,21 +444,54 @@ internal class AndroidMidiDestinationCatalog(private val midiManager: MidiManage
     }
 }
 
-internal class AndroidMidiDestinationOpener(private val midiManager: MidiManager) {
+internal class AndroidMidiDestinationOpener(
+    private val midiManager: MidiManager,
+    private val peripheralHandles: UsbPeripheralPortHandleRegistry = ProcessUsbPeripheralPortHandles,
+) {
     /** Opens one writable port of the device, by the port's number. */
-    fun open(destination: AndroidMidiDestination, portNumber: Int, result: (Result<RealtimePacketSink>) -> Unit) {
+    fun open(
+        destination: AndroidMidiDestination,
+        portNumber: Int,
+        isCancelled: () -> Boolean = { false },
+        result: (Result<RealtimePacketSink>) -> Unit,
+    ) {
+        val isPeripheral = destination.info.isUsbPeripheralPort()
+        val openToken = if (isPeripheral) {
+            peripheralHandles.beginOpen(UsbPeripheralPortOwner.ExternalMidi)
+        } else null
         midiManager.openDevice(destination.info, { device ->
+            if (openToken != null) peripheralHandles.endOpen(openToken)
+            if (isCancelled() || openToken?.isCancelled == true) {
+                if (device != null) {
+                    runCatching { device.close() }
+                    if (isPeripheral) peripheralHandles.noteHandleClosed(SystemClock.elapsedRealtime())
+                }
+                result(Result.failure(IllegalStateException("The MIDI destination open was cancelled")))
+                return@openDevice
+            }
             if (device == null) {
                 result(Result.failure(IllegalStateException("Android refused the MIDI destination")))
                 return@openDevice
             }
-            val port = device.openInputPort(portNumber)
+            val port = runCatching { device.openInputPort(portNumber) }.getOrNull()
             if (port == null) {
-                device.close()
+                runCatching { device.close() }
+                if (isPeripheral) peripheralHandles.noteHandleClosed(SystemClock.elapsedRealtime())
                 result(Result.failure(IllegalStateException("The MIDI destination's port $portNumber is in use or is not writable")))
             } else {
+                val baseSink = AndroidMidiPacketSink(
+                    device = device,
+                    port = port,
+                    transport = destination.transport,
+                    peripheralHandles = if (isPeripheral) peripheralHandles else null,
+                )
+                if (isCancelled() || openToken?.isCancelled == true) {
+                    runCatching { baseSink.close() }
+                    result(Result.failure(IllegalStateException("The MIDI destination open was cancelled")))
+                    return@openDevice
+                }
                 // Paced: a burst longer than the link holds loses its end (see PacedMidiPacketSink).
-                result(Result.success(paceMidiDestination(AndroidMidiPacketSink(device, port, destination.transport), destination.transport)))
+                result(Result.success(paceMidiDestination(baseSink, destination.transport)))
             }
         }, Handler(Looper.getMainLooper()))
     }
@@ -582,14 +617,34 @@ private class AndroidMidiPacketSink(
     private val device: MidiDevice,
     private val port: MidiInputPort,
     transport: AndroidMidiTransport,
-) : RealtimePacketSink by StampedMidiPacketSink(
-    transport = transport,
-    emit = port::send,
-    onClose = {
-        port.close()
-        device.close()
-    },
-)
+    private val peripheralHandles: UsbPeripheralPortHandleRegistry? = null,
+) : RealtimePacketSink {
+    private val closed = AtomicBoolean(false)
+    private val registryToken: UsbPeripheralPortHandleToken? = peripheralHandles?.register(
+        UsbPeripheralPortOwner.ExternalMidi,
+    ) {
+        closeNow()
+    }
+    private val delegate = StampedMidiPacketSink(
+        transport = transport,
+        emit = port::send,
+        onClose = ::closeNow,
+    )
+
+    private fun closeNow() {
+        if (!closed.compareAndSet(false, true)) return
+        runCatching { port.close() }
+        runCatching { device.close() }
+        registryToken?.let { token ->
+            peripheralHandles?.unregister(token, SystemClock.elapsedRealtime())
+        }
+    }
+
+    override fun send(packet: ByteArray) = delegate.send(packet)
+    override fun send(packet: ByteArray, afterNoteOn: Boolean) = delegate.send(packet, afterNoteOn)
+    override fun nanosUntilSent(): Long = delegate.nanosUntilSent()
+    override fun close() = delegate.close()
+}
 
 internal class AndroidOscUdpSink(host: String, private val port: Int) : RealtimePacketSink {
     private val address = InetAddress.getByName(host)

@@ -266,6 +266,12 @@ private fun JammerApp() {
             maybeStartJammerDebugBridge(activityIntent, audioEngine)
         }
     }
+    DisposableEffect(outputs, scoreUsbTransport) {
+        outputs?.isUsbPeripheralReservedByScore = { scoreUsbTransport?.isWatching == true }
+        onDispose {
+            outputs?.isUsbPeripheralReservedByScore = { false }
+        }
+    }
     DisposableEffect(context, audioEngine, motionSample) {
         val lifecycle = (context as? LifecycleOwner)?.lifecycle
         val sensorManager = context.applicationContext.getSystemService(SensorManager::class.java)
@@ -316,8 +322,12 @@ private fun JammerApp() {
             when (event) {
                 Lifecycle.Event.ON_RESUME -> {
                     val started = audioEngine?.start()
+                    if (scoreUsbTransport?.isWatching == true) {
+                        outputs?.releaseUsbPeripheralPortForScore()
+                    }
                     outputs?.resume()
                     if (started == false) outputs?.soundOutputFailed()
+                    scoreUsbTransport?.reprobeIfWatching()
                     registerMotionSensor()
                 }
                 Lifecycle.Event.ON_PAUSE,

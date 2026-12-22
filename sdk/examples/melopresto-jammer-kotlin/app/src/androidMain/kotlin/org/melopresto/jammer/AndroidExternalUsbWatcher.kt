@@ -76,12 +76,7 @@ internal class AndroidExternalUsbWatcher(private val context: Context, private v
 
     private fun recompute() {
         val devices = midiManager.getDevicesForTransport(MidiManager.TRANSPORT_MIDI_BYTE_STREAM)
-        val peripheralPort = devices.firstOrNull { info ->
-            matchesUsbPeripheralPort(
-                name = info.properties.getString(MidiDeviceInfo.PROPERTY_NAME),
-                product = info.properties.getString(MidiDeviceInfo.PROPERTY_PRODUCT),
-            )
-        }
+        val peripheralPort = devices.firstOrNull { it.isUsbPeripheralPort() }
         state = when {
             peripheralPort != null -> AndroidExternalUsbState.MidiActive(
                 otherPorts = devices.filter { it !== peripheralPort }.map {

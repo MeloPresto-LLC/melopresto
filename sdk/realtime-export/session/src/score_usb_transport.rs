@@ -500,10 +500,19 @@ impl TransportMachine {
                     // Automatic recovery to USB is allowed; it is not a
                     // fallback to Wi-Fi. The state only moves once the link
                     // is verified.
-                    TransportState::TransportMismatchBlocked
-                    | TransportState::UsbCableDetectedActionRequired => {
+                    TransportState::TransportMismatchBlocked => {
                         if self.selected == SelectedTransport::Usb {
                             self.connecting = true;
+                        }
+                    }
+                    TransportState::UsbCableDetectedActionRequired => {
+                        if self.selected == SelectedTransport::Usb {
+                            self.connecting = true;
+                            // A cable or Android USB-MIDI peripheral port is
+                            // present again, so any prior "cable not detected"
+                            // or open-failure diagnostic is stale until Score
+                            // verifies the link or a fresh error is reported.
+                            self.diagnostic = Some(DiagnosticCode::TransportUsbSelectedWaiting);
                         }
                     }
                     TransportState::Disconnected => {
@@ -711,5 +720,97 @@ mod tests {
             machine.apply(TransportEvent::UsbCableUnusable(phone.cable_not_detected()));
             assert_eq!(machine.state(), TransportState::UsbCableDetectedActionRequired);
         }
+    }
+
+    #[test]
+    fn cable_attached_clears_cable_not_detected_back_to_waiting_after_detach() {
+        let mut machine = TransportMachine::new("desktop-1");
+        machine.apply(TransportEvent::SelectUsb);
+        assert_eq!(
+            machine.diagnostic_code(),
+            Some(DiagnosticCode::TransportUsbSelectedWaiting)
+        );
+
+        machine.apply(TransportEvent::CableDetached);
+        assert!(!machine.cable_present());
+        assert_eq!(
+            machine.diagnostic_code(),
+            Some(PhoneOs::current().cable_not_detected())
+        );
+
+        machine.apply(TransportEvent::CableAttached);
+        assert!(machine.cable_present());
+        assert!(machine.connecting());
+        assert_eq!(machine.state(), TransportState::UsbCableDetectedActionRequired);
+        assert_eq!(
+            machine.diagnostic_code(),
+            Some(DiagnosticCode::TransportUsbSelectedWaiting)
+        );
+        assert!(!machine.wifi_socket_permitted());
+    }
+
+    #[test]
+    fn cable_attached_clears_no_cable_after_wait_diagnostic() {
+        let mut machine = TransportMachine::new("desktop-1");
+        machine.apply(TransportEvent::SelectUsb);
+        machine.apply(TransportEvent::UsbNoCableAfterWait(
+            DiagnosticCode::UsbMidiCableNotDetected,
+        ));
+        assert!(!machine.cable_present());
+        assert_eq!(
+            machine.diagnostic_code(),
+            Some(DiagnosticCode::UsbMidiCableNotDetected)
+        );
+
+        machine.apply(TransportEvent::CableAttached);
+        assert!(machine.cable_present());
+        assert!(machine.connecting());
+        assert_eq!(machine.state(), TransportState::UsbCableDetectedActionRequired);
+        assert_eq!(
+            machine.diagnostic_code(),
+            Some(DiagnosticCode::TransportUsbSelectedWaiting)
+        );
+        assert!(!machine.wifi_socket_permitted());
+    }
+
+    #[test]
+    fn usb_transport_error_with_waiting_blocks_verified_link_without_saying_no_cable() {
+        let mut machine = TransportMachine::new("desktop-1");
+        machine.apply(TransportEvent::SelectUsb);
+        machine.apply(TransportEvent::CableAttached);
+
+        // Before verification, a transport error while the cable is still
+        // present keeps the waiting diagnostic rather than cable-not-detected.
+        machine.apply(TransportEvent::UsbTransportError(
+            DiagnosticCode::TransportUsbSelectedWaiting,
+        ));
+        assert!(machine.cable_present());
+        assert_eq!(machine.state(), TransportState::UsbCableDetectedActionRequired);
+        assert_eq!(
+            machine.diagnostic_code(),
+            Some(DiagnosticCode::TransportUsbSelectedWaiting)
+        );
+        assert!(!machine.wifi_socket_permitted());
+
+        // Once verified, a transport error moves to TransportMismatchBlocked
+        // (zero silent fallback to Wi-Fi) and still allows automatic recovery.
+        machine.apply(TransportEvent::UsbLinkVerified);
+        assert_eq!(machine.state(), TransportState::UsbConnected);
+        machine.apply(TransportEvent::UsbTransportError(
+            DiagnosticCode::TransportUsbSelectedWaiting,
+        ));
+        assert_eq!(machine.state(), TransportState::TransportMismatchBlocked);
+        assert_eq!(
+            machine.diagnostic_code(),
+            Some(DiagnosticCode::TransportUsbDisconnected)
+        );
+        assert!(!machine.wifi_socket_permitted());
+
+        machine.apply(TransportEvent::CableAttached);
+        assert!(machine.connecting());
+        assert_eq!(machine.state(), TransportState::TransportMismatchBlocked);
+        machine.apply(TransportEvent::UsbLinkVerified);
+        assert_eq!(machine.state(), TransportState::UsbConnected);
+        assert_eq!(machine.diagnostic_code(), None);
     }
 }

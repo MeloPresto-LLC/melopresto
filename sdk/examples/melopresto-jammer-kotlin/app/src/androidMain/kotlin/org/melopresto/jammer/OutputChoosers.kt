@@ -942,6 +942,18 @@ internal interface MidiDestinationConnector {
 
     /** Opens the port; [result] is called on the caller's thread. */
     fun open(destination: MidiPortDestination, result: (Result<RealtimePacketSink>) -> Unit)
+
+    /**
+     * Opens the port while consulting [isCancelled] before claiming the
+     * platform port so a cancelled open never acquires port 0 only to close it
+     * moments later. Defaults to [open] for fakes and connectors without
+     * pre-port cancellation.
+     */
+    fun open(
+        destination: MidiPortDestination,
+        isCancelled: () -> Boolean,
+        result: (Result<RealtimePacketSink>) -> Unit,
+    ) = open(destination, result)
 }
 
 /** [identity] is null for "None". */
@@ -993,6 +1005,8 @@ internal class JammerMidiDestinationChooser(
     private val changed: () -> Unit = {},
     /** Receives the engine's own account of each route it chooses (profile, reason, receiver); it is for logs and never shown. */
     private val diagnostics: (String) -> Unit = {},
+    /** True while Score USB owns Android's USB-MIDI peripheral port so lifecycle resume never re-opens it behind Score's back. */
+    private val isUsbPeripheralReservedByScore: () -> Boolean = { false },
 ) {
     private var destinations: List<MidiPortDestination> = emptyList()
     private var chosen: StoredMidiDestination? = store.midiDestination()
@@ -1103,6 +1117,10 @@ internal class JammerMidiDestinationChooser(
         if (!suspended) return
         suspended = false
         refresh()
+        if (isUsbPeripheralReservedByScore() && holdsOrSelectsUsbPeripheralPort()) {
+            releaseUsbPeripheralPort()
+            return
+        }
         begin()
     }
 
@@ -1146,14 +1164,24 @@ internal class JammerMidiDestinationChooser(
      *
      * Returns true if a peripheral-port hold or selection was released.
      */
-    fun releaseUsbPeripheralPort(): Boolean {
-        val active = sending?.first ?: opening ?: destinations.firstOrNull { it.identity == chosen?.identity }
-        val matchesActive = active?.isUsbPeripheralPort() == true
-        val matchesStored = chosen?.let { stored ->
+    private fun holdsOrSelectsUsbPeripheralPort(): Boolean {
+        if (sending?.first?.isUsbPeripheralPort() == true) return true
+        if (opening?.isUsbPeripheralPort() == true) return true
+        if (destinations.firstOrNull { it.identity == chosen?.identity }?.isUsbPeripheralPort() == true) return true
+        val matchesChosen = chosen?.let { stored ->
             matchesUsbPeripheralPort(name = stored.label, product = null) ||
                 identityMatchesUsbPeripheralPort(stored.identity)
         } == true
-        if (!matchesActive && !matchesStored) return false
+        if (matchesChosen) return true
+        val matchesPersisted = store.midiDestination()?.let { stored ->
+            matchesUsbPeripheralPort(name = stored.label, product = null) ||
+                identityMatchesUsbPeripheralPort(stored.identity)
+        } == true
+        return matchesPersisted
+    }
+
+    fun releaseUsbPeripheralPort(): Boolean {
+        if (!holdsOrSelectsUsbPeripheralPort()) return false
         generation += 1
         stopSending()
         chosen = null
@@ -1180,7 +1208,10 @@ internal class JammerMidiDestinationChooser(
         if (destination != null) {
             val expected = generation
             opening = destination
-            connector.open(destination) { result -> opened(expected, destination, result) }
+            connector.open(
+                destination = destination,
+                isCancelled = { expected != generation },
+            ) { result -> opened(expected, destination, result) }
         }
         changed()
     }
