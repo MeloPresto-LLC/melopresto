@@ -12,6 +12,7 @@ enum ScoreLinkStrings {
     static let discoveryUnavailable = "Automatic discovery is unavailable. Enter your computer’s address below."
     static let discoveryWaiting = "Waiting for your computer to advertise MeloPresto Score…"
     static let discoveryNone = "No MeloPresto Score computer found yet."
+    static let discoveryLocalNetworkDenied = "iOS Local Network access is off for MeloPresto Jammer, so it cannot find MeloPresto Score on your computer. Turn it on in Settings → Privacy & Security → Local Network, or enter your computer’s address below."
     static let discoveryFound = "MeloPresto Score computer found."
     static let invitationTitle = "Pair with Score"
     static let invitationInstructions = "Confirm the code shown on your computer, then paste the invitation from MeloPresto Score on your computer."
