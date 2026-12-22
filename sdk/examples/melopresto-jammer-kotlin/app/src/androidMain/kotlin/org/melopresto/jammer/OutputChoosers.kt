@@ -889,7 +889,7 @@ private const val RouteMeloPrestoSupport = "melopresto_support"
  * read the same, so each of them also names its package.
  */
 private fun HostedSynthPlugin.label(all: List<HostedSynthPlugin> = emptyList()): String {
-    val base = "$displayName, version $versionName ($versionCode)"
+    val base = "$displayName $versionName ($versionCode)"
     val alike = all.count { it.displayName == displayName && it.versionName == versionName && it.versionCode == versionCode }
     val label = if (alike > 1) "$base, from $packageName" else base
     return label + when (availability) {
@@ -907,6 +907,7 @@ internal data class MidiPortDestination(
     val portNumber: Int,
     val portName: String,
     val target: MidiPortTarget,
+    val productName: String = "",
 ) {
     /** The device's name, the port's number and name, and the port's transport: a device may offer the same port number on each. */
     val label: String = "$deviceName, port $portNumber" + (if (portName.isBlank()) "" else " ($portName)") + ", " +
@@ -915,6 +916,24 @@ internal data class MidiPortDestination(
             "UMP" -> "MIDI 2.0 (UMP, Universal MIDI Packets)"
             else -> target.transport
         }
+
+    /** True when this destination is Android's class-compliant USB-MIDI peripheral port. */
+    fun isUsbPeripheralPort(): Boolean =
+        matchesUsbPeripheralPort(name = deviceName, product = productName.ifBlank { null })
+}
+
+/**
+ * Checks a stored [MidiPortDestination.identity] formatted by
+ * `AndroidMidiDestinationConnector` (`midi:<type>|<maker>|<product>|<name>|...`)
+ * against [matchesUsbPeripheralPort], so a persisted peripheral-port choice can
+ * still be recognised before `MidiManager` enumerates devices.
+ */
+internal fun identityMatchesUsbPeripheralPort(identity: String): Boolean {
+    if (!identity.startsWith("midi:")) return false
+    val parts = identity.split("|")
+    val product = parts.getOrNull(2)?.ifBlank { null }
+    val name = parts.getOrNull(3)?.ifBlank { null }
+    return matchesUsbPeripheralPort(name = name, product = product)
 }
 
 /** Lists MIDI destinations and opens one. The Android MIDI service is behind it. */
@@ -1107,6 +1126,42 @@ internal class JammerMidiDestinationChooser(
         }
         suspended = false
         begin()
+    }
+
+    /**
+     * Releases External MIDI's hold on Android's USB-MIDI peripheral port
+     * (matched by [matchesUsbPeripheralPort]) so [ScoreUsbMidiTransport] can
+     * open port 0 without port-0 contention.
+     *
+     * Closes any active output synchronously, invalidates any in-flight open,
+     * and switches the External MIDI choice to None with no error notice or
+     * toast (action-first UX). Non-peripheral destinations (virtual ports,
+     * Bluetooth MIDI, USB host interfaces) are untouched.
+     *
+     * External MIDI is intentionally NOT automatically restored when Score USB
+     * later disconnects: restoring would race with Score USB retries or cable
+     * re-plug recovery and could silently route notes to an external host when
+     * the jammist chose Score. The jammist can re-select the peripheral port in
+     * External MIDI whenever Score USB is not active.
+     *
+     * Returns true if a peripheral-port hold or selection was released.
+     */
+    fun releaseUsbPeripheralPort(): Boolean {
+        val active = sending?.first ?: opening ?: destinations.firstOrNull { it.identity == chosen?.identity }
+        val matchesActive = active?.isUsbPeripheralPort() == true
+        val matchesStored = chosen?.let { stored ->
+            matchesUsbPeripheralPort(name = stored.label, product = null) ||
+                identityMatchesUsbPeripheralPort(stored.identity)
+        } == true
+        if (!matchesActive && !matchesStored) return false
+        generation += 1
+        stopSending()
+        chosen = null
+        store.saveMidiDestination(null)
+        routes = emptyList()
+        notice = null
+        changed()
+        return true
     }
 
     /** The app leaves the foreground: every note is released at the destination and the port is closed. The choice stands. */

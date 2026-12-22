@@ -23,10 +23,15 @@ melo-realtime-session = { path = "../../../realtime-export/session" }
 serde_json = "1"
 
 [features]
-default = ["score-pairing"]
+default = ["score-pairing", "score-usb"]
 jammer-debug-param-bridge = []
 score-pairing = ["melo-realtime-session/score-tls"]
 score-link-development = ["score-pairing"]
+# The USB transport state machine, diagnostics catalogue, and class-compliant
+# USB-MIDI ScoreWire framing (melo-realtime-session's score_usb_transport,
+# score_usb_diagnostics and score_usb_midi modules), shared by Android's
+# USB-MIDI transport and iOS's usbmuxd loopback path.
+score-usb = ["melo-realtime-session/score-usb"]
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = "0.21"

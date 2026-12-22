@@ -219,9 +219,9 @@ class SynthChooserTest {
         val state = chooser().state
         assertEquals(
             listOf(
-                SynthOption(MeloPrestoSingerId, "MeloPresto Singer, version 0.1.0 (1)"),
-                SynthOption("aap:org.androidaudioplugin.ports.juce.dexed/juceaap:44657864", "Dexed AAP, version 1.0.0 (130)"),
-                SynthOption("aap:org.androidaudioplugin.ports.juce.odin2/juceaap:4f44494e", "Odin2 AAP, version 1.0.0 (90)"),
+                SynthOption(MeloPrestoSingerId, "MeloPresto Singer 0.1.0 (1)"),
+                SynthOption("aap:org.androidaudioplugin.ports.juce.dexed/juceaap:44657864", "Dexed AAP 1.0.0 (130)"),
+                SynthOption("aap:org.androidaudioplugin.ports.juce.odin2/juceaap:4f44494e", "Odin2 AAP 1.0.0 (90)"),
             ),
             state.options,
         )
@@ -254,14 +254,14 @@ class SynthChooserTest {
         connector.installed = listOf(DexedPlugin, MeloPrestoSynthPlugin, OdinPlugin, MeloPrestoSingerPlugin)
         val state = chooser().state
         assertEquals(
-            listOf("MeloPresto Singer, version 0.1.0 (1)", "MeloPresto DT_Synth, version 0.1.0 (1)", "Dexed AAP, version 1.0.0 (130)", "Odin2 AAP, version 1.0.0 (90)"),
+            listOf("MeloPresto Singer 0.1.0 (1)", "MeloPresto DT_Synth 0.1.0 (1)", "Dexed AAP 1.0.0 (130)", "Odin2 AAP 1.0.0 (90)"),
             state.options.map { it.label },
         )
         assertEquals(MeloPrestoSingerId, state.chosen, "with none stored the synthesizer is MeloPresto Singer")
         assertFalse(state.options.any { it.label.contains("Built", ignoreCase = true) })
         // MeloPresto Synth is listed only when it is installed; MeloPresto Singer always, because it is the choice.
         connector.installed = listOf(DexedPlugin)
-        assertEquals(listOf("MeloPresto Singer", "Dexed AAP, version 1.0.0 (130)"), chooser().state.options.map { it.label })
+        assertEquals(listOf("MeloPresto Singer", "Dexed AAP 1.0.0 (130)"), chooser().state.options.map { it.label })
     }
 
     @Test
@@ -315,9 +315,9 @@ class SynthChooserTest {
         val labels = chooser().state.options.map { it.label }
         assertEquals(
             listOf(
-                "MeloPresto Singer, version 0.1.0 (1), from ${BuildConfig.APPLICATION_ID}",
-                "Dexed AAP, version 1.0.0 (130)",
-                "MeloPresto Singer, version 0.1.0 (1), from org.melopresto.synth.aap",
+                "MeloPresto Singer 0.1.0 (1), from ${BuildConfig.APPLICATION_ID}",
+                "Dexed AAP 1.0.0 (130)",
+                "MeloPresto Singer 0.1.0 (1), from org.melopresto.synth.aap",
             ),
             labels,
         )
@@ -1577,7 +1577,7 @@ class SynthChooserTest {
             state.options.map { it.identity },
             "the sibling packages' copies of MeloPresto Synth are not listed a second and third time",
         )
-        assertEquals("MeloPresto DT_Synth, version 0.1.0 (1)", state.options.single { it.identity == MeloPrestoSynthId }.label)
+        assertEquals("MeloPresto DT_Synth 0.1.0 (1)", state.options.single { it.identity == MeloPrestoSynthId }.label)
     }
 
     @Test
@@ -1590,7 +1590,7 @@ class SynthChooserTest {
             state.options.map { it.identity },
             "only the newer package's copy survives",
         )
-        assertEquals("Shared Synth, version 2.0.0 (20)", state.options.single { it.identity == NewThirdPartyPlugin.identity }.label)
+        assertEquals("Shared Synth 2.0.0 (20)", state.options.single { it.identity == NewThirdPartyPlugin.identity }.label)
         // Discovery's order does not change the result.
         connector.installed = listOf(MeloPrestoSingerPlugin, NewThirdPartyPlugin, DexedPlugin, OldThirdPartyPlugin)
         assertEquals(listOf(MeloPrestoSingerId, NewThirdPartyPlugin.identity, DexedPlugin.identity), chooser().state.options.map { it.identity })

@@ -4,6 +4,8 @@
 package org.melopresto.jammer
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -17,7 +19,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +38,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -154,27 +158,22 @@ internal fun <T> OutputDropdown(
 ) {
     var requested by remember(options, enabled) { mutableStateOf(false) }
     val expanded = requested && enabled && options.isNotEmpty()
+    val displayValue = selected?.let(optionLabel) ?: emptyLabel
+    val interactionSource = remember { MutableInteractionSource() }
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = JammerPalette.Rosewood,
+        unfocusedBorderColor = JammerPalette.Rosewood,
+        disabledBorderColor = JammerPalette.Rosewood.copy(alpha = 0.45f),
+        disabledTextColor = JammerPalette.Rosewood,
+        disabledLabelColor = JammerPalette.Rosewood,
+    )
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { requested = it && enabled && options.isNotEmpty() },
         modifier = modifier.fillMaxWidth(),
     ) {
-        OutlinedTextField(
-            value = selected?.let(optionLabel) ?: emptyLabel,
-            onValueChange = {},
-            readOnly = true,
-            enabled = enabled,
-            label = { Text(label) },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = JammerPalette.Rosewood,
-                unfocusedBorderColor = JammerPalette.Rosewood,
-                disabledBorderColor = JammerPalette.Rosewood.copy(alpha = 0.45f),
-                disabledTextColor = JammerPalette.Rosewood,
-                disabledLabelColor = JammerPalette.Rosewood,
-            ),
-            trailingIcon = if (enabled) {
-                { ExposedDropdownMenuDefaults.TrailingIcon(expanded) }
-            } else null,
+        Box(
+            propagateMinConstraints = true,
             modifier = Modifier
                 .menuAnchor()
                 .fillMaxWidth()
@@ -186,7 +185,41 @@ internal fun <T> OutputDropdown(
                         else -> "Collapsed"
                     }
                 },
-        )
+        ) {
+            OutlinedTextFieldDefaults.DecorationBox(
+                value = displayValue,
+                innerTextField = {
+                    // Single-line with ellipsis avoids orphan-line wraps such as "(3)"
+                    // on narrow displays (Z Fold cover width) and avoids mid-glyph clipping.
+                    Text(
+                        text = displayValue,
+                        color = JammerPalette.Rosewood,
+                        style = LocalTextStyle.current.copy(fontSize = 16.sp),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                },
+                enabled = enabled,
+                singleLine = true,
+                visualTransformation = VisualTransformation.None,
+                interactionSource = interactionSource,
+                label = { Text(label) },
+                trailingIcon = if (enabled) {
+                    { ExposedDropdownMenuDefaults.TrailingIcon(expanded) }
+                } else null,
+                colors = fieldColors,
+                container = {
+                    OutlinedTextFieldDefaults.Container(
+                        enabled = enabled,
+                        isError = false,
+                        interactionSource = interactionSource,
+                        colors = fieldColors,
+                    )
+                },
+            )
+        }
         ExposedDropdownMenu(
             expanded = expanded,
             onDismissRequest = { requested = false },

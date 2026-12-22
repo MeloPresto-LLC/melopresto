@@ -119,6 +119,34 @@ class JammerAudioEngine private constructor(
         @JvmStatic
         private external fun nativeScorePairClose(handle: Long)
 
+        /** The current USB-vs-Wi-Fi transport snapshot. */
+        @JvmStatic
+        private external fun nativeUsbTransportStateJson(handle: Long): String
+
+        /** Applies one transport event; `eventJson` is `{"event":"...","diagnostic_code":"..."}`. */
+        @JvmStatic
+        private external fun nativeUsbTransportApplyEventJson(handle: Long, eventJson: String): String
+
+        /** Encodes one payload as class-compliant USB-MIDI SysEx messages; returns a JSON array of base64 messages. */
+        @JvmStatic
+        private external fun nativeUsbMidiEncodeJson(kind: String, messageId: Int, payload: ByteArray): String
+
+        /** Feeds one received USB-MIDI SysEx message to this handle's reassembler; null while a message is incomplete. */
+        @JvmStatic
+        private external fun nativeUsbMidiFeedSysexJson(handle: Long, sysex: ByteArray): String?
+
+        /** Starts a USB-MIDI session over this handle's duplex pipe (`Destination::UsbMidi`); returns its initial status. */
+        @JvmStatic
+        private external fun nativeUsbMidiOpenSessionJson(handle: Long): String
+
+        /** The next pending outgoing USB-MIDI payload, base64, or null if the session has nothing new to send. */
+        @JvmStatic
+        private external fun nativeUsbMidiTakeOutgoingJson(handle: Long): String?
+
+        /** Feeds one reassembled ScoreWire `UmpStream` payload into the live USB-MIDI session as incoming bytes. */
+        @JvmStatic
+        private external fun nativeUsbMidiPushIncomingJson(handle: Long, payload: ByteArray)
+
         @JvmStatic
         private external fun nativeMidiPortOpenJson(handle: Long, name: String, version: String, route: String, transport: String, profilesJson: String, receiverJson: String): String
 
@@ -281,6 +309,28 @@ class JammerAudioEngine private constructor(
     internal fun scorePairStatus(): String? = withNativeHandle { nativeScorePairStatusJson(it) }
 
     internal fun closeScorePair() { withNativeHandle { nativeScorePairClose(it) } }
+
+    internal fun usbTransportState(): String? = withNativeHandle { nativeUsbTransportStateJson(it) }
+
+    internal fun applyUsbTransportEvent(eventJson: String): String? =
+        withNativeHandle { nativeUsbTransportApplyEventJson(it, eventJson) }
+
+    /** Stateless: the ScoreWire encoder carries no handle-scoped state. */
+    internal fun encodeUsbMidi(kind: String, messageId: Int, payload: ByteArray): String =
+        nativeUsbMidiEncodeJson(kind, messageId, payload)
+
+    internal fun feedUsbMidiSysex(sysex: ByteArray): String? =
+        withNativeHandle { nativeUsbMidiFeedSysexJson(it, sysex) }
+
+    /** Opens the USB-MIDI session (`Destination::UsbMidi`) over this handle's pipe; see [ScoreUsbMidiTransport]. */
+    internal fun openUsbMidiSession(): String? = withNativeHandle { nativeUsbMidiOpenSessionJson(it) }
+
+    internal fun takeUsbMidiOutgoing(): ByteArray? =
+        withNativeHandle { nativeUsbMidiTakeOutgoingJson(it) }?.let { android.util.Base64.decode(it, android.util.Base64.NO_WRAP) }
+
+    internal fun pushUsbMidiIncoming(payload: ByteArray) {
+        withNativeHandle { nativeUsbMidiPushIncomingJson(it, payload) }
+    }
 
     internal fun takePerformanceJson(): String? = withNativeHandle { nativeTakePerformanceJson(it, System.nanoTime()) }
     /** The engine's MIDI port output; see [JammerMidiPortOutput]. Rust selects the mode and forms every byte. */
@@ -484,4 +534,12 @@ class JammerAudioEngineMotionAxisPort(private val engine: JammerAudioEngine) : J
     override fun notableTuningLandmarks() = JammerAudioEngine.notableTuningLandmarks()
     override fun edoGeneratorCents(stepsPerOctave: Int): Float = JammerAudioEngine.edoGeneratorCents(stepsPerOctave)
     override fun pitchBendRangePresets(): List<PitchBendRangePreset> = JammerAudioEngine.pitchBendRangePresets()
+}
+
+/** [JammerScoreUsbPort] backed by the Android native engine's JNI transport bridge. */
+class JammerAudioEngineScoreUsbPort(private val engine: JammerAudioEngine) : JammerScoreUsbPort {
+    override fun transportSnapshotJson(): String =
+        engine.usbTransportState() ?: """{"error":"Phone audio is unavailable."}"""
+    override fun applyTransportEvent(eventJson: String): String =
+        engine.applyUsbTransportEvent(eventJson) ?: """{"error":"Phone audio is unavailable."}"""
 }

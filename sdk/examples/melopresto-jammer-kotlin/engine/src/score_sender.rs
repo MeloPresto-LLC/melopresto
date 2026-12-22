@@ -53,6 +53,34 @@ pub(super) enum Destination {
         staff: StaffTuning,
         invitation: melo_realtime_session::score_tls::PairingInvitation,
     },
+    /// The iOS `usbmuxd` tunnel: Jammer listens on
+    /// [`melo_realtime_session::score_usb_loopback::USBMUX_LOOPBACK_PORT`]
+    /// instead of dialing a LAN peer; Score still generates the invitation
+    /// and reaches this listener through its own `usbmuxd` client. See
+    /// `PairingInvitation::connect`'s doc comment for why Jammer is still
+    /// the TLS client despite being the TCP acceptor here.
+    // Constructed only from `ios_audio.rs`'s `melo_ios_audio_score_usb_pair_json`,
+    // which does not build on Android or the host test target; the variant
+    // and its constructor below are real and tested (see `score_pairing_test`
+    // and this file's `#[cfg(feature = "score-usb")]` tests), just unreachable
+    // from a non-iOS build's own code, hence the targeted dead-code allowance.
+    #[cfg(feature = "score-usb")]
+    #[cfg_attr(not(any(target_os = "ios", test)), allow(dead_code))]
+    UsbLoopback {
+        staff: StaffTuning,
+        invitation: melo_realtime_session::score_tls::PairingInvitation,
+    },
+    /// Android's class-compliant USB-MIDI transport: `pipe` carries whole
+    /// ScoreWire-reassembled messages in place of a socket, fed and drained
+    /// across the JNI boundary by `ScoreUsbMidiTransport.kt`. Unlike the
+    /// Wi-Fi and `usbmuxd` destinations, this one needs no pairing
+    /// invitation or TLS handshake: the physical USB cable is the trust
+    /// boundary, matching the diagnostics catalogue, which has no
+    /// "not trusted" row for this path.
+    #[cfg(feature = "score-usb")]
+    UsbMidi {
+        pipe: melo_realtime_session::score_usb_midi::UsbMidiPipe,
+    },
 }
 
 #[cfg(feature = "score-pairing")]
@@ -105,6 +133,51 @@ impl Destination {
             staff,
             invitation,
         })
+    }
+
+    /// The `usbmuxd` counterpart of [`Self::from_invitation_json`]: the same
+    /// invitation shape, minus `host` (there is no LAN address; Score
+    /// reaches the fixed `USBMUX_LOOPBACK_PORT` through its own `usbmuxd`
+    /// client instead).
+    // Called only from `ios_audio.rs`; see `Destination::UsbLoopback`'s
+    // matching dead-code note just above.
+    #[cfg(feature = "score-usb")]
+    #[cfg_attr(not(any(target_os = "ios", test)), allow(dead_code))]
+    pub(super) fn from_usb_invitation_json(json: &str) -> Result<Self, String> {
+        const ERR: &str = crate::score_link_strings::INVALID_INVITATION;
+        if json.len() > 20_000 {
+            return Err(ERR.into());
+        }
+        let value: serde_json::Value = serde_json::from_str(json).map_err(|_| ERR)?;
+        let object = value.as_object().ok_or(ERR)?;
+        if object.len() != 4 + usize::from(object.contains_key("staff_tuning"))
+            || value["version"].as_u64() != Some(1)
+        {
+            return Err(ERR.into());
+        }
+        fn bytes(value: &serde_json::Value, min: usize, max: usize) -> Option<Vec<u8>> {
+            let input = value.as_array()?;
+            if !(min..=max).contains(&input.len()) {
+                return None;
+            }
+            input
+                .iter()
+                .map(|value| value.as_u64().and_then(|n| u8::try_from(n).ok()))
+                .collect()
+        }
+        let cert = bytes(&value["certificate_der"], 1, 4096).ok_or(ERR)?;
+        let secret = bytes(&value["pairing_secret"], 32, 32)
+            .ok_or(ERR)?
+            .try_into()
+            .map_err(|_| ERR)?;
+        let invitation =
+            melo_realtime_session::score_tls::PairingInvitation::from_parts(cert, secret)
+                .map_err(|_| ERR)?;
+        if value["pairing_code"].as_str() != Some(invitation.display_code().as_str()) {
+            return Err(crate::score_link_strings::CODE_MISMATCH.into());
+        }
+        let staff = StaffTuning::from_invitation(object.get("staff_tuning"))?;
+        Ok(Self::UsbLoopback { staff, invitation })
     }
 }
 
@@ -182,6 +255,43 @@ fn connect_paired(
         let _ = socket.shutdown(Shutdown::Both);
     }
     Ok(None)
+}
+
+/// How long Jammer's loopback listener waits for Score's `usbmuxd` tunnel
+/// before giving up this attempt. Not the user-facing "no cable" timeout —
+/// that transition belongs to the platform code driving `TransportMachine`,
+/// one layer above this call.
+#[cfg(feature = "score-usb")]
+const USB_LOOPBACK_ACCEPT_TIMEOUT: Duration = Duration::from_secs(120);
+
+/// Binds [`melo_realtime_session::score_usb_loopback::USBMUX_LOOPBACK_PORT`],
+/// accepts Score's tunnelled connection, and runs the TLS *client* role over
+/// it (see [`Destination::UsbLoopback`] and `PairingInvitation::connect`'s
+/// doc comment for why). One implementation serves both mobile platforms:
+/// the accept loop is plain `std::net`, needing no `target_os` split.
+#[cfg(feature = "score-usb")]
+fn accept_usb_loopback(
+    invitation: melo_realtime_session::score_tls::PairingInvitation,
+    cancel: &Arc<AtomicBool>,
+) -> Result<Option<melo_realtime_session::score_tls::PairedSocket>, String> {
+    use melo_realtime_session::score_usb_loopback::{
+        accept_usbmux_loopback, bind_usbmux_loopback, USBMUX_LOOPBACK_PORT,
+    };
+    let listener = bind_usbmux_loopback(USBMUX_LOOPBACK_PORT)
+        .map_err(|_| crate::score_link_strings::COULD_NOT_START.to_string())?;
+    let Some(socket) =
+        accept_usbmux_loopback(&listener, cancel, USB_LOOPBACK_ACCEPT_TIMEOUT)
+            .map_err(|_| crate::score_link_strings::COULD_NOT_PAIR.to_string())?
+    else {
+        return Ok(None);
+    };
+    if cancel.load(Ordering::Acquire) {
+        return Ok(None);
+    }
+    invitation
+        .connect(socket, Instant::now() + Duration::from_secs(3))
+        .map(Some)
+        .map_err(|_| crate::score_link_strings::COULD_NOT_PAIR.into())
 }
 
 pub(super) struct ScoreSender {
@@ -368,6 +478,23 @@ fn run(
             }
             ScoreLink::connect_paired_development(socket, snapshot.clone())
         }
+        #[cfg(feature = "score-usb")]
+        Destination::UsbLoopback { staff, invitation } => {
+            let Some(socket) = accept_usb_loopback(invitation, cancel)? else {
+                return Ok(());
+            };
+            if !align(staff, &mut snapshot)? {
+                return Ok(());
+            }
+            ScoreLink::connect_paired_development(socket, snapshot.clone())
+        }
+        #[cfg(feature = "score-usb")]
+        Destination::UsbMidi { pipe } => {
+            if !align(StaffTuning::standard()?, &mut snapshot)? {
+                return Ok(());
+            }
+            ScoreLink::connect_usb_midi(pipe, snapshot.clone())
+        }
     }
     .map_err(|e| e.to_string())?;
     let mut voices = ScoreVoices::new(&snapshot);
@@ -533,6 +660,39 @@ mod tests {
         assert_eq!(invitation.pairing_parts().1, &[1; 32]);
         token["certificate_der"] = serde_json::json!([1, 3]);
         assert!(Destination::from_invitation_json(&token.to_string()).is_err());
+    }
+
+    #[cfg(feature = "score-usb")]
+    #[test]
+    fn usb_invitation_has_no_host_field_and_still_preserves_tuning_and_authentication() {
+        let token = serde_json::json!({
+            "version": 1, "pairing_code": "782398",
+            "certificate_der": [1, 2], "pairing_secret": vec![1; 32],
+            "staff_tuning": {
+                "generator_cents": 700.0, "period_cents": 1200.0,
+                "reference_frequency_hz": 293.6647679174076
+            }
+        });
+        let Destination::UsbLoopback { staff, invitation } =
+            Destination::from_usb_invitation_json(&token.to_string()).unwrap()
+        else {
+            panic!("expected a USB loopback destination");
+        };
+        let live = melo_api::realtime_export_conformance_snapshot(1, false).unwrap();
+        let snapshot: DtSnapshotDto = (&live).into();
+        let tuning = staff.apply(snapshot.tuning);
+        assert_eq!(tuning.generator_cents, 700.0);
+        assert_eq!(invitation.pairing_parts().1, &[1; 32]);
+    }
+
+    #[cfg(feature = "score-usb")]
+    #[test]
+    fn usb_invitation_with_a_host_field_is_refused_as_an_unknown_extra_field() {
+        let token = serde_json::json!({
+            "version": 1, "host": "127.0.0.1:60794", "pairing_code": "782398",
+            "certificate_der": [1, 2], "pairing_secret": vec![1; 32],
+        });
+        assert!(Destination::from_usb_invitation_json(&token.to_string()).is_err());
     }
 
     #[cfg(feature = "score-pairing")]

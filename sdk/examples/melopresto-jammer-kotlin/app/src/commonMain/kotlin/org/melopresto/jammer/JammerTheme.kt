@@ -14,6 +14,15 @@ internal object JammerPalette {
     val BrassBright = Color(0xFFC9A44C)
     val BrassActive = Color(0xFFE2C36B)
     val Bone = Color(0xFFF6EFE2)
+
+    /** Border/glyph ink for a USB diagnostic with a fix the jammist can act on now. */
+    val ActionInk = Color(0xFF8F3410)
+
+    /** Border/glyph ink for a USB link Jammer will not silently replace with Wi-Fi. */
+    val BlockedInk = Color(0xFF8E2430)
+
+    /** Border/ring ink for "no transport selected". */
+    val Muted = Color(0xFF6E665E)
 }
 
 private val JammerColors = lightColorScheme(

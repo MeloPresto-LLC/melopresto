@@ -35,6 +35,7 @@ fun JammerIosViewController(
     fieldInput: JammerFieldInput,
     onExit: () -> Unit,
     startInFreePlay: Boolean = false,
+    scoreUsbPort: JammerScoreUsbPort? = null,
 ): UIViewController = ComposeUIViewController {
     val geometry = remember { IosKernelGeometry() }
     val defaults = remember { Json.parseToJsonElement(geometry.universalDefaultsJson()).jsonObject }
@@ -138,6 +139,8 @@ fun JammerIosViewController(
                     scoreDiscoveryStatus = midiState.scoreDiscoveryStatus,
                     openSourceNotices = JammerAboutNotices.Ios,
                     appVersion = appVersion,
+                    scoreUsbPort = scoreUsbPort,
+                    scoreSegmentHeightDp = 44,
                 ),
                 actions = JammerMenuActions(
                     play = { navigation.openPlay(); appMode = navigation.mode },
@@ -160,7 +163,20 @@ fun JammerIosViewController(
                     chooseReceivingSynth = midiBridge::chooseReceivingSynth,
                     chooseMidiRoute = midiBridge::chooseRoute,
                     openBluetoothMidi = midiBridge::openBluetoothMidi,
+                    selectUsbTransport = midiBridge::connectScoreUsb,
+                    selectWifiTransport = midiBridge::closeScoreUsb,
                 ),
+                externalMidiLeadingContent = {
+                    // Approximates "no USB MIDI host connected" as "no external MIDI
+                    // destination discovered at all" (the native Score destination
+                    // itself never counts as an external host) until CoreMIDI exposes
+                    // a connection-type distinction of its own; documented here, not
+                    // faked as a precise detection.
+                    val hasExternalMidiDestination = midiState.destinations.any {
+                        it.id.isNotEmpty() && it.id != "melo-native-score"
+                    }
+                    if (!hasExternalMidiDestination) IosExternalMidiMacHelperNote()
+                },
                 calibrationContent = if (calibrating) {{
                     FingertipWidthPress(
                         pxPerMm = pxPerMm,

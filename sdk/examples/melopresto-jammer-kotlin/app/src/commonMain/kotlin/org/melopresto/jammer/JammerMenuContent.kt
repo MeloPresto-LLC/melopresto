@@ -8,6 +8,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +36,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -53,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
@@ -71,6 +76,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -87,10 +93,10 @@ internal fun fingerWidthLabel(fingerWidthMm: Double): String {
 
 internal object JammerAboutNotices {
     const val Android =
-        "MeloPresto™ Jammer uses AndroidX, Jetpack Compose, and Kotlin and kotlinx libraries from the Android Open Source Project and JetBrains and their contributors (Apache-2.0); Java Native Access (Apache-2.0); and the AAP and cmidi2 libraries (MIT). Individual upstream notices remain in force."
+        "MeloPresto Jammer uses AndroidX, Jetpack Compose, and Kotlin and kotlinx libraries from the Android Open Source Project and JetBrains and their contributors (Apache-2.0); Java Native Access (Apache-2.0); and the AAP and cmidi2 libraries (MIT). Individual upstream notices remain in force."
 
     const val Ios =
-        "MeloPresto™ Jammer uses Compose Multiplatform, Kotlin, kotlinx, and Skiko libraries from JetBrains and their contributors (Apache-2.0); Skia (BSD-3-Clause); and open-source Rust crates under permissive licenses (Apache-2.0, MIT, MPL-2.0, BSD-3-Clause, and ISC). Individual upstream notices remain in force."
+        "MeloPresto Jammer uses Compose Multiplatform, Kotlin, kotlinx, and Skiko libraries from JetBrains and their contributors (Apache-2.0); Skia (BSD-3-Clause); and open-source Rust crates under permissive licenses (Apache-2.0, MIT, MPL-2.0, BSD-3-Clause, and ISC). Individual upstream notices remain in force."
 
     const val SoundAttribution =
         "MeloPresto Singer uses MeloSinger voice samples recorded by digifishmusic, published on Freesound, and used under a Creative Commons Attribution 4.0 license. No endorsement by the performer or uploader is implied."
@@ -99,8 +105,6 @@ internal object JammerAboutNotices {
 internal object MidiTabStrings {
     const val heading = "External MIDI"
     const val synthNote = "Built-in and installed synthesizers are in Play → Synthesizer."
-    const val scoreNote = "Looking for MeloPresto™ Score? Pair Jammer with Score on the Play tab."
-    const val openPlayTab = "Open Play tab"
     const val scan = "Scan for MIDI devices"
     const val bluetoothMidi = "Bluetooth MIDI…"
     const val noDestination = "No MIDI destination is chosen."
@@ -163,6 +167,11 @@ data class JammerMenuState(
     val scoreDiscoveryStatus: String? = null,
     val openSourceNotices: String = JammerAboutNotices.Android,
     val appVersion: String? = null,
+    /** The USB-vs-Wi-Fi transport port; null hides the pill and segmented control entirely. */
+    val scoreUsbPort: JammerScoreUsbPort? = null,
+    val scoreUsbDeviceLabel: String = "MeloPresto Score",
+    /** Segmented control height: 48.dp on Android, 44.dp (44.pt) on iOS. */
+    val scoreSegmentHeightDp: Int = 48,
 )
 
 /** Actions stay with the platform launcher and its audio/MIDI adapters. */
@@ -183,14 +192,46 @@ data class JammerMenuActions(
     val openScoreInvitationPaste: () -> Unit = {},
     val chooseScoreComputer: (String) -> Unit = {},
     val openBluetoothMidi: (() -> Unit)? = null,
+    /** Selecting a segment starts that transport immediately (§2.2); no separate Connect button. */
+    val selectUsbTransport: () -> Unit = {},
+    val selectWifiTransport: () -> Unit = {},
+    val openUsbSettings: (() -> Unit)? = null,
 )
 
-/** The menu's four top tabs (issue #11). `Play` is always the default on launch. */
+/**
+ * The menu's four top tabs (issue #11). `Play` is always the default on
+ * launch. `Connect` (formerly `MIDI`) unifies MeloPresto Score and External
+ * MIDI in one place — never `™` here, only on the top `MeloPresto™ Jammer`
+ * header.
+ */
 private enum class JammerMenuTab(val label: String) {
     Play("Play"),
     Motion("Motion"),
-    Midi("MIDI"),
+    Connect("Connect"),
     About("About"),
+}
+
+/**
+ * Polls [port] for its transport snapshot every 500 ms, applying [port]'s
+ * own return value immediately after [applyEvent] so a tap never waits for
+ * the next poll to show its result. Each call site (menu header, Play-tab
+ * section) gets its own independent poll: the one source of truth is the
+ * Rust `TransportMachine` the port reads, not any state shared between them.
+ */
+@Composable
+internal fun rememberUsbTransportSnapshot(port: JammerScoreUsbPort?): Pair<TransportSnapshotUi, (String) -> Unit> {
+    var snapshot by remember(port) { mutableStateOf(TransportSnapshotUi.initial) }
+    LaunchedEffect(port) {
+        if (port == null) return@LaunchedEffect
+        while (true) {
+            snapshot = parseTransportSnapshot(port.transportSnapshotJson())
+            delay(500)
+        }
+    }
+    val applyEvent: (String) -> Unit = { eventJson ->
+        port?.let { snapshot = parseTransportSnapshot(it.applyTransportEvent(eventJson)) }
+    }
+    return snapshot to applyEvent
 }
 
 private val SecondaryButtonBorder = BorderStroke(1.5.dp, JammerPalette.Rosewood)
@@ -213,6 +254,63 @@ private fun SecondaryMenuButton(
     )
 }
 
+/**
+ * Title and pill on one row (`Arrangement.SpaceBetween`, vertically
+ * centered) only when both fit side by side with 16.dp between them;
+ * otherwise the pill stacks 8.dp below the title, left-aligned, with a
+ * 12.dp bottom margin before the tab bar (Z-Fold cover-screen width).
+ * [pill] being `null` renders the title alone, un-measured.
+ */
+@Composable
+private fun JammerHeaderRow(
+    title: @Composable () -> Unit,
+    pill: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    if (pill == null) {
+        Box(modifier) { title() }
+        return
+    }
+    val gapPx: Int
+    val stackGapPx: Int
+    val bottomMarginPx: Int
+    with(androidx.compose.ui.platform.LocalDensity.current) {
+        gapPx = 12.dp.roundToPx()
+        stackGapPx = 8.dp.roundToPx()
+        bottomMarginPx = 12.dp.roundToPx()
+    }
+    Layout(contents = listOf(title, pill), modifier = modifier) { (titleMeasurables, pillMeasurables), constraints ->
+        // `Constraints.Infinity` (not an arbitrary large Int) is the one maxWidth
+        // value `Constraints` can actually encode as "no upper bound" — anything
+        // else of this magnitude throws IllegalArgumentException at measure time.
+        val unbounded = androidx.compose.ui.unit.Constraints(
+            minWidth = 0,
+            maxWidth = androidx.compose.ui.unit.Constraints.Infinity,
+            minHeight = 0,
+            maxHeight = constraints.maxHeight,
+        )
+        val titleUnbounded = titleMeasurables.first().measure(unbounded)
+        val pillPlaceable = pillMeasurables.first().measure(unbounded)
+        if (titleUnbounded.width + gapPx + pillPlaceable.width <= constraints.maxWidth) {
+            val height = maxOf(titleUnbounded.height, pillPlaceable.height)
+            layout(constraints.maxWidth, height) {
+                titleUnbounded.place(0, (height - titleUnbounded.height) / 2)
+                pillPlaceable.place(constraints.maxWidth - pillPlaceable.width, (height - pillPlaceable.height) / 2)
+            }
+        } else {
+            // Reuses titleUnbounded rather than measuring the title a second time
+            // (a Measurable may be measured only once per pass); its own
+            // maxLines = 1 / softWrap = false already renders it at this same
+            // natural width when stacked alone on its own line.
+            val height = titleUnbounded.height + stackGapPx + pillPlaceable.height + bottomMarginPx
+            layout(constraints.maxWidth, height) {
+                titleUnbounded.place(0, 0)
+                pillPlaceable.place(0, titleUnbounded.height + stackGapPx)
+            }
+        }
+    }
+}
+
 /** The shared menu controls, driven by each platform's discovered outputs. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -222,21 +320,55 @@ fun JammerMenuContent(
     calibrationContent: (@Composable () -> Unit)? = null,
     synthesizerContent: (@Composable () -> Unit)? = null,
     motionAxisContent: (@Composable () -> Unit)? = null,
+    /** Connect tab, Section 1 ("MeloPresto Score"); null shows the shared default (today, iOS). */
+    scoreSectionContent: (@Composable () -> Unit)? = null,
+    /** Connect tab, Section 2 ("External MIDI"), shown above the generic chooser; e.g. Android's 4-state USB banner or iOS's macOS helper note. */
+    externalMidiLeadingContent: (@Composable () -> Unit)? = null,
     useSystemSafeAreaInsets: Boolean = true,
 ) {
     var selectedTab by remember { mutableStateOf(JammerMenuTab.Play) }
+    val (headerUsbSnapshot, _) = rememberUsbTransportSnapshot(state.scoreUsbPort)
     Column(
         Modifier.fillMaxSize()
             .background(JammerPalette.BrassBright)
             .windowInsetsPadding(if (useSystemSafeAreaInsets) WindowInsets.safeDrawing else WindowInsets.ime),
     ) {
-        Text(
-            "MeloPresto™ Jammer",
-            color = JammerPalette.Rosewood,
-            fontSize = 28.sp,
-            modifier = Modifier
-                .padding(start = 20.dp, top = 20.dp, end = 20.dp)
-                .semantics { heading() },
+        // Hidden entirely while Disconnected: a
+        // standalone jammist playing offline never sees a Score status pill.
+        val showHeaderPill = state.scoreUsbPort != null && headerUsbSnapshot.state != TransportUiState.Disconnected
+        JammerHeaderRow(
+            title = {
+                Text(
+                    "MeloPresto™ Jammer",
+                    color = JammerPalette.Rosewood,
+                    fontSize = 28.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.semantics { heading() },
+                )
+            },
+            pill = if (showHeaderPill) {
+                {
+                    // Outer box preserves >=44.dp touch target while keeping the
+                    // pill itself visually compact and vertically centered.
+                    Box(
+                        contentAlignment = Alignment.CenterStart,
+                        modifier = Modifier
+                            .heightIn(min = 44.dp)
+                            .clickable(role = Role.Button) { selectedTab = JammerMenuTab.Connect }
+                            .testTag("menu.score.pill"),
+                    ) {
+                        ScoreTransportPill(
+                            snapshot = headerUsbSnapshot,
+                            // The header pill always drops the redundant "MeloPresto " prefix
+                            // ("Score · USB", never "MeloPresto Score · USB"); Connect's own
+                            // Section 1 heading below still says the full "MeloPresto Score".
+                            deviceLabel = "Score",
+                        )
+                    }
+                }
+            } else null,
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 16.dp, end = 16.dp),
         )
         PrimaryTabRow(
             selectedTabIndex = selectedTab.ordinal,
@@ -258,7 +390,20 @@ fun JammerMenuContent(
                 Tab(
                     selected = selected,
                     onClick = { selectedTab = tab },
-                    text = { Text(tab.label, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal) },
+                    text = {
+                        // Never wraps mid-word, even on the Z Fold cover display (~310-344.dp
+                        // portrait): a 4-tab row leaves "Connect" the least horizontal room.
+                        Text(
+                            tab.label,
+                            fontSize = 13.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+                        )
+                    },
                     modifier = Modifier.testTag("menu.tab.${tab.name.lowercase()}"),
                 )
             }
@@ -269,7 +414,7 @@ fun JammerMenuContent(
                 .weight(1f)
                 .clipToBounds()
                 .verticalScroll(tabScroll)
-                .padding(20.dp),
+                .padding(16.dp),
         ) {
             when (selectedTab) {
                 JammerMenuTab.Play -> {
@@ -283,7 +428,7 @@ fun JammerMenuContent(
                         SecondaryMenuButton(onClick = actions.exit) { Text("Exit") }
                     }
                     if (synthesizerContent != null) synthesizerContent()
-                    else DefaultSynthesizerAndScoreChoices(state, actions)
+                    else DefaultSynthesizerChoices(state, actions)
                     // Hand-layout controls for the musical button-field itself
                     // live here, not on Motion, which assigns the Roll axis
                     // (issue #19).
@@ -338,7 +483,12 @@ fun JammerMenuContent(
                 JammerMenuTab.Motion -> {
                     motionAxisContent?.invoke()
                 }
-                JammerMenuTab.Midi -> MidiChoices(state, actions, onOpenPlayTab = { selectedTab = JammerMenuTab.Play })
+                JammerMenuTab.Connect -> ConnectChoices(
+                    state = state,
+                    actions = actions,
+                    scoreSectionContent = scoreSectionContent,
+                    externalMidiLeadingContent = externalMidiLeadingContent,
+                )
                 JammerMenuTab.About -> AboutChoices(state)
             }
         }
@@ -346,12 +496,13 @@ fun JammerMenuContent(
 }
 
 /**
- * The default Play-tab synthesizer and Score connection controls, built from
- * [JammerMenuState] directly. Used when the platform launcher supplies no
- * [JammerMenuContent.synthesizerContent] of its own (iOS today).
+ * The default Play-tab synthesizer controls, built from [JammerMenuState]
+ * directly. Used when the platform launcher supplies no
+ * [JammerMenuContent.synthesizerContent] of its own (iOS today). Score
+ * controls live on Connect, not here: Play stays focused on playing.
  */
 @Composable
-private fun DefaultSynthesizerAndScoreChoices(state: JammerMenuState, actions: JammerMenuActions) {
+private fun DefaultSynthesizerChoices(state: JammerMenuState, actions: JammerMenuActions) {
     Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
         MenuChoice(
             label = "Synthesizer",
@@ -383,20 +534,59 @@ private fun DefaultSynthesizerAndScoreChoices(state: JammerMenuState, actions: J
         state.synthesizerNotice?.let {
             Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
         }
-        state.scoreDestinationId?.let { id ->
-            val selected = state.selectedMidiDestination == id
-            SecondaryMenuButton(
-                onClick = { actions.chooseMidiDestination(if (selected) null else id) },
-                modifier = Modifier.padding(top = 10.dp),
-            ) {
-                Text(if (selected) ScoreLinkStrings.disconnect else ScoreLinkStrings.pairingTitle)
-            }
-            if (selected) {
-                MidiStatus(true, state.midiStatus)
-                state.midiNotice?.let { Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp) }
+    }
+}
+
+/**
+ * Connect tab, Section 1's default "MeloPresto Score" body, built from
+ * [JammerMenuState] directly. Used when the platform launcher supplies no
+ * [JammerMenuContent.scoreSectionContent] of its own (iOS today); Android
+ * instead wires its own live JNI calls (see `MainActivity.kt`'s
+ * `ScoreUsbSection`/`ScorePairing`).
+ */
+@Composable
+internal fun DefaultScoreSection(state: JammerMenuState, actions: JammerMenuActions) {
+    val (usbSnapshot, applyUsbEvent) = rememberUsbTransportSnapshot(state.scoreUsbPort)
+    Column(Modifier.fillMaxWidth()) {
+        // Segmented control first, pairing action second — matches Android's
+        // ScoreUsbSection-then-ScorePairing order (MainActivity.kt) so the
+        // player picks a transport before being offered to pair.
+        state.scoreUsbPort?.let {
+            ScoreUsbTransportSection(
+                snapshot = usbSnapshot,
+                deviceLabel = state.scoreUsbDeviceLabel,
+                onSelectUsb = { applyUsbEvent("""{"event":"SelectUsb"}"""); actions.selectUsbTransport() },
+                onSelectWifi = { applyUsbEvent("""{"event":"SelectWifi"}"""); actions.selectWifiTransport() },
+                onRetryUsb = { applyUsbEvent("""{"event":"RetryUsb"}"""); actions.selectUsbTransport() },
+                onCheckAgain = { applyUsbEvent("""{"event":"CheckAgain"}""") },
+                onOpenUsbSettings = actions.openUsbSettings,
+                segmentHeight = state.scoreSegmentHeightDp.dp,
+                modifier = Modifier.testTag("score.usb.section"),
+            )
+        }
+        // Wi-Fi pairing button stays hidden while USB is the selected transport:
+        // choosing USB already starts the USB transport, so offering Wi-Fi
+        // pairing underneath would invite two transports at once.
+        if (state.scoreUsbPort == null || usbSnapshot.selectedTransport != SelectedTransportUi.Usb) {
+            state.scoreDestinationId?.let { id ->
+                val selected = state.selectedMidiDestination == id
+                SecondaryMenuButton(
+                    onClick = { actions.chooseMidiDestination(if (selected) null else id) },
+                    modifier = Modifier.padding(top = 8.dp),
+                ) {
+                    Text(if (selected) ScoreLinkStrings.disconnect else ScoreLinkStrings.pairingTitle)
+                }
+                if (selected) {
+                    MidiStatus(true, state.midiStatus)
+                    state.midiNotice?.let { Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp) }
+                }
             }
         }
-        if (state.scoreAddress != null) {
+        // Wi-Fi keeps its existing discovery / pairing-code / invitation flow
+        // unchanged (§2.2); it only hides while USB is the selected transport,
+        // since choosing a segment already starts that transport (no separate
+        // Connect button is shown for two transports at once).
+        if (state.scoreAddress != null && (state.scoreUsbPort == null || usbSnapshot.selectedTransport != SelectedTransportUi.Usb)) {
             if (state.scoreComputers.isNotEmpty()) {
                 MenuChoice(
                     label = ScoreLinkStrings.discoveredComputersLabel,
@@ -462,6 +652,32 @@ private fun DefaultSynthesizerAndScoreChoices(state: JammerMenuState, actions: J
     }
 }
 
+/**
+ * The Connect tab (formerly MIDI): MeloPresto Score and External MIDI
+ * together, 24.dp apart.
+ */
+@Composable
+private fun ConnectChoices(
+    state: JammerMenuState,
+    actions: JammerMenuActions,
+    scoreSectionContent: (@Composable () -> Unit)?,
+    externalMidiLeadingContent: (@Composable () -> Unit)?,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            ScoreLinkStrings.sectionTitle,
+            color = JammerPalette.Rosewood,
+            fontSize = 18.sp,
+            modifier = Modifier.semantics { heading() },
+        )
+        Column(Modifier.padding(top = 8.dp)) {
+            if (scoreSectionContent != null) scoreSectionContent() else DefaultScoreSection(state, actions)
+        }
+        Spacer(Modifier.height(24.dp))
+        MidiChoices(state, actions, leadingContent = externalMidiLeadingContent)
+    }
+}
+
 /** A saved Score connection and the None action are not discovered ports. */
 internal class MidiDiscovery(state: JammerMenuState, manualScan: Boolean = false) {
     private val ports = state.midiDestinations.filter { it.id.isNotEmpty() && it.id != state.scoreDestinationId }
@@ -479,7 +695,7 @@ internal class MidiDiscovery(state: JammerMenuState, manualScan: Boolean = false
 private fun MidiChoices(
     state: JammerMenuState,
     actions: JammerMenuActions,
-    onOpenPlayTab: () -> Unit,
+    leadingContent: (@Composable () -> Unit)? = null,
 ) {
     var manualScans by remember { mutableStateOf(0) }
     var scanning by remember { mutableStateOf(false) }
@@ -499,6 +715,7 @@ private fun MidiChoices(
             fontSize = 18.sp,
             modifier = Modifier.semantics { heading() },
         )
+        leadingContent?.invoke()
         val actionPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
@@ -536,15 +753,6 @@ private fun MidiChoices(
                 Text(hint, color = JammerPalette.Rosewood, fontSize = 14.sp)
             }
             Text(MidiTabStrings.synthNote, color = JammerPalette.Rosewood, fontSize = 14.sp)
-            if (state.scoreDestinationId != null) {
-                Text(MidiTabStrings.scoreNote, color = JammerPalette.Rosewood, fontSize = 14.sp)
-            }
-            SecondaryMenuButton(
-                onClick = onOpenPlayTab,
-                modifier = Modifier.testTag("midi.openPlay"),
-            ) {
-                Text(MidiTabStrings.openPlayTab)
-            }
             return@Column
         }
         MenuChoice(
@@ -667,27 +875,22 @@ internal fun MenuChoice(
 ) {
     var requested by remember(options, enabled) { mutableStateOf(false) }
     val expanded = requested && enabled && options.isNotEmpty()
+    val displayValue = options.firstOrNull { it.id == selectedId }?.label ?: emptyLabel
+    val interactionSource = remember { MutableInteractionSource() }
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = JammerPalette.Rosewood,
+        unfocusedBorderColor = JammerPalette.Rosewood,
+        disabledBorderColor = JammerPalette.Rosewood.copy(alpha = 0.45f),
+        disabledTextColor = JammerPalette.Rosewood,
+        disabledLabelColor = JammerPalette.Rosewood,
+    )
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { requested = it && enabled && options.isNotEmpty() },
         modifier = modifier.fillMaxWidth(),
     ) {
-        OutlinedTextField(
-            value = options.firstOrNull { it.id == selectedId }?.label ?: emptyLabel,
-            onValueChange = {},
-            readOnly = true,
-            enabled = enabled,
-            label = { Text(label) },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = JammerPalette.Rosewood,
-                unfocusedBorderColor = JammerPalette.Rosewood,
-                disabledBorderColor = JammerPalette.Rosewood.copy(alpha = 0.45f),
-                disabledTextColor = JammerPalette.Rosewood,
-                disabledLabelColor = JammerPalette.Rosewood,
-            ),
-            trailingIcon = if (enabled) {
-                { ExposedDropdownMenuDefaults.TrailingIcon(expanded) }
-            } else null,
+        Box(
+            propagateMinConstraints = true,
             modifier = Modifier
                 .menuAnchor()
                 .fillMaxWidth()
@@ -699,7 +902,41 @@ internal fun MenuChoice(
                         else -> "Collapsed"
                     }
                 },
-        )
+        ) {
+            OutlinedTextFieldDefaults.DecorationBox(
+                value = displayValue,
+                innerTextField = {
+                    // Real Text with ellipsis avoids both orphan-line wrapping
+                    // and OutlinedTextField's hard mid-character clipping.
+                    Text(
+                        text = displayValue,
+                        color = JammerPalette.Rosewood,
+                        style = LocalTextStyle.current.copy(fontSize = 16.sp),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                },
+                enabled = enabled,
+                singleLine = true,
+                visualTransformation = VisualTransformation.None,
+                interactionSource = interactionSource,
+                label = { Text(label) },
+                trailingIcon = if (enabled) {
+                    { ExposedDropdownMenuDefaults.TrailingIcon(expanded) }
+                } else null,
+                colors = fieldColors,
+                container = {
+                    OutlinedTextFieldDefaults.Container(
+                        enabled = enabled,
+                        isError = false,
+                        interactionSource = interactionSource,
+                        colors = fieldColors,
+                    )
+                },
+            )
+        }
         ExposedDropdownMenu(
             expanded = expanded,
             onDismissRequest = { requested = false },

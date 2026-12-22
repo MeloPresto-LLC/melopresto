@@ -57,4 +57,20 @@ class JammerNativeRegistrationTest {
         assertEquals(String::class.java,prepare.returnType)
         assertEquals(String::class.java,route.returnType)
     }
+
+    @Test fun usbTransportAndUsbMidiNativeMethodsExistWithTheJniSignaturesRustRegisters() {
+        val type=JammerAudioEngine::class.java
+        val long=java.lang.Long.TYPE
+        val int=Integer.TYPE
+        val text=String::class.java
+        val bytes=ByteArray::class.java
+        val state=type.getDeclaredMethod("nativeUsbTransportStateJson",long)
+        val applyEvent=type.getDeclaredMethod("nativeUsbTransportApplyEventJson",long,text)
+        val encode=type.getDeclaredMethod("nativeUsbMidiEncodeJson",text,int,bytes)
+        val feed=type.getDeclaredMethod("nativeUsbMidiFeedSysexJson",long,bytes)
+        for(method in listOf(state,applyEvent,encode,feed)) {
+            assertTrue(Modifier.isStatic(method.modifiers) && Modifier.isNative(method.modifiers),"${method.name} must be registered on the outer engine class")
+            assertEquals(text,method.returnType)
+        }
+    }
 }

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Nonblocking client interface to AppleClient.swift. Only the Jammer
 //! network worker calls these functions, including during cancellation.
-use super::{denied, PairedSocket, PairingInvitation};
+use super::{denied, PairedSocket, PairedTransport, PairingInvitation};
 use std::ffi::{c_char, c_void, CString};
 use std::io;
 use std::net::SocketAddr;
@@ -100,7 +100,7 @@ impl PairingInvitation {
                 match connection.read(&mut ack) {
                     Ok(1) if ack == [1] => {
                         return Ok(Some(PairedSocket {
-                            connection,
+                            connection: PairedTransport::Apple(connection),
                             failed: false,
                         }))
                     }
