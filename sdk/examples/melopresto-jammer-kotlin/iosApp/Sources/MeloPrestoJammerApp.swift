@@ -52,7 +52,8 @@ private struct JammerRootView: UIViewControllerRepresentable {
             synthBridge: sound,
             fieldInput: context.coordinator.fieldInput,
             onExit: context.coordinator.exitToHome,
-            startInFreePlay: startInFreePlay
+            startInFreePlay: startInFreePlay,
+            scoreUsbPort: sound.scoreUsbPort
         )
         let container = JammerEditorContainer(field: field, input: context.coordinator.fieldInput)
         context.coordinator.container = container

@@ -382,6 +382,59 @@ impl Reassembler {
     }
 }
 
+/// An in-process duplex message queue standing in for a socket when the
+/// transport is Android's class-compliant USB-MIDI byte stream rather than
+/// a real socket (`score_sender.rs`'s `Destination::UsbMidi`). Each
+/// `send`/`receive` call carries exactly one whole UMP packet — one write,
+/// one Kotlin-reassembled [`Message::payload`] — so no additional framing is
+/// needed on top of the chunking [`encode`] and [`Reassembler`] already do;
+/// this queue only crosses the boundary between the engine's background
+/// session thread and the JNI calls Kotlin's MIDI I/O threads make.
+#[derive(Clone, Default)]
+pub struct UsbMidiPipe {
+    outgoing: std::sync::Arc<std::sync::Mutex<std::collections::VecDeque<Vec<u8>>>>,
+    incoming: std::sync::Arc<std::sync::Mutex<std::collections::VecDeque<Vec<u8>>>>,
+}
+
+impl UsbMidiPipe {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The session's socket-write equivalent: queues one message for
+    /// Kotlin's pacing thread to collect via [`Self::take_outgoing`].
+    pub fn send(&self, message: &[u8]) -> std::io::Result<()> {
+        self.outgoing.lock().unwrap().push_back(message.to_vec());
+        Ok(())
+    }
+
+    /// The session's socket-read equivalent: the oldest message Kotlin fed
+    /// in via [`Self::push_incoming`], or `WouldBlock` if none has arrived.
+    pub fn receive(&self, buffer: &mut [u8]) -> std::io::Result<usize> {
+        let Some(message) = self.incoming.lock().unwrap().pop_front() else {
+            return Err(std::io::ErrorKind::WouldBlock.into());
+        };
+        if message.len() > buffer.len() {
+            return Err(std::io::ErrorKind::InvalidData.into());
+        }
+        buffer[..message.len()].copy_from_slice(&message);
+        Ok(message.len())
+    }
+
+    /// One pending outgoing message, oldest first, for the JNI pacing call
+    /// to encode and hand to `MidiInputPort`; `None` when Jammer has
+    /// nothing new to send over USB-MIDI right now.
+    pub fn take_outgoing(&self) -> Option<Vec<u8>> {
+        self.outgoing.lock().unwrap().pop_front()
+    }
+
+    /// Feeds one reassembled ScoreWire `UmpStream` payload from Kotlin's
+    /// `MidiReceiver` callback into the session.
+    pub fn push_incoming(&self, message: Vec<u8>) {
+        self.incoming.lock().unwrap().push_back(message);
+    }
+}
+
 fn strip_delimiters(sysex: &[u8]) -> &[u8] {
     let mut body = sysex;
     if body.first() == Some(&0xF0) {
@@ -575,5 +628,34 @@ mod tests {
     fn crc32_matches_the_iso_hdlc_reference_value() {
         // The standard CRC-32 check value for the ASCII string "123456789".
         assert_eq!(crc32(b"123456789"), 0xCBF4_3926);
+    }
+
+    #[test]
+    fn usb_midi_pipe_carries_whole_messages_each_way_without_blocking() {
+        let pipe = UsbMidiPipe::new();
+        let mut buffer = [0u8; 64];
+        assert_eq!(
+            pipe.receive(&mut buffer).unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
+        pipe.send(b"to Score").unwrap();
+        pipe.send(b"second").unwrap();
+        assert_eq!(pipe.take_outgoing().unwrap(), b"to Score");
+        assert_eq!(pipe.take_outgoing().unwrap(), b"second");
+        assert!(pipe.take_outgoing().is_none());
+
+        pipe.push_incoming(b"from Score".to_vec());
+        let read = pipe.receive(&mut buffer).unwrap();
+        assert_eq!(&buffer[..read], b"from Score");
+    }
+
+    #[test]
+    fn a_clone_shares_the_same_underlying_queues() {
+        let pipe = UsbMidiPipe::new();
+        let clone = pipe.clone();
+        clone.push_incoming(b"shared".to_vec());
+        let mut buffer = [0u8; 16];
+        let read = pipe.receive(&mut buffer).unwrap();
+        assert_eq!(&buffer[..read], b"shared");
     }
 }

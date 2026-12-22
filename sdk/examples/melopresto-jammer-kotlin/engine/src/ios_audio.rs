@@ -143,8 +143,8 @@ pub(crate) struct IosAudioOutput {
     #[cfg(feature = "score-pairing")]
     score: Option<super::score_sender::ScoreSender>,
     /// The explicit USB-vs-Wi-Fi transport state machine for this phone,
-    /// mirrored against MeloPresto Score's own copy (`USB_TRANSPORT_UX_SPEC.md`
-    /// §4). See the matching field on Android's `NativeAudioHandle`.
+    /// mirrored against MeloPresto Score's own copy. See the matching
+    /// field on Android's `NativeAudioHandle`.
     #[cfg(feature = "score-usb")]
     usb_transport: melo_realtime_session::score_usb_transport::TransportMachine,
     hosted_channel: HostedChannel,
@@ -982,8 +982,8 @@ pub unsafe extern "C" fn melo_ios_audio_score_close(handle: *mut IosAudioOutput)
     }
 }
 
-/// The current USB-vs-Wi-Fi transport snapshot (`USB_TRANSPORT_UX_SPEC.md`
-/// §3), read without moving the state machine. The shared Compose UI polls
+/// The current USB-vs-Wi-Fi transport snapshot, read without moving the
+/// state machine. The shared Compose UI polls
 /// this through Kotlin/Native cinterop after a diagnostic clears or a cable
 /// re-enumerates — see Android's `native_usb_transport_state_json` for the
 /// matching JNI entry point.

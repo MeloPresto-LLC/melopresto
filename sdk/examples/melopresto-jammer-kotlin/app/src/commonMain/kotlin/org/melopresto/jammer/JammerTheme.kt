@@ -21,7 +21,7 @@ internal object JammerPalette {
     /** Border/glyph ink for a USB link Jammer will not silently replace with Wi-Fi. */
     val BlockedInk = Color(0xFF8E2430)
 
-    /** Border/ring ink for "no transport selected" (`USB_TRANSPORT_UX_SPEC.md` §3.3). */
+    /** Border/ring ink for "no transport selected". */
     val Muted = Color(0xFF6E665E)
 }
 

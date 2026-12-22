@@ -53,16 +53,33 @@ pub(super) enum Destination {
         staff: StaffTuning,
         invitation: melo_realtime_session::score_tls::PairingInvitation,
     },
-    /// The iOS `usbmuxd` tunnel (`USB_TRANSPORT_UX_SPEC.md` §5.1-5.3):
-    /// Jammer listens on [`melo_realtime_session::score_usb_loopback::USBMUX_LOOPBACK_PORT`]
+    /// The iOS `usbmuxd` tunnel: Jammer listens on
+    /// [`melo_realtime_session::score_usb_loopback::USBMUX_LOOPBACK_PORT`]
     /// instead of dialing a LAN peer; Score still generates the invitation
     /// and reaches this listener through its own `usbmuxd` client. See
     /// `PairingInvitation::connect`'s doc comment for why Jammer is still
     /// the TLS client despite being the TCP acceptor here.
+    // Constructed only from `ios_audio.rs`'s `melo_ios_audio_score_usb_pair_json`,
+    // which does not build on Android or the host test target; the variant
+    // and its constructor below are real and tested (see `score_pairing_test`
+    // and this file's `#[cfg(feature = "score-usb")]` tests), just unreachable
+    // from a non-iOS build's own code, hence the targeted dead-code allowance.
     #[cfg(feature = "score-usb")]
+    #[cfg_attr(not(any(target_os = "ios", test)), allow(dead_code))]
     UsbLoopback {
         staff: StaffTuning,
         invitation: melo_realtime_session::score_tls::PairingInvitation,
+    },
+    /// Android's class-compliant USB-MIDI transport: `pipe` carries whole
+    /// ScoreWire-reassembled messages in place of a socket, fed and drained
+    /// across the JNI boundary by `ScoreUsbMidiTransport.kt`. Unlike the
+    /// Wi-Fi and `usbmuxd` destinations, this one needs no pairing
+    /// invitation or TLS handshake: the physical USB cable is the trust
+    /// boundary, matching the diagnostics catalogue, which has no
+    /// "not trusted" row for this path.
+    #[cfg(feature = "score-usb")]
+    UsbMidi {
+        pipe: melo_realtime_session::score_usb_midi::UsbMidiPipe,
     },
 }
 
@@ -122,7 +139,10 @@ impl Destination {
     /// invitation shape, minus `host` (there is no LAN address; Score
     /// reaches the fixed `USBMUX_LOOPBACK_PORT` through its own `usbmuxd`
     /// client instead).
+    // Called only from `ios_audio.rs`; see `Destination::UsbLoopback`'s
+    // matching dead-code note just above.
     #[cfg(feature = "score-usb")]
+    #[cfg_attr(not(any(target_os = "ios", test)), allow(dead_code))]
     pub(super) fn from_usb_invitation_json(json: &str) -> Result<Self, String> {
         const ERR: &str = crate::score_link_strings::INVALID_INVITATION;
         if json.len() > 20_000 {
@@ -467,6 +487,13 @@ fn run(
                 return Ok(());
             }
             ScoreLink::connect_paired_development(socket, snapshot.clone())
+        }
+        #[cfg(feature = "score-usb")]
+        Destination::UsbMidi { pipe } => {
+            if !align(StaffTuning::standard()?, &mut snapshot)? {
+                return Ok(());
+            }
+            ScoreLink::connect_usb_midi(pipe, snapshot.clone())
         }
     }
     .map_err(|e| e.to_string())?;

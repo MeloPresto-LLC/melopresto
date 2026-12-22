@@ -79,11 +79,13 @@ class IosAudioOutput(libraryJson: String) {
         ownedString(melo_ios_audio_score_pair_json(requireHandle(), invitationJson))
 
     /**
-     * Opens the `usbmuxd` loopback listener and blocks until Score's
-     * tunnelled connection arrives (call off the main thread). The
+     * Starts the `usbmuxd` loopback listener on a background thread and
+     * returns immediately with the session's initial status, exactly like
+     * [pairScoreJson]: the accept-and-pair wait happens on that background
+     * thread, not here, so this is as safe to call from the main thread as
+     * the Wi-Fi path. Poll [scoreStatusJson] for progress; the
      * `usbmux.jammer-not-ready`/`transport.usb-selected-waiting`
-     * diagnostics describe the wait; this call does not return until it
-     * resolves, is refused, or the engine is torn down.
+     * diagnostics describe the wait while it is outstanding.
      */
     fun pairScoreUsbJson(invitationJson: String): String =
         ownedString(melo_ios_audio_score_usb_pair_json(requireHandle(), invitationJson))

@@ -5,7 +5,7 @@
 //! so both ends of the USB link show the same five state names and enforce
 //! the same zero-silent-fallback rule.
 //!
-//! Five states are exposed, and only five — `USB_TRANSPORT_UX_SPEC.md` §4.
+//! Five states are exposed, and only five.
 //! "USB connecting" and "Wi-Fi pairing" are transient *conditions* carried
 //! alongside a state (the `connecting` field), never a sixth state.
 //!

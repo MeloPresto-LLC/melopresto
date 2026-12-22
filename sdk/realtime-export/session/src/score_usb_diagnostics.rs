@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Jim Plamondon
 // SPDX-License-Identifier: Apache-2.0
 //! Stable diagnostic codes for the Jammer side of the USB link to
-//! MeloPresto™ Score, one per row of the approved UX specification
-//! (`USB_TRANSPORT_UX_SPEC.md` §5) that Jammer, rather than Score, can show.
+//! MeloPresto™ Score, one per approved diagnostic row that Jammer, rather
+//! than Score, can show.
 //!
 //! The code strings are shared vocabulary with MeloPresto Score's own
 //! `src/engraving/melo/score-usb/src/diagnostics.rs` (`usbmux.*` for the
@@ -218,8 +218,8 @@ impl DiagnosticCode {
 }
 
 /// One fully resolved row: what Jammer says about it and the single action
-/// offered next to the sentence. Approved copy, `USB_TRANSPORT_UX_SPEC.md`
-/// §5 ("Jammer" columns).
+/// offered next to the sentence. Approved copy, Jammer's side of the
+/// diagnostic catalogue.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Diagnostic {
     pub code: &'static str,

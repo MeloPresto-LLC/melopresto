@@ -2842,9 +2842,9 @@ mod android {
         #[cfg(feature = "score-pairing")]
         score_pair: Option<super::score_sender::ScoreSender>,
         /// The explicit USB-vs-Wi-Fi transport state machine for this phone,
-        /// mirrored against MeloPresto Score's own copy (`USB_TRANSPORT_UX_SPEC.md`
-        /// §4). Always present, independent of whether Score is paired yet,
-        /// because "USB selected, waiting" is itself a state this machine shows.
+        /// mirrored against MeloPresto Score's own copy. Always present,
+        /// independent of whether Score is paired yet, because "USB
+        /// selected, waiting" is itself a state this machine shows.
         #[cfg(feature = "score-usb")]
         usb_transport: melo_realtime_session::score_usb_transport::TransportMachine,
         /// Reassembles class-compliant USB-MIDI SysEx chunks from the Android
@@ -2853,6 +2853,14 @@ mod android {
         /// the ScoreWire framing, which keeps the one encoder/decoder in Rust.
         #[cfg(feature = "score-usb")]
         usb_midi_reassembler: melo_realtime_session::score_usb_midi::Reassembler,
+        /// The duplex queue standing in for a socket while a USB-MIDI
+        /// session (`Destination::UsbMidi`) is open; outstanding across
+        /// opens so Kotlin's pacing and feed calls never race a session
+        /// that has not started yet. Cloned, not moved, into `score_pair`'s
+        /// `ScoreSender`, so this handle keeps the one reference the next
+        /// JNI call reads from regardless of what `score_pair` holds.
+        #[cfg(feature = "score-usb")]
+        usb_midi_pipe: melo_realtime_session::score_usb_midi::UsbMidiPipe,
         /// The hosted synthesizer that plays, when one is open.
         hosted: Arc<HostedChannel>,
         /// The frames the stream asks for in one callback, as last chosen from its burst.
@@ -2880,6 +2888,8 @@ mod android {
                 usb_transport: melo_realtime_session::score_usb_transport::TransportMachine::new("jammer"),
                 #[cfg(feature = "score-usb")]
                 usb_midi_reassembler: melo_realtime_session::score_usb_midi::Reassembler::new(),
+                #[cfg(feature = "score-usb")]
+                usb_midi_pipe: melo_realtime_session::score_usb_midi::UsbMidiPipe::new(),
             }
         }
 
@@ -2916,6 +2926,33 @@ mod android {
                 return Err("Close the other MIDI destination before pairing with Score.".into());
             }
             let destination = Destination::from_invitation_json(invitation)?;
+            self.score_pair.take();
+            let sender = ScoreSender::open(Arc::clone(&self.control), destination, self.prepared.clone())?;
+            let status = sender.status();
+            self.score_pair = Some(sender);
+            Ok(status)
+        }
+
+        /// Starts a USB-MIDI session over this handle's [`UsbMidiPipe`]:
+        /// Android's counterpart to `open_score_pair`, with no invitation,
+        /// since the physical cable stands in for the pairing handshake
+        /// (`Destination::UsbMidi`'s doc comment). Kotlin calls this once
+        /// `ScoreUsbMidiTransport` opens the "USB Peripheral Port" device,
+        /// then drains outgoing bytes and feeds incoming ones through the
+        /// `nativeUsbMidi{Take,Push}...` calls below for as long as this
+        /// session stays open.
+        #[cfg(feature = "score-usb")]
+        fn open_score_usb_midi(&mut self) -> Result<String, String> {
+            use super::score_sender::{Destination, ScoreSender};
+            if self.stream.is_none() {
+                return Err("Start the Jammer audio before connecting to Score.".into());
+            }
+            if self.midi_port.is_some() {
+                return Err("Close the other MIDI destination before connecting to Score.".into());
+            }
+            let destination = Destination::UsbMidi {
+                pipe: self.usb_midi_pipe.clone(),
+            };
             self.score_pair.take();
             let sender = ScoreSender::open(Arc::clone(&self.control), destination, self.prepared.clone())?;
             let status = sender.status();
@@ -3218,6 +3255,21 @@ mod android {
                 name: "nativeUsbMidiFeedSysexJson".into(),
                 sig: "(J[B)Ljava/lang/String;".into(),
                 fn_ptr: native_usb_midi_feed_sysex_json as *mut c_void,
+            },
+            NativeMethod {
+                name: "nativeUsbMidiOpenSessionJson".into(),
+                sig: "(J)Ljava/lang/String;".into(),
+                fn_ptr: native_usb_midi_open_session_json as *mut c_void,
+            },
+            NativeMethod {
+                name: "nativeUsbMidiTakeOutgoingJson".into(),
+                sig: "(J)Ljava/lang/String;".into(),
+                fn_ptr: native_usb_midi_take_outgoing_json as *mut c_void,
+            },
+            NativeMethod {
+                name: "nativeUsbMidiPushIncomingJson".into(),
+                sig: "(J[B)V".into(),
+                fn_ptr: native_usb_midi_push_incoming_json as *mut c_void,
             },
             NativeMethod {
                 name: "nativeMidiPortOpenJson".into(),
@@ -3600,9 +3652,9 @@ mod android {
         r#"{"state":"error","message":"Encrypted Score pairing is not enabled in this build.","ready":false}"#.into()
     }
 
-    /// The current USB-vs-Wi-Fi transport snapshot (`USB_TRANSPORT_UX_SPEC.md`
-    /// §3), read without moving the state machine. Jammer's Compose UI polls
-    /// this after a diagnostic clears or a cable re-enumerates.
+    /// The current USB-vs-Wi-Fi transport snapshot, read without moving
+    /// the state machine. Jammer's Compose UI polls this after a
+    /// diagnostic clears or a cable re-enumerates.
     unsafe extern "system" fn native_usb_transport_state_json(
         env: JNIEnv, _class: JClass, handle: jlong,
     ) -> jstring {
@@ -3718,6 +3770,68 @@ mod android {
                 None => ptr::null_mut(),
             }
         })
+    }
+
+    /// Starts a USB-MIDI session over this handle's `UsbMidiPipe`
+    /// (`Destination::UsbMidi`); see `open_score_usb_midi`'s doc comment.
+    /// Kotlin calls this once after the "USB Peripheral Port" device opens,
+    /// then polls `nativeScorePairStatusJson` exactly as it does for the
+    /// Wi-Fi and `usbmuxd` sessions, and closes it with `nativeScorePairClose`.
+    unsafe extern "system" fn native_usb_midi_open_session_json(
+        env: JNIEnv, _class: JClass, handle: jlong,
+    ) -> jstring {
+        guard(ptr::null_mut(), || {
+            #[cfg(feature = "score-usb")]
+            let response = AUDIO_HANDLES.with(handle, |audio| audio.open_score_usb_midi())
+                .ok_or_else(|| "Phone audio handle unavailable".to_string())
+                .and_then(|value| value)
+                .unwrap_or_else(super::score_sender::error);
+            #[cfg(not(feature = "score-usb"))]
+            let response = { let _ = handle; usb_transport_disabled() };
+            env.new_string(response).map(|value| value.into_raw()).unwrap_or(ptr::null_mut())
+        })
+    }
+
+    /// One pending outgoing USB-MIDI payload (the raw MIDI-CI/UMP bytes a
+    /// live session wrote), base64, for Kotlin's pacing loop to encode with
+    /// `nativeUsbMidiEncodeJson` and write to `MidiInputPort`; `null` when
+    /// there is nothing new to send. Stateless across handles: reads
+    /// whichever handle's pipe has a session open right now.
+    unsafe extern "system" fn native_usb_midi_take_outgoing_json(
+        env: JNIEnv, _class: JClass, handle: jlong,
+    ) -> jstring {
+        guard(ptr::null_mut(), || {
+            #[cfg(feature = "score-usb")]
+            let response = AUDIO_HANDLES
+                .with(handle, |audio| audio.usb_midi_pipe.take_outgoing())
+                .flatten()
+                .map(|message| base64_encode(&message));
+            #[cfg(not(feature = "score-usb"))]
+            let response: Option<String> = { let _ = handle; None };
+            match response {
+                Some(text) => env.new_string(text).map(|value| value.into_raw()).unwrap_or(ptr::null_mut()),
+                None => ptr::null_mut(),
+            }
+        })
+    }
+
+    /// Feeds one reassembled `UmpStream` payload (already checksum-verified
+    /// by `nativeUsbMidiFeedSysexJson`) into this handle's USB-MIDI session
+    /// as incoming bytes. Kotlin's `MidiReceiver` callback calls this for
+    /// every decoded message while a USB-MIDI session is open; harmless,
+    /// if wasteful, to call with no session open, since the pipe simply
+    /// queues the bytes for a session that may open shortly after.
+    unsafe extern "system" fn native_usb_midi_push_incoming_json(
+        env: JNIEnv, _class: JClass, handle: jlong, payload: JByteArray,
+    ) {
+        guard((), || {
+            #[cfg(feature = "score-usb")]
+            if let Ok(payload) = env.convert_byte_array(&payload) {
+                AUDIO_HANDLES.with(handle, |audio| audio.usb_midi_pipe.push_incoming(payload));
+            }
+            #[cfg(not(feature = "score-usb"))]
+            let _ = (env, handle, payload);
+        });
     }
 
     /// A dependency-free base64 (standard alphabet, padded) encoder: the only

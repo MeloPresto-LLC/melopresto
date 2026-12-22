@@ -22,4 +22,5 @@ enum ScoreLinkStrings {
     static let statusUnavailable = "MeloPresto™ Score connection status unavailable."
     static let manualAddressNeeded = "Enter your computer’s address to connect."
     static let invalidInvitation = "Invalid MeloPresto™ Score invitation. Copy a fresh invitation from your computer."
+    static let usbInvitationNeeded = "Paste an invitation from MeloPresto™ Score over Wi-Fi once, then USB reuses it."
 }

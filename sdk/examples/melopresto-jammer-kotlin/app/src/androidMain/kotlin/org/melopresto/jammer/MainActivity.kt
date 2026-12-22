@@ -72,6 +72,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -425,6 +426,9 @@ private fun JammerMenu(
         mirrored = calibration.mirrored,
         openSourceNotices = JammerAboutNotices.Android,
         appVersion = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+        scoreUsbPort = if (BuildConfig.SCORE_PAIRING_ENABLED && audioEngine != null) {
+            JammerAudioEngineScoreUsbPort(audioEngine)
+        } else null,
     )
     JammerMenuContent(
         state = outputs?.let { menu.withMidiChoices(it.midiState) } ?: menu,
@@ -458,6 +462,7 @@ private fun JammerMenu(
         } else null,
         synthesizerContent = {
             if (BuildConfig.SCORE_PAIRING_ENABLED && audioEngine != null) {
+                ScoreUsbSection(audioEngine)
                 ScorePairing(audioEngine)
             }
             outputs?.let { JammerSynthesizerChoices(it, onSynthScreen) }
@@ -484,6 +489,63 @@ internal enum class ScorePanel { Idle, Discovering, Connected }
 internal fun scorePanel(state: String?, pairingRequested: Boolean = false): ScorePanel = when (state) {
     "connecting", "waiting_for_staff", "ready" -> ScorePanel.Connected
     else -> if (pairingRequested) ScorePanel.Discovering else ScorePanel.Idle
+}
+
+/**
+ * The USB | Wi-Fi segmented control and diagnostics, wired to
+ * [ScoreUsbMidiTransport] on Android: choosing USB
+ * starts watching for the "USB Peripheral Port" device and the live
+ * `Destination::UsbMidi` session it opens; choosing Wi-Fi stops watching and
+ * leaves the existing [ScorePairing] flow below to open its own socket.
+ * Never both at once, matching the zero-silent-fallback contract.
+ */
+@Composable
+private fun ScoreUsbSection(engine: JammerAudioEngine) {
+    val context = LocalContext.current
+    val port = remember(engine) { JammerAudioEngineScoreUsbPort(engine) }
+    val (snapshot, applyUsbEvent) = rememberUsbTransportSnapshot(port)
+    val transport = remember(engine) {
+        context.applicationContext.getSystemService(android.media.midi.MidiManager::class.java)
+            ?.let { ScoreUsbMidiTransport(it, engine) }
+    }
+    DisposableEffect(transport) {
+        onDispose { transport?.stopWatching() }
+    }
+    Text(
+        ScoreLinkStrings.pairingTitle,
+        color = JammerPalette.Rosewood,
+        modifier = Modifier.padding(top = 10.dp),
+    )
+    ScoreUsbTransportSection(
+        snapshot = snapshot,
+        deviceLabel = "MeloPresto Score",
+        onSelectUsb = {
+            applyUsbEvent("""{"event":"SelectUsb"}""")
+            transport?.startWatching()
+        },
+        onSelectWifi = {
+            transport?.stopWatching()
+            applyUsbEvent("""{"event":"SelectWifi"}""")
+        },
+        onRetryUsb = {
+            applyUsbEvent("""{"event":"RetryUsb"}""")
+            transport?.startWatching()
+        },
+        onCheckAgain = { applyUsbEvent("""{"event":"CheckAgain"}""") },
+        onOpenUsbSettings = {
+            // Android has no stable, OEM-independent deep link straight to
+            // USB Preferences; General Settings is the honest fallback
+            // rather than claiming a one-tap jump that may not exist on
+            // every device — never offer a button that does nothing.
+            runCatching {
+                context.startActivity(
+                    android.content.Intent(android.provider.Settings.ACTION_SETTINGS)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+        },
+        modifier = Modifier.padding(top = 4.dp).testTag("score.usb.section"),
+    )
 }
 
 /** Secured native Score link. Invitations and codes never enter Logcat. */

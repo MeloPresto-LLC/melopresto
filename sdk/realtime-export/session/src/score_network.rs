@@ -37,6 +37,12 @@ enum ScoreWire {
     Udp(UdpSocket),
     #[cfg(feature = "score-tls")]
     Paired(Box<crate::score_tls::PollingPairedSocket>),
+    /// Android's class-compliant USB-MIDI transport (`score_sender.rs`'s
+    /// `Destination::UsbMidi`): an in-process queue standing in for a
+    /// socket, fed and drained across the JNI boundary rather than a real
+    /// `std::net` connection.
+    #[cfg(feature = "score-usb")]
+    UsbMidi(crate::score_usb_midi::UsbMidiPipe),
 }
 
 impl ScoreWire {
@@ -45,6 +51,8 @@ impl ScoreWire {
             Self::Udp(_) => false,
             #[cfg(feature = "score-tls")]
             Self::Paired(_) => true,
+            #[cfg(feature = "score-usb")]
+            Self::UsbMidi(_) => true,
         }
     }
 
@@ -56,6 +64,8 @@ impl ScoreWire {
                 socket.queue_frame(bytes)?;
                 socket.flush_pending()
             }
+            #[cfg(feature = "score-usb")]
+            Self::UsbMidi(pipe) => pipe.send(bytes),
         }
     }
 
@@ -72,6 +82,8 @@ impl ScoreWire {
                 buffer[..frame.len()].copy_from_slice(&frame);
                 Ok(frame.len())
             }
+            #[cfg(feature = "score-usb")]
+            Self::UsbMidi(pipe) => pipe.receive(buffer),
         }
     }
 }
@@ -125,6 +137,20 @@ impl ScoreLink {
             snapshot,
             0,
         )
+    }
+
+    /// Android's class-compliant USB-MIDI transport: `pipe` carries whole
+    /// reassembled ScoreWire messages in place of a real socket (see
+    /// `Destination::UsbMidi`). No pairing invitation or TLS handshake runs
+    /// over this transport — the physical cable is the trust boundary —
+    /// so this starts straight into the same ordered MIDI-CI session the
+    /// Wi-Fi and `usbmuxd` paths begin from their own `connect_wire` call.
+    #[cfg(feature = "score-usb")]
+    pub fn connect_usb_midi(
+        pipe: crate::score_usb_midi::UsbMidiPipe,
+        snapshot: DtSnapshotDto,
+    ) -> Result<Self> {
+        Self::connect_wire(ScoreWire::UsbMidi(pipe), snapshot, 0)
     }
 
     fn connect_wire(socket: ScoreWire, snapshot: DtSnapshotDto, port: u16) -> Result<Self> {
@@ -529,6 +555,37 @@ mod tests {
             |socket, packet, ()| {
                 socket.queue_frame(&packet[8..])?;
                 socket.flush_pending()
+            },
+        );
+    }
+
+    /// Android's class-compliant USB-MIDI transport runs the same ordered
+    /// MIDI-CI session as the Wi-Fi and `usbmuxd` paths once wrapped in a
+    /// [`crate::score_usb_midi::UsbMidiPipe`] in place of a socket — no
+    /// pairing invitation or TLS handshake, since the cable is the trust
+    /// boundary. The "remote" side of this test is the same pipe handle,
+    /// read and written the opposite way, standing in for Score's receiver.
+    #[cfg(feature = "score-usb")]
+    #[test]
+    fn usb_midi_transport_confirms_staff_and_keeps_order_and_distinct_voices() {
+        use crate::score_usb_midi::UsbMidiPipe;
+        let pipe = UsbMidiPipe::new();
+        let sender = ScoreLink::connect_usb_midi(pipe.clone(), snapshot()).unwrap();
+        let mut input_sequence = 0u16;
+        verify_note_flow(
+            sender,
+            pipe,
+            |pipe, packet| {
+                let bytes = pipe.take_outgoing().ok_or(ErrorKind::WouldBlock)?;
+                let mut wrapped = b"MIDI".to_vec();
+                append_command(&mut wrapped, 0xff, input_sequence, &bytes).unwrap();
+                input_sequence = input_sequence.wrapping_add(1);
+                packet[..wrapped.len()].copy_from_slice(&wrapped);
+                Ok((wrapped.len(), ()))
+            },
+            |pipe, packet, ()| {
+                pipe.push_incoming(packet[8..].to_vec());
+                Ok(())
             },
         );
     }

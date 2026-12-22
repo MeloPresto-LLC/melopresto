@@ -5,7 +5,10 @@ package org.melopresto.jammer
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,7 +37,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * The per-platform native calls behind the USB-vs-Wi-Fi transport state
- * machine (`USB_TRANSPORT_UX_SPEC.md` §4): Android implements this over JNI
+ * machine: Android implements this over JNI
  * (`JammerAudioEngine`'s `nativeUsbTransport*`), iOS over the
  * `melo_ios_audio_usb_transport_*` C ABI (`IosAudioOutput`). Both call
  * through to the one `TransportMachine` the Rust engine owns, so Jammer's
@@ -48,7 +51,7 @@ interface JammerScoreUsbPort {
     fun applyTransportEvent(eventJson: String): String
 }
 
-/** One of the five states `USB_TRANSPORT_UX_SPEC.md` §3.2/§4.1 names, and only five. */
+/** One of the five named transport states, and only five. */
 enum class TransportUiState {
     Disconnected,
     UsbCableDetectedActionRequired,
@@ -158,11 +161,10 @@ internal fun transportPillAppearance(snapshot: TransportSnapshotUi): TransportPi
 }
 
 /**
- * The persistent pill (`USB_TRANSPORT_UX_SPEC.md` §3): `deviceLabel` names
- * the *other* device ("Score" on Jammer, "Jammer" on Score), so the full
- * accessible name reads e.g. "Score, USB disconnected". Never a tooltip,
- * never auto-dismissing; state changes announce politely (§3.5) rather than
- * stealing focus.
+ * The persistent pill: `deviceLabel` names the *other* device ("Score" on
+ * Jammer, "Jammer" on Score), so the full accessible name reads e.g.
+ * "Score, USB disconnected". Never a tooltip, never auto-dismissing; state
+ * changes announce politely rather than stealing focus.
  */
 @Composable
 fun ScoreTransportPill(snapshot: TransportSnapshotUi, deviceLabel: String, modifier: Modifier = Modifier) {
@@ -266,5 +268,66 @@ fun ScoreTransportDiagnostic(
     }
     action?.let { (label, onClick) ->
         OutlinedButton(onClick = onClick, modifier = Modifier.padding(top = 4.dp)) { Text(label) }
+    }
+}
+
+/** One sentence of "Surface content" per state (§4.1); never more than one. */
+internal fun scoreUsbStateSentence(snapshot: TransportSnapshotUi, deviceLabel: String = "MeloPresto Score"): String = when (snapshot.state) {
+    TransportUiState.Disconnected -> "Choose USB or Wi-Fi to connect to $deviceLabel."
+    TransportUiState.UsbCableDetectedActionRequired -> snapshot.diagnostic?.message ?: "Checking the USB connection…"
+    TransportUiState.UsbConnected -> "Connected to $deviceLabel over USB."
+    TransportUiState.WifiConnected -> "Connected to $deviceLabel over Wi-Fi."
+    TransportUiState.TransportMismatchBlocked -> "USB disconnected. Notes are not reaching $deviceLabel, and Jammer will not switch to Wi-Fi on its own."
+}
+
+/**
+ * The USB | Wi-Fi segmented control, state sentence and diagnostic row as
+ * one unit for the MeloPresto Score section on Menu › Play (§2.2): the
+ * shared Compose Multiplatform implementation both Android and iOS call
+ * from their own surrounding Score UI. `onSelectUsb`/`onSelectWifi` must
+ * both apply the matching transport event *and* start or stop the
+ * platform's own transport (`ScoreUsbMidiTransport` on Android,
+ * `pairScoreUsbJson` on iOS) — this composable only renders the state the
+ * port already reports.
+ */
+@Composable
+fun ScoreUsbTransportSection(
+    snapshot: TransportSnapshotUi,
+    deviceLabel: String = "MeloPresto Score",
+    onSelectUsb: () -> Unit,
+    onSelectWifi: () -> Unit,
+    onRetryUsb: () -> Unit,
+    onCheckAgain: () -> Unit,
+    onOpenUsbSettings: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        ScoreTransportSegmentedControl(
+            selected = snapshot.selectedTransport,
+            onSelectUsb = onSelectUsb,
+            onSelectWifi = onSelectWifi,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp),
+        )
+        // A diagnostic already states its own one-sentence cause (§5); the
+        // state sentence would otherwise repeat it word for word.
+        if (snapshot.diagnostic == null) {
+            Text(
+                scoreUsbStateSentence(snapshot, deviceLabel),
+                color = JammerPalette.Rosewood,
+                fontSize = 14.sp,
+                modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+        snapshot.diagnostic?.let { diagnostic ->
+            ScoreTransportDiagnostic(
+                diagnostic = diagnostic,
+                onRetryUsb = onRetryUsb,
+                onSwitchToWifi = onSelectWifi,
+                onCheckAgain = onCheckAgain,
+                onOpenUsbSettings = onOpenUsbSettings ?: {},
+                onUseUsb = onSelectUsb,
+                modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
     }
 }

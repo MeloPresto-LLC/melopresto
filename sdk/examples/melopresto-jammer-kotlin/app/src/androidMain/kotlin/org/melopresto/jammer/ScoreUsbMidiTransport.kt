@@ -16,8 +16,7 @@ import java.util.concurrent.LinkedBlockingQueue
 
 /**
  * Android's class-compliant USB-MIDI peripheral-mode transport to
- * MeloPresto Score (`USB_TRANSPORT_UX_SPEC.md` §5.4-5.6; architecture
- * proposal §5.1). Stock Android surfaces one MIDI device named
+ * MeloPresto Score. Stock Android surfaces one MIDI device named
  * "USB Peripheral Port" once Settings → USB Preferences is set to MIDI —
  * the same mechanism already measured working end-to-end against macOS
  * CoreMIDI in `android-usb-midi-mac-synths.json`.
@@ -29,13 +28,14 @@ import java.util.concurrent.LinkedBlockingQueue
  * gives byte-for-byte parity by construction rather than by two
  * independent implementations happening to agree.
  *
- * What this class does *not* yet do: hand a reassembled `UmpStream`
- * payload to the MIDI-CI/UMP session that the Wi-Fi `ScoreSender` already
- * runs. That needs a `Destination::UsbMidi` transport variant in the
- * engine's `score_sender.rs` (the "unified transport abstraction" the
- * architecture proposal's §3 describes) so the one session state machine
- * drives USB exactly as it drives Wi-Fi; wiring that is tracked as
- * follow-up work and is not faked here.
+ * Once a cable attaches, this class opens the engine's `Destination::UsbMidi`
+ * session ([JammerAudioEngine.openUsbMidiSession]): the one MIDI-CI/UMP
+ * `ScoreLink` state machine that already drives Wi-Fi now drives USB too,
+ * reading and writing through [JammerAudioEngine.takeUsbMidiOutgoing] and
+ * [JammerAudioEngine.pushUsbMidiIncoming] in place of a socket. No pairing
+ * invitation or TLS handshake runs over this transport: the physical cable
+ * is the trust boundary, matching the diagnostics catalogue, which has no
+ * "not trusted" row for this path.
  */
 internal class ScoreUsbMidiTransport(
     private val midiManager: MidiManager,
@@ -45,8 +45,11 @@ internal class ScoreUsbMidiTransport(
     private var inputPort: MidiInputPort? = null
     private var outputPort: MidiOutputPort? = null
     private var paceThread: Thread? = null
+    private var outgoingPump: Thread? = null
+    private var statusWatch: Thread? = null
     private val outbox = LinkedBlockingQueue<ByteArray>()
     @Volatile private var closed = false
+    private var nextMessageId = 0
 
     private val deviceCallback = object : MidiManager.DeviceCallback() {
         override fun onDeviceAdded(info: MidiDeviceInfo) {
@@ -97,7 +100,10 @@ internal class ScoreUsbMidiTransport(
             closed = false
             output.connect(receiver)
             startPacing(input)
+            startOutgoingPump()
+            startStatusWatch()
             applyEvent("""{"event":"CableAttached"}""")
+            engine.openUsbMidiSession()
         }, Handler(Looper.getMainLooper()))
     }
 
@@ -116,15 +122,75 @@ internal class ScoreUsbMidiTransport(
     /**
      * Called once a complete, checksum-verified ScoreWire message has
      * reassembled; see the class doc. `decodedJson` is
-     * `{"kind":...,"message_id":...,"payload_base64":...}` — follow-up work
-     * hands its payload to a USB-MIDI `Destination` on the Rust session once
-     * that transport variant exists.
+     * `{"kind":...,"message_id":...,"payload_base64":...}`; only the
+     * `UmpStream` kind carries session bytes, which this hands to the live
+     * `Destination::UsbMidi` session as incoming bytes.
      */
-    @Suppress("UNUSED_PARAMETER")
-    private fun onMessageDecoded(decodedJson: String) {}
+    private fun onMessageDecoded(decodedJson: String) {
+        val decoded = org.json.JSONObject(decodedJson)
+        if (decoded.optString("kind") == "UmpStream") {
+            val payload = android.util.Base64.decode(decoded.getString("payload_base64"), android.util.Base64.NO_WRAP)
+            engine.pushUsbMidiIncoming(payload)
+        }
+    }
+
+    /** Moves every outgoing byte the live session writes into [outbox], ScoreWire-encoded, for [startPacing] to send. */
+    private fun startOutgoingPump() {
+        val thread = Thread({
+            while (!closed) {
+                val payload = engine.takeUsbMidiOutgoing()
+                if (payload != null) {
+                    send("UmpStream", nextMessageId(), payload)
+                } else {
+                    Thread.sleep(2)
+                }
+            }
+        }, "ScoreUsbMidiOutgoingPump")
+        thread.isDaemon = true
+        thread.start()
+        outgoingPump = thread
+    }
+
+    private fun nextMessageId(): Int {
+        val id = nextMessageId
+        nextMessageId = (nextMessageId + 1) and 0x3FFF // 14-bit, matching the ScoreWire frame header.
+        return id
+    }
+
+    /**
+     * Polls the session [engine.openUsbMidiSession] started and drives
+     * `UsbLinkVerified` once a MIDI-CI exchange actually completes — cable
+     * presence alone never reaches that state, by design. A session that
+     * later reports an error is treated as a lost link: notes stop reaching
+     * Score exactly as a cable drop would, and Jammer must not silently
+     * fall back to Wi-Fi.
+     */
+    private fun startStatusWatch() {
+        val thread = Thread({
+            var verified = false
+            while (!closed) {
+                val status = engine.scorePairStatus()?.let { org.json.JSONObject(it) }
+                when (status?.optString("state")) {
+                    null, "connecting", "closed" -> {}
+                    "error" -> if (verified) {
+                        verified = false
+                        applyEvent("""{"event":"CableDetached"}""")
+                    }
+                    else -> if (!verified) {
+                        verified = true
+                        applyEvent("""{"event":"UsbLinkVerified"}""")
+                    }
+                }
+                Thread.sleep(200)
+            }
+        }, "ScoreUsbMidiStatus")
+        thread.isDaemon = true
+        thread.start()
+        statusWatch = thread
+    }
 
     /** Queues one ScoreWire-framed payload; [startPacing] enforces the minimum inter-message gap. */
-    fun send(kind: String, messageId: Int, payload: ByteArray) {
+    private fun send(kind: String, messageId: Int, payload: ByteArray) {
         val messagesJson = engine.encodeUsbMidi(kind, messageId, payload)
         decodeBase64MessageArray(messagesJson).forEach(outbox::put)
     }
@@ -148,6 +214,7 @@ internal class ScoreUsbMidiTransport(
 
     private fun close() {
         closed = true
+        engine.closeScorePair()
         outputPort?.disconnect(receiver)
         inputPort?.close()
         outputPort?.close()
@@ -156,6 +223,8 @@ internal class ScoreUsbMidiTransport(
         outputPort = null
         device = null
         paceThread = null
+        outgoingPump = null
+        statusWatch = null
     }
 
     companion object {

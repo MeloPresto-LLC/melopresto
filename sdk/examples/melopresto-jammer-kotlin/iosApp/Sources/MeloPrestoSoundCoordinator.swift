@@ -134,6 +134,7 @@ final class MeloPrestoSoundCoordinator: NSObject, ObservableObject, @preconcurre
             openScore: { output.openScoreJson(address: $0) },
             pairedScore: output.scorePairingAvailable(),
             pairScore: { output.pairScoreJson(invitationJson: $0) },
+            pairScoreUsb: { output.pairScoreUsbJson(invitationJson: $0) },
             scoreStatus: { output.scoreStatusJson() },
             closeScore: { output.closeScore() }
         )
@@ -575,6 +576,15 @@ final class MeloPrestoSoundCoordinator: NSObject, ObservableObject, @preconcurre
     func chooseReceivingSynth(profileId: String) { midiRouting?.chooseReceivingSynth(profileId) }
 
     func chooseRoute(receiver: String) { midiRouting?.chooseRoute(receiver) }
+
+    /// The USB-vs-Wi-Fi transport port, over this handle's
+    /// `melo_ios_audio_usb_transport_*` C ABI calls; nil until
+    /// `configure(libraryJson:profilesJson:)` has created the audio output.
+    var scoreUsbPort: JammerScoreUsbPort? { audio.map { IosAudioOutputScoreUsbPort(output: $0) } }
+
+    func connectScoreUsb() { midiRouting?.connectScoreUsb() }
+
+    func closeScoreUsb() { midiRouting?.closeScoreUsb() }
 
     func openBluetoothMidi() {
         guard !suspended else { return }

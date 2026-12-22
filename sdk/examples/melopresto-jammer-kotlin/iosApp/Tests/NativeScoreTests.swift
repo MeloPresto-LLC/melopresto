@@ -101,6 +101,26 @@ final class NativeScoreTests: XCTestCase {
         XCTAssertTrue(rejected, "The pairing UI must reject malformed invitations without using the legacy route.")
     }
 
+    /// Captures the USB | Wi-Fi segmented control and transport pill in both
+    /// selected states on the Play tab's MeloPresto Score section, for the
+    /// UX review's screenshot evidence. Takes no real USB cable or Score
+    /// pairing invitation: selecting a segment is enough to move the shown
+    /// state, matching what a jammist sees before either resolves.
+    func testUsbTransportSegmentedControlShowsBothSelectedStates() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        XCUIDevice.shared.orientation = .portrait
+        try tapVisible("Play", in: app)
+        attach(app.screenshot(), "USB transport - not connected")
+        try tapVisible("USB", in: app)
+        Thread.sleep(forTimeInterval: 0.6)
+        attach(app.screenshot(), "USB transport - USB selected")
+        try tapVisible("Wi-Fi", in: app)
+        Thread.sleep(forTimeInterval: 0.6)
+        attach(app.screenshot(), "USB transport - Wi-Fi selected")
+    }
+
     private func recognizedText(in app: XCUIApplication) throws -> [(String, XCUICoordinate)] {
         let image = try XCTUnwrap(app.screenshot().image.cgImage)
         let request = VNRecognizeTextRequest()

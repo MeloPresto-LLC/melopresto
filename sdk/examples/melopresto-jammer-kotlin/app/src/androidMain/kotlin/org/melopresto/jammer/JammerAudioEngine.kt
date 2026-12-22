@@ -119,7 +119,7 @@ class JammerAudioEngine private constructor(
         @JvmStatic
         private external fun nativeScorePairClose(handle: Long)
 
-        /** The current USB-vs-Wi-Fi transport snapshot (`USB_TRANSPORT_UX_SPEC.md` §3). */
+        /** The current USB-vs-Wi-Fi transport snapshot. */
         @JvmStatic
         private external fun nativeUsbTransportStateJson(handle: Long): String
 
@@ -134,6 +134,18 @@ class JammerAudioEngine private constructor(
         /** Feeds one received USB-MIDI SysEx message to this handle's reassembler; null while a message is incomplete. */
         @JvmStatic
         private external fun nativeUsbMidiFeedSysexJson(handle: Long, sysex: ByteArray): String?
+
+        /** Starts a USB-MIDI session over this handle's duplex pipe (`Destination::UsbMidi`); returns its initial status. */
+        @JvmStatic
+        private external fun nativeUsbMidiOpenSessionJson(handle: Long): String
+
+        /** The next pending outgoing USB-MIDI payload, base64, or null if the session has nothing new to send. */
+        @JvmStatic
+        private external fun nativeUsbMidiTakeOutgoingJson(handle: Long): String?
+
+        /** Feeds one reassembled ScoreWire `UmpStream` payload into the live USB-MIDI session as incoming bytes. */
+        @JvmStatic
+        private external fun nativeUsbMidiPushIncomingJson(handle: Long, payload: ByteArray)
 
         @JvmStatic
         private external fun nativeMidiPortOpenJson(handle: Long, name: String, version: String, route: String, transport: String, profilesJson: String, receiverJson: String): String
@@ -309,6 +321,16 @@ class JammerAudioEngine private constructor(
 
     internal fun feedUsbMidiSysex(sysex: ByteArray): String? =
         withNativeHandle { nativeUsbMidiFeedSysexJson(it, sysex) }
+
+    /** Opens the USB-MIDI session (`Destination::UsbMidi`) over this handle's pipe; see [ScoreUsbMidiTransport]. */
+    internal fun openUsbMidiSession(): String? = withNativeHandle { nativeUsbMidiOpenSessionJson(it) }
+
+    internal fun takeUsbMidiOutgoing(): ByteArray? =
+        withNativeHandle { nativeUsbMidiTakeOutgoingJson(it) }?.let { android.util.Base64.decode(it, android.util.Base64.NO_WRAP) }
+
+    internal fun pushUsbMidiIncoming(payload: ByteArray) {
+        withNativeHandle { nativeUsbMidiPushIncomingJson(it, payload) }
+    }
 
     internal fun takePerformanceJson(): String? = withNativeHandle { nativeTakePerformanceJson(it, System.nanoTime()) }
     /** The engine's MIDI port output; see [JammerMidiPortOutput]. Rust selects the mode and forms every byte. */

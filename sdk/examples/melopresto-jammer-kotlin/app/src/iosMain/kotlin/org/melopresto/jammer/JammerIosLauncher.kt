@@ -35,6 +35,7 @@ fun JammerIosViewController(
     fieldInput: JammerFieldInput,
     onExit: () -> Unit,
     startInFreePlay: Boolean = false,
+    scoreUsbPort: JammerScoreUsbPort? = null,
 ): UIViewController = ComposeUIViewController {
     val geometry = remember { IosKernelGeometry() }
     val defaults = remember { Json.parseToJsonElement(geometry.universalDefaultsJson()).jsonObject }
@@ -138,6 +139,7 @@ fun JammerIosViewController(
                     scoreDiscoveryStatus = midiState.scoreDiscoveryStatus,
                     openSourceNotices = JammerAboutNotices.Ios,
                     appVersion = appVersion,
+                    scoreUsbPort = scoreUsbPort,
                 ),
                 actions = JammerMenuActions(
                     play = { navigation.openPlay(); appMode = navigation.mode },
@@ -160,6 +162,8 @@ fun JammerIosViewController(
                     chooseReceivingSynth = midiBridge::chooseReceivingSynth,
                     chooseMidiRoute = midiBridge::chooseRoute,
                     openBluetoothMidi = midiBridge::openBluetoothMidi,
+                    selectUsbTransport = midiBridge::connectScoreUsb,
+                    selectWifiTransport = midiBridge::closeScoreUsb,
                 ),
                 calibrationContent = if (calibrating) {{
                     FingertipWidthPress(

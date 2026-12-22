@@ -84,9 +84,9 @@ char *melo_ios_audio_score_usb_pair_json(MeloIosAudio *audio, const char *invita
 char *melo_ios_audio_score_status_json(MeloIosAudio *audio);
 void melo_ios_audio_score_close(MeloIosAudio *audio);
 void melo_ios_audio_string_free(char *value);
-/* The explicit USB-vs-Wi-Fi transport state machine (USB_TRANSPORT_UX_SPEC.md
- * §4). State is read without moving it; events are applied by name through
- * the same JSON contract Android's JNI binding uses. */
+/* The explicit USB-vs-Wi-Fi transport state machine. State is read without
+ * moving it; events are applied by name through the same JSON contract
+ * Android's JNI binding uses. */
 char *melo_ios_audio_usb_transport_state_json(MeloIosAudio *audio);
 char *melo_ios_audio_usb_transport_apply_event_json(MeloIosAudio *audio, const char *event_json);
 

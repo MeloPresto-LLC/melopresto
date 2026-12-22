@@ -58,10 +58,19 @@ final class MeloPrestoMidiRouting: ObservableObject {
     private let openScore: (String) -> String
     private let pairedScore: Bool
     private let pairScore: (String) -> String
+    private let pairScoreUsb: (String) -> String
     private let scoreStatus: () -> String
     private let closeScore: () -> Void
     private var scoreSelected = false
     private var scoreMessage = ""
+    /// The last invitation the jammist pasted and confirmed for Wi-Fi
+    /// pairing (`connectScore`'s `pairedScore` branch): the TLS
+    /// certificate/pairing-secret pair is transport-agnostic
+    /// (`Destination::from_invitation_json`/`from_usb_invitation_json`
+    /// decode the same fields), so `connectScoreUsb` reuses it rather than
+    /// asking the jammist to paste a second invitation for USB.
+    private var lastInvitation: String?
+    private var scoreUsbSelected = false
     private var scoreAddress: String { pairedScore ? "" : preferences.string(forKey: "jammer.ios.score.address") ?? "" }
     private var observation: AnyCancellable?
     private var selected: MeloPrestoMidiOutput.Destination?
@@ -87,6 +96,7 @@ final class MeloPrestoMidiRouting: ObservableObject {
         openScore: @escaping (String) -> String,
         pairedScore: Bool = false,
         pairScore: @escaping (String) -> String = { _ in "{}" },
+        pairScoreUsb: @escaping (String) -> String = { _ in "{}" },
         scoreStatus: @escaping () -> String,
         closeScore: @escaping () -> Void
     ) {
@@ -105,6 +115,7 @@ final class MeloPrestoMidiRouting: ObservableObject {
         self.pairedScore = true
         #endif
         self.pairScore = pairScore
+        self.pairScoreUsb = pairScoreUsb
         self.scoreStatus = scoreStatus
         self.closeScore = closeScore
         scoreBrowser.onUpdate = { [weak self] services, status in
@@ -194,6 +205,7 @@ final class MeloPrestoMidiRouting: ObservableObject {
                 publish(notice: nil)
                 return
             }
+            lastInvitation = invitation
             report = pairScore(invitation)
         } else {
             report = openScore(address)
@@ -218,6 +230,43 @@ final class MeloPrestoMidiRouting: ObservableObject {
         guard scoreSelected, scoreServices.contains(where: { $0.id == id }) else { return }
         selectedScoreComputer = id
         publish(notice: nil)
+    }
+
+    /// Starts the USB-MIDI/`usbmuxd` session over whichever invitation the
+    /// jammist most recently pasted for Wi-Fi (see `lastInvitation`'s doc
+    /// comment); it never opens a Wi-Fi socket itself, honoring the
+    /// zero-silent-fallback contract.
+    func connectScoreUsb() {
+        scoreUsbSelected = true
+        pump?.invalidate()
+        pump = nil
+        guard let invitation = lastInvitation else {
+            scoreMessage = ScoreLinkStrings.usbInvitationNeeded
+            publish(notice: nil)
+            return
+        }
+        guard updateScoreStatus(pairScoreUsb(invitation)) else { return }
+        let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.scoreUsbSelected, !self.suspended else { return }
+                if !self.updateScoreStatus(self.scoreStatus()) {
+                    self.pump?.invalidate()
+                    self.pump = nil
+                }
+            }
+        }
+        pump = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    /// Stops the USB-MIDI session; called when the jammist switches the
+    /// segmented control back to Wi-Fi.
+    func closeScoreUsb() {
+        guard scoreUsbSelected else { return }
+        scoreUsbSelected = false
+        pump?.invalidate()
+        pump = nil
+        closeScore()
     }
 
     static func decodeInvitation(_ text: String) -> String? {

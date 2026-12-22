@@ -163,6 +163,9 @@ data class JammerMenuState(
     val scoreDiscoveryStatus: String? = null,
     val openSourceNotices: String = JammerAboutNotices.Android,
     val appVersion: String? = null,
+    /** The USB-vs-Wi-Fi transport port; null hides the pill and segmented control entirely. */
+    val scoreUsbPort: JammerScoreUsbPort? = null,
+    val scoreUsbDeviceLabel: String = "MeloPresto Score",
 )
 
 /** Actions stay with the platform launcher and its audio/MIDI adapters. */
@@ -183,6 +186,10 @@ data class JammerMenuActions(
     val openScoreInvitationPaste: () -> Unit = {},
     val chooseScoreComputer: (String) -> Unit = {},
     val openBluetoothMidi: (() -> Unit)? = null,
+    /** Selecting a segment starts that transport immediately (§2.2); no separate Connect button. */
+    val selectUsbTransport: () -> Unit = {},
+    val selectWifiTransport: () -> Unit = {},
+    val openUsbSettings: (() -> Unit)? = null,
 )
 
 /** The menu's four top tabs (issue #11). `Play` is always the default on launch. */
@@ -191,6 +198,29 @@ private enum class JammerMenuTab(val label: String) {
     Motion("Motion"),
     Midi("MIDI"),
     About("About"),
+}
+
+/**
+ * Polls [port] for its transport snapshot every 500 ms, applying [port]'s
+ * own return value immediately after [applyEvent] so a tap never waits for
+ * the next poll to show its result. Each call site (menu header, Play-tab
+ * section) gets its own independent poll: the one source of truth is the
+ * Rust `TransportMachine` the port reads, not any state shared between them.
+ */
+@Composable
+internal fun rememberUsbTransportSnapshot(port: JammerScoreUsbPort?): Pair<TransportSnapshotUi, (String) -> Unit> {
+    var snapshot by remember(port) { mutableStateOf(TransportSnapshotUi.initial) }
+    LaunchedEffect(port) {
+        if (port == null) return@LaunchedEffect
+        while (true) {
+            snapshot = parseTransportSnapshot(port.transportSnapshotJson())
+            delay(500)
+        }
+    }
+    val applyEvent: (String) -> Unit = { eventJson ->
+        port?.let { snapshot = parseTransportSnapshot(it.applyTransportEvent(eventJson)) }
+    }
+    return snapshot to applyEvent
 }
 
 private val SecondaryButtonBorder = BorderStroke(1.5.dp, JammerPalette.Rosewood)
@@ -225,19 +255,33 @@ fun JammerMenuContent(
     useSystemSafeAreaInsets: Boolean = true,
 ) {
     var selectedTab by remember { mutableStateOf(JammerMenuTab.Play) }
+    val (headerUsbSnapshot, _) = rememberUsbTransportSnapshot(state.scoreUsbPort)
     Column(
         Modifier.fillMaxSize()
             .background(JammerPalette.BrassBright)
             .windowInsetsPadding(if (useSystemSafeAreaInsets) WindowInsets.safeDrawing else WindowInsets.ime),
     ) {
-        Text(
-            "MeloPresto™ Jammer",
-            color = JammerPalette.Rosewood,
-            fontSize = 28.sp,
-            modifier = Modifier
-                .padding(start = 20.dp, top = 20.dp, end = 20.dp)
-                .semantics { heading() },
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, top = 20.dp, end = 20.dp),
+        ) {
+            Text(
+                "MeloPresto™ Jammer",
+                color = JammerPalette.Rosewood,
+                fontSize = 28.sp,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            if (state.scoreUsbPort != null) {
+                ScoreTransportPill(
+                    snapshot = headerUsbSnapshot,
+                    deviceLabel = state.scoreUsbDeviceLabel,
+                    modifier = Modifier
+                        .heightIn(min = 44.dp)
+                        .clickable(role = Role.Button) { selectedTab = JammerMenuTab.Play }
+                        .testTag("menu.score.pill"),
+                )
+            }
+        }
         PrimaryTabRow(
             selectedTabIndex = selectedTab.ordinal,
             containerColor = JammerPalette.BrassBright,
@@ -352,6 +396,7 @@ fun JammerMenuContent(
  */
 @Composable
 private fun DefaultSynthesizerAndScoreChoices(state: JammerMenuState, actions: JammerMenuActions) {
+    val (usbSnapshot, applyUsbEvent) = rememberUsbTransportSnapshot(state.scoreUsbPort)
     Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
         MenuChoice(
             label = "Synthesizer",
@@ -396,7 +441,29 @@ private fun DefaultSynthesizerAndScoreChoices(state: JammerMenuState, actions: J
                 state.midiNotice?.let { Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp) }
             }
         }
-        if (state.scoreAddress != null) {
+        state.scoreUsbPort?.let {
+            Text(
+                ScoreLinkStrings.pairingTitle,
+                color = JammerPalette.Rosewood,
+                fontSize = 18.sp,
+                modifier = Modifier.padding(top = 16.dp).semantics { heading() },
+            )
+            ScoreUsbTransportSection(
+                snapshot = usbSnapshot,
+                deviceLabel = state.scoreUsbDeviceLabel,
+                onSelectUsb = { applyUsbEvent("""{"event":"SelectUsb"}"""); actions.selectUsbTransport() },
+                onSelectWifi = { applyUsbEvent("""{"event":"SelectWifi"}"""); actions.selectWifiTransport() },
+                onRetryUsb = { applyUsbEvent("""{"event":"RetryUsb"}"""); actions.selectUsbTransport() },
+                onCheckAgain = { applyUsbEvent("""{"event":"CheckAgain"}""") },
+                onOpenUsbSettings = actions.openUsbSettings,
+                modifier = Modifier.padding(top = 8.dp).testTag("score.usb.section"),
+            )
+        }
+        // Wi-Fi keeps its existing discovery / pairing-code / invitation flow
+        // unchanged (§2.2); it only hides while USB is the selected transport,
+        // since choosing a segment already starts that transport (no separate
+        // Connect button is shown for two transports at once).
+        if (state.scoreAddress != null && (state.scoreUsbPort == null || usbSnapshot.selectedTransport != SelectedTransportUi.Usb)) {
             if (state.scoreComputers.isNotEmpty()) {
                 MenuChoice(
                     label = ScoreLinkStrings.discoveredComputersLabel,
