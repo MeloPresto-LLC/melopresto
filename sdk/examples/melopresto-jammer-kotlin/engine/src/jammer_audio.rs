@@ -2950,10 +2950,15 @@ mod android {
             if self.midi_port.is_some() {
                 return Err("Close the other MIDI destination before connecting to Score.".into());
             }
+            // Stop and join any earlier worker before clearing the pipe and
+            // SysEx reassembler so stale packets from a prior MUID cannot leak
+            // into the fresh session after "Check again" / "Retry USB".
+            self.score_pair.take();
+            self.usb_midi_pipe.clear();
+            self.usb_midi_reassembler.reset();
             let destination = Destination::UsbMidi {
                 pipe: self.usb_midi_pipe.clone(),
             };
-            self.score_pair.take();
             let sender = ScoreSender::open(Arc::clone(&self.control), destination, self.prepared.clone())?;
             let status = sender.status();
             self.score_pair = Some(sender);
@@ -3641,7 +3646,14 @@ mod android {
     unsafe extern "system" fn native_score_pair_close(_env: JNIEnv, _class: JClass, handle: jlong) {
         guard((), || {
             #[cfg(feature = "score-pairing")]
-            AUDIO_HANDLES.with(handle, |audio| drop(audio.score_pair.take()));
+            AUDIO_HANDLES.with(handle, |audio| {
+                drop(audio.score_pair.take());
+                #[cfg(feature = "score-usb")]
+                {
+                    audio.usb_midi_pipe.clear();
+                    audio.usb_midi_reassembler.reset();
+                }
+            });
             #[cfg(not(feature = "score-pairing"))]
             let _ = handle;
         });

@@ -154,6 +154,7 @@ diagnostic_codes! {
     UsbmuxJammerNotReady => "usbmux.jammer-not-ready",
     // Android over class-compliant USB-MIDI.
     UsbMidiAndroidUsbModeCharging => "usbmidi.android-usb-mode-charging",
+    UsbMidiAndroidPortBusy => "usbmidi.android-port-busy",
     UsbMidiAndroidPermissionPending => "usbmidi.android-permission-pending",
     UsbMidiCableNotDetected => "usbmidi.cable-not-detected",
     UsbMidiChargeOnlyCable => "usbmidi.charge-only-cable",
@@ -175,6 +176,7 @@ impl DiagnosticCode {
             | Self::UsbmuxLinuxServiceNotRunning
             | Self::UsbmuxJammerNotReady => DiagnosticTransport::Usbmux,
             Self::UsbMidiAndroidUsbModeCharging
+            | Self::UsbMidiAndroidPortBusy
             | Self::UsbMidiAndroidPermissionPending
             | Self::UsbMidiCableNotDetected
             | Self::UsbMidiChargeOnlyCable
@@ -208,6 +210,7 @@ impl DiagnosticCode {
             | Self::UsbmuxLinuxServiceNotRunning
             | Self::UsbmuxJammerNotReady => Some(PhoneOs::Ios),
             Self::UsbMidiAndroidUsbModeCharging
+            | Self::UsbMidiAndroidPortBusy
             | Self::UsbMidiAndroidPermissionPending
             | Self::UsbMidiCableNotDetected
             | Self::UsbMidiChargeOnlyCable
@@ -264,6 +267,12 @@ pub fn diagnostic(code: DiagnosticCode) -> Diagnostic {
              Preferences to send notes over this cable."
                 .to_owned(),
             Remediation::plain(RemediationKind::OpenUsbSettings),
+        ),
+        DiagnosticCode::UsbMidiAndroidPortBusy => (
+            "Android's USB MIDI peripheral port is already in use by another app. Close the \
+             other MIDI app, then retry USB."
+                .to_owned(),
+            Remediation::plain(RemediationKind::RetryUsb),
         ),
         DiagnosticCode::UsbMidiAndroidPermissionPending => (
             "Your phone is asking for permission to connect — check its screen.".to_owned(),
@@ -380,6 +389,17 @@ mod tests {
         assert_eq!(blocked.state, "Transport_Mismatch_Blocked");
         assert_eq!(blocked.remediation.kind, RemediationKind::RetryUsb);
         assert!(blocked.message.contains("will not switch to Wi-Fi on its own"));
+    }
+
+    #[test]
+    fn android_port_busy_diagnostic_is_distinct_from_charging_mode() {
+        let busy = diagnostic(DiagnosticCode::UsbMidiAndroidPortBusy);
+        assert_eq!(busy.code, "usbmidi.android-port-busy");
+        assert_eq!(busy.state, "USB_CableDetected_ActionRequired");
+        assert_eq!(busy.transport, "USB-MIDI");
+        assert_eq!(busy.remediation.kind, RemediationKind::RetryUsb);
+        assert!(!busy.message.to_lowercase().contains("charging"));
+        assert_eq!(DiagnosticCode::UsbMidiAndroidPortBusy.restricted_to(), Some(PhoneOs::Android));
     }
 
     #[test]

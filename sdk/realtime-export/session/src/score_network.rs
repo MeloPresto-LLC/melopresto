@@ -56,6 +56,14 @@ impl ScoreWire {
         }
     }
 
+    fn is_usb_midi(&self) -> bool {
+        match self {
+            #[cfg(feature = "score-usb")]
+            Self::UsbMidi(_) => true,
+            _ => false,
+        }
+    }
+
     fn send(&mut self, bytes: &[u8]) -> std::io::Result<()> {
         match self {
             Self::Udp(socket) => socket.send(bytes).map(|_| ()),
@@ -331,6 +339,20 @@ impl ScoreLink {
         {
             self.invite()?;
         }
+        // Unlike TCP/TLS, a class-compliant USB-MIDI port has no connection
+        // accept barrier: Jammer may send its initial MIDI-CI Discovery before
+        // Score enables its USB listener. Re-announce Discovery every second
+        // until Score's first reply arrives, and only arm the 15-second
+        // mid-handshake timeout once Score has started replying.
+        if self.socket.is_usb_midi()
+            && self.phase == ScorePhase::Discovering
+            && self.received_packets == 0
+        {
+            self.since = Instant::now();
+            if self.last_sent.elapsed() >= Duration::from_secs(1) {
+                self.stream(&self.ci.begin()?)?;
+            }
+        }
         if !self.socket.is_ordered()
             && self.connected
             && self.last_sent.elapsed() >= Duration::from_millis(100)
@@ -588,6 +610,26 @@ mod tests {
                 Ok(())
             },
         );
+    }
+
+    #[cfg(feature = "score-usb")]
+    #[test]
+    fn usb_midi_transport_reannounces_discovery_until_score_replies() {
+        use crate::score_usb_midi::UsbMidiPipe;
+        let pipe = UsbMidiPipe::new();
+        let mut sender = ScoreLink::connect_usb_midi(pipe.clone(), snapshot()).unwrap();
+        let first = pipe.take_outgoing().expect("initial Discovery inquiry");
+        assert!(!first.is_empty());
+        assert!(pipe.take_outgoing().is_none());
+
+        // Simulate waiting longer than both the 1 s discovery retry interval
+        // and the 15 s mid-handshake timeout before Score starts listening.
+        sender.since = Instant::now() - Duration::from_secs(20);
+        sender.last_sent = Instant::now() - Duration::from_secs(2);
+        sender.poll().unwrap();
+        let retry = pipe.take_outgoing().expect("retried Discovery inquiry");
+        assert_eq!(retry, first);
+        assert_eq!(sender.phase(), ScorePhase::Discovering);
     }
 
     fn verify_note_flow<Server, Peer: Copy>(

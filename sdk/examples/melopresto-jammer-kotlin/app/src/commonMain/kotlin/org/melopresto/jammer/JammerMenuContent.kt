@@ -8,6 +8,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +36,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -168,6 +170,8 @@ data class JammerMenuState(
     /** The USB-vs-Wi-Fi transport port; null hides the pill and segmented control entirely. */
     val scoreUsbPort: JammerScoreUsbPort? = null,
     val scoreUsbDeviceLabel: String = "MeloPresto Score",
+    /** Segmented control height: 48.dp on Android, 44.dp (44.pt) on iOS. */
+    val scoreSegmentHeightDp: Int = 48,
 )
 
 /** Actions stay with the platform launcher and its audio/MIDI adapters. */
@@ -271,7 +275,7 @@ private fun JammerHeaderRow(
     val stackGapPx: Int
     val bottomMarginPx: Int
     with(androidx.compose.ui.platform.LocalDensity.current) {
-        gapPx = 16.dp.roundToPx()
+        gapPx = 12.dp.roundToPx()
         stackGapPx = 8.dp.roundToPx()
         bottomMarginPx = 12.dp.roundToPx()
     }
@@ -345,20 +349,26 @@ fun JammerMenuContent(
             },
             pill = if (showHeaderPill) {
                 {
-                    ScoreTransportPill(
-                        snapshot = headerUsbSnapshot,
-                        // The header pill always drops the redundant "MeloPresto " prefix
-                        // ("Score · USB", never "MeloPresto Score · USB"); Connect's own
-                        // Section 1 heading below still says the full "MeloPresto Score".
-                        deviceLabel = "Score",
+                    // Outer box preserves >=44.dp touch target while keeping the
+                    // pill itself visually compact and vertically centered.
+                    Box(
+                        contentAlignment = Alignment.CenterStart,
                         modifier = Modifier
                             .heightIn(min = 44.dp)
                             .clickable(role = Role.Button) { selectedTab = JammerMenuTab.Connect }
                             .testTag("menu.score.pill"),
-                    )
+                    ) {
+                        ScoreTransportPill(
+                            snapshot = headerUsbSnapshot,
+                            // The header pill always drops the redundant "MeloPresto " prefix
+                            // ("Score · USB", never "MeloPresto Score · USB"); Connect's own
+                            // Section 1 heading below still says the full "MeloPresto Score".
+                            deviceLabel = "Score",
+                        )
+                    }
                 }
             } else null,
-            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, top = 20.dp, end = 20.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 16.dp, end = 16.dp),
         )
         PrimaryTabRow(
             selectedTabIndex = selectedTab.ordinal,
@@ -404,7 +414,7 @@ fun JammerMenuContent(
                 .weight(1f)
                 .clipToBounds()
                 .verticalScroll(tabScroll)
-                .padding(20.dp),
+                .padding(16.dp),
         ) {
             when (selectedTab) {
                 JammerMenuTab.Play -> {
@@ -538,18 +548,9 @@ private fun DefaultSynthesizerChoices(state: JammerMenuState, actions: JammerMen
 internal fun DefaultScoreSection(state: JammerMenuState, actions: JammerMenuActions) {
     val (usbSnapshot, applyUsbEvent) = rememberUsbTransportSnapshot(state.scoreUsbPort)
     Column(Modifier.fillMaxWidth()) {
-        state.scoreDestinationId?.let { id ->
-            val selected = state.selectedMidiDestination == id
-            SecondaryMenuButton(
-                onClick = { actions.chooseMidiDestination(if (selected) null else id) },
-            ) {
-                Text(if (selected) ScoreLinkStrings.disconnect else ScoreLinkStrings.pairingTitle)
-            }
-            if (selected) {
-                MidiStatus(true, state.midiStatus)
-                state.midiNotice?.let { Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp) }
-            }
-        }
+        // Segmented control first, pairing action second — matches Android's
+        // ScoreUsbSection-then-ScorePairing order (MainActivity.kt) so the
+        // player picks a transport before being offered to pair.
         state.scoreUsbPort?.let {
             ScoreUsbTransportSection(
                 snapshot = usbSnapshot,
@@ -559,8 +560,27 @@ internal fun DefaultScoreSection(state: JammerMenuState, actions: JammerMenuActi
                 onRetryUsb = { applyUsbEvent("""{"event":"RetryUsb"}"""); actions.selectUsbTransport() },
                 onCheckAgain = { applyUsbEvent("""{"event":"CheckAgain"}""") },
                 onOpenUsbSettings = actions.openUsbSettings,
+                segmentHeight = state.scoreSegmentHeightDp.dp,
                 modifier = Modifier.testTag("score.usb.section"),
             )
+        }
+        // Wi-Fi pairing button stays hidden while USB is the selected transport:
+        // choosing USB already starts the USB transport, so offering Wi-Fi
+        // pairing underneath would invite two transports at once.
+        if (state.scoreUsbPort == null || usbSnapshot.selectedTransport != SelectedTransportUi.Usb) {
+            state.scoreDestinationId?.let { id ->
+                val selected = state.selectedMidiDestination == id
+                SecondaryMenuButton(
+                    onClick = { actions.chooseMidiDestination(if (selected) null else id) },
+                    modifier = Modifier.padding(top = 8.dp),
+                ) {
+                    Text(if (selected) ScoreLinkStrings.disconnect else ScoreLinkStrings.pairingTitle)
+                }
+                if (selected) {
+                    MidiStatus(true, state.midiStatus)
+                    state.midiNotice?.let { Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp) }
+                }
+            }
         }
         // Wi-Fi keeps its existing discovery / pairing-code / invitation flow
         // unchanged (§2.2); it only hides while USB is the selected transport,
@@ -855,30 +875,22 @@ internal fun MenuChoice(
 ) {
     var requested by remember(options, enabled) { mutableStateOf(false) }
     val expanded = requested && enabled && options.isNotEmpty()
+    val displayValue = options.firstOrNull { it.id == selectedId }?.label ?: emptyLabel
+    val interactionSource = remember { MutableInteractionSource() }
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = JammerPalette.Rosewood,
+        unfocusedBorderColor = JammerPalette.Rosewood,
+        disabledBorderColor = JammerPalette.Rosewood.copy(alpha = 0.45f),
+        disabledTextColor = JammerPalette.Rosewood,
+        disabledLabelColor = JammerPalette.Rosewood,
+    )
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { requested = it && enabled && options.isNotEmpty() },
         modifier = modifier.fillMaxWidth(),
     ) {
-        OutlinedTextField(
-            value = options.firstOrNull { it.id == selectedId }?.label ?: emptyLabel,
-            onValueChange = {},
-            readOnly = true,
-            enabled = enabled,
-            // A long synthesizer label (e.g. "MeloPresto DT_Synth 1.0.0 (3)") never
-            // wraps to an orphan second line holding only its "(3)" suffix.
-            singleLine = true,
-            label = { Text(label) },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = JammerPalette.Rosewood,
-                unfocusedBorderColor = JammerPalette.Rosewood,
-                disabledBorderColor = JammerPalette.Rosewood.copy(alpha = 0.45f),
-                disabledTextColor = JammerPalette.Rosewood,
-                disabledLabelColor = JammerPalette.Rosewood,
-            ),
-            trailingIcon = if (enabled) {
-                { ExposedDropdownMenuDefaults.TrailingIcon(expanded) }
-            } else null,
+        Box(
+            propagateMinConstraints = true,
             modifier = Modifier
                 .menuAnchor()
                 .fillMaxWidth()
@@ -890,7 +902,41 @@ internal fun MenuChoice(
                         else -> "Collapsed"
                     }
                 },
-        )
+        ) {
+            OutlinedTextFieldDefaults.DecorationBox(
+                value = displayValue,
+                innerTextField = {
+                    // Real Text with ellipsis avoids both orphan-line wrapping
+                    // and OutlinedTextField's hard mid-character clipping.
+                    Text(
+                        text = displayValue,
+                        color = JammerPalette.Rosewood,
+                        style = LocalTextStyle.current.copy(fontSize = 16.sp),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                },
+                enabled = enabled,
+                singleLine = true,
+                visualTransformation = VisualTransformation.None,
+                interactionSource = interactionSource,
+                label = { Text(label) },
+                trailingIcon = if (enabled) {
+                    { ExposedDropdownMenuDefaults.TrailingIcon(expanded) }
+                } else null,
+                colors = fieldColors,
+                container = {
+                    OutlinedTextFieldDefaults.Container(
+                        enabled = enabled,
+                        isError = false,
+                        interactionSource = interactionSource,
+                        colors = fieldColors,
+                    )
+                },
+            )
+        }
         ExposedDropdownMenu(
             expanded = expanded,
             onDismissRequest = { requested = false },

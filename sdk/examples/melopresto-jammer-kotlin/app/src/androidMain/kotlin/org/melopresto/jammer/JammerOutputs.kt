@@ -282,6 +282,9 @@ internal class JammerOutputs(
 
     fun chooseMidiDestination(identity: String?) = midi.choose(identity)
 
+    /** Releases any External MIDI hold on Android's USB peripheral port before Score USB opens it. */
+    fun releaseUsbPeripheralPortForScore(): Boolean = midi.releaseUsbPeripheralPort()
+
     fun chooseMidiRoute(route: String) = midi.chooseRoute(route)
     fun chooseMidiReceivingSynth(profileId: String?) = midi.chooseReceivingSynth(profileId)
 
@@ -453,7 +456,14 @@ private class AndroidMidiDestinationConnector(private val midiManager: MidiManag
                     device.transport.name,
                     port.portNumber.toString(),
                 ).joinToString("|")
-                MidiPortDestination(identity, device.name, port.portNumber, port.name.orEmpty(), device.target()) to (device to port.portNumber)
+                MidiPortDestination(
+                    identity = identity,
+                    deviceName = device.name,
+                    portNumber = port.portNumber,
+                    portName = port.name.orEmpty(),
+                    target = device.target(),
+                    productName = text(MidiDeviceInfo.PROPERTY_PRODUCT),
+                ) to (device to port.portNumber)
             }
         }
         listed = found.associate { (destination, device) -> destination.identity to device }

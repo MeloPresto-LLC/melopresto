@@ -140,6 +140,7 @@ fun JammerIosViewController(
                     openSourceNotices = JammerAboutNotices.Ios,
                     appVersion = appVersion,
                     scoreUsbPort = scoreUsbPort,
+                    scoreSegmentHeightDp = 44,
                 ),
                 actions = JammerMenuActions(
                     play = { navigation.openPlay(); appMode = navigation.mode },

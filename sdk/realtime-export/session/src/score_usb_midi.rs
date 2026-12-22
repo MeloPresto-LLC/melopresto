@@ -433,6 +433,13 @@ impl UsbMidiPipe {
     pub fn push_incoming(&self, message: Vec<u8>) {
         self.incoming.lock().unwrap().push_back(message);
     }
+
+    /// Discards any queued outgoing or incoming messages left behind by an
+    /// earlier session so a reconnect or re-attach starts from a clean pipe.
+    pub fn clear(&self) {
+        self.outgoing.lock().unwrap().clear();
+        self.incoming.lock().unwrap().clear();
+    }
 }
 
 fn strip_delimiters(sysex: &[u8]) -> &[u8] {
@@ -657,5 +664,19 @@ mod tests {
         let mut buffer = [0u8; 16];
         let read = pipe.receive(&mut buffer).unwrap();
         assert_eq!(&buffer[..read], b"shared");
+    }
+
+    #[test]
+    fn clear_drains_both_directions_for_a_fresh_session() {
+        let pipe = UsbMidiPipe::new();
+        pipe.send(b"stale outgoing").unwrap();
+        pipe.push_incoming(b"stale incoming".to_vec());
+        pipe.clear();
+        assert!(pipe.take_outgoing().is_none());
+        let mut buffer = [0u8; 32];
+        assert_eq!(
+            pipe.receive(&mut buffer).unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
     }
 }

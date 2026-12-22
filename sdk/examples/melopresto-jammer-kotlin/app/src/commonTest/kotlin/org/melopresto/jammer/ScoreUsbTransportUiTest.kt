@@ -72,4 +72,24 @@ class ScoreUsbTransportUiTest {
         assertEquals("USB disconnected", appearance.label)
         assertTrue(appearance.borderDashed)
     }
+
+    @Test
+    fun stateSentenceReflectsSelectedWifiWhileDisconnected() {
+        assertEquals(
+            "Choose USB or Wi-Fi to connect to MeloPresto Score.",
+            scoreUsbStateSentence(TransportSnapshotUi.initial),
+        )
+        assertEquals(
+            "Pair with MeloPresto Score over Wi-Fi.",
+            scoreUsbStateSentence(TransportSnapshotUi.initial.copy(selectedTransport = SelectedTransportUi.Wifi)),
+        )
+    }
+
+    @Test
+    fun transportVectorIconsBuildWithExpectedViewportSize() {
+        assertEquals("UsbTransport", UsbTransportIcon.name)
+        assertEquals("WifiTransport", WifiTransportIcon.name)
+        assertEquals(24f, UsbTransportIcon.viewportWidth)
+        assertEquals(24f, WifiTransportIcon.viewportWidth)
+    }
 }

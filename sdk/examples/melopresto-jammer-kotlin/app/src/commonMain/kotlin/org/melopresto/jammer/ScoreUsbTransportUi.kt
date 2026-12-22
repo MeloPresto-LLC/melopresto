@@ -8,13 +8,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -22,13 +26,26 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.serialization.json.Json
@@ -137,13 +154,144 @@ fun parseTransportSnapshot(json: String): TransportSnapshotUi {
     )
 }
 
+/** Draws a dashed rounded-rectangle border (or pill when [cornerRadius] is null) over the composable. */
+internal fun Modifier.dashedRoundedBorder(
+    strokeWidth: Dp,
+    color: Color,
+    cornerRadius: Dp? = 12.dp,
+    dashLength: Dp = 6.dp,
+    gapLength: Dp = 4.dp,
+): Modifier = drawWithContent {
+    drawContent()
+    val strokePx = strokeWidth.toPx()
+    val half = strokePx / 2f
+    val radiusPx = cornerRadius?.toPx() ?: (size.height / 2f)
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(half, half),
+        size = Size(size.width - strokePx, size.height - strokePx),
+        cornerRadius = CornerRadius(radiusPx, radiusPx),
+        style = Stroke(
+            width = strokePx,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(dashLength.toPx(), gapLength.toPx()), 0f),
+        ),
+    )
+}
+
+/**
+ * Pure Compose vector icons for the USB | Wi-Fi segmented control (no icon
+ * library dependency required; tinted via `LocalContentColor`).
+ */
+internal val UsbTransportIcon: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "UsbTransport",
+        defaultWidth = 18.dp,
+        defaultHeight = 18.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).apply {
+        // Central stem + branches
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(12f, 17.5f)
+            lineTo(12f, 5f)
+            // Left branch to circle terminal
+            moveTo(12f, 14f)
+            lineTo(7f, 11f)
+            lineTo(7f, 9.5f)
+            // Right branch to square terminal
+            moveTo(12f, 12.5f)
+            lineTo(17f, 9.5f)
+            lineTo(17f, 8.5f)
+        }
+        // Top arrowhead
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(12f, 2f)
+            lineTo(9.2f, 6f)
+            lineTo(14.8f, 6f)
+            close()
+        }
+        // Bottom base circle
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(12f, 16.5f)
+            arcTo(2.5f, 2.5f, 0f, isMoreThanHalf = true, isPositiveArc = false, 12f, 21.5f)
+            arcTo(2.5f, 2.5f, 0f, isMoreThanHalf = true, isPositiveArc = false, 12f, 16.5f)
+            close()
+        }
+        // Left branch circle terminal
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(7f, 6.5f)
+            arcTo(1.75f, 1.75f, 0f, isMoreThanHalf = true, isPositiveArc = false, 7f, 10f)
+            arcTo(1.75f, 1.75f, 0f, isMoreThanHalf = true, isPositiveArc = false, 7f, 6.5f)
+            close()
+        }
+        // Right branch square terminal
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(15.2f, 5.5f)
+            lineTo(18.8f, 5.5f)
+            lineTo(18.8f, 9.1f)
+            lineTo(15.2f, 9.1f)
+            close()
+        }
+    }.build()
+}
+
+internal val WifiTransportIcon: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "WifiTransport",
+        defaultWidth = 18.dp,
+        defaultHeight = 18.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).apply {
+        // Outer arc
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2.1f,
+            strokeLineCap = StrokeCap.Round,
+        ) {
+            moveTo(2.5f, 9.2f)
+            quadTo(12f, 2.2f, 21.5f, 9.2f)
+        }
+        // Middle arc
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2.1f,
+            strokeLineCap = StrokeCap.Round,
+        ) {
+            moveTo(5.8f, 12.6f)
+            quadTo(12f, 7.8f, 18.2f, 12.6f)
+        }
+        // Inner arc
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2.1f,
+            strokeLineCap = StrokeCap.Round,
+        ) {
+            moveTo(9.1f, 15.9f)
+            quadTo(12f, 13.5f, 14.9f, 15.9f)
+        }
+        // Bottom dot
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(12f, 17.8f)
+            arcTo(1.7f, 1.7f, 0f, isMoreThanHalf = true, isPositiveArc = false, 12f, 21.2f)
+            arcTo(1.7f, 1.7f, 0f, isMoreThanHalf = true, isPositiveArc = false, 12f, 17.8f)
+            close()
+        }
+    }.build()
+}
+
 /** One state's pill anatomy: label, glyph and border never rely on colour alone (§3.2). */
 internal data class TransportPillAppearance(
     val label: String,
     val glyph: String,
     val borderColor: Color,
     val borderDashed: Boolean,
-    val borderWidth: androidx.compose.ui.unit.Dp,
+    val borderWidth: Dp,
 )
 
 internal fun transportPillAppearance(snapshot: TransportSnapshotUi): TransportPillAppearance = when (snapshot.state) {
@@ -174,23 +322,30 @@ internal fun transportPillAppearance(snapshot: TransportSnapshotUi): TransportPi
 fun ScoreTransportPill(snapshot: TransportSnapshotUi, deviceLabel: String, modifier: Modifier = Modifier) {
     val appearance = transportPillAppearance(snapshot)
     val accessibleName = "$deviceLabel, ${appearance.label}"
+    val borderModifier = if (appearance.borderDashed) {
+        Modifier.dashedRoundedBorder(appearance.borderWidth, appearance.borderColor, cornerRadius = null)
+    } else {
+        Modifier
+    }
     Surface(
         color = JammerPalette.Bone,
         contentColor = JammerPalette.Rosewood,
         shape = RoundedCornerShape(50),
-        border = BorderStroke(appearance.borderWidth, appearance.borderColor),
+        border = if (appearance.borderDashed) null else BorderStroke(appearance.borderWidth, appearance.borderColor),
         modifier = modifier
+            .then(borderModifier)
             .semantics {
                 contentDescription = accessibleName
                 liveRegion = LiveRegionMode.Polite
             },
     ) {
         Row(
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
         ) {
-            Text(appearance.glyph, fontSize = 14.sp)
-            Text("$deviceLabel · ${appearance.label}", fontSize = 14.sp)
+            Text(appearance.glyph, fontSize = 13.sp, maxLines = 1, softWrap = false)
+            Text("$deviceLabel · ${appearance.label}", fontSize = 13.sp, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -205,15 +360,22 @@ fun ScoreTransportPill(snapshot: TransportSnapshotUi, deviceLabel: String, modif
 fun ScoreTransportBadge(snapshot: TransportSnapshotUi, deviceLabel: String, modifier: Modifier = Modifier) {
     val appearance = transportPillAppearance(snapshot)
     val accessibleName = "$deviceLabel, ${appearance.label}"
+    val borderModifier = if (appearance.borderDashed) {
+        Modifier.dashedRoundedBorder(appearance.borderWidth, appearance.borderColor, cornerRadius = null)
+    } else {
+        Modifier
+    }
     Surface(
         color = JammerPalette.Bone,
         contentColor = JammerPalette.Rosewood,
         shape = RoundedCornerShape(50),
-        border = BorderStroke(appearance.borderWidth, appearance.borderColor),
-        modifier = modifier.semantics {
-            contentDescription = accessibleName
-            liveRegion = LiveRegionMode.Polite
-        },
+        border = if (appearance.borderDashed) null else BorderStroke(appearance.borderWidth, appearance.borderColor),
+        modifier = modifier
+            .then(borderModifier)
+            .semantics {
+                contentDescription = accessibleName
+                liveRegion = LiveRegionMode.Polite
+            },
     ) {
         Text(appearance.glyph, fontSize = 14.sp, modifier = Modifier.padding(6.dp))
     }
@@ -222,10 +384,10 @@ fun ScoreTransportBadge(snapshot: TransportSnapshotUi, deviceLabel: String, modi
 /**
  * The USB | Wi-Fi segmented control (§2.1). Selecting a segment starts that
  * transport immediately — there is no separate "Connect" button for the
- * common path (UX review note 10). Active segment: Rosewood fill, Bone text
- * and check glyph. Inactive segment: Bone fill, Rosewood text, a 1.5.dp
- * Rosewood border. Colour never stands alone: the check glyph on the
- * active segment and the "USB"/"Wi-Fi" wording both carry the state too.
+ * common path (UX review note 10). Active segment: Rosewood fill, Bone
+ * icon/text and check glyph. Inactive segment: Bone fill, Rosewood
+ * icon/text, 1.5.dp Rosewood border. Height: 48.dp on Android, 44.dp (44.pt)
+ * on iOS via [segmentHeight].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -234,6 +396,7 @@ fun ScoreTransportSegmentedControl(
     onSelectUsb: () -> Unit,
     onSelectWifi: () -> Unit,
     modifier: Modifier = Modifier,
+    segmentHeight: Dp = 48.dp,
 ) {
     val colors = SegmentedButtonDefaults.colors(
         activeContainerColor = JammerPalette.Rosewood,
@@ -243,23 +406,48 @@ fun ScoreTransportSegmentedControl(
         inactiveContentColor = JammerPalette.Rosewood,
         inactiveBorderColor = JammerPalette.Rosewood,
     )
-    SingleChoiceSegmentedButtonRow(modifier = modifier) {
+    val border = SegmentedButtonDefaults.borderStroke(JammerPalette.Rosewood, width = 1.5.dp)
+    SingleChoiceSegmentedButtonRow(modifier = modifier.heightIn(min = segmentHeight)) {
+        val usbSelected = selected == SelectedTransportUi.Usb
+        val wifiSelected = selected == SelectedTransportUi.Wifi
         SegmentedButton(
-            selected = selected == SelectedTransportUi.Usb,
+            selected = usbSelected,
             onClick = onSelectUsb,
             shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
             colors = colors,
+            border = border,
             icon = {},
-            modifier = Modifier.semantics { contentDescription = "USB" },
-        ) { Text(if (selected == SelectedTransportUi.Usb) "✓ USB" else "USB") }
+            modifier = Modifier
+                .heightIn(min = segmentHeight)
+                .semantics { contentDescription = "USB" },
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(UsbTransportIcon, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(if (usbSelected) "USB ✓" else "USB", maxLines = 1, softWrap = false)
+            }
+        }
         SegmentedButton(
-            selected = selected == SelectedTransportUi.Wifi,
+            selected = wifiSelected,
             onClick = onSelectWifi,
             shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
             colors = colors,
+            border = border,
             icon = {},
-            modifier = Modifier.semantics { contentDescription = "Wi-Fi" },
-        ) { Text(if (selected == SelectedTransportUi.Wifi) "✓ Wi-Fi" else "Wi-Fi") }
+            modifier = Modifier
+                .heightIn(min = segmentHeight)
+                .semantics { contentDescription = "Wi-Fi" },
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(WifiTransportIcon, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(if (wifiSelected) "Wi-Fi ✓" else "Wi-Fi", maxLines = 1, softWrap = false)
+            }
+        }
     }
 }
 
@@ -294,7 +482,7 @@ fun ActionRequiredCard(
             }
         }
         if (buttonLabel != null && onButtonClick != null) {
-            Button(onClick = onButtonClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 12.dp)) {
+            Button(onClick = onButtonClick, modifier = Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(buttonLabel)
             }
         }
@@ -305,12 +493,13 @@ fun ActionRequiredCard(
 }
 
 /**
- * The blocked-transport card: a dashed [JammerPalette.BlockedInk] border and
- * a ⊗ glyph, with both "Retry USB" and "Switch to Wi-Fi" offered together —
+ * The blocked-transport card: a dashed 2.dp [JammerPalette.BlockedInk] border
+ * and a ⊗ glyph, with both "Retry USB" and "Switch to Wi-Fi" offered together —
  * the one diagnostic that calls for two buttons rather than §5's usual
  * "at most one fix button" rule, since a lost link is not a problem a
  * single action resolves (retry the same transport, or use the other one).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BlockedDiagnosticCard(
     diagnostic: TransportDiagnosticUi,
@@ -322,13 +511,25 @@ private fun BlockedDiagnosticCard(
         modifier = modifier
             .fillMaxWidth()
             .background(JammerPalette.Bone, RoundedCornerShape(12.dp))
-            .border(BorderStroke(2.dp, JammerPalette.BlockedInk), RoundedCornerShape(12.dp))
+            .dashedRoundedBorder(strokeWidth = 2.dp, color = JammerPalette.BlockedInk, cornerRadius = 12.dp)
             .padding(16.dp),
     ) {
         Text("⊗ ${diagnostic.message}", color = JammerPalette.Rosewood, fontSize = 14.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
-            OutlinedButton(onClick = onRetryUsb) { Text("Retry USB") }
-            OutlinedButton(onClick = onSwitchToWifi) { Text("Switch to Wi-Fi") }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(top = 10.dp),
+        ) {
+            OutlinedButton(
+                onClick = onRetryUsb,
+                border = BorderStroke(1.5.dp, JammerPalette.Rosewood),
+                modifier = Modifier.heightIn(min = 44.dp),
+            ) { Text("Retry USB") }
+            OutlinedButton(
+                onClick = onSwitchToWifi,
+                border = BorderStroke(1.5.dp, JammerPalette.Rosewood),
+                modifier = Modifier.heightIn(min = 44.dp),
+            ) { Text("Switch to Wi-Fi") }
         }
     }
 }
@@ -371,7 +572,10 @@ fun ScoreTransportDiagnostic(
 
 /** One sentence of "Surface content" per state (§4.1); never more than one. */
 internal fun scoreUsbStateSentence(snapshot: TransportSnapshotUi, deviceLabel: String = "MeloPresto Score"): String = when (snapshot.state) {
-    TransportUiState.Disconnected -> "Choose USB or Wi-Fi to connect to $deviceLabel."
+    TransportUiState.Disconnected -> when (snapshot.selectedTransport) {
+        SelectedTransportUi.Wifi -> "Pair with $deviceLabel over Wi-Fi."
+        else -> "Choose USB or Wi-Fi to connect to $deviceLabel."
+    }
     TransportUiState.UsbCableDetectedActionRequired -> snapshot.diagnostic?.message ?: "Checking the USB connection…"
     TransportUiState.UsbConnected -> "Connected to $deviceLabel over USB."
     TransportUiState.WifiConnected -> "Connected to $deviceLabel over Wi-Fi."
@@ -397,6 +601,7 @@ fun ScoreUsbTransportSection(
     onRetryUsb: () -> Unit,
     onCheckAgain: () -> Unit,
     onOpenUsbSettings: (() -> Unit)? = null,
+    segmentHeight: Dp = 48.dp,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
@@ -404,7 +609,8 @@ fun ScoreUsbTransportSection(
             selected = snapshot.selectedTransport,
             onSelectUsb = onSelectUsb,
             onSelectWifi = onSelectWifi,
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp),
+            segmentHeight = segmentHeight,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         )
         // A diagnostic already states its own one-sentence cause (§5); the
         // state sentence would otherwise repeat it word for word.

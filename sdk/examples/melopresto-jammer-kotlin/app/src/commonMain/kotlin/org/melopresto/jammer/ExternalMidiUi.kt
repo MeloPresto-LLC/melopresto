@@ -48,7 +48,7 @@ internal object ExternalMidiStrings {
     const val midiReady = "USB MIDI ready"
     const val openUsbSettings = "Open USB settings"
     const val iosMacAudioMidiSetupHint =
-        "To send USB MIDI to a Mac DAW (other than MeloPresto Score), enable this iPhone in macOS Audio MIDI Setup."
+        "For USB MIDI to a Mac DAW, enable this device in macOS Audio MIDI Setup."
 }
 
 /**

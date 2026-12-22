@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -190,6 +191,20 @@ private fun JammerApp() {
     val outputs = remember(context, audioEngine) {
         audioEngine?.let { JammerOutputs(context.applicationContext, it, activityIntent) }
     }
+    // Score's Android USB-MIDI transport shares the same app-wide lifetime as
+    // `outputs`: switching from Connect to Play or entering the button-field
+    // must never dispose an active USB Score session.
+    val scoreUsbTransport = remember(context, audioEngine, outputs) {
+        if (BuildConfig.SCORE_PAIRING_ENABLED && audioEngine != null) {
+            context.applicationContext.getSystemService(android.media.midi.MidiManager::class.java)?.let { manager ->
+                ScoreUsbMidiTransport(
+                    midiManager = manager,
+                    engine = audioEngine,
+                    releaseExternalMidiPeripheralPort = { outputs?.releaseUsbPeripheralPortForScore() == true },
+                )
+            }
+        } else null
+    }
     val motionSample = remember { JammerMotionSampleHolder() }
     val motionAxis = remember(audioEngine) {
         audioEngine?.let { engine ->
@@ -330,6 +345,7 @@ private fun JammerApp() {
             // threads stop issuing native calls against a handle about to be
             // freed; the engine lock makes any straggler fail safely.
             stopJammerDebugBridge()
+            scoreUsbTransport?.stopWatching()
             outputs?.close()
             audioEngine?.stop()
             audioEngine?.destroy()
@@ -357,6 +373,7 @@ private fun JammerApp() {
                 },
                 outputs = outputs,
                 audioEngine = audioEngine,
+                scoreUsbTransport = scoreUsbTransport,
                 onSynthScreen = { navigation.openSynthScreen(); appMode = navigation.mode },
                 onPlay = {
                     navigation.openPlay()
@@ -413,6 +430,7 @@ private fun JammerMenu(
     motionAxisContent: (@Composable () -> Unit)?,
     outputs: JammerOutputs?,
     audioEngine: JammerAudioEngine?,
+    scoreUsbTransport: ScoreUsbMidiTransport?,
     onPlay: () -> Unit,
     onStagePlay: () -> Unit,
     onSynthScreen: () -> Unit,
@@ -465,8 +483,7 @@ private fun JammerMenu(
         },
         scoreSectionContent = if (BuildConfig.SCORE_PAIRING_ENABLED && audioEngine != null) {
             {
-                ScoreUsbSection(audioEngine)
-                ScorePairing(audioEngine)
+                ScoreUsbSection(audioEngine, scoreUsbTransport)
             }
         } else null,
         externalMidiLeadingContent = {
@@ -505,23 +522,17 @@ internal fun scorePanel(state: String?, pairingRequested: Boolean = false): Scor
 /**
  * The USB | Wi-Fi segmented control and diagnostics, wired to
  * [ScoreUsbMidiTransport] on Android: choosing USB
- * starts watching for the "USB Peripheral Port" device and the live
- * `Destination::UsbMidi` session it opens; choosing Wi-Fi stops watching and
- * leaves the existing [ScorePairing] flow below to open its own socket.
- * Never both at once, matching the zero-silent-fallback contract.
+ * starts watching for the "USB Peripheral Port" device (releasing Jammer's
+ * own External MIDI hold on port 0 first) and opens the live
+ * `Destination::UsbMidi` session; choosing Wi-Fi stops watching and shows
+ * [ScorePairing] below to open its own socket. Never both at once, matching
+ * the zero-silent-fallback contract.
  */
 @Composable
-private fun ScoreUsbSection(engine: JammerAudioEngine) {
+private fun ScoreUsbSection(engine: JammerAudioEngine, transport: ScoreUsbMidiTransport?) {
     val context = LocalContext.current
     val port = remember(engine) { JammerAudioEngineScoreUsbPort(engine) }
     val (snapshot, applyUsbEvent) = rememberUsbTransportSnapshot(port)
-    val transport = remember(engine) {
-        context.applicationContext.getSystemService(android.media.midi.MidiManager::class.java)
-            ?.let { ScoreUsbMidiTransport(it, engine) }
-    }
-    DisposableEffect(transport) {
-        onDispose { transport?.stopWatching() }
-    }
     ScoreUsbTransportSection(
         snapshot = snapshot,
         deviceLabel = "MeloPresto Score",
@@ -535,9 +546,14 @@ private fun ScoreUsbSection(engine: JammerAudioEngine) {
         },
         onRetryUsb = {
             applyUsbEvent("""{"event":"RetryUsb"}""")
-            transport?.startWatching()
+            transport?.retryAttach()
         },
-        onCheckAgain = { applyUsbEvent("""{"event":"CheckAgain"}""") },
+        onCheckAgain = {
+            applyUsbEvent("""{"event":"CheckAgain"}""")
+            if (snapshot.selectedTransport == SelectedTransportUi.Usb) {
+                transport?.retryAttach()
+            }
+        },
         onOpenUsbSettings = {
             // Android has no stable, OEM-independent deep link straight to
             // USB Preferences; General Settings is the honest fallback
@@ -552,6 +568,12 @@ private fun ScoreUsbSection(engine: JammerAudioEngine) {
         },
         modifier = Modifier.padding(top = 4.dp).testTag("score.usb.section"),
     )
+    // Wi-Fi pairing stays hidden while USB is the selected transport: choosing
+    // USB already starts the USB-MIDI session, so offering Wi-Fi pairing
+    // underneath would invite two transports at once.
+    if (snapshot.selectedTransport != SelectedTransportUi.Usb) {
+        ScorePairing(engine)
+    }
 }
 
 /** Secured native Score link. Invitations and codes never enter Logcat. */
@@ -569,7 +591,10 @@ private fun ScorePairing(engine: JammerAudioEngine) {
     }
     when (scorePanel(report?.optString("state"), pairing)) {
         ScorePanel.Idle -> {
-            Button(onClick = { pairing = true }) { Text(ScoreLinkStrings.pairingTitle) }
+            Button(
+                onClick = { pairing = true },
+                modifier = Modifier.padding(top = 8.dp).heightIn(min = 44.dp),
+            ) { Text(ScoreLinkStrings.pairingTitle) }
             if (report?.optString("state") == "error") Text(message, color = JammerPalette.Rosewood)
             return
         }
