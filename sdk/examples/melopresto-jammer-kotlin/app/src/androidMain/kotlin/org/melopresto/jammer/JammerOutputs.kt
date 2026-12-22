@@ -140,6 +140,8 @@ internal class JammerOutputs(
         }
     }
 
+    internal var isUsbPeripheralReservedByScore: () -> Boolean = { false }
+
     private val midi: JammerMidiDestinationChooser = JammerMidiDestinationChooser(
         engine = audioEngine.midiPort,
         connector = AndroidMidiDestinationConnector(midiManager),
@@ -148,6 +150,7 @@ internal class JammerOutputs(
         startOutput = { output, lost -> output.start { main.post { if (!closed) lost() } } },
         changed = { midiState = midi.state.also { announce(it.notice, midiState.notice) } },
         diagnostics = { Log.i(OutputsLogTag, it) },
+        isUsbPeripheralReservedByScore = { isUsbPeripheralReservedByScore() },
     )
 
     var synthState by mutableStateOf(synths.state)
@@ -438,7 +441,7 @@ private class AapInstance(private val instance: AapHost.Instance, override val s
  * product, name and serial number, the transport and the port's number.
  */
 private class AndroidMidiDestinationConnector(private val midiManager: MidiManager?) : MidiDestinationConnector {
-    private val opener = midiManager?.let(::AndroidMidiDestinationOpener)
+    private val opener = midiManager?.let { AndroidMidiDestinationOpener(it) }
     private var listed: Map<String, Pair<AndroidMidiDestination, Int>> = emptyMap()
 
     override fun destinations(): List<MidiPortDestination> {
@@ -470,10 +473,17 @@ private class AndroidMidiDestinationConnector(private val midiManager: MidiManag
         return found.map { it.first }
     }
 
-    override fun open(destination: MidiPortDestination, result: (Result<RealtimePacketSink>) -> Unit) {
+    override fun open(destination: MidiPortDestination, result: (Result<RealtimePacketSink>) -> Unit) =
+        open(destination, isCancelled = { false }, result = result)
+
+    override fun open(
+        destination: MidiPortDestination,
+        isCancelled: () -> Boolean,
+        result: (Result<RealtimePacketSink>) -> Unit,
+    ) {
         val (device, portNumber) = listed[destination.identity]
             ?: return result(Result.failure(IllegalStateException("the MIDI destination is no longer present")))
         val opener = opener ?: return result(Result.failure(IllegalStateException("this device has no MIDI service")))
-        opener.open(device, portNumber, result)
+        opener.open(device, portNumber, isCancelled = isCancelled, result = result)
     }
 }
