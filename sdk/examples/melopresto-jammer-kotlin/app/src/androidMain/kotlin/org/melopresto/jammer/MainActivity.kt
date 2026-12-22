@@ -461,11 +461,22 @@ private fun JammerMenu(
             }
         } else null,
         synthesizerContent = {
-            if (BuildConfig.SCORE_PAIRING_ENABLED && audioEngine != null) {
+            outputs?.let { JammerSynthesizerChoices(it, onSynthScreen) }
+        },
+        scoreSectionContent = if (BuildConfig.SCORE_PAIRING_ENABLED && audioEngine != null) {
+            {
                 ScoreUsbSection(audioEngine)
                 ScorePairing(audioEngine)
             }
-            outputs?.let { JammerSynthesizerChoices(it, onSynthScreen) }
+        } else null,
+        externalMidiLeadingContent = {
+            val usbState = rememberAndroidExternalUsbState()
+            val openUsbSettings = remember(context) { context.androidUsbSettingsActionOrNull() }
+            AndroidExternalMidiSection(
+                state = usbState,
+                onOpenUsbSettings = openUsbSettings,
+                modifier = Modifier.padding(top = 4.dp),
+            )
         },
         motionAxisContent = motionAxisContent,
     )
@@ -511,11 +522,6 @@ private fun ScoreUsbSection(engine: JammerAudioEngine) {
     DisposableEffect(transport) {
         onDispose { transport?.stopWatching() }
     }
-    Text(
-        ScoreLinkStrings.pairingTitle,
-        color = JammerPalette.Rosewood,
-        modifier = Modifier.padding(top = 10.dp),
-    )
     ScoreUsbTransportSection(
         snapshot = snapshot,
         deviceLabel = "MeloPresto Score",
@@ -598,7 +604,6 @@ private fun ScorePairing(engine: JammerAudioEngine) {
         }
         onDispose { browser.close() }
     }
-    Text(ScoreLinkStrings.pairingTitle, color = JammerPalette.Rosewood)
     Text(discoveryMessage, color = JammerPalette.Rosewood)
     OutputDropdown(
         label = ScoreLinkStrings.discoveredComputersLabel,

@@ -165,6 +165,17 @@ fun JammerIosViewController(
                     selectUsbTransport = midiBridge::connectScoreUsb,
                     selectWifiTransport = midiBridge::closeScoreUsb,
                 ),
+                externalMidiLeadingContent = {
+                    // Approximates "no USB MIDI host connected" as "no external MIDI
+                    // destination discovered at all" (the native Score destination
+                    // itself never counts as an external host) until CoreMIDI exposes
+                    // a connection-type distinction of its own; documented here, not
+                    // faked as a precise detection.
+                    val hasExternalMidiDestination = midiState.destinations.any {
+                        it.id.isNotEmpty() && it.id != "melo-native-score"
+                    }
+                    if (!hasExternalMidiDestination) IosExternalMidiMacHelperNote()
+                },
                 calibrationContent = if (calibrating) {{
                     FingertipWidthPress(
                         pxPerMm = pxPerMm,

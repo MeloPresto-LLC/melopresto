@@ -14,9 +14,9 @@ final class NativeScoreTests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         XCUIDevice.shared.orientation = .portrait
-        let visibleAddress = try visibleText("MeloPresto™ Score on your computer", in: app)
+        let visibleAddress = try visibleText("MeloPresto Score on your computer", in: app)
         if !app.descendants(matching: .any)["score.address"].exists && visibleAddress == nil {
-            try tapVisible("Pair Jammer with MeloPresto™ Score", in: app)
+            try tapVisible("Pair with Score", in: app)
         }
         let tagged = app.descendants(matching: .any)["score.address"].firstMatch
         let address = tagged.exists ? tagged : app.textFields.firstMatch
@@ -29,11 +29,11 @@ final class NativeScoreTests: XCTestCase {
                     else if app.buttons["Select All"].exists { app.buttons["Select All"].tap() }
                     else { app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: previous.count)) }
                 }
-            } else { try tapVisible("MeloPresto™ Score on your computer", in: app) }
+            } else { try tapVisible("MeloPresto Score on your computer", in: app) }
             app.typeText(host + "\n")
         }
         if try visibleText("staff is ready", in: app) == nil {
-            try tapVisible("Connect to MeloPresto™ Score", in: app)
+            try tapVisible("Connect to Score", in: app)
         }
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let deadline = Date().addingTimeInterval(30)
@@ -75,7 +75,7 @@ final class NativeScoreTests: XCTestCase {
         app.launch()
         XCUIDevice.shared.orientation = .portrait
         if try visibleText("Pairing invitation from your computer", in: app) == nil {
-            try tapVisible("Pair Jammer with MeloPresto™ Score", in: app)
+            try tapVisible("Pair with Score", in: app)
         }
         try tapVisible("Paste invitation", in: app)
         XCTAssertTrue(
@@ -102,10 +102,10 @@ final class NativeScoreTests: XCTestCase {
     }
 
     /// Captures the USB | Wi-Fi segmented control and transport pill in both
-    /// selected states on the Play tab's MeloPresto Score section, for the
-    /// UX review's screenshot evidence. Takes no real USB cable or Score
-    /// pairing invitation: selecting a segment is enough to move the shown
-    /// state, matching what a jammist sees before either resolves.
+    /// selected states on the Connect tab's MeloPresto Score section, for
+    /// the UX review's screenshot evidence. Takes no real USB cable or
+    /// Score pairing invitation: selecting a segment is enough to move the
+    /// shown state, matching what a jammist sees before either resolves.
     func testUsbTransportSegmentedControlShowsBothSelectedStates() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -113,6 +113,7 @@ final class NativeScoreTests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         try tapVisible("Play", in: app)
         attach(app.screenshot(), "USB transport - not connected")
+        try tapVisible("Connect", in: app)
         try tapVisible("USB", in: app)
         Thread.sleep(forTimeInterval: 0.6)
         attach(app.screenshot(), "USB transport - USB selected")
@@ -143,7 +144,7 @@ final class NativeScoreTests: XCTestCase {
             if attempt < 3 { app.swipeUp() }
         }
         // The control may live on a different top tab (issue #11): try each.
-        for tab in ["Play", "Motion", "MIDI", "About"] {
+        for tab in ["Play", "Motion", "Connect", "About"] {
             guard let tabCoordinate = try visibleText(tab, in: app) else { continue }
             tabCoordinate.tap()
             if let coordinate = try visibleText(title, in: app) { coordinate.tap(); return }

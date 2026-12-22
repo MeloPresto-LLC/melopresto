@@ -4,6 +4,8 @@
 package org.melopresto.jammer
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
@@ -25,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.serialization.json.Json
@@ -218,7 +222,10 @@ fun ScoreTransportBadge(snapshot: TransportSnapshotUi, deviceLabel: String, modi
 /**
  * The USB | Wi-Fi segmented control (§2.1). Selecting a segment starts that
  * transport immediately — there is no separate "Connect" button for the
- * common path (UX review note 10).
+ * common path (UX review note 10). Active segment: Rosewood fill, Bone text
+ * and check glyph. Inactive segment: Bone fill, Rosewood text, a 1.5.dp
+ * Rosewood border. Colour never stands alone: the check glyph on the
+ * active segment and the "USB"/"Wi-Fi" wording both carry the state too.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -228,26 +235,113 @@ fun ScoreTransportSegmentedControl(
     onSelectWifi: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = SegmentedButtonDefaults.colors(
+        activeContainerColor = JammerPalette.Rosewood,
+        activeContentColor = JammerPalette.Bone,
+        activeBorderColor = JammerPalette.Rosewood,
+        inactiveContainerColor = JammerPalette.Bone,
+        inactiveContentColor = JammerPalette.Rosewood,
+        inactiveBorderColor = JammerPalette.Rosewood,
+    )
     SingleChoiceSegmentedButtonRow(modifier = modifier) {
         SegmentedButton(
             selected = selected == SelectedTransportUi.Usb,
             onClick = onSelectUsb,
             shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+            colors = colors,
+            icon = {},
             modifier = Modifier.semantics { contentDescription = "USB" },
-        ) { Text("USB") }
+        ) { Text(if (selected == SelectedTransportUi.Usb) "✓ USB" else "USB") }
         SegmentedButton(
             selected = selected == SelectedTransportUi.Wifi,
             onClick = onSelectWifi,
             shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+            colors = colors,
+            icon = {},
             modifier = Modifier.semantics { contentDescription = "Wi-Fi" },
-        ) { Text("Wi-Fi") }
+        ) { Text(if (selected == SelectedTransportUi.Wifi) "✓ Wi-Fi" else "Wi-Fi") }
     }
 }
 
-/** One diagnostic row: a sentence of cause and at most one fix button (§5). */
+/**
+ * A warning card for a USB condition the jammist can fix right now: Bone
+ * fill, a 2.dp [JammerPalette.ActionInk] border, 12.dp corners, 16.dp
+ * internal padding, Rosewood text (Connect › External MIDI state B, and
+ * reused as-is for Score's own USB-mode-charging diagnostic).
+ */
+@Composable
+fun ActionRequiredCard(
+    headline: String,
+    modifier: Modifier = Modifier,
+    steps: List<String> = emptyList(),
+    caption: String? = null,
+    buttonLabel: String? = null,
+    onButtonClick: (() -> Unit)? = null,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(JammerPalette.Bone, RoundedCornerShape(12.dp))
+            .border(2.dp, JammerPalette.ActionInk, RoundedCornerShape(12.dp))
+            .padding(16.dp),
+    ) {
+        Text("△ $headline", color = JammerPalette.Rosewood, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        if (steps.isNotEmpty()) {
+            Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                steps.forEachIndexed { index, step ->
+                    Text("${index + 1}. $step", color = JammerPalette.Rosewood, fontSize = 14.sp)
+                }
+            }
+        }
+        if (buttonLabel != null && onButtonClick != null) {
+            Button(onClick = onButtonClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 12.dp)) {
+                Text(buttonLabel)
+            }
+        }
+        caption?.let {
+            Text(it, color = JammerPalette.Rosewood, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+        }
+    }
+}
+
+/**
+ * The blocked-transport card: a dashed [JammerPalette.BlockedInk] border and
+ * a ⊗ glyph, with both "Retry USB" and "Switch to Wi-Fi" offered together —
+ * the one diagnostic that calls for two buttons rather than §5's usual
+ * "at most one fix button" rule, since a lost link is not a problem a
+ * single action resolves (retry the same transport, or use the other one).
+ */
+@Composable
+private fun BlockedDiagnosticCard(
+    diagnostic: TransportDiagnosticUi,
+    onRetryUsb: () -> Unit,
+    onSwitchToWifi: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(JammerPalette.Bone, RoundedCornerShape(12.dp))
+            .border(BorderStroke(2.dp, JammerPalette.BlockedInk), RoundedCornerShape(12.dp))
+            .padding(16.dp),
+    ) {
+        Text("⊗ ${diagnostic.message}", color = JammerPalette.Rosewood, fontSize = 14.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
+            OutlinedButton(onClick = onRetryUsb) { Text("Retry USB") }
+            OutlinedButton(onClick = onSwitchToWifi) { Text("Switch to Wi-Fi") }
+        }
+    }
+}
+
+/**
+ * One diagnostic row. [TransportUiState.TransportMismatchBlocked] renders as
+ * [BlockedDiagnosticCard] (always both actions); every other diagnostic
+ * state renders as an [ActionRequiredCard] with at most one fix button (§5).
+ */
 @Composable
 fun ScoreTransportDiagnostic(
     diagnostic: TransportDiagnosticUi,
+    state: TransportUiState,
     onRetryUsb: () -> Unit,
     onSwitchToWifi: () -> Unit,
     onCheckAgain: () -> Unit,
@@ -255,8 +349,9 @@ fun ScoreTransportDiagnostic(
     onUseUsb: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier = modifier) {
-        Text(diagnostic.message, fontSize = 14.sp, color = JammerPalette.Rosewood)
+    if (state == TransportUiState.TransportMismatchBlocked) {
+        BlockedDiagnosticCard(diagnostic, onRetryUsb, onSwitchToWifi, modifier)
+        return
     }
     val action = when (diagnostic.remediationKind) {
         "RetryUsb" -> "Retry USB" to onRetryUsb
@@ -266,9 +361,12 @@ fun ScoreTransportDiagnostic(
         "UseUsb" -> "Use USB" to onUseUsb
         else -> null
     }
-    action?.let { (label, onClick) ->
-        OutlinedButton(onClick = onClick, modifier = Modifier.padding(top = 4.dp)) { Text(label) }
-    }
+    ActionRequiredCard(
+        headline = diagnostic.message,
+        buttonLabel = action?.first,
+        onButtonClick = action?.second,
+        modifier = modifier,
+    )
 }
 
 /** One sentence of "Surface content" per state (§4.1); never more than one. */
@@ -282,7 +380,7 @@ internal fun scoreUsbStateSentence(snapshot: TransportSnapshotUi, deviceLabel: S
 
 /**
  * The USB | Wi-Fi segmented control, state sentence and diagnostic row as
- * one unit for the MeloPresto Score section on Menu › Play (§2.2): the
+ * one unit for the MeloPresto Score section on Menu › Connect (§2.2): the
  * shared Compose Multiplatform implementation both Android and iOS call
  * from their own surrounding Score UI. `onSelectUsb`/`onSelectWifi` must
  * both apply the matching transport event *and* start or stop the
@@ -321,6 +419,7 @@ fun ScoreUsbTransportSection(
         snapshot.diagnostic?.let { diagnostic ->
             ScoreTransportDiagnostic(
                 diagnostic = diagnostic,
+                state = snapshot.state,
                 onRetryUsb = onRetryUsb,
                 onSwitchToWifi = onSelectWifi,
                 onCheckAgain = onCheckAgain,

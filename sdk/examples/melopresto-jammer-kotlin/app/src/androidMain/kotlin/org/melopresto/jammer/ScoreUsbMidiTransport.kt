@@ -77,8 +77,10 @@ internal class ScoreUsbMidiTransport(
     private fun peripheralPortInfo(): MidiDeviceInfo? =
         midiManager.getDevicesForTransport(MidiManager.TRANSPORT_MIDI_BYTE_STREAM).firstOrNull { it.isUsbPeripheralPort() }
 
-    private fun MidiDeviceInfo.isUsbPeripheralPort(): Boolean =
-        properties.getString(MidiDeviceInfo.PROPERTY_NAME) == UsbPeripheralPortName
+    private fun MidiDeviceInfo.isUsbPeripheralPort(): Boolean = matchesUsbPeripheralPort(
+        name = properties.getString(MidiDeviceInfo.PROPERTY_NAME),
+        product = properties.getString(MidiDeviceInfo.PROPERTY_PRODUCT),
+    )
 
     private fun onCableAttached() {
         val info = peripheralPortInfo() ?: return
@@ -228,13 +230,27 @@ internal class ScoreUsbMidiTransport(
     }
 
     companion object {
-        /** The exact device name stock Android assigns the USB peripheral-mode MIDI port. */
-        private const val UsbPeripheralPortName = "USB Peripheral Port"
-
         /** Mirrors `melo_realtime_session::score_usb_midi::MIN_INTER_MESSAGE_GAP` (3 ms). */
         private const val MinInterMessageGapNanos = 3_000_000L
     }
 }
+
+/** The exact device name stock Android assigns the USB peripheral-mode MIDI port. */
+internal const val UsbPeripheralPortName = "USB Peripheral Port"
+
+/**
+ * Matches Android's class-compliant USB-MIDI peripheral port across AOSP and
+ * OEM builds. Stock AOSP reports `PROPERTY_NAME == "USB Peripheral Port"`,
+ * but a physical Samsung Galaxy Z Fold instead reports
+ * `PROPERTY_NAME == "Android USB Peripheral Port"` with
+ * `PROPERTY_PRODUCT == "USB Peripheral Port"` — a strict equality check on
+ * [MidiDeviceInfo.PROPERTY_NAME] alone left Jammer stuck in
+ * `usbmidi.cable-not-detected` on that device, sending zero SysEx bytes.
+ * Matching on either property, case-insensitively, covers both shapes.
+ */
+internal fun matchesUsbPeripheralPort(name: String?, product: String?): Boolean =
+    product?.equals(UsbPeripheralPortName, ignoreCase = true) == true ||
+        name?.contains(UsbPeripheralPortName, ignoreCase = true) == true
 
 /** Decodes the `["base64...", ...]` JSON array [JammerAudioEngine.encodeUsbMidi] returns. */
 internal fun decodeBase64MessageArray(json: String): List<ByteArray> {
