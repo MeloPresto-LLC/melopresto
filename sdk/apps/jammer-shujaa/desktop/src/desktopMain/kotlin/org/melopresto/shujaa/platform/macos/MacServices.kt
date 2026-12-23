@@ -11,5 +11,5 @@ fun macServices():DesktopServices {
         ?: Path.of(System.getProperty("user.home"),"Library","Application Support","MeloPresto","Jammer Shujaa")
     val bundled=System.getProperty("compose.application.resources.dir")?.let {BundledInstrument.install(Path.of(it),data)}
     return JvmDesktopServices(data,listOfNotNull(bundled,Path.of(System.getProperty("user.home"),"Library","Audio","Plug-Ins","VST3"),Path.of("/Library/Audio/Plug-Ins/VST3"),
-        Path.of(System.getProperty("user.home"),"Library","Audio","Plug-Ins","CLAP"),Path.of("/Library/Audio/Plug-Ins/CLAP")))
+        Path.of(System.getProperty("user.home"),"Library","Audio","Plug-Ins","CLAP"),Path.of("/Library/Audio/Plug-Ins/CLAP")),MacAgeSignal()::read)
 }

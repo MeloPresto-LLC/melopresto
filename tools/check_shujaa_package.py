@@ -76,7 +76,7 @@ def main():
                 if name in ('tutorials/key-change-gesture.mp4', 'fonts/NotoSans.ttf'):
                     assets.add(name)
     assert len(songs) == 6 and len(assets) == 2
-    assert set(natives) == {'libjammer_shujaa_bindings.dylib', 'libmelo_audio_output.dylib', 'libmelo_vst3_host.dylib', 'libmelo_clap_host.dylib'}
+    assert set(natives) == {'libjammer_shujaa_bindings.dylib', 'libmelo_audio_output.dylib', 'libmelo_vst3_host.dylib', 'libmelo_clap_host.dylib', 'libmelo_age_range.dylib'}
     binaries = [plugin / 'Contents/MacOS/MeloPresto Synth']
     native_root = root / 'native-inspection'
     native_root.mkdir()

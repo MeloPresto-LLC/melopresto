@@ -6,17 +6,47 @@ kotlin {
     jvm("desktop")
     jvmToolchain(17)
     sourceSets {
-        commonMain.dependencies { implementation(project(":connection")) }
+        commonMain.dependencies { implementation(project(":connection")); implementation(project(":age-gate")) }
         val desktopMain by getting {
             dependencies { implementation(compose.desktop.currentOs); implementation(compose.material3); implementation("net.java.dev.jna:jna:5.19.1"); implementation("org.json:json:20240303"); implementation("org.jmdns:jmdns:3.6.2") }
         }
         commonTest.dependencies { implementation(kotlin("test")) }
+        @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
+        getByName("desktopTest").dependencies { implementation(compose.uiTest) }
+    }
+}
+// Apple's age-range entitlement needs a provisioning profile that grants it: macOS stops an
+// app that carries it without one. Both variables sign the app and add it; with neither,
+// the app is signed ad hoc, macOS shares no age range and the app asks for the birth month.
+val macSigningIdentity=System.getenv("SHUJAA_MAC_SIGNING_IDENTITY")
+val macProvisioningProfile=System.getenv("SHUJAA_MAC_PROVISIONING_PROFILE")
+require((macSigningIdentity==null)==(macProvisioningProfile==null)) {"Set both SHUJAA_MAC_SIGNING_IDENTITY and SHUJAA_MAC_PROVISIONING_PROFILE, or neither"}
+val macBundleId="org.melopresto.shujaa"
+val macEntitlements=layout.buildDirectory.file("generated/macos/entitlements.plist")
+val writeMacEntitlements=tasks.register<Exec>("writeMacEntitlements") {
+    onlyIf {macProvisioningProfile!=null}
+    workingDir(rootProject.projectDir.resolve("../../.."))
+    commandLine(System.getenv("SHUJAA_PYTHON") ?: "python3","tools/write_shujaa_mac_entitlements.py","--profile",macProvisioningProfile ?: "","--bundle-id",macBundleId,"--output",macEntitlements.get().asFile.absolutePath)
+}
+// Compose passes a profile to jpackage in an option that the Java 17 kit does not have, so the
+// profile and the entitlements go into the finished, signed app here, before any disk image.
+tasks.matching {it.name=="createDistributable"}.configureEach {
+    if(macSigningIdentity!=null)doLast {
+        val app=layout.buildDirectory.dir("compose/binaries/main/app/Jammer Shujaa.app").get().asFile
+        file(macProvisioningProfile!!).copyTo(app.resolve("Contents/embedded.provisionprofile"),overwrite=true)
+        exec {commandLine("codesign","--force","--options","runtime","--timestamp","--entitlements",macEntitlements.get().asFile.absolutePath,"--sign",macSigningIdentity,app.absolutePath)}
+        exec {commandLine("codesign","--verify","--deep","--strict",app.absolutePath)}
     }
 }
 compose.desktop {
     application {
         mainClass = "org.melopresto.shujaa.MainKt"
-        nativeDistributions { targetFormats(TargetFormat.Dmg); packageName="Jammer Shujaa"; packageVersion="1.0.0"; modules("java.desktop","java.logging","java.net.http","jdk.unsupported"); appResourcesRootDir.set(layout.buildDirectory.dir("generated/appResources")); macOS { bundleID="org.melopresto.shujaa"; minimumSystemVersion="11.0"; appCategory="public.app-category.music" } }
+        nativeDistributions { targetFormats(TargetFormat.Dmg); packageName="Jammer Shujaa"; packageVersion="1.0.0"; modules("java.desktop","java.logging","java.net.http","jdk.unsupported"); appResourcesRootDir.set(layout.buildDirectory.dir("generated/appResources")); macOS {
+            bundleID=macBundleId; minimumSystemVersion="11.0"; appCategory="public.app-category.music"
+            if(macSigningIdentity!=null) {
+                signing {sign.set(true);identity.set(macSigningIdentity)}
+            }
+        } }
     }
 }
 
@@ -47,7 +77,7 @@ val stageBundledInstrument=tasks.register<Sync>("stageBundledInstrument") {
     from(rustWorkspace.resolve("target/melo-synth-vst3/build/VST3/Release/MeloPresto Synth.vst3")) {into("MeloPresto Synth.vst3")}
     into(layout.buildDirectory.dir("generated/appResources/macos-arm64/instruments"))
 }
-tasks.matching {it.name=="createDistributable" || it.name=="prepareAppResources"}.configureEach {dependsOn(stageBundledInstrument,stageNotices)}
+tasks.matching {it.name=="createDistributable" || it.name=="prepareAppResources"}.configureEach {dependsOn(stageBundledInstrument,stageNotices,writeMacEntitlements)}
 tasks.register<Test>("boundedBackingImportTest") {
     val tests=kotlin.targets.getByName("desktop").compilations.getByName("test")
     dependsOn("desktopTestClasses")
@@ -81,8 +111,17 @@ val nativeRuntime=tasks.register<Exec>("nativeRuntime") {
     workingDir(rustWorkspace)
     commandLine("cargo","build","--release","-p","jammer-shujaa-bindings","-p","melo-audio-output","--locked","--offline")
 }
+val ageRangeHelper=tasks.register<Exec>("ageRangeHelper") {
+    val source=file("macos/AgeRange.swift")
+    val library=layout.buildDirectory.file("age-range/${System.mapLibraryName("melo_age_range")}")
+    val target=if(System.getProperty("os.arch")=="aarch64")"arm64" else "x86_64"
+    onlyIf {System.getProperty("os.name").startsWith("Mac")}
+    inputs.file(source);outputs.file(library)
+    commandLine("xcrun","--sdk","macosx","swiftc","-O","-emit-library","-parse-as-library","-module-name","MeloAgeRange","-target","$target-apple-macosx11.0","-Xlinker","-install_name","-Xlinker","@rpath/${library.get().asFile.name}",source.absolutePath,"-o",library.get().asFile.absolutePath)
+}
 val stageNativeRuntime=tasks.register<Copy>("stageNativeRuntime") {
     dependsOn(nativeRuntime,nativeAudioForTests)
+    from(ageRangeHelper)
     from(rustWorkspace.resolve("target/release/${System.mapLibraryName("jammer_shujaa_bindings")}"))
     from(rustWorkspace.resolve("target/release/${System.mapLibraryName("melo_audio_output")}"))
     from(rootProject.projectDir.resolve("build/vst3-host/lib/Release/${System.mapLibraryName("melo_vst3_host")}"))
@@ -108,6 +147,7 @@ tasks.withType<Test>().configureEach {
     systemProperty("shujaa.testPlugin",System.getenv("MELO_TEST_VST3") ?: "${System.getProperty("user.home")}/Library/Audio/Plug-Ins/VST3/MeloPresto Synth.vst3")
     systemProperty("shujaa.expectFullProfile",System.getenv("SHUJAA_EXPECT_FULL_PROFILE") ?: "0")
     systemProperty("shujaa.backingFixture",rustWorkspace.resolve("../../sdk/audio/output/tests/fixtures/backing-tones.ogg").absolutePath)
+    System.getenv("SHUJAA_SCREEN_EVIDENCE")?.let {systemProperty("shujaa.screenEvidence",it)}
     System.getenv("SHUJAA_AUDIO_EVIDENCE")?.let {systemProperty("shujaa.audioEvidence",it)}
 }
 

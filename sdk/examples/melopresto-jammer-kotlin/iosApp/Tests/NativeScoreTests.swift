@@ -12,6 +12,7 @@ final class NativeScoreTests: XCTestCase {
         }
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launch()
         XCUIDevice.shared.orientation = .portrait
         let visibleAddress = try visibleText("MeloPresto Score on your computer", in: app)
@@ -72,6 +73,7 @@ final class NativeScoreTests: XCTestCase {
     func testPairedMenuRejectsInvalidInvitation() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launch()
         XCUIDevice.shared.orientation = .portrait
         if try visibleText("Pairing invitation from your computer", in: app) == nil {
@@ -109,6 +111,7 @@ final class NativeScoreTests: XCTestCase {
     func testUsbTransportSegmentedControlShowsBothSelectedStates() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launch()
         XCUIDevice.shared.orientation = .portrait
         try tapVisible("Play", in: app)

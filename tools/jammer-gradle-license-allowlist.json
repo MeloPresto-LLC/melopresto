@@ -7,6 +7,7 @@
     "androidx.compose.material3:material3": "Apache-2.0",
     "androidx.compose.ui:ui": "Apache-2.0",
     "androidx.compose.ui:ui-graphics": "Apache-2.0",
+    "com.google.android.play:age-signals": "Android Software Development Kit License",
     "net.java.dev.jna:jna": "Apache-2.0 OR LGPL-2.1-or-later",
     "org.java-websocket:Java-WebSocket": "MIT",
     "org.jmdns:jmdns": "Apache-2.0",

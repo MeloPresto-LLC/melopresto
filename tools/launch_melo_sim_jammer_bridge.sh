@@ -52,6 +52,7 @@ echo "Cold-starting MeloPresto Jammer with MeloPresto Simulator debug bridge ena
 "${ADB}" -s "${SERIAL}" shell am start \
   -n "${ACTIVITY}" \
   --ez "${BRIDGE_EXTRA}" true \
+  --ez org.melopresto.jammer.DEBUG_AGE_GATE_PASSED true \
   --ei "${BRIDGE_PORT_EXTRA}" "${PORT}" >/dev/null
 
 bridge_snapshot_ready() {

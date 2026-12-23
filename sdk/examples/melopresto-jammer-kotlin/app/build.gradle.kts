@@ -105,6 +105,7 @@ kotlin {
     sourceSets {
         val commonMain by getting {
             dependencies {
+                implementation(project(":age-gate"))
                 implementation(compose.runtime)
                 implementation(compose.foundation)
                 implementation(compose.ui)
@@ -131,6 +132,7 @@ kotlin {
                 implementation("androidx.compose.ui:ui")
                 implementation("androidx.compose.ui:ui-graphics")
                 implementation("net.java.dev.jna:jna:5.19.1@aar")
+                implementation("com.google.android.play:age-signals:0.0.6")
             }
         }
         val androidUnitTest by getting {
