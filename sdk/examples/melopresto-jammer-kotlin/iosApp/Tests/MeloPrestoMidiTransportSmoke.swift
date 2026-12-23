@@ -97,12 +97,57 @@ struct Smoke {
         route.close()
     }
 
+    @MainActor static func verifyUsbScoreRouting() {
+        let suite = "jammer.score-usb-test.\(UUID().uuidString)"
+        let preferences = UserDefaults(suiteName: suite)!
+        defer { preferences.removePersistentDomain(forName: suite) }
+        var listenCalls = 0
+        var closeCalls = 0
+        var usbReady = false
+        let route = MeloPrestoMidiRouting(
+            profilesJson: "[]", output: MeloPrestoMidiOutput(), preferences: preferences,
+            routesJson: { _, _, _, _, _ in preconditionFailure("Unexpected conventional route") },
+            openPort: { _, _, _, _, _, _ in preconditionFailure("Unexpected conventional port") },
+            takePackets: { preconditionFailure("Score was drained as a conventional port") },
+            closePort: { preconditionFailure("Unexpected conventional release") },
+            openScore: { _ in preconditionFailure("USB must never open a Wi-Fi address") },
+            pairedScore: true,
+            pairScore: { _ in preconditionFailure("USB must never invoke Wi-Fi pairing") },
+            listenScoreUsb: {
+                listenCalls += 1
+                return #"{"state":"connecting","message":"Waiting for MeloPresto Score over USB."}"#
+            },
+            scoreStatus: {
+                usbReady
+                    ? #"{"state":"ready","message":"Connected to MeloPresto Score over USB."}"#
+                    : #"{"state":"connecting","message":"Waiting for MeloPresto Score over USB."}"#
+            },
+            closeScore: { closeCalls += 1 }
+        )
+        // Starting USB must work with no prior Wi-Fi invitation and expose
+        // scoreMessage in snapshot.status even while scoreSelected is false.
+        route.connectScoreUsb()
+        precondition(listenCalls == 1)
+        precondition(route.snapshot.selectedDestination == nil)
+        precondition(route.snapshot.status == "Waiting for MeloPresto Score over USB.")
+        usbReady = true
+        RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+        precondition(route.snapshot.status == "Connected to MeloPresto Score over USB.")
+        // Retrying USB closes the previous listener before re-arming.
+        route.connectScoreUsb()
+        precondition(listenCalls == 2 && closeCalls >= 2)
+        route.closeScoreUsb()
+        precondition(route.snapshot.status == "No MIDI destination is chosen.")
+        route.close()
+    }
+
     @MainActor static func main() {
         precondition(MeloPrestoMidiRouting.permitsNativeScore)
         #if DEBUG
         verifyScoreRouting()
         #endif
         verifyPairedScoreRouting()
+        verifyUsbScoreRouting()
         var received: [UInt32] = []
         var secondWords: [UInt32] = []
         var wordCounts: [UInt32] = []

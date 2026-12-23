@@ -558,11 +558,29 @@ internal fun DefaultScoreSection(state: JammerMenuState, actions: JammerMenuActi
                 onSelectUsb = { applyUsbEvent("""{"event":"SelectUsb"}"""); actions.selectUsbTransport() },
                 onSelectWifi = { applyUsbEvent("""{"event":"SelectWifi"}"""); actions.selectWifiTransport() },
                 onRetryUsb = { applyUsbEvent("""{"event":"RetryUsb"}"""); actions.selectUsbTransport() },
-                onCheckAgain = { applyUsbEvent("""{"event":"CheckAgain"}""") },
+                onCheckAgain = {
+                    applyUsbEvent("""{"event":"CheckAgain"}""")
+                    if (usbSnapshot.selectedTransport == SelectedTransportUi.Usb) {
+                        actions.selectUsbTransport()
+                    }
+                },
                 onOpenUsbSettings = actions.openUsbSettings,
                 segmentHeight = state.scoreSegmentHeightDp.dp,
                 modifier = Modifier.testTag("score.usb.section"),
             )
+            // Surface USB link status/diagnostics from the native Score sender
+            // (e.g. staff confirmation progress or listener error) whenever it
+            // adds information beyond the transport state sentence/diagnostic.
+            if (usbSnapshot.selectedTransport == SelectedTransportUi.Usb) {
+                val statusText = state.midiStatus
+                val alreadyShown = statusText == usbSnapshot.diagnostic?.message ||
+                    (usbSnapshot.diagnostic == null &&
+                        statusText == scoreUsbStateSentence(usbSnapshot, state.scoreUsbDeviceLabel))
+                if (statusText.isNotBlank() && statusText != MidiTabStrings.noDestination && !alreadyShown) {
+                    MidiStatus(true, statusText)
+                }
+                state.midiNotice?.let { Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp) }
+            }
         }
         // Wi-Fi pairing button stays hidden while USB is the selected transport:
         // choosing USB already starts the USB transport, so offering Wi-Fi

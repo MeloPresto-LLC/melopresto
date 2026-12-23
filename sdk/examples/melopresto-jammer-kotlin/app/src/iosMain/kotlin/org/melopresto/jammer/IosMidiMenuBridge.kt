@@ -84,7 +84,7 @@ interface IosMidiMenuBridge {
     fun chooseReceivingSynth(profileId: String)
     fun chooseRoute(receiver: String)
     fun openBluetoothMidi()
-    /** Starts the `usbmuxd` session over the invitation last pasted for Wi-Fi; see `connectScoreUsb`'s Swift doc comment. */
+    /** Starts (or restarts) the `usbmuxd` loopback listener on `127.0.0.1:49283` without requiring a prior Wi-Fi invitation. */
     fun connectScoreUsb()
     /** Stops the `usbmuxd` session; called when the segmented control switches back to Wi-Fi. */
     fun closeScoreUsb()

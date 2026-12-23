@@ -27,6 +27,7 @@ import melo_ios_kernel.melo_ios_audio_midi_port_take_json
 import melo_ios_kernel.melo_ios_audio_score_open_json
 import melo_ios_kernel.melo_ios_audio_score_pair_available
 import melo_ios_kernel.melo_ios_audio_score_pair_json
+import melo_ios_kernel.melo_ios_audio_score_usb_listen_json
 import melo_ios_kernel.melo_ios_audio_score_usb_pair_json
 import melo_ios_kernel.melo_ios_audio_score_status_json
 import melo_ios_kernel.melo_ios_audio_score_close
@@ -79,13 +80,17 @@ class IosAudioOutput(libraryJson: String) {
         ownedString(melo_ios_audio_score_pair_json(requireHandle(), invitationJson))
 
     /**
-     * Starts the `usbmuxd` loopback listener on a background thread and
-     * returns immediately with the session's initial status, exactly like
-     * [pairScoreJson]: the accept-and-pair wait happens on that background
-     * thread, not here, so this is as safe to call from the main thread as
-     * the Wi-Fi path. Poll [scoreStatusJson] for progress; the
-     * `usbmux.jammer-not-ready`/`transport.usb-selected-waiting`
-     * diagnostics describe the wait while it is outstanding.
+     * Binds the `usbmuxd` loopback listener on `127.0.0.1:49283` immediately
+     * without requiring any prior Wi-Fi invitation and returns the initial
+     * status JSON. Score delivers its freshly generated USB invitation in the
+     * `MPUI` v1 preamble over the tunnelled stream before the TLS 1.3 handshake.
+     */
+    fun listenScoreUsbJson(): String =
+        ownedString(melo_ios_audio_score_usb_listen_json(requireHandle()))
+
+    /**
+     * Starts the `usbmuxd` loopback listener with an explicit invitation JSON
+     * (or preamble-listening mode if empty). Poll [scoreStatusJson] for progress.
      */
     fun pairScoreUsbJson(invitationJson: String): String =
         ownedString(melo_ios_audio_score_usb_pair_json(requireHandle(), invitationJson))
