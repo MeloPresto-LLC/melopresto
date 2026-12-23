@@ -145,7 +145,7 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
           cargo fetch --locked --manifest-path ../../../Libraries/melo/Cargo.toml
       - name: Test and assemble debug APK
-        run: ./gradlew --no-daemon --max-workers=2 :app:testDebugUnitTest :app:assembleDebug
+        run: ./gradlew --no-daemon --max-workers=2 :age-gate:jvmTest :app:testDebugUnitTest :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: jammer-debug-${{ github.sha }}

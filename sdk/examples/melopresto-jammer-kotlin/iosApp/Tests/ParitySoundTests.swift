@@ -30,6 +30,7 @@ final class ParitySoundTests: XCTestCase {
     private func openField(mode: String) throws -> (XCUIApplication, XCUIElement) {
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launchEnvironment["MELO_IOS_TOUCH_SOUND_PROBE"] = "1"
         app.launchEnvironment["MELO_IOS_PARITY_MODE"] = mode
         let settings = ProcessInfo.processInfo.environment

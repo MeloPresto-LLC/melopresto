@@ -39,12 +39,40 @@ fun main(args:Array<String>) {
         Window(onCloseRequest=::exitApplication,title="Jammer Shujaa",state=rememberWindowState(width=1280.dp,height=820.dp)) {
             val display=remember {java.util.concurrent.atomic.AtomicReference(displayRoute(window))}
             LaunchedEffect(Unit){while(true){display.set(displayRoute(window));kotlinx.coroutines.delay(100)}}
-            MaterialTheme(colorScheme=darkColorScheme(primary=Accent,background=Ground,surface=Color(0xFF1A2B31),onBackground=Ink,onSurface=Ink)) {
-                Surface(Modifier.fillMaxSize()) {if(failure!=null)Column(Modifier.padding(32.dp)) {Text("Jammer Shujaa",style=MaterialTheme.typography.headlineLarge);Text(failure,Modifier.padding(top=20.dp))} else ShujaaApp(services,display::get)}
+            ShujaaTheme {
+                Surface(Modifier.fillMaxSize()) {if(failure!=null)Column(Modifier.padding(32.dp)) {Text("Jammer Shujaa",style=MaterialTheme.typography.headlineLarge);Text(failure,Modifier.padding(top=20.dp))} else AgeGated(FileAgeGateStore(services.dataDirectory.resolve("age-gate")),{services.readAgeSignal(window)}) {ShujaaApp(services,display::get)}}
             }
         }
     }
 }
+
+private val SurfaceTeal=Color(0xFF1A2B31)
+private val SurfaceTealRaised=Color(0xFF21363E)
+
+@Composable internal fun ShujaaTheme(content:@Composable ()->Unit)=MaterialTheme(
+    colorScheme=darkColorScheme(
+        primary=Accent,
+        onPrimary=Ground,
+        primaryContainer=SurfaceTeal,
+        onPrimaryContainer=Ink,
+        secondary=Accent,
+        onSecondary=Ground,
+        background=Ground,
+        onBackground=Ink,
+        surface=SurfaceTeal,
+        onSurface=Ink,
+        surfaceVariant=SurfaceTealRaised,
+        onSurfaceVariant=Ink,
+        surfaceContainer=SurfaceTealRaised,
+        surfaceContainerLow=SurfaceTeal,
+        surfaceContainerLowest=Ground,
+        surfaceContainerHigh=SurfaceTealRaised,
+        surfaceContainerHighest=Color(0xFF29424B),
+        outline=Color(0xFF6B858E),
+        outlineVariant=Color(0xFF39535C),
+    ),
+    content=content,
+)
 
 @Composable private fun ShujaaApp(services:DesktopServices,display:()->String) {
     val library=remember {LocalLibrary(services.dataDirectory,::validateSong)}

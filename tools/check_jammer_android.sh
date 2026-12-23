@@ -237,7 +237,7 @@ if ! "${adb_bin}" -s "${serial}" install -r "${apk}"; then
   exit 1
 fi
 "${adb_bin}" -s "${serial}" logcat -c
-if ! "${adb_bin}" -s "${serial}" shell am start -n com.melopresto.jammer/org.melopresto.jammer.MainActivity --ez org.melopresto.jammer.AUDIO_SMOKE true >/dev/null; then
+if ! "${adb_bin}" -s "${serial}" shell am start -n com.melopresto.jammer/org.melopresto.jammer.MainActivity --ez org.melopresto.jammer.AUDIO_SMOKE true --ez org.melopresto.jammer.DEBUG_AGE_GATE_PASSED true >/dev/null; then
   mark_fail "Device launch" "adb am start failed on ${serial}"
   print_summary
   exit 1

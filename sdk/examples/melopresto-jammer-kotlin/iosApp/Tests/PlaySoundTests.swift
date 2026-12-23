@@ -62,6 +62,7 @@ final class PlaySoundTests: XCTestCase {
 
     func testSharedShiftTransitionsShowOneUpperLeftLabelThenHideIt() throws {
         let app = XCUIApplication()
+        app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launchEnvironment["MELO_IOS_FIELD_PROBE"] = "1"
         app.launchEnvironment["MELO_IOS_VOLUME_BUTTON_PROBE"] = "1"
         app.launchEnvironment["MELO_SHIFT_TIMING"] = "1"
@@ -102,6 +103,7 @@ final class PlaySoundTests: XCTestCase {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
+        app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launchEnvironment["MELO_IOS_FIELD_PROBE"] = "1"
         app.launchEnvironment["MELO_IOS_VOLUME_BUTTON_PROBE"] = "1"
         app.launchEnvironment["MELO_SHIFT_HOME_RELEASE"] = "1"
@@ -151,6 +153,7 @@ final class PlaySoundTests: XCTestCase {
                           "Requires an armed Score receiver on the Mac and the virtual MIDI test build.")
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launchEnvironment["MELO_IOS_TOUCH_SOUND_PROBE"] = "1"
         let destination = ProcessInfo.processInfo.environment["MELO_QA_DESTINATION"]
         app.launchEnvironment["MELO_IOS_EXTERNAL_PROBE"] = destination == nil ? "field" : "direct-field"
@@ -181,6 +184,7 @@ final class PlaySoundTests: XCTestCase {
         #else
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launchEnvironment["MELO_IOS_VOLUME_BUTTON_PROBE"] = "1"
         app.launchEnvironment["MELO_IOS_TOUCH_SOUND_PROBE"] = "1"
         app.launch()
@@ -246,6 +250,7 @@ final class PlaySoundTests: XCTestCase {
     private func launchJammer() -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launchEnvironment["MELO_IOS_TOUCH_SOUND_PROBE"] = "1"
         app.launch()
         XCUIDevice.shared.orientation = .portrait

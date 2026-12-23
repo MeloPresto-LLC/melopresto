@@ -11,6 +11,7 @@ import java.nio.file.Path
 import java.util.UUID
 import javax.jmdns.JmDNS
 import javax.jmdns.ServiceInfo
+import org.melopresto.agegate.AgeSignal
 import org.melopresto.connection.NetworkMidi
 
 interface DesktopServices {
@@ -21,12 +22,15 @@ interface DesktopServices {
     fun audioHostLibrary():Path
     fun instrumentPlugins():List<Path>
     fun openGestureTutorial():Path
+    /** What the operating system says about the person's age, asked over [window]. */
+    suspend fun readAgeSignal(window:java.awt.Window):AgeSignal
 }
 
 /** No Cocoa calls in presentation code. Windows can supply this same boundary. */
 /** The plug-in bundle kinds the audio hosts load: VST3 and CLAP (the CLever Audio Plug-in interface). */
 private val PLUGIN_KINDS=listOf(".vst3",".clap")
-class JvmDesktopServices(override val dataDirectory:Path,private val pluginDirectories:List<Path>,private val openFile:(Path)->Unit={java.awt.Desktop.getDesktop().open(it.toFile())}):DesktopServices {
+class JvmDesktopServices(override val dataDirectory:Path,private val pluginDirectories:List<Path>,private val ageSignal:suspend (java.awt.Window)->AgeSignal={AgeSignal.Unavailable},private val openFile:(Path)->Unit={java.awt.Desktop.getDesktop().open(it.toFile())}):DesktopServices {
+    override suspend fun readAgeSignal(window:java.awt.Window)=ageSignal(window)
     override fun openGestureTutorial():Path {
         val source=checkNotNull(javaClass.getResourceAsStream("/tutorials/key-change-gesture.mp4")){"The bundled gesture video is missing. Reinstall Jammer Shujaa."}
         val directory=dataDirectory.resolve("tutorials");Files.createDirectories(directory)

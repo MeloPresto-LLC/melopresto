@@ -9,7 +9,7 @@ import AVFAudio
 struct MeloPrestoJammerApp: App {
     var body: some Scene {
         WindowGroup {
-            JammerRootView()
+            JammerAgeGatedView { JammerRootView() }
                 .ignoresSafeArea()
                 .statusBarHidden(true)
         }
@@ -22,7 +22,7 @@ private func jammerColor(argb: Int32) -> UIColor {
     return UIColor(red: component(16), green: component(8), blue: component(0), alpha: component(24))
 }
 
-private var jammerPlateColor: UIColor {
+var jammerPlateColor: UIColor {
     jammerColor(argb: JammerIosLauncherKt.jammerIosPlateColorArgb())
 }
 

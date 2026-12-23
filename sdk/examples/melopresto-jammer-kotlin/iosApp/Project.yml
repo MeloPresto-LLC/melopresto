@@ -32,6 +32,9 @@ targets:
       - target: MeloPrestoSynthExtension
         embed: true
         link: false
+      # Introduced after the deployment target, so it is linked weakly.
+      - sdk: DeclaredAgeRange.framework
+        weak: true
     sources:
       - path: Sources
       - path: PrivacyInfo.xcprivacy
@@ -52,6 +55,7 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: Info.plist
+        CODE_SIGN_ENTITLEMENTS: MeloPrestoJammer.entitlements
         INFOPLIST_KEY_CFBundleDisplayName: MeloPresto Jammer
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         TARGETED_DEVICE_FAMILY: "1,2"
@@ -80,6 +84,7 @@ targets:
     type: bundle.ui-testing
     platform: iOS
     sources:
+      - path: Tests/AgeGateTests.swift
       - path: Tests/PlaySoundTests.swift
       - path: Tests/ParitySoundTests.swift
       - path: Tests/NativeScoreTests.swift

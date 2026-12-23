@@ -177,7 +177,7 @@ license_status = "Preserve Gradle, Roboto, AAP and voice notices. Exclude signin
 build_commands = [
   "cd Libraries/melo && cargo test --locked -p melopresto-jammer-engine",
   # Set aap.core.aar in local.properties or ORG_GRADLE_PROJECT_aapCoreAar in CI to the absolute path of the verified aap-core 0.12.2 AAR.
-  "cd sdk/examples/melopresto-jammer-kotlin && ./gradlew :app:testDebugUnitTest :app:assembleDebug",
+  "cd sdk/examples/melopresto-jammer-kotlin && ./gradlew :age-gate:jvmTest :app:testDebugUnitTest :app:assembleDebug",
   "cd sdk/examples/melopresto-jammer-kotlin/iosApp && ./build_ios.sh simulator",
   "python3 tools/check-jammer-license-notices.py",
   "python3 tools/check-jammer-no-gpl.py",

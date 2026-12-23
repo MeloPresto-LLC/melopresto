@@ -9,6 +9,10 @@ The Kotlin Multiplatform framework shares the Jammer menu, button-field UI, touc
 
 See [iPhone touch and sound timing](LATENCY.md) for measurements, trade-offs and the real-finger test.
 
+## First-run age gate
+
+On first run, `JammerAgeGate.swift` asks for an age range through Apple's [Declared Age Range API](https://developer.apple.com/documentation/declaredagerange) on iOS 26 and later. The [age-gate module](../age-gate/README.md) decides what to show. The app target carries the `com.apple.developer.declared-age-range` entitlement, so a signed build needs a provisioning profile whose App ID has the Declared Age Range capability. Interface tests set `MELO_IOS_AGE_GATE_PASSED=1`, which only Debug builds read. `Tests/AgeGateTests.swift` walks the gate itself on a Simulator.
+
 ## Stage setup
 
 On the Jammer Home screen, **Play** opens the field immediately. **Stage Play** shows preparation steps for Guided Access, Do Not Disturb and Clock alarms before opening the same field. Leaving Stage Play through SHIFT and Ti₀ brings up the restoration steps. The app defers system-edge gestures and keeps the display awake in either mode. See Apple’s instructions for [Guided Access](https://support.apple.com/en-us/111795) and [Do Not Disturb](https://support.apple.com/en-us/105112).

@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyWindowPolicy(instrument = false)
-        setContent { JammerTheme { JammerApp() } }
+        setContent { JammerTheme { AndroidAgeGate(this) { JammerApp() } } }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

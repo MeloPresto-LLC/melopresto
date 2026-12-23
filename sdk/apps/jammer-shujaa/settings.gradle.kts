@@ -3,4 +3,5 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement { repositories { google(); mavenCentral() } }
 rootProject.name = "jammer-shujaa"
-include(":connection", ":desktop")
+include(":connection", ":desktop", ":age-gate")
+project(":age-gate").projectDir = file("../../examples/melopresto-jammer-kotlin/age-gate")

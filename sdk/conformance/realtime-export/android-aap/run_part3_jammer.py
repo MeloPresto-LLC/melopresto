@@ -87,6 +87,7 @@ def shell(command, check=True):
 JAMMER = "com.melopresto.jammer"
 CAPTURE_EXTRA = "org.melopresto.jammer.DEBUG_HOSTED_CAPTURE"
 BRIDGE_EXTRA = "org.melopresto.jammer.DEBUG_PARAM_BRIDGE"
+AGE_GATE_EXTRA = "org.melopresto.jammer.DEBUG_AGE_GATE_PASSED"
 BRIDGE_PORT = 8787
 # The Mac's end of the forward, chosen by adb for each start (see `forward_bridge`).
 HOST_PORT = None
@@ -335,7 +336,7 @@ def start_jammer(capture, fresh=True):
         shell(f"run-as {JAMMER} rm -rf files/hosted-capture/{capture}", check=False)
     adb("logcat", "-c", check=False)
     forward_bridge()
-    shell(f"am start -n {JAMMER}/org.melopresto.jammer.MainActivity --es {CAPTURE_EXTRA} {capture} --ez {BRIDGE_EXTRA} true")
+    shell(f"am start -n {JAMMER}/org.melopresto.jammer.MainActivity --es {CAPTURE_EXTRA} {capture} --ez {BRIDGE_EXTRA} true --ez {AGE_GATE_EXTRA} true")
     wait_text("Synthesizer")
 
 

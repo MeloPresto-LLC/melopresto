@@ -22,5 +22,8 @@ include(":aap-host")
 // MeloPresto Synth, the AAP plug-in that ships inside MeloPresto Jammer's package.
 include(":synth-plugin")
 
+// The first-run age gate, shared with the Jammer Shujaa desktop build.
+include(":age-gate")
+
 include(":connection")
 project(":connection").projectDir = file("../../apps/jammer-shujaa/connection")
