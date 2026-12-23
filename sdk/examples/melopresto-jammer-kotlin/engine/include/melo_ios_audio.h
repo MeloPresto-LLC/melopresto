@@ -79,7 +79,11 @@ char *melo_ios_audio_midi_port_close_json(MeloIosAudio *audio);
 char *melo_ios_audio_score_open_json(MeloIosAudio *audio, const char *address);
 int32_t melo_ios_audio_score_pair_available(void);
 char *melo_ios_audio_score_pair_json(MeloIosAudio *audio, const char *invitation_json);
-/* The usbmuxd loopback counterpart: same invitation shape, minus host. */
+/* The usbmuxd loopback listener on 127.0.0.1:49283: binds immediately with no
+ * prior invitation and reads Score's MPUI v1 invitation preamble on accept. */
+char *melo_ios_audio_score_usb_listen_json(MeloIosAudio *audio);
+/* The usbmuxd loopback counterpart with an explicit invitation JSON (passing
+ * null or empty starts the preamble-listening mode). */
 char *melo_ios_audio_score_usb_pair_json(MeloIosAudio *audio, const char *invitation_json);
 char *melo_ios_audio_score_status_json(MeloIosAudio *audio);
 void melo_ios_audio_score_close(MeloIosAudio *audio);

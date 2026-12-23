@@ -135,6 +135,7 @@ final class MeloPrestoSoundCoordinator: NSObject, ObservableObject, @preconcurre
             pairedScore: output.scorePairingAvailable(),
             pairScore: { output.pairScoreJson(invitationJson: $0) },
             pairScoreUsb: { output.pairScoreUsbJson(invitationJson: $0) },
+            listenScoreUsb: { output.listenScoreUsbJson() },
             scoreStatus: { output.scoreStatusJson() },
             closeScore: { output.closeScore() }
         )

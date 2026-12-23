@@ -17,4 +17,6 @@ pub const RESOLVE_FAILED: &str = "Could not resolve the MeloPresto™ Score comp
 pub const WAITING_STAFF: &str = "Waiting for MeloPresto™ Score to confirm the selected staff.";
 pub const STAFF_NOT_CONFIRMED: &str = "MeloPresto™ Score closed the connection before confirming the staff. Select the staff and copy a fresh invitation.";
 pub const READY: &str = "Connected to MeloPresto™ Score. Jammer matched the staff’s tuning.";
+pub const USB_WAITING: &str = "Waiting for MeloPresto Score over USB.";
+pub const USB_READY: &str = "Connected to MeloPresto Score over USB.";
 pub const RECONNECT: &str = "Reconnect to MeloPresto™ Score.";

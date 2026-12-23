@@ -53,22 +53,23 @@ pub(super) enum Destination {
         staff: StaffTuning,
         invitation: melo_realtime_session::score_tls::PairingInvitation,
     },
-    /// The iOS `usbmuxd` tunnel: Jammer listens on
-    /// [`melo_realtime_session::score_usb_loopback::USBMUX_LOOPBACK_PORT`]
-    /// instead of dialing a LAN peer; Score still generates the invitation
-    /// and reaches this listener through its own `usbmuxd` client. See
-    /// `PairingInvitation::connect`'s doc comment for why Jammer is still
-    /// the TLS client despite being the TCP acceptor here.
-    // Constructed only from `ios_audio.rs`'s `melo_ios_audio_score_usb_pair_json`,
-    // which does not build on Android or the host test target; the variant
-    // and its constructor below are real and tested (see `score_pairing_test`
-    // and this file's `#[cfg(feature = "score-usb")]` tests), just unreachable
-    // from a non-iOS build's own code, hence the targeted dead-code allowance.
+    /// The iOS `usbmuxd` tunnel with an already-parsed invitation (kept for
+    /// tests and direct invitation pairing).
     #[cfg(feature = "score-usb")]
     #[cfg_attr(not(any(target_os = "ios", test)), allow(dead_code))]
     UsbLoopback {
         staff: StaffTuning,
         invitation: melo_realtime_session::score_tls::PairingInvitation,
+    },
+    /// The iOS `usbmuxd` tunnel listener without any prior invitation: Jammer
+    /// binds `127.0.0.1:49283` immediately, reads Score's `MPUI` v1
+    /// length-prefixed USB invitation preamble on the accepted TCP stream, and
+    /// immediately runs the TLS 1.3 client + 32-byte pairing-secret handshake
+    /// on that same stream.
+    #[cfg(feature = "score-usb")]
+    #[cfg_attr(not(any(target_os = "ios", test)), allow(dead_code))]
+    UsbLoopbackListen {
+        listener: std::net::TcpListener,
     },
     /// Android's class-compliant USB-MIDI transport: `pipe` carries whole
     /// ScoreWire-reassembled messages in place of a socket, fed and drained
@@ -134,14 +135,24 @@ impl Destination {
             invitation,
         })
     }
+}
+
+#[cfg(feature = "score-usb")]
+impl Destination {
+    /// Binds `127.0.0.1:port` immediately so the `usbmuxd` loopback listener
+    /// is accepting connections before returning to the caller, without
+    /// requiring any prior Wi-Fi invitation.
+    #[cfg_attr(not(any(target_os = "ios", test)), allow(dead_code))]
+    pub(super) fn usb_loopback_listen(port: u16) -> Result<Self, String> {
+        let listener = melo_realtime_session::score_usb_loopback::bind_usbmux_loopback(port)
+            .map_err(|_| crate::score_link_strings::COULD_NOT_START.to_string())?;
+        Ok(Self::UsbLoopbackListen { listener })
+    }
 
     /// The `usbmuxd` counterpart of [`Self::from_invitation_json`]: the same
     /// invitation shape, minus `host` (there is no LAN address; Score
     /// reaches the fixed `USBMUX_LOOPBACK_PORT` through its own `usbmuxd`
     /// client instead).
-    // Called only from `ios_audio.rs`; see `Destination::UsbLoopback`'s
-    // matching dead-code note just above.
-    #[cfg(feature = "score-usb")]
     #[cfg_attr(not(any(target_os = "ios", test)), allow(dead_code))]
     pub(super) fn from_usb_invitation_json(json: &str) -> Result<Self, String> {
         const ERR: &str = crate::score_link_strings::INVALID_INVITATION;
@@ -294,10 +305,93 @@ fn accept_usb_loopback(
         .map_err(|_| crate::score_link_strings::COULD_NOT_PAIR.into())
 }
 
+/// Waits for a valid `usbmuxd` connection on `listener`, reads Score's `MPUI`
+/// v1 length-prefixed USB invitation preamble (with a bounded read timeout and
+/// max length 65536), parses the invitation, and immediately runs the TLS 1.3
+/// client + 32-byte pairing-secret handshake on that same accepted stream.
+///
+/// Any stray or malformed connection is rejected cleanly without panicking and
+/// the listener keeps waiting for the next valid connection until `cancel` is
+/// set or `accept_timeout` elapses.
+#[cfg(feature = "score-usb")]
+#[cfg_attr(not(any(target_os = "ios", test)), allow(dead_code))]
+fn accept_usb_loopback_on_listener(
+    listener: &std::net::TcpListener,
+    cancel: &Arc<AtomicBool>,
+    accept_timeout: Option<Duration>,
+    preamble_timeout: Duration,
+) -> Result<Option<(melo_realtime_session::score_tls::PairedSocket, StaffTuning)>, String> {
+    use melo_realtime_session::score_usb_loopback::{
+        accept_usbmux_loopback, read_usb_invitation_preamble_cancellable,
+    };
+    let deadline = accept_timeout.map(|timeout| Instant::now() + timeout);
+    while !cancel.load(Ordering::Acquire) {
+        let slice = match deadline {
+            Some(end) => {
+                let Some(remaining) = end.checked_duration_since(Instant::now()) else {
+                    return Ok(None);
+                };
+                if remaining.is_zero() {
+                    return Ok(None);
+                }
+                remaining.min(Duration::from_millis(250))
+            }
+            None => Duration::from_millis(250),
+        };
+        let Some(mut socket) = accept_usbmux_loopback(listener, cancel, slice)
+            .map_err(|_| crate::score_link_strings::COULD_NOT_PAIR.to_string())?
+        else {
+            continue;
+        };
+        if cancel.load(Ordering::Acquire) {
+            return Ok(None);
+        }
+        let invitation_json = match read_usb_invitation_preamble_cancellable(
+            &mut socket,
+            cancel,
+            preamble_timeout,
+        ) {
+            Ok(Some(json)) => json,
+            Ok(None) => return Ok(None),
+            Err(_) => {
+                drop(socket);
+                continue;
+            }
+        };
+        let Destination::UsbLoopback { staff, invitation } =
+            (match Destination::from_usb_invitation_json(&invitation_json) {
+                Ok(dest) => dest,
+                Err(_) => {
+                    drop(socket);
+                    continue;
+                }
+            })
+        else {
+            drop(socket);
+            continue;
+        };
+        if cancel.load(Ordering::Acquire) {
+            return Ok(None);
+        }
+        match invitation.connect(socket, Instant::now() + Duration::from_secs(5)) {
+            Ok(paired) => return Ok(Some((paired, staff))),
+            Err(_) => {
+                if cancel.load(Ordering::Acquire) {
+                    return Ok(None);
+                }
+                continue;
+            }
+        }
+    }
+    Ok(None)
+}
+
 pub(super) struct ScoreSender {
     cancel: Arc<AtomicBool>,
     status: Arc<Mutex<Status>>,
     worker: Option<JoinHandle<()>>,
+    #[cfg(target_os = "ios")]
+    is_usb_loopback: bool,
 }
 
 impl ScoreSender {
@@ -306,10 +400,25 @@ impl ScoreSender {
         destination: Destination,
         snapshot: DtSnapshotDto,
     ) -> Result<Self, String> {
-        let status = Arc::new(Mutex::new(Status::new(
-            "connecting",
-            crate::score_link_strings::CONNECTING,
-        )));
+        let is_usb_loopback = {
+            #[cfg(feature = "score-usb")]
+            {
+                matches!(
+                    destination,
+                    Destination::UsbLoopback { .. } | Destination::UsbLoopbackListen { .. }
+                )
+            }
+            #[cfg(not(feature = "score-usb"))]
+            {
+                false
+            }
+        };
+        let initial_message = if is_usb_loopback {
+            crate::score_link_strings::USB_WAITING
+        } else {
+            crate::score_link_strings::CONNECTING
+        };
+        let status = Arc::new(Mutex::new(Status::new("connecting", initial_message)));
         let cancel = Arc::new(AtomicBool::new(false));
         let worker_cancel = Arc::clone(&cancel);
         let worker_status = Arc::clone(&status);
@@ -320,6 +429,7 @@ impl ScoreSender {
                     &control,
                     destination,
                     snapshot,
+                    is_usb_loopback,
                     &worker_cancel,
                     &worker_status,
                 );
@@ -334,7 +444,19 @@ impl ScoreSender {
             cancel,
             status,
             worker: Some(worker),
+            #[cfg(target_os = "ios")]
+            is_usb_loopback,
         })
+    }
+
+    #[cfg(target_os = "ios")]
+    pub(super) fn is_usb_loopback(&self) -> bool {
+        self.is_usb_loopback
+    }
+
+    #[cfg(target_os = "ios")]
+    pub(super) fn phase(&self) -> &'static str {
+        self.status.lock().unwrap().phase
     }
 
     #[cfg(target_os = "ios")]
@@ -424,6 +546,7 @@ fn run(
     control: &AudioSharedControl,
     destination: Destination,
     mut snapshot: DtSnapshotDto,
+    is_usb_loopback: bool,
     cancel: &Arc<AtomicBool>,
     status: &Mutex<Status>,
 ) -> Result<(), String> {
@@ -489,6 +612,22 @@ fn run(
             ScoreLink::connect_paired_development(socket, snapshot.clone())
         }
         #[cfg(feature = "score-usb")]
+        Destination::UsbLoopbackListen { listener } => {
+            let Some((socket, staff)) = accept_usb_loopback_on_listener(
+                &listener,
+                cancel,
+                None,
+                melo_realtime_session::score_usb_loopback::USB_INVITATION_PREAMBLE_READ_TIMEOUT,
+            )?
+            else {
+                return Ok(());
+            };
+            if !align(staff, &mut snapshot)? {
+                return Ok(());
+            }
+            ScoreLink::connect_paired_development(socket, snapshot.clone())
+        }
+        #[cfg(feature = "score-usb")]
         Destination::UsbMidi { pipe } => {
             if !align(StaffTuning::standard()?, &mut snapshot)? {
                 return Ok(());
@@ -519,8 +658,12 @@ fn run(
                         while control.port_events.pop().is_some() {}
                         control.port_events.overflow.store(false, Ordering::Release);
                         control.port_active.store(true, Ordering::Release);
-                        *status.lock().unwrap() =
-                            Status::new("ready", crate::score_link_strings::READY);
+                        let ready_message = if is_usb_loopback {
+                            crate::score_link_strings::USB_READY
+                        } else {
+                            crate::score_link_strings::READY
+                        };
+                        *status.lock().unwrap() = Status::new("ready", ready_message);
                     }
                     _ => {}
                 }
@@ -693,6 +836,124 @@ mod tests {
             "certificate_der": [1, 2], "pairing_secret": vec![1; 32],
         });
         assert!(Destination::from_usb_invitation_json(&token.to_string()).is_err());
+    }
+
+    #[cfg(feature = "score-usb")]
+    #[test]
+    fn usb_loopback_listener_binds_without_prior_invitation_and_rebinds_cleanly() {
+        let Destination::UsbLoopbackListen { listener } =
+            Destination::usb_loopback_listen(0).unwrap()
+        else {
+            panic!("expected UsbLoopbackListen");
+        };
+        let port = listener.local_addr().unwrap().port();
+        assert_ne!(port, 0);
+        drop(listener);
+        let Destination::UsbLoopbackListen { listener: rebound } =
+            Destination::usb_loopback_listen(port).unwrap()
+        else {
+            panic!("expected rebound UsbLoopbackListen");
+        };
+        assert_eq!(rebound.local_addr().unwrap().port(), port);
+    }
+
+    #[cfg(all(feature = "score-usb", not(target_os = "ios")))]
+    #[test]
+    fn usb_loopback_listener_rejects_malformed_preambles_and_accepts_valid_mpui_v1_tls_handshake() {
+        use melo_realtime_session::score_tls::PairingWindow;
+        use melo_realtime_session::score_usb_loopback::encode_usb_invitation_preamble;
+        use std::io::Write;
+        use std::net::TcpStream;
+
+        let Destination::UsbLoopbackListen { listener } =
+            Destination::usb_loopback_listen(0).unwrap()
+        else {
+            panic!("expected UsbLoopbackListen");
+        };
+        let port = listener.local_addr().unwrap().port();
+        let cancel = Arc::new(AtomicBool::new(false));
+        let worker_cancel = Arc::clone(&cancel);
+
+        let worker = thread::spawn(move || {
+            accept_usb_loopback_on_listener(
+                &listener,
+                &worker_cancel,
+                Some(Duration::from_secs(5)),
+                Duration::from_millis(500),
+            )
+        });
+
+        // 1. Stray connection with invalid magic bytes -> rejected cleanly.
+        {
+            let mut stray = TcpStream::connect(("127.0.0.1", port)).unwrap();
+            stray.write_all(b"NOPE\x01\x00\x00\x00\x02{}").unwrap();
+            stray.flush().unwrap();
+        }
+        // 2. Stray connection claiming oversized length (> 65536) -> rejected cleanly.
+        {
+            let mut oversized = TcpStream::connect(("127.0.0.1", port)).unwrap();
+            let mut header = [b'M', b'P', b'U', b'I', 0x01, 0, 0, 0, 0];
+            header[5..9].copy_from_slice(&65_537u32.to_be_bytes());
+            oversized.write_all(&header).unwrap();
+            oversized.flush().unwrap();
+        }
+        // 3. Truncated connection disconnecting mid-preamble -> rejected cleanly.
+        {
+            let mut truncated = TcpStream::connect(("127.0.0.1", port)).unwrap();
+            truncated.write_all(b"MPUI\x01\x00\x00\x00\x40{\"version\":1").unwrap();
+            truncated.flush().unwrap();
+        }
+        // 4. Valid MPUI header carrying invalid invitation JSON (extra host field) -> rejected cleanly.
+        {
+            let mut bad_json = TcpStream::connect(("127.0.0.1", port)).unwrap();
+            let bad_payload = serde_json::json!({
+                "version": 1,
+                "host": "127.0.0.1:49283",
+                "certificate_der": [1, 2],
+                "pairing_secret": vec![1u8; 32],
+                "pairing_code": "782398",
+            })
+            .to_string();
+            let frame = encode_usb_invitation_preamble(bad_payload.as_bytes()).unwrap();
+            bad_json.write_all(&frame).unwrap();
+            bad_json.flush().unwrap();
+        }
+
+        // 5. Valid Score connection: MPUI v1 preamble followed immediately by TLS 1.3 + secret.
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let (mut window, invite) = PairingWindow::open(deadline, 1).unwrap();
+        let (cert, secret) = invite.pairing_parts();
+        let wire_invitation = serde_json::json!({
+            "version": 1,
+            "certificate_der": cert.to_vec(),
+            "pairing_secret": secret.to_vec(),
+            "pairing_code": invite.display_code(),
+            "staff_tuning": {
+                "generator_cents": 694.736842,
+                "period_cents": 1200.0,
+                "reference_frequency_hz": 301.25,
+            }
+        })
+        .to_string();
+        let preamble = encode_usb_invitation_preamble(wire_invitation.as_bytes()).unwrap();
+
+        let mut score_stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
+        score_stream.write_all(&preamble).unwrap();
+        score_stream.flush().unwrap();
+
+        let mut server = window.accept(score_stream, deadline).unwrap();
+        let (mut client, staff) = worker.join().unwrap().unwrap().unwrap();
+        let live = melo_api::realtime_export_conformance_snapshot(1, false).unwrap();
+        let snapshot: DtSnapshotDto = (&live).into();
+        let tuning = staff.apply(snapshot.tuning);
+        assert_eq!(tuning.generator_cents, f64::from(694.736842_f32));
+        assert_eq!(tuning.period_cents, 1200.0);
+        assert_eq!(tuning.reference_tone_hz, f64::from(301.25_f32));
+
+        client.write_frame(deadline, b"jammer-note").unwrap();
+        assert_eq!(server.read_frame(deadline).unwrap(), b"jammer-note");
+        server.write_frame(deadline, b"score-confirm").unwrap();
+        assert_eq!(client.read_frame(deadline).unwrap(), b"score-confirm");
     }
 
     #[cfg(feature = "score-pairing")]

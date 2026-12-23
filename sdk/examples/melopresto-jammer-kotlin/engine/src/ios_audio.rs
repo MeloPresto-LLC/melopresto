@@ -350,8 +350,57 @@ impl IosAudioOutput {
         Ok(())
     }
 
+    #[cfg(all(feature = "score-pairing", feature = "score-usb"))]
+    fn score_usb_listen(&mut self) -> Result<String, String> {
+        // Close and join any prior Score worker first so the previous
+        // 127.0.0.1:49283 listener is released before rebinding.
+        self.score_close();
+        if self.midi_port.is_some() {
+            return Err("Close the MIDI destination before connecting to Score.".into());
+        }
+        let destination = super::score_sender::Destination::usb_loopback_listen(
+            melo_realtime_session::score_usb_loopback::USBMUX_LOOPBACK_PORT,
+        )?;
+        self.score_open(destination)?;
+        Ok(self.score.as_ref().unwrap().status())
+    }
+
+    #[cfg(all(feature = "score-pairing", feature = "score-usb"))]
+    fn sync_usb_transport_from_score(&mut self) {
+        use melo_realtime_session::score_usb_diagnostics::DiagnosticCode;
+        use melo_realtime_session::score_usb_transport::{
+            SelectedTransport, TransportEvent, TransportState,
+        };
+        let Some(score) = &self.score else { return };
+        if !score.is_usb_loopback() {
+            return;
+        }
+        if self.usb_transport.selected() != SelectedTransport::Usb {
+            return;
+        }
+        match score.phase() {
+            "ready" => {
+                if self.usb_transport.state() != TransportState::UsbConnected {
+                    self.usb_transport.apply(TransportEvent::UsbLinkVerified);
+                }
+            }
+            "error" => {
+                if self.usb_transport.state() == TransportState::UsbConnected {
+                    self.usb_transport.apply(TransportEvent::UsbCableUnplugged);
+                } else {
+                    self.usb_transport.apply(TransportEvent::UsbTransportError(
+                        DiagnosticCode::TransportUsbSelectedWaiting,
+                    ));
+                }
+            }
+            _ => {}
+        }
+    }
+
     #[cfg(feature = "score-pairing")]
     fn score_status(&mut self) -> String {
+        #[cfg(feature = "score-usb")]
+        self.sync_usb_transport_from_score();
         self.score.as_ref().map_or_else(super::score_sender::closed, |score| score.status())
     }
 
@@ -921,26 +970,53 @@ pub unsafe extern "C" fn melo_ios_audio_score_pair_json(
     }
 }
 
-/// Opens the `usbmuxd` loopback listener and blocks (on the caller's own
-/// network worker thread, never the audio thread) until Score's tunnelled
-/// connection arrives and completes the TLS handshake, or `invitation`/the
-/// listener is refused. Returns the same status JSON shape as
-/// `melo_ios_audio_score_pair_json`.
+/// Binds the `usbmuxd` loopback listener on `127.0.0.1:49283` immediately
+/// without requiring any prior Wi-Fi invitation. When Score connects through
+/// `usbmuxd`, the network worker reads Score's `MPUI` v1 invitation preamble
+/// on that stream and completes the TLS 1.3 + pairing-secret handshake.
+#[no_mangle]
+pub unsafe extern "C" fn melo_ios_audio_score_usb_listen_json(
+    handle: *mut IosAudioOutput,
+) -> *mut c_char {
+    #[cfg(not(all(feature = "score-pairing", feature = "score-usb")))]
+    {
+        let _ = handle;
+        json_string(error_json("USB transport is not enabled in this build."))
+    }
+    #[cfg(all(feature = "score-pairing", feature = "score-usb"))]
+    {
+        let result = (|| {
+            let output = handle.as_mut().ok_or("iPhone audio is unavailable")?;
+            output.score_usb_listen()
+        })();
+        json_string(result.unwrap_or_else(super::score_sender::error))
+    }
+}
+
+/// Opens the `usbmuxd` loopback listener with an explicit invitation JSON, or
+/// starts the preamble-listening mode when `invitation` is null or empty.
+/// Returns the same status JSON shape as `melo_ios_audio_score_pair_json`.
 #[no_mangle]
 pub unsafe extern "C" fn melo_ios_audio_score_usb_pair_json(
     handle: *mut IosAudioOutput,
     invitation: *const c_char,
 ) -> *mut c_char {
-    #[cfg(not(feature = "score-usb"))]
+    #[cfg(not(all(feature = "score-pairing", feature = "score-usb")))]
     {
         let _ = (handle, invitation);
         json_string(error_json("USB transport is not enabled in this build."))
     }
-    #[cfg(feature = "score-usb")]
+    #[cfg(all(feature = "score-pairing", feature = "score-usb"))]
     {
         let result = (|| {
             let output = handle.as_mut().ok_or("iPhone audio is unavailable")?;
+            if invitation.is_null() {
+                return output.score_usb_listen();
+            }
             let invitation = cstr_arg(invitation, "Score USB invitation")?;
+            if invitation.trim().is_empty() {
+                return output.score_usb_listen();
+            }
             let destination = super::score_sender::Destination::from_usb_invitation_json(&invitation)?;
             output.score_open(destination)?;
             Ok::<_, String>(output.score.as_ref().unwrap().status())
@@ -1000,8 +1076,10 @@ pub unsafe extern "C" fn melo_ios_audio_usb_transport_state_json(
     {
         json_string(
             handle
-                .as_ref()
+                .as_mut()
                 .map_or_else(|| r#"{"error":"iPhone audio is unavailable"}"#.to_owned(), |output| {
+                    #[cfg(feature = "score-pairing")]
+                    output.sync_usb_transport_from_score();
                     output.usb_transport.snapshot_json()
                 }),
         )
