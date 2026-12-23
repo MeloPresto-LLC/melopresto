@@ -69,4 +69,12 @@ class JammerMenuContentTest {
         assertEquals("Connected", MidiTabStrings.visibleStatus(true, "Connected"))
         assertEquals("Connection failed", MidiTabStrings.visibleStatus(false, "Connection failed"))
     }
+
+    @Test
+    fun externalMidiHidesStatusWhileScoreWifiOrUsbIsActive() {
+        assertTrue(MidiTabStrings.shouldShowExternalMidiStatus(scoreAddress = null, scoreUsbSelected = false))
+        assertFalse(MidiTabStrings.shouldShowExternalMidiStatus(scoreAddress = "", scoreUsbSelected = false))
+        assertFalse(MidiTabStrings.shouldShowExternalMidiStatus(scoreAddress = null, scoreUsbSelected = true))
+        assertFalse(MidiTabStrings.shouldShowExternalMidiStatus(scoreAddress = "127.0.0.1:5504", scoreUsbSelected = true))
+    }
 }

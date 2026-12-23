@@ -542,101 +542,15 @@ fn link_error(phase: ScorePhase, error: Box<dyn std::error::Error>) -> String {
     }
 }
 
-fn run(
+fn run_session(
     control: &AudioSharedControl,
-    destination: Destination,
-    mut snapshot: DtSnapshotDto,
+    link: &mut ScoreLink,
+    snapshot: &DtSnapshotDto,
     is_usb_loopback: bool,
     cancel: &Arc<AtomicBool>,
     status: &Mutex<Status>,
 ) -> Result<(), String> {
-    // Wait for the playing state itself to adopt the target before sending
-    // any snapshot. Never retune on an unauthenticated invitation.
-    let align = |staff: StaffTuning, snapshot: &mut DtSnapshotDto| -> Result<bool, String> {
-        let deadline = Instant::now() + Duration::from_secs(2);
-        control.staff_request.begin(staff);
-        while !cancel.load(Ordering::Acquire) {
-            if control.staff_request.applied() {
-                if let Some((revision, state)) = control.continuous.read_stated() {
-                    if revision != 0
-                        && revision == control.performance_revision.load(Ordering::Acquire)
-                        && state.tuning == staff.apply(state.tuning)
-                    {
-                        snapshot.tuning = state.tuning;
-                        snapshot.revision = revision;
-                        snapshot.effective_sequence = state.effective_sequence.max(1);
-                        return Ok(true);
-                    }
-                }
-            }
-            if Instant::now() >= deadline {
-                return Err("The Jammer has no current playing state.".into());
-            }
-            thread::sleep(Duration::from_millis(2));
-        }
-        Ok(false)
-    };
-    let mut link = match destination {
-        #[cfg(any(test, feature = "score-link-development"))]
-        Destination::LocalPrototype(address) => {
-            let Some(peer) = resolve(&address, cancel)? else {
-                return Ok(());
-            };
-            if !align(StaffTuning::standard()?, &mut snapshot)? {
-                return Ok(());
-            }
-            ScoreLink::connect(peer, snapshot.clone())
-        }
-        #[cfg(feature = "score-pairing")]
-        Destination::Paired {
-            peer,
-            staff,
-            invitation,
-        } => {
-            let Some(socket) = connect_paired(peer, invitation, cancel)? else {
-                return Ok(());
-            };
-            if !align(staff, &mut snapshot)? {
-                return Ok(());
-            }
-            ScoreLink::connect_paired_development(socket, snapshot.clone())
-        }
-        #[cfg(feature = "score-usb")]
-        Destination::UsbLoopback { staff, invitation } => {
-            let Some(socket) = accept_usb_loopback(invitation, cancel)? else {
-                return Ok(());
-            };
-            if !align(staff, &mut snapshot)? {
-                return Ok(());
-            }
-            ScoreLink::connect_paired_development(socket, snapshot.clone())
-        }
-        #[cfg(feature = "score-usb")]
-        Destination::UsbLoopbackListen { listener } => {
-            let Some((socket, staff)) = accept_usb_loopback_on_listener(
-                &listener,
-                cancel,
-                None,
-                melo_realtime_session::score_usb_loopback::USB_INVITATION_PREAMBLE_READ_TIMEOUT,
-            )?
-            else {
-                return Ok(());
-            };
-            if !align(staff, &mut snapshot)? {
-                return Ok(());
-            }
-            ScoreLink::connect_paired_development(socket, snapshot.clone())
-        }
-        #[cfg(feature = "score-usb")]
-        Destination::UsbMidi { pipe } => {
-            if !align(StaffTuning::standard()?, &mut snapshot)? {
-                return Ok(());
-            }
-            ScoreLink::connect_usb_midi(pipe, snapshot.clone())
-        }
-    }
-    .map_err(|e| e.to_string())?;
-    let mut voices = ScoreVoices::new(&snapshot);
+    let mut voices = ScoreVoices::new(snapshot);
     let mut previous = ScorePhase::Inviting;
     let result = (|| {
         while !cancel.load(Ordering::Acquire) {
@@ -686,6 +600,134 @@ fn run(
     control.port_active.store(false, Ordering::Release);
     let _ = link.close(); // Score resets the connection generation and active voices.
     result
+}
+
+fn run(
+    control: &AudioSharedControl,
+    destination: Destination,
+    mut snapshot: DtSnapshotDto,
+    is_usb_loopback: bool,
+    cancel: &Arc<AtomicBool>,
+    status: &Mutex<Status>,
+) -> Result<(), String> {
+    // Wait for the playing state itself to adopt the target before sending
+    // any snapshot. Never retune on an unauthenticated invitation.
+    let align = |staff: StaffTuning, snapshot: &mut DtSnapshotDto| -> Result<bool, String> {
+        let deadline = Instant::now() + Duration::from_secs(2);
+        control.staff_request.begin(staff);
+        while !cancel.load(Ordering::Acquire) {
+            if control.staff_request.applied() {
+                if let Some((revision, state)) = control.continuous.read_stated() {
+                    if revision != 0
+                        && revision == control.performance_revision.load(Ordering::Acquire)
+                        && state.tuning == staff.apply(state.tuning)
+                    {
+                        snapshot.tuning = state.tuning;
+                        snapshot.revision = revision;
+                        snapshot.effective_sequence = state.effective_sequence.max(1);
+                        return Ok(true);
+                    }
+                }
+            }
+            if Instant::now() >= deadline {
+                return Err("The Jammer has no current playing state.".into());
+            }
+            thread::sleep(Duration::from_millis(2));
+        }
+        Ok(false)
+    };
+    // Keep the iOS usbmuxd loopback listener bound across Score restarts so
+    // quitting and relaunching Score reconnects automatically without requiring
+    // a manual tap on the phone.
+    #[cfg(feature = "score-usb")]
+    if let Destination::UsbLoopbackListen { listener } = destination {
+        while !cancel.load(Ordering::Acquire) {
+            *status.lock().unwrap() =
+                Status::new("connecting", crate::score_link_strings::USB_WAITING);
+            let Some((socket, staff)) = accept_usb_loopback_on_listener(
+                &listener,
+                cancel,
+                None,
+                melo_realtime_session::score_usb_loopback::USB_INVITATION_PREAMBLE_READ_TIMEOUT,
+            )?
+            else {
+                return Ok(());
+            };
+            let mut session_snapshot = snapshot.clone();
+            match align(staff, &mut session_snapshot) {
+                Ok(true) => {}
+                Ok(false) => return Ok(()),
+                Err(_) if cancel.load(Ordering::Acquire) => return Ok(()),
+                Err(_) => {
+                    control.staff_request.end();
+                    continue;
+                }
+            }
+            let Ok(mut link) =
+                ScoreLink::connect_paired_development(socket, session_snapshot.clone())
+            else {
+                control.staff_request.end();
+                continue;
+            };
+            let _ = run_session(
+                control,
+                &mut link,
+                &session_snapshot,
+                is_usb_loopback,
+                cancel,
+                status,
+            );
+            control.staff_request.end();
+        }
+        return Ok(());
+    }
+    let mut link = match destination {
+        #[cfg(any(test, feature = "score-link-development"))]
+        Destination::LocalPrototype(address) => {
+            let Some(peer) = resolve(&address, cancel)? else {
+                return Ok(());
+            };
+            if !align(StaffTuning::standard()?, &mut snapshot)? {
+                return Ok(());
+            }
+            ScoreLink::connect(peer, snapshot.clone())
+        }
+        #[cfg(feature = "score-pairing")]
+        Destination::Paired {
+            peer,
+            staff,
+            invitation,
+        } => {
+            let Some(socket) = connect_paired(peer, invitation, cancel)? else {
+                return Ok(());
+            };
+            if !align(staff, &mut snapshot)? {
+                return Ok(());
+            }
+            ScoreLink::connect_paired_development(socket, snapshot.clone())
+        }
+        #[cfg(feature = "score-usb")]
+        Destination::UsbLoopback { staff, invitation } => {
+            let Some(socket) = accept_usb_loopback(invitation, cancel)? else {
+                return Ok(());
+            };
+            if !align(staff, &mut snapshot)? {
+                return Ok(());
+            }
+            ScoreLink::connect_paired_development(socket, snapshot.clone())
+        }
+        #[cfg(feature = "score-usb")]
+        Destination::UsbLoopbackListen { .. } => unreachable!(),
+        #[cfg(feature = "score-usb")]
+        Destination::UsbMidi { pipe } => {
+            if !align(StaffTuning::standard()?, &mut snapshot)? {
+                return Ok(());
+            }
+            ScoreLink::connect_usb_midi(pipe, snapshot.clone())
+        }
+    }
+    .map_err(|e| e.to_string())?;
+    run_session(control, &mut link, &snapshot, is_usb_loopback, cancel, status)
 }
 
 struct ScoreVoices {
