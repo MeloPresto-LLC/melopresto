@@ -384,6 +384,14 @@ impl IosAudioOutput {
                     self.usb_transport.apply(TransportEvent::UsbLinkVerified);
                 }
             }
+            "connecting" | "waiting_for_staff" => {
+                if self.usb_transport.state() == TransportState::UsbConnected {
+                    // The loopback listener stayed bound and returned to waiting
+                    // after Score closed the session; leave UsbConnected promptly
+                    // without falling back to Wi-Fi so Score can reconnect.
+                    self.usb_transport.apply(TransportEvent::RetryUsb);
+                }
+            }
             "error" => {
                 if self.usb_transport.state() == TransportState::UsbConnected {
                     self.usb_transport.apply(TransportEvent::UsbCableUnplugged);

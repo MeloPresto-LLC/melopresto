@@ -115,6 +115,9 @@ internal object MidiTabStrings {
 
     fun visibleStatus(hasDestination: Boolean, status: String): String? =
         status.takeUnless { it.isBlank() || (!hasDestination && it == noDestination) }
+
+    fun shouldShowExternalMidiStatus(scoreAddress: String?, scoreUsbSelected: Boolean): Boolean =
+        scoreAddress == null && !scoreUsbSelected
 }
 
 @Composable
@@ -327,7 +330,7 @@ fun JammerMenuContent(
     useSystemSafeAreaInsets: Boolean = true,
 ) {
     var selectedTab by remember { mutableStateOf(JammerMenuTab.Play) }
-    val (headerUsbSnapshot, _) = rememberUsbTransportSnapshot(state.scoreUsbPort)
+    val (usbSnapshot, applyUsbEvent) = rememberUsbTransportSnapshot(state.scoreUsbPort)
     Column(
         Modifier.fillMaxSize()
             .background(JammerPalette.BrassBright)
@@ -335,7 +338,7 @@ fun JammerMenuContent(
     ) {
         // Hidden entirely while Disconnected: a
         // standalone jammist playing offline never sees a Score status pill.
-        val showHeaderPill = state.scoreUsbPort != null && headerUsbSnapshot.state != TransportUiState.Disconnected
+        val showHeaderPill = state.scoreUsbPort != null && usbSnapshot.state != TransportUiState.Disconnected
         JammerHeaderRow(
             title = {
                 Text(
@@ -359,7 +362,7 @@ fun JammerMenuContent(
                             .testTag("menu.score.pill"),
                     ) {
                         ScoreTransportPill(
-                            snapshot = headerUsbSnapshot,
+                            snapshot = usbSnapshot,
                             // The header pill always drops the redundant "MeloPresto " prefix
                             // ("Score · USB", never "MeloPresto Score · USB"); Connect's own
                             // Section 1 heading below still says the full "MeloPresto Score".
@@ -486,6 +489,8 @@ fun JammerMenuContent(
                 JammerMenuTab.Connect -> ConnectChoices(
                     state = state,
                     actions = actions,
+                    usbSnapshot = usbSnapshot,
+                    applyUsbEvent = applyUsbEvent,
                     scoreSectionContent = scoreSectionContent,
                     externalMidiLeadingContent = externalMidiLeadingContent,
                 )
@@ -545,8 +550,12 @@ private fun DefaultSynthesizerChoices(state: JammerMenuState, actions: JammerMen
  * `ScoreUsbSection`/`ScorePairing`).
  */
 @Composable
-internal fun DefaultScoreSection(state: JammerMenuState, actions: JammerMenuActions) {
-    val (usbSnapshot, applyUsbEvent) = rememberUsbTransportSnapshot(state.scoreUsbPort)
+internal fun DefaultScoreSection(
+    state: JammerMenuState,
+    actions: JammerMenuActions,
+    usbSnapshot: TransportSnapshotUi,
+    applyUsbEvent: (String) -> Unit,
+) {
     Column(Modifier.fillMaxWidth()) {
         // Segmented control first, pairing action second — matches Android's
         // ScoreUsbSection-then-ScorePairing order (MainActivity.kt) so the
@@ -678,9 +687,12 @@ internal fun DefaultScoreSection(state: JammerMenuState, actions: JammerMenuActi
 private fun ConnectChoices(
     state: JammerMenuState,
     actions: JammerMenuActions,
+    usbSnapshot: TransportSnapshotUi,
+    applyUsbEvent: (String) -> Unit,
     scoreSectionContent: (@Composable () -> Unit)?,
     externalMidiLeadingContent: (@Composable () -> Unit)?,
 ) {
+    val scoreUsbSelected = state.scoreUsbPort != null && usbSnapshot.selectedTransport == SelectedTransportUi.Usb
     Column(Modifier.fillMaxWidth()) {
         Text(
             ScoreLinkStrings.sectionTitle,
@@ -689,10 +701,16 @@ private fun ConnectChoices(
             modifier = Modifier.semantics { heading() },
         )
         Column(Modifier.padding(top = 8.dp)) {
-            if (scoreSectionContent != null) scoreSectionContent() else DefaultScoreSection(state, actions)
+            if (scoreSectionContent != null) scoreSectionContent()
+            else DefaultScoreSection(state, actions, usbSnapshot, applyUsbEvent)
         }
         Spacer(Modifier.height(24.dp))
-        MidiChoices(state, actions, leadingContent = externalMidiLeadingContent)
+        MidiChoices(
+            state = state,
+            actions = actions,
+            leadingContent = externalMidiLeadingContent,
+            scoreUsbSelected = scoreUsbSelected,
+        )
     }
 }
 
@@ -714,6 +732,7 @@ private fun MidiChoices(
     state: JammerMenuState,
     actions: JammerMenuActions,
     leadingContent: (@Composable () -> Unit)? = null,
+    scoreUsbSelected: Boolean = false,
 ) {
     var manualScans by remember { mutableStateOf(0) }
     var scanning by remember { mutableStateOf(false) }
@@ -799,7 +818,7 @@ private fun MidiChoices(
                 onChoose = actions.chooseMidiRoute,
             )
         }
-        if (state.scoreAddress != null) return@Column
+        if (!MidiTabStrings.shouldShowExternalMidiStatus(state.scoreAddress, scoreUsbSelected)) return@Column
         MidiStatus(hasDestination = discovery.selected != null, status = state.midiStatus)
         state.midiNotice?.let {
             Text(it, color = JammerPalette.Rosewood, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
