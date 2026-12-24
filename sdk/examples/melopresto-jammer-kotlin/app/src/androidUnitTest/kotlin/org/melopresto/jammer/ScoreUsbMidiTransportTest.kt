@@ -515,6 +515,17 @@ class ScoreUsbMidiTransportTest {
     }
 
     @Test
+    fun goodbyeRequiresExactDecodedControlMessage() {
+        val bye = """{"kind":"Control","message_id":3,"payload_base64":"Ynll"}"""
+        assertTrue(isScoreUsbGoodbye(bye))
+        assertNull(parseDecodedUmpPayload(bye))
+        assertFalse(isScoreUsbGoodbye(bye.replace("Control", "UmpStream")))
+        assertFalse(isScoreUsbGoodbye(bye.replace("Ynll", "YWJj")))
+        assertFalse(isScoreUsbGoodbye(bye.replace("message_id", "error")))
+        assertFalse(isScoreUsbGoodbye("bad json"))
+    }
+
+    @Test
     fun statusTrackerVerifiesOnlyOnReadyAndEmitsCableDetachedOnPostVerifiedError() {
         val tracker = ScoreUsbStatusTracker()
         assertNull(tracker.onStatusJson(null))
