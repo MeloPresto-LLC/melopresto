@@ -18,5 +18,5 @@
     {"domain": "ordering", "key": "note_identity", "value": "channel_and_key"}
   ],
   "control_maps": [],
-  "source_evidence": ["sdk/conformance/realtime-export/evidence/dexed-midi-port.md"]
+  "source_evidence": ["sdk/conformance/realtime-export/evidence/midi-port-setup.md", "sdk/conformance/realtime-export/evidence/dexed-midi-port.md"]
 }

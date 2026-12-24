@@ -867,8 +867,15 @@ internal object HostedSynthNotice {
 /** The plain words the MIDI tab gives for what a destination is sent. */
 internal object MidiDestinationNotice {
     /** One or two sentences for [route] (the engine's route, or else its mode): what is sent and how the notes sound. */
-    fun sends(route: String): String = when (route) {
-        RouteMpe, "LegacyMidi1Mpe" -> "Sends each note with its own pitch (MPE)."
+    fun sends(route: String, profile: String? = null): String = when (route) {
+        RouteMpe, "LegacyMidi1Mpe" -> when (profile) {
+            "six-sines-1-midi-port" -> "In Six Sines, enable MPE and set the bend range to ±24 semitones."
+            "js80p-4" -> "In JS80P, load js80p-melo-mpe.js80p and select Lo 15 for MPE."
+            "ob-xf-nightly-midi-port" -> "In OB-Xf, enable MPE at ±12 semitones and set Unison Detune to zero."
+            "dexed-1-midi-port" -> "In Dexed, enable MPE at ±24 semitones. Keep bends after note starts."
+            "surge-xt-1-midi-port" -> "For Surge XT, use a host that keeps MPE setup messages in order."
+            else -> "Sends each note with its own pitch (MPE)."
+        }
         RouteMidi2AbsolutePitch, "LegacyMidi2" ->
             "Sends each note with its own MIDI 2.0 pitch. Performer controls are sent as channel controls for mapping in the synthesizer."
         RouteKeyNumbers, "LegacyMidi1Basic", "KeyNumbers" -> "Sends key numbers only. Every note sounds at the nearest key of 12-edo."
@@ -1264,6 +1271,6 @@ internal class JammerMidiDestinationChooser(
         opening?.let { return "Opening ${it.label}." }
         val (_, selection) = sending ?: return chosen?.let { "${it.label} is selected but is not sending." }
             ?: "No MIDI destination is chosen."
-        return MidiDestinationNotice.sends(selection.route.ifEmpty { selection.mode })
+        return MidiDestinationNotice.sends(selection.route.ifEmpty { selection.mode }, selection.profile)
     }
 }
