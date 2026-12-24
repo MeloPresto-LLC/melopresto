@@ -871,7 +871,7 @@ internal object MidiDestinationNotice {
         RouteMpe, "LegacyMidi1Mpe" -> when (profile) {
             "six-sines-1-midi-port" -> "In Six Sines, enable MPE and set the bend range to ±24 semitones."
             "js80p-4" -> "In JS80P, load js80p-melo-mpe.js80p and select Lo 15 for MPE."
-            "ob-xf-nightly-midi-port" -> "In OB-Xf, set Unison Detune to zero for stable MPE pitches."
+            "ob-xf-nightly-midi-port" -> "In OB-Xf, enable MPE at ±12 semitones and set Unison Detune to zero."
             "dexed-1-midi-port" -> "In Dexed, enable MPE at ±24 semitones. Keep bends after note starts."
             "surge-xt-1-midi-port" -> "For Surge XT, use a host that keeps MPE setup messages in order."
             else -> "Sends each note with its own pitch (MPE)."

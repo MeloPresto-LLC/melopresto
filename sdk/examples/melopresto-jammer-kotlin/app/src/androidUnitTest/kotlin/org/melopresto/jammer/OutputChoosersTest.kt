@@ -2286,7 +2286,7 @@ class ReceiverSetupNoticeTest {
         for ((id, cue) in mapOf(
             "six-sines-1-midi-port" to "±24",
             "js80p-4" to "Lo 15",
-            "ob-xf-nightly-midi-port" to "Unison Detune",
+            "ob-xf-nightly-midi-port" to "enable MPE at ±12 semitones and set Unison Detune to zero",
             "dexed-1-midi-port" to "after note starts",
             "surge-xt-1-midi-port" to "in order",
         )) {
