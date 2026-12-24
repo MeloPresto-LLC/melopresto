@@ -75,6 +75,7 @@ fn every_built_in_receiver_profile_is_validated_and_evidence_backed() {
             "ripplerx-1",
             "six-sines-1",
             "six-sines-1-clap",
+            "six-sines-1-midi-port",
             "supercollider-3",
             "surge-xt-1",
             "surge-xt-1-clap",

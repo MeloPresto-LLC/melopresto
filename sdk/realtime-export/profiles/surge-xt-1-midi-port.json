@@ -11,8 +11,12 @@
     {"domain": "protocols", "key": "midi1", "value": true},
     {"domain": "microtuning", "key": "mpe", "value": true},
     {"domain": "resolution", "key": "midi1_pitch_bend_bits", "value": 14},
-    {"domain": "microtuning", "key": "mpe_pitch_bend_range_semitones", "value": 2}
+    {"domain": "microtuning", "key": "mpe_enable", "value": "configuration_message"},
+    {"domain": "microtuning", "key": "mpe_pitch_bend_range_semitones", "value": 2},
+    {"domain": "microtuning", "key": "mpe_pitch_bend_range_settable", "value": true},
+    {"domain": "ordering", "key": "mpe_pitch_bend_follows_note_on", "value": true},
+    {"domain": "ordering", "key": "note_identity", "value": "channel_and_key"}
   ],
   "control_maps": [],
-  "source_evidence": ["sdk/conformance/realtime-export/evidence/phase-0-preflight.md#surge-xt", "evidence/phase-8-interoperability.md#surge-xt"]
+  "source_evidence": ["sdk/conformance/realtime-export/evidence/midi-port-setup.md", "sdk/conformance/realtime-export/evidence/phase-0-preflight.md#surge-xt", "evidence/phase-8-interoperability.md#surge-xt"]
 }

@@ -2279,3 +2279,19 @@ class HostedSynthPluginDedupeTest {
         assertEquals(listOf(NewReleaseMeloPrestoSynthPlugin, DexedPlugin, OdinPlugin), deduped)
     }
 }
+
+class ReceiverSetupNoticeTest {
+    @Test
+    fun setupAppliesOnlyToTheSelectedMpeRoute() {
+        for ((id, cue) in mapOf(
+            "six-sines-1-midi-port" to "±24",
+            "js80p-4" to "Lo 15",
+            "ob-xf-nightly-midi-port" to "Unison Detune",
+            "dexed-1-midi-port" to "after note starts",
+            "surge-xt-1-midi-port" to "in order",
+        )) {
+            assertTrue(MidiDestinationNotice.sends("mpe", id).contains(cue))
+            assertEquals(MidiDestinationNotice.sends("key_number_only"), MidiDestinationNotice.sends("key_number_only", id))
+        }
+    }
+}

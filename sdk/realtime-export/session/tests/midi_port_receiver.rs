@@ -325,3 +325,33 @@ fn midi2_requires_both_ump_transport_and_explicit_absolute_pitch_support() {
     let stated=select(MidiPortReport::universal_midi_packets(),ReceiverStatement::Midi2AbsolutePitch).unwrap();
     assert!(stated.midi2_absolute_pitch);assert_eq!(stated.selection.mode.name,OutputModeName::LegacyMidi2);assert!(stated.policy.is_none());
 }
+
+#[test]
+fn six_sines_and_js80p_use_the_configured_zone_and_independent_members() {
+    for (id, range) in [("six-sines-1-midi-port", 2400), ("js80p-4", 1200)] {
+        let stated = select(phone_port(), &stated_profile(id)).unwrap();
+        let policy = stated.policy.unwrap();
+        let RealtimeProjectorRoute::Mpe(mpe) = policy.route else { panic!("MPE expected") };
+        assert_eq!(mpe.pitch_bend_range_cents(), range);
+        let mut out = MidiPortOutput::new(policy);
+        assert!(out.setup().unwrap().is_empty(), "the receiver sets its own zone and range");
+        let first = out.note_start(1, 63, -23.954, 0.8).unwrap();
+        let second = out.note_start(2, 63, 17.110, 0.8).unwrap();
+        for (events, channel) in [(&first, 1), (&second, 2)] {
+            assert!(events.iter().any(|e| e.bytes[0] == 0x90 + channel && e.bytes[1] == 63));
+            assert!(events.iter().any(|e| e.bytes[0] == 0xe0 + channel && e.after_note_on));
+        }
+        assert_eq!(bytes(&out.note_end(2).unwrap()), [vec![0x82, 63, 0]]);
+        assert_eq!(bytes(&out.note_end(1).unwrap()), [vec![0x81, 63, 0]]);
+    }
+}
+
+#[test]
+fn js80p_preset_selects_lower_zone_and_per_voice_pitch() {
+    let preset = include_str!("../../presets/js80p-melo-mpe.js80p");
+    for expected in ["MPE = 0.033333333333333", "MFINctl = 0.50", "CFINctl = 0.50"] {
+        let parameter = expected.split_whitespace().next().unwrap();
+        let settings = preset.lines().filter(|line| line.starts_with(parameter));
+        assert_eq!(settings.collect::<Vec<_>>(), [expected]);
+    }
+}

@@ -18,7 +18,7 @@
     {"domain": "ordering", "key": "note_identity", "value": "channel_and_key"}
   ],
   "control_maps": [],
-  "source_evidence": [
+  "source_evidence": ["sdk/conformance/realtime-export/evidence/midi-port-setup.md",
     "sdk/conformance/realtime-export/evidence/ob-xf-midi-port.md",
     "sdk/conformance/realtime-export/results/stage2-probe/clap-ob-xf-nightly-mpe.measured.json#k2_midi_mpe_bend_after",
     "sdk/conformance/realtime-export/results/stage2-probe/clap-ob-xf-nightly-mpe.measured.json#k3_midi_mpe_range_1200"
