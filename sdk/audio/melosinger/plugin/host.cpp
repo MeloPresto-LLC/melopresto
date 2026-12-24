@@ -36,6 +36,17 @@ int main(int argc,char** argv){try{
  FUnknownPtr<INoteExpressionController> nec(controller);check(nec&&nec->getNoteExpressionCount(0,0)==2,"identity capability discovery");
  for(int i=0;i<2;++i){NoteExpressionTypeInfo info{};check(nec->getNoteExpressionInfo(0,0,i,info)==kResultOk,"expression description");check(info.typeId==100000u+i&&info.valueDesc.stepCount==(i?34:127),"Score identity identifiers and discrete domains");check(std::lround(info.valueDesc.defaultValue*info.valueDesc.stepCount)==(i?17:64),"Score derives correct coordinate minimum");}
  FUnknownPtr<IMidiMapping> midi(controller);ParamID pid=0;check(midi&&midi->getMidiControllerAssignment(0,0,kCtrlSustainOnOff,pid)==kResultTrue&&pid==64,"MuseScore sustain mapping");
+    BusInfo bus {};
+    check(component->getBusInfo(kEvent, kInput, 0, bus) == kResultOk && bus.channelCount == 16,
+          "MPE event input has sixteen channels");
+    FUnknownPtr<IMidiMapping> mapping(controller);
+    ParamID bends[16] {};
+    for (int16 channel = 1; channel < 16; ++channel) {
+        check(mapping && mapping->getMidiControllerAssignment(0, channel, kPitchBend, bends[channel]) == kResultTrue,
+              "member pitch wheel mapped");
+        for (int16 other = 1; other < channel; ++other)
+            check(bends[other] != bends[channel], "independent member wheels");
+    }
  MemoryStream state;check(component->getState(&state)==kResultOk,"state save");state.seek(0,IBStream::kIBSeekSet,nullptr);check(controller->setComponentState(&state)==kResultOk,"state to controller");state.seek(0,IBStream::kIBSeekSet,nullptr);check(component->setState(&state)==kResultOk,"state restore");
  double sr=std::stod(argv[4]),duration=std::stod(argv[7]);int block=std::stoi(argv[5]),mode=std::stoi(argv[6]);
  ProcessSetup setup{};setup.processMode=mode;setup.symbolicSampleSize=kSample32;setup.maxSamplesPerBlock=block;setup.sampleRate=sr;

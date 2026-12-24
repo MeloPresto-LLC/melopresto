@@ -19,6 +19,7 @@ namespace melo {
 namespace vst3 {
 
 class Controller : public Steinberg::Vst::EditControllerEx1,
+                   public Steinberg::Vst::IMidiMapping,
                    public Steinberg::Vst::INoteExpressionController
 {
 public:
@@ -52,6 +53,10 @@ public:
     void setEditor(void* editor) { m_editor = editor; }
     void* editor() const { return m_editor; }
 
+    Steinberg::tresult PLUGIN_API getMidiControllerAssignment(
+        Steinberg::int32 bus, Steinberg::int16 channel, Steinberg::Vst::CtrlNumber cc,
+        Steinberg::Vst::ParamID& id) SMTG_OVERRIDE;
+
     // INoteExpressionController
     Steinberg::int32 PLUGIN_API getNoteExpressionCount(Steinberg::int32 busIndex,
                                                        Steinberg::int16 channel) SMTG_OVERRIDE;
@@ -69,6 +74,7 @@ public:
 
     OBJ_METHODS(Controller, EditControllerEx1)
     DEFINE_INTERFACES
+        DEF_INTERFACE(Steinberg::Vst::IMidiMapping)
         DEF_INTERFACE(Steinberg::Vst::INoteExpressionController)
     END_DEFINE_INTERFACES(EditControllerEx1)
     REFCOUNT_METHODS(EditControllerEx1)

@@ -57,7 +57,7 @@ tresult PLUGIN_API Processor::initialize(FUnknown* context)
     }
     // One stereo main output, one event input; no audio input (instrument).
     addAudioOutput(STR16("Stereo Out"), SpeakerArr::kStereo);
-    addEventInput(STR16("Event In"), 1);
+    addEventInput(STR16("Event In"), 16);
     return kResultOk;
 }
 
@@ -74,6 +74,7 @@ tresult PLUGIN_API Processor::setActive(TBool state)
 {
     if (m_synth && !state) {
         // Deactivation: drop every voice (the host sequences this with processing).
+        m_zone = {};
         melo_synth_reset(m_synth);
     }
     return AudioEffect::setActive(state);
@@ -113,6 +114,8 @@ tresult PLUGIN_API Processor::setupProcessing(ProcessSetup& setup)
         return kResultFalse;
     }
     m_events.clear();
+    m_zone = {};
+    m_wheels.reserve(kEventCapacity);
     m_events.reserve(kEventCapacity);
     m_overflowEvents = 0;
     m_prepared = true;
@@ -141,6 +144,7 @@ void Processor::pushEvent(const MeloSynthEvent& e)
 void Processor::gatherEvents(ProcessData& data, int32 frames)
 {
     m_events.clear();
+    m_wheels.clear();
     const uint32 last = frames > 0 ? static_cast<uint32>(frames - 1) : 0u;
 
     // Parameter changes: every point of every queue, at its own offset.
@@ -162,6 +166,14 @@ void Processor::gatherEvents(ProcessData& data, int32 frames)
                 MeloSynthEvent e {};
                 e.kind = MELO_SYNTH_EVENT_PARAM;
                 e.sample_offset = static_cast<uint32>(std::clamp<int32>(offset, 0, static_cast<int32>(last)));
+                if (member_pitch::isWheel(id)) {
+                    if (m_wheels.size() < kEventCapacity)
+                        m_wheels.push_back({e.sample_offset, id - member_pitch::base,
+                                            static_cast<uint32>(m_wheels.size()), value});
+                    else
+                        ++m_overflowEvents;
+                    continue;
+                }
                 e.note_id = -1;
                 e.param_id = id;
                 e.value = value;
@@ -169,6 +181,28 @@ void Processor::gatherEvents(ProcessData& data, int32 frames)
             }
         }
     }
+
+    // Parameter queues are per wheel. Merge them into the time-ordered
+    // event list without allocating or applying a future bend at attack.
+    std::sort(m_wheels.begin(), m_wheels.end(), [](const auto& a, const auto& b) {
+        return a.offset == b.offset ? a.order < b.order : a.offset < b.offset;
+    });
+    auto next = m_wheels.begin();
+    auto through = [&](uint32 offset) {
+        while (next != m_wheels.end() && next->offset <= offset) {
+            const auto& point = *next++;
+            auto& member = m_zone[point.channel];
+            if (!member.bend(point.value)) continue;
+            MeloSynthEvent change {};
+            change.kind = MELO_SYNTH_EVENT_NOTE_TUNING;
+            change.sample_offset = point.offset;
+            change.channel = point.channel;
+            change.pitch = member.key;
+            change.note_id = member.id;
+            change.value = 0.5 + (member.wheel - member.onset) / MELO_SYNTH_VST3_TUNING_CENTS_PER_UNIT;
+            pushEvent(change);
+        }
+    };
 
     // Note events and note expressions.
     if (IEventList* list = data.inputEvents) {
@@ -180,6 +214,7 @@ void Processor::gatherEvents(ProcessData& data, int32 frames)
             }
             MeloSynthEvent e {};
             e.sample_offset = static_cast<uint32>(std::clamp<int32>(ev.sampleOffset, 0, static_cast<int32>(last)));
+            through(e.sample_offset);
             switch (ev.type) {
             case Event::kNoteOnEvent:
                 e.kind = MELO_SYNTH_EVENT_NOTE_ON;
@@ -187,7 +222,8 @@ void Processor::gatherEvents(ProcessData& data, int32 frames)
                 e.pitch = ev.noteOn.pitch;
                 e.channel = ev.noteOn.channel;
                 e.velocity = ev.noteOn.velocity;
-                e.tuning_cents = ev.noteOn.tuning;
+                if (e.channel < 0 || e.channel >= 16) break;
+                e.tuning_cents = m_zone[e.channel].begin(e.note_id, e.pitch, ev.noteOn.tuning);
                 pushEvent(e);
                 break;
             case Event::kNoteOffEvent:
@@ -195,6 +231,8 @@ void Processor::gatherEvents(ProcessData& data, int32 frames)
                 e.note_id = ev.noteOff.noteId;
                 e.pitch = ev.noteOff.pitch;
                 e.channel = ev.noteOff.channel;
+                if (e.channel < 0 || e.channel >= 16) break;
+                m_zone[e.channel].end(e.note_id, e.pitch);
                 e.velocity = ev.noteOff.velocity;
                 pushEvent(e);
                 break;
@@ -217,6 +255,7 @@ void Processor::gatherEvents(ProcessData& data, int32 frames)
             }
         }
     }
+    through(last);
 }
 
 tresult PLUGIN_API Processor::process(ProcessData& data)

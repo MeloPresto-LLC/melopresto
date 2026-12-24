@@ -12,6 +12,9 @@
 #include "base/source/fstreamer.h"
 #include "pluginterfaces/base/ustring.h"
 #include "names.h"
+#include "../../../../Libraries/melo/hosts/vst3/plugin/member_pitch.h"
+
+extern "C" int singer_pitch(void*, int, double);
 #include <array>
 #include <atomic>
 #include <algorithm>
@@ -33,10 +36,11 @@ class Controller:public EditControllerEx1,public INoteExpressionController,publi
   parameters.addParameter(STR16("Volume"),nullptr,0,.8,ParameterInfo::kCanAutomate,VOLUME);
   auto* p=new StringListParameter(STR16("Fallback syllable (no Score identity)"),FALLBACK,nullptr,ParameterInfo::kCanAutomate);
   for(auto name:NAMES)p->appendString(name);p->setNormalized(normalizedOf(singer_default_class()));parameters.addParameter(p);
+  member_pitch::addParameters(parameters);
   parameters.addParameter(STR16("Sustain pedal"),nullptr,1,0,ParameterInfo::kCanAutomate,SUSTAIN);return kResultOk;
  }
  tresult PLUGIN_API setComponentState(IBStream* state) override {IBStreamer s(state,kLittleEndian);double volume,syllable;if(!s.readDouble(volume)||!s.readDouble(syllable))return kResultFalse;setParamNormalized(VOLUME,volume);setParamNormalized(FALLBACK,syllable);return kResultOk;}
- tresult PLUGIN_API getMidiControllerAssignment(int32 bus,int16 channel,CtrlNumber cc,ParamID& id) override {if(bus==0&&channel==0&&cc==kCtrlSustainOnOff){id=SUSTAIN;return kResultTrue;}return kResultFalse;}
+ tresult PLUGIN_API getMidiControllerAssignment(int32 bus,int16 channel,CtrlNumber cc,ParamID& id) override {if(bus==0&&channel==0&&cc==kCtrlSustainOnOff){id=SUSTAIN;return kResultTrue;}return member_pitch::assign(bus,channel,cc,id);}
  int32 PLUGIN_API getNoteExpressionCount(int32 bus,int16 channel) override{return bus==0&&channel==0?2:0;}
  tresult PLUGIN_API getNoteExpressionInfo(int32 bus,int16 channel,int32 index,NoteExpressionTypeInfo& info) override {
   if(bus!=0||channel!=0||index<0||index>1)return kResultFalse;
@@ -57,23 +61,62 @@ class Controller:public EditControllerEx1,public INoteExpressionController,publi
  REFCOUNT_METHODS(EditControllerEx1)
 };
 class Processor:public AudioEffect {
+ member_pitch::Zone zone {};
+ void wheel(int channel, double value) {
+  auto& member = zone[channel];
+  if(member.bend(value))
+   singer_pitch(engine,member.id,member_frequency(member.key,member.native+member.wheel));
+ }
+ void memberNote(int channel,int id,int key,double tuning,float velocity) {
+  if(channel<1 || channel>15 || key<0 || key>127)return;
+  // The singer's anonymous key lookup has no channel. Give each
+  // anonymous member a distinct internal voice number instead.
+  if(id<0)id=0x7fff0000+(channel<<7)+key;
+  auto& member=zone[channel];
+  if(velocity==0) {
+   if(member.end(id,key))singer_off(engine,id,key);
+  } else {
+   if(member.key>=0)singer_off(engine,member.id,member.key);
+   singer_on(engine,id,key,member.begin(id,key,tuning),velocity);
+  }
+ }
  void* engine=nullptr;std::atomic<double> volume{.8},syllable{normalizedOf(singer_default_class())};
  struct Change{int32 offset;ParamID id;double value;};std::array<Change,4096> changes{};
  public:
  Processor(){setControllerClass(CONTROLLER);}
  ~Processor()override{if(engine)singer_free(engine);}
  static FUnknown* create(void*){return static_cast<IAudioProcessor*>(new Processor);}
- tresult PLUGIN_API initialize(FUnknown* c)override{auto r=AudioEffect::initialize(c);if(r!=kResultOk)return r;addEventInput(STR16("Score notes"),1);addAudioOutput(STR16("Stereo voice"),SpeakerArr::kStereo);return kResultOk;}
+ tresult PLUGIN_API initialize(FUnknown* c)override{auto r=AudioEffect::initialize(c);if(r!=kResultOk)return r;addEventInput(STR16("Score notes"),16);addAudioOutput(STR16("Stereo voice"),SpeakerArr::kStereo);return kResultOk;}
  tresult PLUGIN_API canProcessSampleSize(int32 size)override{return size==kSample32?kResultTrue:kResultFalse;}
  tresult PLUGIN_API setBusArrangements(SpeakerArrangement*,int32 ni,SpeakerArrangement* out,int32 no)override{if(ni!=0||no!=1||out[0]!=SpeakerArr::kStereo)return kResultFalse;return kResultOk;}
  tresult PLUGIN_API setupProcessing(ProcessSetup& setup)override {if(engine){singer_free(engine);engine=nullptr;}engine=singer_new(setup.sampleRate);if(!engine)return kResultFalse;singer_fallback(engine,classOf(syllable));return AudioEffect::setupProcessing(setup);}
- tresult PLUGIN_API setActive(TBool state)override{if(engine)singer_reset(engine);return AudioEffect::setActive(state);}
- tresult PLUGIN_API setProcessing(TBool state)override{if(!state&&engine)singer_reset(engine);return kResultOk;}
+ tresult PLUGIN_API setActive(TBool state)override{zone={};if(engine)singer_reset(engine);return AudioEffect::setActive(state);}
+ tresult PLUGIN_API setProcessing(TBool state)override{if(!state&&engine){zone={};singer_reset(engine);}return kResultOk;}
  uint32 PLUGIN_API getTailSamples()override{return uint32(processSetup.sampleRate*.080);}
  tresult PLUGIN_API getState(IBStream* state)override{IBStreamer s(state,kLittleEndian);return s.writeDouble(volume)&&s.writeDouble(syllable)?kResultOk:kResultFalse;}
  tresult PLUGIN_API setState(IBStream* state)override{IBStreamer s(state,kLittleEndian);double v,g;if(!s.readDouble(v)||!s.readDouble(g)||!std::isfinite(v)||!std::isfinite(g)||v<0||v>1||g<0||g>1)return kResultFalse;volume=v;syllable=g;return kResultOk;}
- void param(ParamID id,double value){if(!std::isfinite(value))return;value=std::clamp(value,0.0,1.0);if(id==VOLUME)volume=value;else if(id==FALLBACK){syllable=value;singer_fallback(engine,classOf(value));}else if(id==SUSTAIN)singer_sustain(engine,value>=.5);}
- void event(Event& e){if(e.busIndex!=0)return;switch(e.type){case Event::kNoteOnEvent:if(e.noteOn.channel==0)singer_on(engine,e.noteOn.noteId,e.noteOn.pitch,e.noteOn.tuning,e.noteOn.velocity);break;case Event::kNoteOffEvent:if(e.noteOff.channel==0)singer_off(engine,e.noteOff.noteId,e.noteOff.pitch);break;case Event::kNoteExpressionValueEvent:if(e.noteExpressionValue.typeId==100001)singer_identity(engine,e.noteExpressionValue.noteId,e.noteExpressionValue.value);break;default:break;}}
+ void param(ParamID id,double value){if(!std::isfinite(value))return;value=std::clamp(value,0.0,1.0);if(member_pitch::isWheel(id))wheel(id-member_pitch::base,value);else if(id==VOLUME)volume=value;else if(id==FALLBACK){syllable=value;singer_fallback(engine,classOf(value));}else if(id==SUSTAIN)singer_sustain(engine,value>=.5);}
+ void event(Event& e) {
+  if(e.busIndex!=0)return;
+  switch(e.type) {
+   case Event::kNoteOnEvent: {
+    const auto& n=e.noteOn;
+    if(n.channel==0)singer_on(engine,n.noteId,n.pitch,n.tuning,n.velocity);
+    else memberNote(n.channel,n.noteId,n.pitch,n.tuning,n.velocity);
+    break;
+   }
+   case Event::kNoteOffEvent: {
+    const auto& n=e.noteOff;
+    if(n.channel==0)singer_off(engine,n.noteId,n.pitch);
+    else memberNote(n.channel,n.noteId,n.pitch,0,0);
+    break;
+   }
+   case Event::kNoteExpressionValueEvent:
+    if(e.noteExpressionValue.typeId==100001)singer_identity(engine,e.noteExpressionValue.noteId,e.noteExpressionValue.value);
+    break;
+   default:break;
+  }
+ }
  tresult PLUGIN_API process(ProcessData& data)override {
   if(data.symbolicSampleSize!=kSample32||!engine)return kResultFalse;
   singer_fallback(engine,classOf(syllable.load()));

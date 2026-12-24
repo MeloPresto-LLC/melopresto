@@ -105,3 +105,6 @@ add_executable(melo_synth_vst3_host_check
 set_source_files_properties("${vst3sdk_SOURCE_DIR}/public.sdk/source/vst/hosting/module_mac.mm" ../harness/melo_synth_vst3_host_check_cocoa.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
 target_link_libraries(melo_synth_vst3_host_check PRIVATE sdk_hosting base pluginterfaces "-framework CoreFoundation" "-framework Foundation" "-framework Cocoa")
 target_compile_options(melo_synth_vst3_host_check PRIVATE -Wall -Wextra)
+
+include(member_pitch.cmake)
+add_member_pitch(MeloPrestoSynth)
