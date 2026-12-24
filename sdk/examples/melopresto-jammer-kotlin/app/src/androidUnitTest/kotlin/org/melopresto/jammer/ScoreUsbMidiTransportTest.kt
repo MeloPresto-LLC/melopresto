@@ -25,6 +25,37 @@ import kotlin.test.assertTrue
  */
 class ScoreUsbMidiTransportTest {
     @Test
+    fun verifiedReselectionQueuesOneGoodbyeBeforeDiscoveryOnTheSamePort() {
+        val retry = ScoreUsbReselection()
+        val sent = mutableListOf<String>()
+        fun start() {
+            retry.beforeDiscovery(9) { kind, bytes -> sent += "$kind:${bytes.decodeToString()}" }
+            sent += "discovery"
+        }
+        start()
+        retry.remember(9)
+        retry.forget(8)
+        start()
+        start()
+        assertEquals(listOf("discovery", "Control:bye", "discovery", "discovery"), sent)
+    }
+
+    @Test
+    fun removalReplacementAndStopDiscardPendingGoodbye() {
+        val retry = ScoreUsbReselection()
+        fun start(id: Int) = retry.beforeDiscovery(id) { _, _ -> error("unexpected goodbye") }
+        retry.remember(9)
+        retry.forget(9)
+        start(9)
+        retry.remember(9)
+        start(10)
+        start(9)
+        retry.remember(9)
+        retry.forget()
+        start(9)
+    }
+
+    @Test
     fun matchesStockAndroidsExactPeripheralPortName() {
         assertTrue(matchesUsbPeripheralPort(name = "USB Peripheral Port", product = null))
     }
