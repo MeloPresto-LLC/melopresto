@@ -16,7 +16,7 @@ Supported routes per plug-in:
     `vst3_pitch_probe ... bytes` (with optional `--state <preset>`). Supports
     optional production `select_hosted_plugin` (`HostedPluginReport::vst3`)
     verification, reachable shift checks, bend-range verification (including
-    exact preset macro-scaled spans such as JS80P's `js80p-melo-mpe.js80p`
+    exact preset macro-scaled spans such as JS80P's `js80p-melo-vibrato.js80p`
     0.99x vibrato-headroom mapping), and explicit verification that shifts
     beyond the receiver's pitch-bend range (such as +600 cents on RipplerX's
     2-semitone range) are refused by `BasicMidi1Encoder` with `NoteOutOfRange`

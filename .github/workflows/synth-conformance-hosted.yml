@@ -2165,7 +2165,7 @@ jobs:
           import json, os, sys
           js80p_preset = "sdk/realtime-export/presets/js80p-melo-mpe.js80p"
           js80p_scale_note = (
-              "js80p-melo-mpe.js80p maps Pitch Wheel via F1=[0.00, 0.99] and "
+              "js80p-melo-vibrato.js80p maps Pitch Wheel via F1=[0.00, 0.99] and "
               "F2=[0.01, 1.00] (0.99x) to reserve +/-12 cents of vibrato "
               "headroom for LFO 7 (effective range 11.88 semitones)."
           )
@@ -2250,7 +2250,7 @@ jobs:
                           "kind": "vst3_channel_pitch_bend",
                           "expected_pitch_bend_range_semitones": 12,
                           "expected_effective_bend_range_semitones": 11.88,
-                          "state_file": js80p_preset,
+                          "state_file": "sdk/realtime-export/presets/js80p-melo-vibrato.js80p",
                           "extra_shifts": [
                               {"name": "minus_50c", "shift_cents": -50.0, "verify_bend_range": False},
                               {"name": "plus_m2_200c", "shift_cents": 200.0, "verify_bend_range": False},
@@ -2879,7 +2879,7 @@ jobs:
           import json, os, sys
           js80p_preset = "sdk/realtime-export/presets/js80p-melo-mpe.js80p"
           js80p_scale_note = (
-              "js80p-melo-mpe.js80p maps Pitch Wheel via F1=[0.00, 0.99] and "
+              "js80p-melo-vibrato.js80p maps Pitch Wheel via F1=[0.00, 0.99] and "
               "F2=[0.01, 1.00] (0.99x) to reserve +/-12 cents of vibrato "
               "headroom for LFO 7 (effective range 11.88 semitones)."
           )
@@ -2964,7 +2964,7 @@ jobs:
                           "kind": "vst3_channel_pitch_bend",
                           "expected_pitch_bend_range_semitones": 12,
                           "expected_effective_bend_range_semitones": 11.88,
-                          "state_file": js80p_preset,
+                          "state_file": "sdk/realtime-export/presets/js80p-melo-vibrato.js80p",
                           "extra_shifts": [
                               {"name": "minus_50c", "shift_cents": -50.0, "verify_bend_range": False},
                               {"name": "plus_m2_200c", "shift_cents": 200.0, "verify_bend_range": False},

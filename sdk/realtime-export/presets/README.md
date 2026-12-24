@@ -11,6 +11,8 @@ Import `js80p-melo-mpe.js80p` into JS80P 4 and verify the lower MIDI Polyphonic 
 
 Configure MeloPresto to use a 12-semitone member-channel pitch-bend range for this preset. The named port profile leaves the zone and range to JS80P. The preset maps the pitch wheel directly to Fine Detune on both oscillators. A shared macro applies the last bend to both held voices.
 
-The preset maps arousal to channel-pressure-controlled distortion, Blue Axis to control 74-controlled wave folding, motion-vibrato intensity to per-note control 1, and tremolo intensity to per-note control 11. The last two controls change the depth of separate five-hertz pitch and six-hertz amplitude oscillators. MeloPresto sends a neutral value immediately after Note On so receiver defaults cannot introduce unrequested modulation.
+Both presets map channel pressure to distortion, control 74 to wave folding and control 11 to tremolo. Direct per-voice pitch uses the full Fine Detune range and bypasses the control 1 vibrato oscillator.
+
+For single-note playing with motion vibrato, load `js80p-melo-vibrato.js80p`. This preserves the earlier control 1 mapping and reserves 12 cents at each end of the bend range for vibrato. Its shared controls cannot split two simultaneous pitches.
 
 [Port verification](../../conformance/realtime-export/evidence/midi-port-setup.md) covers this preset. The historical Phase 8 interoperability evidence records the exact JS80P source revision, raw event schedule, measured target pitch, modulation changes, and release silence.
