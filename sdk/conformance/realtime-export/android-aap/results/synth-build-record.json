@@ -1,6 +1,6 @@
 {
- "apk": "sdk/examples/melopresto-jammer-kotlin/build/synth-claim/jammer-debug-3719c8a4081b.apk",
- "apk_sha256": "3719c8a4081b977bf470ec6ff522d6f8b6b2e609901ea57bcc454fc8f4cc2ddb",
+ "apk": "sdk/examples/melopresto-jammer-kotlin/build/synth-claim/jammer-debug-6ec6b6e439c7.apk",
+ "apk_sha256": "6ec6b6e439c780070d6eb762118947c805426af6ffc143994419e7dbae51b640",
  "source_digest": "3c735a32c584fa9d5d3f33efcf273254aec6f1b9a859619a0c0b84febc833cfa",
  "parts_sha256": {
   "lib/arm64-v8a/libmelopresto_synth_aap.so": "9803c5d6757ad261c606cc9f6d3fc30e6ac26961ede330370891a07ddf8b0592",
@@ -23,31 +23,7 @@
   }
  },
  "target_directory": "emptied before the build: Libraries/melo/target/melopresto-synth-claim",
- "built_on": "2026-12-22",
- "built_at_commit": "d8249f2b805698ea74799cf64a0f5228bdab1342",
- "working_tree_had_changes": true,
- "source_digest_restated": [
-  {
-   "on": "2026-12-22",
-   "from": "27551c2240b2e1dfb1e136f311503e20ba57ac5814be3b7b65d4e4c28fb7bf58",
-   "to": "a1c6468638bee7a834d9f3ab29054484ab480f15c270122f74894d2ae4057383",
-   "built_here_from_these_sources_into_an_empty_target_and_identical_to_the_measured_build": {
-    "lib/arm64-v8a/libmelopresto_synth_aap.so": "9803c5d6757ad261c606cc9f6d3fc30e6ac26961ede330370891a07ddf8b0592",
-    "lib/armeabi-v7a/libmelopresto_synth_aap.so": "7f094dfc0bca55756ce58287036b521e3ec70ebf3d2b039104955539a4bcedd0",
-    "assets/melo_sound_library.json": "e96906ebf1a345c54c838c0b7d108fa23de75483b6b8b1f9d66136f0d181d944",
-    "aap_metadata.xml": "b095b659f28e1e3476ec718cdbee1ca8a252775fc4d225d305c20ac9874ce884"
-   }
-  },
-  {
-   "on": "2026-12-23",
-   "from": "a1c6468638bee7a834d9f3ab29054484ab480f15c270122f74894d2ae4057383",
-   "to": "3c735a32c584fa9d5d3f33efcf273254aec6f1b9a859619a0c0b84febc833cfa",
-   "built_here_from_these_sources_into_an_empty_target_and_identical_to_the_measured_build": {
-    "lib/arm64-v8a/libmelopresto_synth_aap.so": "9803c5d6757ad261c606cc9f6d3fc30e6ac26961ede330370891a07ddf8b0592",
-    "lib/armeabi-v7a/libmelopresto_synth_aap.so": "7f094dfc0bca55756ce58287036b521e3ec70ebf3d2b039104955539a4bcedd0",
-    "assets/melo_sound_library.json": "e96906ebf1a345c54c838c0b7d108fa23de75483b6b8b1f9d66136f0d181d944",
-    "aap_metadata.xml": "b095b659f28e1e3476ec718cdbee1ca8a252775fc4d225d305c20ac9874ce884"
-   }
-  }
- ]
+ "built_on": "2026-12-24",
+ "built_at_commit": "99e86f34a7ac7b6caca8519d3491dcad7d495d22",
+ "working_tree_had_changes": false
 }
