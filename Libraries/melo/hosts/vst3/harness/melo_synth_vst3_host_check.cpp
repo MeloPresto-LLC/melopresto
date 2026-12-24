@@ -28,6 +28,7 @@
 #include "pluginterfaces/vst/ivstaudioprocessor.h"
 #include "pluginterfaces/vst/ivsteditcontroller.h"
 #include "pluginterfaces/vst/ivstevents.h"
+#include "pluginterfaces/vst/ivstmidicontrollers.h"
 #include "pluginterfaces/vst/ivstnoteexpression.h"
 #include "pluginterfaces/vst/ivstprocesscontext.h"
 #include "public.sdk/source/common/memorystream.h"
@@ -286,9 +287,21 @@ int main(int argc, char** argv)
     check(load(argv[1], plug), std::string("load ") + argv[1] + " through the SDK module loader");
     if (g_failures) { return 1; }
 
+    BusInfo bus {};
+    check(plug.component->getBusInfo(kEvent, kInput, 0, bus) == kResultOk && bus.channelCount == 16,
+          "MPE event input has sixteen channels");
+    FUnknownPtr<IMidiMapping> mapping(plug.controller);
+    ParamID bends[16] {};
+    for (int16 channel = 1; channel < 16; ++channel) {
+        check(mapping && mapping->getMidiControllerAssignment(0, channel, kPitchBend, bends[channel]) == kResultTrue,
+              "member pitch wheel mapped");
+        if (!mapping) break;
+        for (int16 other = 1; other < channel; ++other)
+            check(bends[other] != bends[channel], "independent member wheels");
+    }
     // Parameters.
     const int32 paramCount = plug.controller->getParameterCount();
-    check(paramCount == 8, "controller exposes exactly eight parameters");
+    check(paramCount == 8 + 15, "eight sound parameters and fifteen member wheels");
     bool haveIds[8] = {false, false, false, false, false, false, false, false};
     for (int32 i = 0; i < paramCount; ++i) {
         ParameterInfo info {};

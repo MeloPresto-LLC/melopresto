@@ -8,6 +8,7 @@
 #include "melo_synth_editor.h"
 
 #include "melo_synth_controller.h"
+#include "member_pitch.h"
 
 #include "pluginterfaces/base/ustring.h"
 
@@ -86,7 +87,12 @@ public:
     explicit EditorView(Controller& controller)
         : m_controller(controller)
     {
-        const int rows = static_cast<int>(controller.getParameterCount());
+        int rows = 0;
+        for (int32 i = 0; i < controller.getParameterCount(); ++i) {
+            ParameterInfo info {};
+            if (controller.getParameterInfo(i, info) == kResultOk && !member_pitch::isWheel(info.id))
+                ++rows;
+        }
         rect = ViewRect(0, 0, kWidth, kMargin * 2 + kRowHeight * (rows + 1));
         m_controller.addRef();
     }
@@ -211,7 +217,7 @@ private:
         const int32 count = m_controller.getParameterCount();
         for (int32 i = 0; i < count; ++i) {
             ParameterInfo info;
-            if (m_controller.getParameterInfo(i, info) != kResultOk) {
+            if (m_controller.getParameterInfo(i, info) != kResultOk || member_pitch::isWheel(info.id)) {
                 continue;
             }
             Control c;

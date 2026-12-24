@@ -3,6 +3,7 @@
  */
 
 #include "melo_synth_controller.h"
+#include "member_pitch.h"
 
 #include "melo_synth_editor.h"
 #include "melo_synth_ids.h"
@@ -112,7 +113,14 @@ tresult PLUGIN_API Controller::initialize(FUnknown* context)
             parameters.addParameter(range);
         }
     }
+    member_pitch::addParameters(parameters);
     return kResultOk;
+}
+
+tresult PLUGIN_API Controller::getMidiControllerAssignment(int32 bus, int16 channel,
+                                                          CtrlNumber cc, ParamID& id)
+{
+    return member_pitch::assign(bus, channel, cc, id);
 }
 
 tresult PLUGIN_API Controller::terminate()
@@ -175,7 +183,7 @@ tresult PLUGIN_API Controller::getParamValueByString(ParamID tag, TChar* string,
 
 ParamValue PLUGIN_API Controller::normalizedParamToPlain(ParamID tag, ParamValue valueNormalized)
 {
-    if (m_registry) {
+    if (m_registry && !member_pitch::isWheel(tag)) {
         return melo_synth_param_normalized_to_plain(m_registry, tag, valueNormalized);
     }
     return EditControllerEx1::normalizedParamToPlain(tag, valueNormalized);
@@ -183,7 +191,7 @@ ParamValue PLUGIN_API Controller::normalizedParamToPlain(ParamID tag, ParamValue
 
 ParamValue PLUGIN_API Controller::plainParamToNormalized(ParamID tag, ParamValue plainValue)
 {
-    if (m_registry) {
+    if (m_registry && !member_pitch::isWheel(tag)) {
         return melo_synth_param_plain_to_normalized(m_registry, tag, plainValue);
     }
     return EditControllerEx1::plainParamToNormalized(tag, plainValue);

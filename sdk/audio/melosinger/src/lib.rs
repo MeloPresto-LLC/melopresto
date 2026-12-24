@@ -752,7 +752,15 @@ impl Voice {
             .unwrap_or(1.0)
     }
 }
+#[derive(Clone, Copy, Default)]
+struct Member {
+    bend: f64,
+    // VST3 note ID, key and unbent pitch in cents.
+    held: Option<(i32, i32, f64)>,
+}
+
 pub struct Singer {
+    members: [Member; 16],
     voices: [Voice; VOICES],
     rate: f64,
     clock: u64,
@@ -992,6 +1000,7 @@ impl Onset {
 impl Singer {
     pub fn new(rate: f64) -> Self {
         Self {
+            members: [Member::default(); 16],
             voices: [Voice::default(); VOICES],
             rate,
             clock: 0,
@@ -1001,10 +1010,59 @@ impl Singer {
         }
     }
     pub fn reset(&mut self) {
+        self.members.fill(Member::default());
         self.voices = [Voice::default(); VOICES];
         self.clock = 0;
         self.pedal = false;
     }
+    fn member_note(&mut self, channel: i32, id: i32, key: i32, tuning: f64, velocity: f32) {
+        if !(1..16).contains(&channel) || !(0..128).contains(&key) {
+            return;
+        }
+        // Anonymous host notes use negative IDs disjoint from channel one's -1.
+        let id = if id < 0 { -1 - channel } else { id };
+        let member = &mut self.members[channel as usize];
+        if velocity == 0.0 {
+            if matches!(member.held, Some((held, k, _)) if held == id && k == key) {
+                member.held = None;
+                self.off(id, key);
+            }
+            return;
+        }
+        let bend = member.bend;
+        let base = f64::from(key) * 100.0 + tuning;
+        if !reachable(base + bend) || !(0.0..=1.0).contains(&velocity) {
+            self.rejected += 1;
+            return;
+        }
+        if let Some((previous, pitch, _)) = member.held.take() {
+            self.off(previous, pitch);
+        }
+        if self
+            .start(id, key, base + bend, self.fallback, velocity)
+            .is_ok()
+        {
+            self.members[channel as usize].held = Some((id, key, base));
+        } else {
+            self.rejected += 1;
+        }
+    }
+
+    fn member_wheel(&mut self, channel: i32, value: f64) {
+        let Some(bend) = melo_vst3::member_bend_cents(value) else {
+            return;
+        };
+        if !(1..16).contains(&channel) {
+            return;
+        }
+        let member = &mut self.members[channel as usize];
+        member.bend = f64::from(bend);
+        if let Some((id, _, base)) = member.held {
+            let hz = 440.0 * 2f64.powf((base + member.bend - 6900.0) / 1200.0);
+            let _ = self.retune_voice(id, hz, true);
+        }
+    }
+
     /// A host note (VST3 NoteOn): a MIDI key and a tuning in cents from that
     /// key's 12-edo pitch at A = 440 Hz. It is sung at the pitch the two
     /// state, 440·2^((key − 69)/12 + tuning/1200) hertz, read from the bank
@@ -1089,11 +1147,15 @@ impl Singer {
     /// range, is refused and ends the note as NoteOff would: the note is
     /// never sung at a pitch other than the one asked, beyond the release.
     pub fn set_pitch(&mut self, id: i32, hz: f64) -> Result<(), Refusal> {
+        self.retune_voice(id, hz, false)
+    }
+
+    fn retune_voice(&mut self, id: i32, hz: f64, member: bool) -> Result<(), Refusal> {
         let (clock, rate) = (self.clock, self.rate);
         let Some(v) = self
             .voices
             .iter_mut()
-            .find(|v| v.used && id >= 0 && v.id == id)
+            .find(|v| v.used && v.id == id && if member { v.off.is_none() } else { id >= 0 })
         else {
             self.rejected += 1;
             return Err(Refusal::UnknownNote);
@@ -1161,7 +1223,7 @@ impl Singer {
                 && if id >= 0 {
                     v.id == id
                 } else {
-                    v.id < 0 && v.key == key
+                    v.id == id && v.key == key
                 }
         }) {
             if self.pedal {
@@ -1405,6 +1467,27 @@ pub unsafe extern "C" fn singer_reset(p: *mut Singer) {
         s.reset()
     }
 }
+#[no_mangle]
+pub unsafe extern "C" fn singer_member_note(
+    p: *mut Singer,
+    channel: i32,
+    id: i32,
+    key: i32,
+    tuning: f64,
+    velocity: f32,
+) {
+    if let Some(s) = p.as_mut() {
+        s.member_note(channel, id, key, tuning, velocity)
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn singer_member_wheel(p: *mut Singer, channel: i32, value: f64) {
+    if let Some(s) = p.as_mut() {
+        s.member_wheel(channel, value)
+    }
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn singer_on(p: *mut Singer, id: i32, key: i32, tuning: f64, velocity: f32) {
     if let Some(s) = p.as_mut() {
@@ -2326,6 +2409,23 @@ mod tests {
             assert!(valid_class(g));
         }
     }
+    #[test]
+    fn anonymous_member_notes_bend_and_release_independently() {
+        let mut s = Singer::new(44100.0);
+        s.member_wheel(1, 8151.0 / 16383.0);
+        s.member_note(1, -1, 63, 0.0, 0.8);
+        s.member_note(2, -1, 63, 0.0, 0.8);
+        s.member_wheel(2, 8221.0 / 16383.0);
+        assert!((s.voices[0].cents - 6275.977).abs() < 0.001);
+        assert!((s.voices[1].cents - 6316.992).abs() < 0.001);
+        s.member_note(2, -1, 63, 0.0, 0.0);
+        assert!(s.voices[0].off.is_none());
+        assert!(s.voices[1].off.is_some());
+        s.reset();
+        s.member_note(1, -1, 63, 0.0, 0.8);
+        assert_eq!(s.voices[0].cents, 6300.0);
+    }
+
     #[test]
     fn note_id_releases_only_matching_unison() {
         let mut s = Singer::new(48000.0);

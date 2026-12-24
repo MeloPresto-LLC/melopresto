@@ -57,7 +57,7 @@ tresult PLUGIN_API Processor::initialize(FUnknown* context)
     }
     // One stereo main output, one event input; no audio input (instrument).
     addAudioOutput(STR16("Stereo Out"), SpeakerArr::kStereo);
-    addEventInput(STR16("Event In"), 1);
+    addEventInput(STR16("Event In"), 16);
     return kResultOk;
 }
 
