@@ -977,12 +977,12 @@ jobs:
             ldd "$six_sines_clap" | grep 'not found' || true
           fi
 
-          # 4. OB-Xf Nightly 1.1 (Surge Synth Team, GPL-3.0, build 2026-12-15-3d8505d).
+          # 4. OB-Xf 1.1.0 (Surge Synth Team, GPL-3.0).
           # OB-Xf v1.0.3 does not follow MPE (see hosted_selection.rs); use the
-          # SHA-256-pinned Nightly 1.1 asset matching receiver profile ob-xf-nightly-clap.
-          obxf_url="https://github.com/surge-synthesizer/OB-Xf/releases/download/Nightly/ob-xf-Linux-2026-12-15-3d8505d.zip"
-          obxf_archive="$work/ob-xf-Linux-2026-12-15-3d8505d.zip"
-          obxf_expected_sha256="8f70b81870b73e0caf58d2681c099280b8f1fcee6bc8f69e27f0d41226d10430"
+          # SHA-256-pinned 1.1.0 release matching receiver profile ob-xf-nightly-clap.
+          obxf_url="https://github.com/surge-synthesizer/OB-Xf/releases/download/v1.1.0/ob-xf-Linux-v1.1.0.zip"
+          obxf_archive="$work/ob-xf-Linux-v1.1.0.zip"
+          obxf_expected_sha256="740a3e7caf48c8d3e5a010299dba7cff83eebaf26c12886c82f133b5a1f9d75e"
 
           curl --fail --location --retry 3 --retry-delay 5 --silent --show-error \
             --output "$obxf_archive" "$obxf_url"
@@ -997,7 +997,7 @@ jobs:
             echo "Error: OB-Xf archive SHA-256 mismatch: expected $obxf_expected_sha256, got $obxf_actual_sha256" >&2
             exit 1
           fi
-          echo "Verified OB-Xf Nightly Linux archive (bytes=$obxf_actual_bytes, sha256=$obxf_actual_sha256)"
+          echo "Verified OB-Xf 1.1.0 Linux archive (bytes=$obxf_actual_bytes, sha256=$obxf_actual_sha256)"
 
           unzip -q -o "$obxf_archive" -d "$work/ob-xf"
           obxf_clap="$(find "$work/ob-xf" -type f -iname '*ob*xf*.clap' | head -n 1 || true)"
@@ -1443,12 +1443,12 @@ jobs:
           }
           Write-Host "Found Six Sines CLAP: $($sixSinesItem.FullName)"
 
-          # 4. OB-Xf Nightly 1.1 (Surge Synth Team, GPL-3.0, build 2026-12-15-3d8505d).
+          # 4. OB-Xf 1.1.0 (Surge Synth Team, GPL-3.0).
           # OB-Xf v1.0.3 does not follow MPE (see hosted_selection.rs); use the
-          # SHA-256-pinned Nightly 1.1 asset matching receiver profile ob-xf-nightly-clap.
-          $obxfUrl = "https://github.com/surge-synthesizer/OB-Xf/releases/download/Nightly/ob-xf-Windows-2026-12-15-3d8505d.zip"
-          $obxfZip = Join-Path $work "ob-xf-Windows-2026-12-15-3d8505d.zip"
-          $obxfExpectedSha256 = "9f31e56b8c680e24b5b8649b03be8246ca81a6658dc6a9cf659480f763a8985d"
+          # SHA-256-pinned 1.1.0 release matching receiver profile ob-xf-nightly-clap.
+          $obxfUrl = "https://github.com/surge-synthesizer/OB-Xf/releases/download/v1.1.0/ob-xf-Windows-v1.1.0.zip"
+          $obxfZip = Join-Path $work "ob-xf-Windows-v1.1.0.zip"
+          $obxfExpectedSha256 = "c997490cab860c5e4075d93a587ff015e4dde56eb3f3376b93d75265c31ba128"
 
           & curl.exe --fail --location --retry 3 --retry-delay 5 --silent --show-error --output $obxfZip $obxfUrl
           if ($LASTEXITCODE -ne 0) { throw "Failed to download OB-Xf from $obxfUrl ($LASTEXITCODE)" }
@@ -1461,7 +1461,7 @@ jobs:
           if ($obxfActualSha256 -ne $obxfExpectedSha256) {
             throw "OB-Xf archive SHA-256 mismatch: expected $obxfExpectedSha256, got $obxfActualSha256"
           }
-          Write-Host "Verified OB-Xf Nightly Windows archive (bytes=$obxfActualBytes, sha256=$obxfActualSha256)"
+          Write-Host "Verified OB-Xf 1.1.0 Windows archive (bytes=$obxfActualBytes, sha256=$obxfActualSha256)"
 
           Expand-Archive -Path $obxfZip -DestinationPath $obxfDir -Force
           $obxfItem = Get-ChildItem -Path $obxfDir -Recurse -File -Filter "*.clap" | Where-Object { $_.Name -ilike "*ob*xf*" } | Select-Object -First 1
