@@ -1291,7 +1291,6 @@ name = "melosinger"
 version = "0.3.1"
 dependencies = [
  "melo-api",
- "melo-vst3",
 ]
 
 [[package]]

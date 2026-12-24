@@ -52,17 +52,12 @@ const NO_PENDING_LATTICE: PendingLattice = PendingLattice {
 /// states the position once both halves have arrived.
 #[derive(Debug, Clone)]
 pub struct Vst3Events {
-    // One held voice per MPE member, with its wheel value at onset.
-    wheels: [f32; 16],
-    members: [Option<(u32, f32)>; 16],
     lattice_pending: [PendingLattice; MAX_VOICES * 2],
 }
 
 impl Default for Vst3Events {
     fn default() -> Self {
         Self {
-            wheels: [0.0; 16],
-            members: [None; 16],
             lattice_pending: [NO_PENDING_LATTICE; MAX_VOICES * 2],
         }
     }
@@ -71,7 +66,7 @@ impl Default for Vst3Events {
 impl Vst3Events {
     /// Forget every half-received lattice position (prepare, reset).
     pub fn clear(&mut self) {
-        *self = Self::default();
+        self.lattice_pending = [NO_PENDING_LATTICE; MAX_VOICES * 2];
     }
 
     fn slot(&mut self, id: u32) -> usize {
@@ -122,25 +117,14 @@ impl OpTranslator for Vst3Events {
                     return Translation::Rejected;
                 }
                 self.clear_voice(id);
-                let Some(&bend) = self.wheels.get(e.channel as usize) else {
-                    return Translation::Rejected;
-                };
-                if e.channel != 0 {
-                    self.members[e.channel as usize] = Some((id, bend));
-                }
                 Translation::Apply(SynthOp::NoteStart {
                     voice: id,
-                    frequency_hz: vst3_note_to_hz(e.pitch, e.tuning_cents + bend),
+                    frequency_hz: vst3_note_to_hz(e.pitch, e.tuning_cents),
                     strength: e.velocity,
                 })
             }
             EVENT_NOTE_OFF => {
                 self.clear_voice(id);
-                for member in &mut self.members {
-                    if member.is_some_and(|(voice, _)| voice == id) {
-                        *member = None;
-                    }
-                }
                 Translation::Apply(SynthOp::NoteEnd { voice: id })
             }
             EVENT_NOTE_TUNING => {
@@ -185,23 +169,6 @@ impl OpTranslator for Vst3Events {
                 }
                 Translation::Held
             }
-            // Member wheel parameter IDs are assigned by member_pitch.h.
-            EVENT_PARAM if (0x4d50_0001..=0x4d50_000f).contains(&e.param_id) => {
-                let Some(bend) = melo_vst3::member_bend_cents(e.value) else {
-                    return Translation::Rejected;
-                };
-                let channel = (e.param_id & 15) as usize;
-                self.wheels[channel] = bend;
-                if let Some((voice, start)) = self.members[channel] {
-                    if view.has_voice(voice) {
-                        return Translation::Apply(SynthOp::NotePitchOffset {
-                            voice,
-                            cents: bend - start,
-                        });
-                    }
-                }
-                Translation::Held
-            }
             EVENT_PARAM => {
                 if !e.value.is_finite() {
                     return Translation::Rejected;
@@ -214,10 +181,7 @@ impl OpTranslator for Vst3Events {
                     None => Translation::Rejected,
                 }
             }
-            EVENT_ALL_NOTES_OFF => {
-                self.members.fill(None);
-                Translation::Apply(SynthOp::AllNotesOff)
-            }
+            EVENT_ALL_NOTES_OFF => Translation::Apply(SynthOp::AllNotesOff),
             EVENT_RESET => {
                 self.clear();
                 Translation::Apply(SynthOp::Reset)
@@ -283,54 +247,5 @@ impl std::ops::Deref for Vst3Synth {
 impl std::ops::DerefMut for Vst3Synth {
     fn deref_mut(&mut self) -> &mut MeloSynth {
         &mut self.synth
-    }
-}
-
-#[cfg(test)]
-mod member_tests {
-    use super::*;
-
-    struct Held;
-    impl SynthView for Held {
-        fn has_voice(&self, _: u32) -> bool {
-            true
-        }
-        fn param_normalized_to_plain(&self, _: u32, _: f64) -> Option<f64> {
-            None
-        }
-    }
-
-    #[test]
-    fn member_pitch_follows_the_anonymous_voice_on_its_own_channel() {
-        let mut input = Vst3Events::default();
-        let mut wheel = Event::empty(EVENT_PARAM, 0);
-        wheel.param_id = 0x4d50_0002;
-        wheel.value = 8151.0 / 16383.0;
-        assert_eq!(input.translate(&wheel, &Held), Translation::Held);
-        for channel in [1, 2] {
-            let mut note = Event::note_on(0, -1, 63, 5.0, 0.8);
-            note.channel = channel;
-            let bend = if channel == 2 { -24.0234375 } else { 0.0 };
-            assert_eq!(
-                input.translate(&note, &Held),
-                Translation::Apply(SynthOp::NoteStart {
-                    voice: vst3_voice_id(-1, 63, channel),
-                    frequency_hz: vst3_note_to_hz(63, 5.0 + bend),
-                    strength: 0.8,
-                })
-            );
-        }
-        wheel.value = 0.5;
-        assert_eq!(
-            input.translate(&wheel, &Held),
-            Translation::Apply(SynthOp::NotePitchOffset {
-                voice: vst3_voice_id(-1, 63, 2),
-                cents: 24.0234375,
-            })
-        );
-        let mut off = Event::note_off(0, -1, 63);
-        off.channel = 2;
-        input.translate(&off, &Held);
-        assert_eq!(input.translate(&wheel, &Held), Translation::Held);
     }
 }

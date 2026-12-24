@@ -12,7 +12,5 @@ publish = false
 members = ["support"]
 [lib]
 crate-type = ["staticlib", "rlib"]
-[dependencies]
-melo-vst3 = { path = "../../../Libraries/melo/crates/melo-vst3" }
 [build-dependencies]
 melo-api = { path = "../../../Libraries/melo/crates/melo-api" }

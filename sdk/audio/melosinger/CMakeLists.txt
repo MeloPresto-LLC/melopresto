@@ -31,3 +31,6 @@ add_executable(singer_host plugin/host.cpp
  "${VST3_SDK}/public.sdk/source/vst/hosting/module_mac.mm")
 set_source_files_properties("${VST3_SDK}/public.sdk/source/vst/hosting/module_mac.mm" PROPERTIES COMPILE_FLAGS "-fobjc-arc")
 target_link_libraries(singer_host PRIVATE sdk_hosting base pluginterfaces "-framework CoreFoundation" "-framework Foundation" "-framework Cocoa")
+
+include(../../../Libraries/melo/hosts/vst3/plugin/member_pitch.cmake)
+add_member_pitch(MeloSinger)

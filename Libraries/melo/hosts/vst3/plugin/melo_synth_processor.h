@@ -12,6 +12,7 @@
 #pragma once
 
 #include "melo_synth_abi.h"
+#include "member_pitch.h"
 #include "public.sdk/source/vst/vstaudioeffect.h"
 
 #include <vector>
@@ -52,6 +53,9 @@ private:
     void gatherEvents(Steinberg::Vst::ProcessData& data, Steinberg::int32 frames);
     void pushEvent(const MeloSynthEvent& e);
 
+    member_pitch::Zone m_zone {};
+    struct WheelPoint { uint32_t offset, channel, order; double value; };
+    std::vector<WheelPoint> m_wheels;
     MeloSynth* m_synth = nullptr;
     std::vector<MeloSynthEvent> m_events;   // reserved in setupProcessing
     Steinberg::uint32 m_maxBlock = 0;

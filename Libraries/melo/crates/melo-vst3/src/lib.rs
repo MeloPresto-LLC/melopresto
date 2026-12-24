@@ -227,21 +227,3 @@ mod tests {
         assert_eq!(MAX_NPER_TRANSPORT - MIN_NPER_TRANSPORT, 127);
     }
 }
-
-/// Decode a host-normalized 14-bit pitch wheel for a generic lower-zone
-/// MPE member (±48 semitones). MIDI centre is exactly 8192, not 8191.5.
-pub fn member_bend_cents(normalized: f64) -> Option<f32> {
-    if !(0.0..=1.0).contains(&normalized) {
-        return None;
-    }
-    let wheel = (normalized * 16383.0).round() as f32;
-    Some((wheel - 8192.0) * (4800.0 / 8192.0))
-}
-
-#[test]
-fn generic_lower_zone_wheels() {
-    assert_eq!(member_bend_cents(0.5), Some(0.0));
-    assert_eq!(member_bend_cents(8151.0 / 16383.0), Some(-24.0234375));
-    assert_eq!(member_bend_cents(8221.0 / 16383.0), Some(16.9921875));
-    assert_eq!(member_bend_cents(f64::NAN), None);
-}
