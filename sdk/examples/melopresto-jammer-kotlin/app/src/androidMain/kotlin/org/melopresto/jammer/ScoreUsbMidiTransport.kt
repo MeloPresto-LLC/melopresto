@@ -128,6 +128,7 @@ internal class ScoreUsbMidiTransport(
     @Volatile private var activeSession: ActiveSession? = null
     @Volatile private var watching = false
     private var nextMessageId = 0
+    private val reselection = ScoreUsbReselection()
 
     val isWatching: Boolean get() = watching
 
@@ -164,7 +165,10 @@ internal class ScoreUsbMidiTransport(
             if (info.isUsbPeripheralPort()) coordinator.onPeripheralPortAdded(info.id)
         }
         override fun onDeviceRemoved(info: MidiDeviceInfo) {
-            if (info.isUsbPeripheralPort()) coordinator.onPeripheralPortRemoved(info.id)
+            if (info.isUsbPeripheralPort()) {
+                reselection.forget(info.id)
+                coordinator.onPeripheralPortRemoved(info.id)
+            }
         }
     }
 
@@ -179,6 +183,11 @@ internal class ScoreUsbMidiTransport(
         if (!watching) {
             midiManager.registerDeviceCallback(MidiManager.TRANSPORT_MIDI_BYTE_STREAM, mainThreadExecutor, deviceCallback)
             watching = true
+        }
+        activeSession?.let { session ->
+            if (!session.closed.get() && session.verified.get()) {
+                reselection.remember(session.deviceId)
+            }
         }
         coordinator.startWatching()
     }
@@ -198,6 +207,7 @@ internal class ScoreUsbMidiTransport(
             runCatching { midiManager.unregisterDeviceCallback(deviceCallback) }
             watching = false
         }
+        reselection.forget()
         coordinator.stopWatching()
     }
 
@@ -340,6 +350,11 @@ internal class ScoreUsbMidiTransport(
                 coordinator.onSessionError(wasVerified = false)
             }
             return
+        }
+        // End the old fixed-state capture before the new MIDI-CI discovery.
+        // Queue on the replacement port so closing the old sender cannot drop it.
+        reselection.beforeDiscovery(opened.deviceId) { kind, payload ->
+            send(session, kind, nextMessageId(), payload)
         }
         pacing.start("ScoreUsbMidiPace")
         startOutgoingPump(session)
@@ -494,6 +509,25 @@ internal class ScoreUsbMidiTransport(
     companion object {
         /** Mirrors `melo_realtime_session::score_usb_midi::MIN_INTER_MESSAGE_GAP` (3 ms). */
         private const val MinInterMessageGapNanos = 3_000_000L
+    }
+}
+
+/** Main-thread state for explicit retries of an already verified USB connection. */
+internal class ScoreUsbReselection {
+    private var previousDevice: Int? = null
+
+    fun remember(deviceId: Int) {
+        previousDevice = deviceId
+    }
+
+    fun forget(deviceId: Int? = null) {
+        if (deviceId == null || previousDevice == deviceId) previousDevice = null
+    }
+
+    fun beforeDiscovery(deviceId: Int, enqueue: (String, ByteArray) -> Unit) {
+        val sameDevice = previousDevice == deviceId
+        previousDevice = null
+        if (sameDevice) enqueue("Control", "bye".encodeToByteArray())
     }
 }
 
