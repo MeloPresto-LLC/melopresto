@@ -2,7 +2,7 @@
  "about": "Facts measured for AAP (Audio Plugins For Android) builds in Part 1 of the AAP hosting work, each with the measurement that shows it. Checked by aap_claims.py against results/part1-summary.json. ../probe/probe_to_facts.py makes one receiver profile per build from this file and writes what was observed to results/part1-facts.json. A build is named by what a host can read on the device: the Android package, the plug-in identifier the AAP host library lists, and the package's version name and version code. The four plug-ins state no version of their own, and all four packages state the version name 1.0.0, so the version code is what tells one build from the next.",
  "measured_with": {
   "host_library": "aap-core 0.12.2 (androidaudioplugin-release.aar)",
-  "device": "Android 16 emulator, arm64-v8a",
+  "device": "Android 16 emulator for third-party plug-ins. Samsung Galaxy Z Fold7 (SM-F966B), Android 17 for the two Jammer plug-ins, arm64-v8a",
   "sample_rate": 48000,
   "block_frames": 256,
   "tolerance_cents": 1.0
@@ -672,9 +672,9 @@
     "plugin_id": "urn:org.melopresto/synth",
     "package": "com.melopresto.jammer",
     "version_name": "1.0.0",
-    "version_code": 3,
-    "measured_build": "MeloPresto Jammer debug APK built by record-synth-build at d8249f2b805698ea74799cf64a0f5228bdab1342; SHA-256 3719c8a4081b977bf470ec6ff522d6f8b6b2e609901ea57bcc454fc8f4cc2ddb; measured on the emulator before this claim was stated",
-    "apk_sha256": "3719c8a4081b977bf470ec6ff522d6f8b6b2e609901ea57bcc454fc8f4cc2ddb",
+    "version_code": 4,
+    "measured_build": "MeloPresto Jammer debug APK built by record-synth-build at 99e86f34a7ac7b6caca8519d3491dcad7d495d22; SHA-256 6ec6b6e439c780070d6eb762118947c805426af6ffc143994419e7dbae51b640; measured on Samsung Galaxy Z Fold7 (SM-F966B), Android 17 before this claim was stated",
+    "apk_sha256": "6ec6b6e439c780070d6eb762118947c805426af6ffc143994419e7dbae51b640",
     "source_digest": "3c735a32c584fa9d5d3f33efcf273254aec6f1b9a859619a0c0b84febc833cfa",
     "parts_sha256": {
      "lib/arm64-v8a/libmelopresto_synth_aap.so": "9803c5d6757ad261c606cc9f6d3fc30e6ac26961ede330370891a07ddf8b0592",
@@ -695,34 +695,10 @@
        "--remap-path-prefix=<Cargo's home>=/cargo"
       ]
      }
-    },
-    "source_digest_restated": [
-     {
-      "on": "2026-12-22",
-      "from": "27551c2240b2e1dfb1e136f311503e20ba57ac5814be3b7b65d4e4c28fb7bf58",
-      "to": "a1c6468638bee7a834d9f3ab29054484ab480f15c270122f74894d2ae4057383",
-      "built_here_from_these_sources_into_an_empty_target_and_identical_to_the_measured_build": {
-       "lib/arm64-v8a/libmelopresto_synth_aap.so": "9803c5d6757ad261c606cc9f6d3fc30e6ac26961ede330370891a07ddf8b0592",
-       "lib/armeabi-v7a/libmelopresto_synth_aap.so": "7f094dfc0bca55756ce58287036b521e3ec70ebf3d2b039104955539a4bcedd0",
-       "assets/melo_sound_library.json": "e96906ebf1a345c54c838c0b7d108fa23de75483b6b8b1f9d66136f0d181d944",
-       "aap_metadata.xml": "b095b659f28e1e3476ec718cdbee1ca8a252775fc4d225d305c20ac9874ce884"
-      }
-     },
-     {
-      "on": "2026-12-23",
-      "from": "a1c6468638bee7a834d9f3ab29054484ab480f15c270122f74894d2ae4057383",
-      "to": "3c735a32c584fa9d5d3f33efcf273254aec6f1b9a859619a0c0b84febc833cfa",
-      "built_here_from_these_sources_into_an_empty_target_and_identical_to_the_measured_build": {
-       "lib/arm64-v8a/libmelopresto_synth_aap.so": "9803c5d6757ad261c606cc9f6d3fc30e6ac26961ede330370891a07ddf8b0592",
-       "lib/armeabi-v7a/libmelopresto_synth_aap.so": "7f094dfc0bca55756ce58287036b521e3ec70ebf3d2b039104955539a4bcedd0",
-       "assets/melo_sound_library.json": "e96906ebf1a345c54c838c0b7d108fa23de75483b6b8b1f9d66136f0d181d944",
-       "aap_metadata.xml": "b095b659f28e1e3476ec718cdbee1ca8a252775fc4d225d305c20ac9874ce884"
-      }
-     }
-    ]
+    }
    },
    "sound": "LineOut (preset 12) for the pitch facts and the MeloPresto Support facts; Pipes, the sound the plug-in starts on, for readiness",
-   "measured_on": "2026-12-22",
+   "measured_on": "2026-12-24",
    "facts": [
     {
      "domain": "protocols",
@@ -1000,8 +976,8 @@
     "name": "MeloPresto Singer",
     "plugin_id": "urn:org.melopresto/singer",
     "package": "com.melopresto.jammer",
-    "measured_build": "MeloPresto Jammer debug APK built by record-synth-build at d8249f2b805698ea74799cf64a0f5228bdab1342; SHA-256 3719c8a4081b977bf470ec6ff522d6f8b6b2e609901ea57bcc454fc8f4cc2ddb; measured on the emulator before this claim was stated",
-    "apk_sha256": "3719c8a4081b977bf470ec6ff522d6f8b6b2e609901ea57bcc454fc8f4cc2ddb",
+    "measured_build": "MeloPresto Jammer debug APK built by record-synth-build at 99e86f34a7ac7b6caca8519d3491dcad7d495d22; SHA-256 6ec6b6e439c780070d6eb762118947c805426af6ffc143994419e7dbae51b640; measured on Samsung Galaxy Z Fold7 (SM-F966B), Android 17 before this claim was stated",
+    "apk_sha256": "6ec6b6e439c780070d6eb762118947c805426af6ffc143994419e7dbae51b640",
     "source_digest": "3c735a32c584fa9d5d3f33efcf273254aec6f1b9a859619a0c0b84febc833cfa",
     "parts_sha256": {
      "lib/arm64-v8a/libmelopresto_synth_aap.so": "9803c5d6757ad261c606cc9f6d3fc30e6ac26961ede330370891a07ddf8b0592",
@@ -1024,34 +1000,10 @@
      }
     },
     "version_name": "1.0.0",
-    "version_code": 3,
-    "source_digest_restated": [
-     {
-      "on": "2026-12-22",
-      "from": "27551c2240b2e1dfb1e136f311503e20ba57ac5814be3b7b65d4e4c28fb7bf58",
-      "to": "a1c6468638bee7a834d9f3ab29054484ab480f15c270122f74894d2ae4057383",
-      "built_here_from_these_sources_into_an_empty_target_and_identical_to_the_measured_build": {
-       "lib/arm64-v8a/libmelopresto_synth_aap.so": "9803c5d6757ad261c606cc9f6d3fc30e6ac26961ede330370891a07ddf8b0592",
-       "lib/armeabi-v7a/libmelopresto_synth_aap.so": "7f094dfc0bca55756ce58287036b521e3ec70ebf3d2b039104955539a4bcedd0",
-       "assets/melo_sound_library.json": "e96906ebf1a345c54c838c0b7d108fa23de75483b6b8b1f9d66136f0d181d944",
-       "aap_metadata.xml": "b095b659f28e1e3476ec718cdbee1ca8a252775fc4d225d305c20ac9874ce884"
-      }
-     },
-     {
-      "on": "2026-12-23",
-      "from": "a1c6468638bee7a834d9f3ab29054484ab480f15c270122f74894d2ae4057383",
-      "to": "3c735a32c584fa9d5d3f33efcf273254aec6f1b9a859619a0c0b84febc833cfa",
-      "built_here_from_these_sources_into_an_empty_target_and_identical_to_the_measured_build": {
-       "lib/arm64-v8a/libmelopresto_synth_aap.so": "9803c5d6757ad261c606cc9f6d3fc30e6ac26961ede330370891a07ddf8b0592",
-       "lib/armeabi-v7a/libmelopresto_synth_aap.so": "7f094dfc0bca55756ce58287036b521e3ec70ebf3d2b039104955539a4bcedd0",
-       "assets/melo_sound_library.json": "e96906ebf1a345c54c838c0b7d108fa23de75483b6b8b1f9d66136f0d181d944",
-       "aap_metadata.xml": "b095b659f28e1e3476ec718cdbee1ca8a252775fc4d225d305c20ac9874ce884"
-      }
-     }
-    ]
+    "version_code": 4
    },
    "sound": "the voice Katy: each note sung on the solfa syllable of its note-class",
-   "measured_on": "2026-12-22",
+   "measured_on": "2026-12-24",
    "facts": [
     {
      "domain": "protocols",

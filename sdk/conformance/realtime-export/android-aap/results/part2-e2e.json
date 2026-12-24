@@ -1,10 +1,10 @@
 {
  "generator": "sdk/conformance/realtime-export/android-aap/run_part2_e2e.py",
- "about": "What the session crate's UmpOutput sends each measured AAP (Audio Plugins For Android) build, handed word for word to the real plug-in on an Android emulator, and the sounding pitch read from the plug-in's output. Errors are in cents against the pitch asked for.",
+ "about": "What the session crate's UmpOutput sends each measured AAP (Audio Plugins For Android) build, handed word for word to the real plug-in on Android, and the sounding pitch read from the plug-in's output. Errors are in cents against the pitch asked for.",
  "measured_on": "2026-11-23",
  "measured_with": {
   "host_library": "aap-core 0.12.2 (androidaudioplugin-release.aar)",
-  "device": "Android 16 emulator, arm64-v8a",
+  "device": "Android 16 emulator for third-party plug-ins. Samsung Galaxy Z Fold7 (SM-F966B), Android 17 for the two Jammer plug-ins, arm64-v8a",
   "sample_rate": 48000,
   "block_frames": 256,
   "tolerance_cents": 1.0
@@ -2774,16 +2774,16 @@
     "package": "com.melopresto.jammer",
     "plugin_id": "urn:org.melopresto/synth",
     "version_name": "1.0.0",
-    "version_code": 3,
+    "version_code": 4,
     "has_midi2_port": true,
-    "version_read_from": "the emulator's package manager (dumpsys package)",
-    "version_expected": "1.0.0 (3)",
+    "version_read_from": "Samsung Galaxy Z Fold7 (SM-F966B), Android 17 package manager (dumpsys package)",
+    "version_expected": "1.0.0 (4)",
     "plugin_read_from": "the AAP host library's listing in the Part 1 record, found again in this run's listing",
     "matches_the_claims": true
    },
    "selection": {
     "endpoint": {
-     "firmware": "1.0.0 (3)",
+     "firmware": "1.0.0 (4)",
      "route": "aap",
      "stable_id": "com.melopresto.jammer/urn:org.melopresto/synth"
     },
@@ -4193,6 +4193,584 @@
      "completed": true,
      "preset_name": "LineOut",
      "worst_error_cents": {
+      "lattice": 0.29,
+      "blue_axis": 0.1,
+      "blue_axis_other": 0.01,
+      "key_change": 0.13
+     },
+     "error_cents_from_the_in_app_pitch": [
+      {
+       "kind": "lattice",
+       "n_per": -1,
+       "n_gen": 0,
+       "expected_hz_early": 147.19764137729842,
+       "expected_hz_late": 147.19764137729842,
+       "error_early": [
+        0.241
+       ],
+       "error_late": [
+        -0.292
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": -1,
+       "n_gen": 1,
+       "expected_hz_early": 219.29300495513652,
+       "expected_hz_late": 219.29300495513652,
+       "error_early": [
+        0.008
+       ],
+       "error_late": [
+        0.032
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": -2,
+       "n_gen": 3,
+       "expected_hz_early": 245.78686115716644,
+       "expected_hz_late": 245.78686115716644,
+       "error_early": [
+        0.014
+       ],
+       "error_late": [
+        -0.063
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 1,
+       "n_gen": -3,
+       "expected_hz_early": 175.43450745621092,
+       "expected_hz_late": 175.43450745621092,
+       "error_early": [
+        0.037
+       ],
+       "error_late": [
+        0.059
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 1,
+       "n_gen": -2,
+       "expected_hz_early": 262.6618277963646,
+       "expected_hz_late": 262.6618277963646,
+       "error_early": [
+        -0.027
+       ],
+       "error_late": [
+        0.09
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 2,
+       "n_gen": -5,
+       "expected_hz_early": 157.30377673341994,
+       "expected_hz_late": 157.30377673341994,
+       "error_early": [
+        0.056
+       ],
+       "error_late": [
+        0.134
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 0,
+       "n_gen": 0,
+       "expected_hz_early": 294.39528275459685,
+       "expected_hz_late": 294.39528275459685,
+       "error_early": [
+        0.061
+       ],
+       "error_late": [
+        0.207
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 0,
+       "n_gen": 1,
+       "expected_hz_early": 438.58600991027305,
+       "expected_hz_late": 438.58600991027305,
+       "error_early": [
+        0.06
+       ],
+       "error_late": [
+        -0.133
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": -1,
+       "n_gen": 3,
+       "expected_hz_early": 491.5737223143328,
+       "expected_hz_late": 491.5737223143328,
+       "error_early": [
+        0.042
+       ],
+       "error_late": [
+        0.01
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 2,
+       "n_gen": -3,
+       "expected_hz_early": 350.86901491242185,
+       "expected_hz_late": 350.86901491242185,
+       "error_early": [
+        -0.086
+       ],
+       "error_late": [
+        0.263
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 2,
+       "n_gen": -2,
+       "expected_hz_early": 525.3236555927292,
+       "expected_hz_late": 525.3236555927292,
+       "error_early": [
+        0.019
+       ],
+       "error_late": [
+        -0.018
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 3,
+       "n_gen": -5,
+       "expected_hz_early": 314.6075534668399,
+       "expected_hz_late": 314.6075534668399,
+       "error_early": [
+        -0.063
+       ],
+       "error_late": [
+        -0.108
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 1,
+       "n_gen": 0,
+       "expected_hz_early": 588.7905655091937,
+       "expected_hz_late": 588.7905655091937,
+       "error_early": [
+        -0.001
+       ],
+       "error_late": [
+        0.011
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 1,
+       "n_gen": 1,
+       "expected_hz_early": 877.1720198205461,
+       "expected_hz_late": 877.1720198205461,
+       "error_early": [
+        0.024
+       ],
+       "error_late": [
+        -0.014
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 0,
+       "n_gen": 3,
+       "expected_hz_early": 983.147444628666,
+       "expected_hz_late": 983.147444628666,
+       "error_early": [
+        -0.003
+       ],
+       "error_late": [
+        0.023
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 3,
+       "n_gen": -3,
+       "expected_hz_early": 701.7380298248436,
+       "expected_hz_late": 701.7380298248436,
+       "error_early": [
+        -0.01
+       ],
+       "error_late": [
+        0.006
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 3,
+       "n_gen": -2,
+       "expected_hz_early": 1050.6473111854584,
+       "expected_hz_late": 1050.6473111854584,
+       "error_early": [
+        0.007
+       ],
+       "error_late": [
+        -0.026
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 4,
+       "n_gen": -5,
+       "expected_hz_early": 629.2151069336799,
+       "expected_hz_late": 629.2151069336799,
+       "error_early": [
+        -0.024
+       ],
+       "error_late": [
+        0.032
+       ]
+      },
+      {
+       "kind": "blue_axis",
+       "n_per": 3,
+       "n_gen": -5,
+       "expected_hz_early": 314.6075534668399,
+       "expected_hz_late": 334.8240855887901,
+       "error_early": [
+        0.097
+       ],
+       "error_late": [
+        -0.041
+       ]
+      },
+      {
+       "kind": "blue_axis_other",
+       "n_per": 0,
+       "n_gen": 1,
+       "expected_hz_early": 438.58600991027305,
+       "expected_hz_late": 438.58600991027305,
+       "error_early": [
+        0.015
+       ],
+       "error_late": [
+        0.006
+       ]
+      },
+      {
+       "kind": "key_change",
+       "n_per": 0,
+       "n_gen": 0,
+       "expected_hz_early": 294.39528275459685,
+       "expected_hz_late": 440.2234828821329,
+       "error_early": [
+        0.059
+       ],
+       "error_late": [
+        0.126
+       ]
+      }
+     ],
+     "silent_blocks_inside_notes": 0,
+     "final_half_second_rms": 5.743615243192379e-11,
+     "pass": true
+    },
+    {
+     "run": "run2",
+     "completed": true,
+     "preset_name": "LineOut",
+     "worst_error_cents": {
+      "lattice": 0.29,
+      "blue_axis": 0.1,
+      "blue_axis_other": 0.01,
+      "key_change": 0.13
+     },
+     "error_cents_from_the_in_app_pitch": [
+      {
+       "kind": "lattice",
+       "n_per": -1,
+       "n_gen": 0,
+       "expected_hz_early": 147.19764137729842,
+       "expected_hz_late": 147.19764137729842,
+       "error_early": [
+        0.241
+       ],
+       "error_late": [
+        -0.292
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": -1,
+       "n_gen": 1,
+       "expected_hz_early": 219.29300495513652,
+       "expected_hz_late": 219.29300495513652,
+       "error_early": [
+        0.008
+       ],
+       "error_late": [
+        0.032
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": -2,
+       "n_gen": 3,
+       "expected_hz_early": 245.78686115716644,
+       "expected_hz_late": 245.78686115716644,
+       "error_early": [
+        0.014
+       ],
+       "error_late": [
+        -0.063
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 1,
+       "n_gen": -3,
+       "expected_hz_early": 175.43450745621092,
+       "expected_hz_late": 175.43450745621092,
+       "error_early": [
+        0.037
+       ],
+       "error_late": [
+        0.059
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 1,
+       "n_gen": -2,
+       "expected_hz_early": 262.6618277963646,
+       "expected_hz_late": 262.6618277963646,
+       "error_early": [
+        -0.027
+       ],
+       "error_late": [
+        0.09
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 2,
+       "n_gen": -5,
+       "expected_hz_early": 157.30377673341994,
+       "expected_hz_late": 157.30377673341994,
+       "error_early": [
+        0.056
+       ],
+       "error_late": [
+        0.134
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 0,
+       "n_gen": 0,
+       "expected_hz_early": 294.39528275459685,
+       "expected_hz_late": 294.39528275459685,
+       "error_early": [
+        0.061
+       ],
+       "error_late": [
+        0.207
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 0,
+       "n_gen": 1,
+       "expected_hz_early": 438.58600991027305,
+       "expected_hz_late": 438.58600991027305,
+       "error_early": [
+        0.06
+       ],
+       "error_late": [
+        -0.133
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": -1,
+       "n_gen": 3,
+       "expected_hz_early": 491.5737223143328,
+       "expected_hz_late": 491.5737223143328,
+       "error_early": [
+        0.042
+       ],
+       "error_late": [
+        0.01
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 2,
+       "n_gen": -3,
+       "expected_hz_early": 350.86901491242185,
+       "expected_hz_late": 350.86901491242185,
+       "error_early": [
+        -0.086
+       ],
+       "error_late": [
+        0.263
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 2,
+       "n_gen": -2,
+       "expected_hz_early": 525.3236555927292,
+       "expected_hz_late": 525.3236555927292,
+       "error_early": [
+        0.019
+       ],
+       "error_late": [
+        -0.018
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 3,
+       "n_gen": -5,
+       "expected_hz_early": 314.6075534668399,
+       "expected_hz_late": 314.6075534668399,
+       "error_early": [
+        -0.063
+       ],
+       "error_late": [
+        -0.108
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 1,
+       "n_gen": 0,
+       "expected_hz_early": 588.7905655091937,
+       "expected_hz_late": 588.7905655091937,
+       "error_early": [
+        -0.001
+       ],
+       "error_late": [
+        0.011
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 1,
+       "n_gen": 1,
+       "expected_hz_early": 877.1720198205461,
+       "expected_hz_late": 877.1720198205461,
+       "error_early": [
+        0.024
+       ],
+       "error_late": [
+        -0.014
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 0,
+       "n_gen": 3,
+       "expected_hz_early": 983.147444628666,
+       "expected_hz_late": 983.147444628666,
+       "error_early": [
+        -0.003
+       ],
+       "error_late": [
+        0.023
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 3,
+       "n_gen": -3,
+       "expected_hz_early": 701.7380298248436,
+       "expected_hz_late": 701.7380298248436,
+       "error_early": [
+        -0.01
+       ],
+       "error_late": [
+        0.006
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 3,
+       "n_gen": -2,
+       "expected_hz_early": 1050.6473111854584,
+       "expected_hz_late": 1050.6473111854584,
+       "error_early": [
+        0.007
+       ],
+       "error_late": [
+        -0.026
+       ]
+      },
+      {
+       "kind": "lattice",
+       "n_per": 4,
+       "n_gen": -5,
+       "expected_hz_early": 629.2151069336799,
+       "expected_hz_late": 629.2151069336799,
+       "error_early": [
+        -0.024
+       ],
+       "error_late": [
+        0.032
+       ]
+      },
+      {
+       "kind": "blue_axis",
+       "n_per": 3,
+       "n_gen": -5,
+       "expected_hz_early": 314.6075534668399,
+       "expected_hz_late": 334.8240855887901,
+       "error_early": [
+        0.097
+       ],
+       "error_late": [
+        -0.041
+       ]
+      },
+      {
+       "kind": "blue_axis_other",
+       "n_per": 0,
+       "n_gen": 1,
+       "expected_hz_early": 438.58600991027305,
+       "expected_hz_late": 438.58600991027305,
+       "error_early": [
+        0.015
+       ],
+       "error_late": [
+        0.006
+       ]
+      },
+      {
+       "kind": "key_change",
+       "n_per": 0,
+       "n_gen": 0,
+       "expected_hz_early": 294.39528275459685,
+       "expected_hz_late": 440.2234828821329,
+       "error_early": [
+        0.059
+       ],
+       "error_late": [
+        0.126
+       ]
+      }
+     ],
+     "silent_blocks_inside_notes": 0,
+     "final_half_second_rms": 5.743615243192379e-11,
+     "pass": true
+    },
+    {
+     "run": "run3",
+     "completed": true,
+     "preset_name": "LineOut",
+     "worst_error_cents": {
       "lattice": 0.37,
       "blue_axis": 0.11,
       "blue_axis_other": 0.09,
@@ -4476,591 +5054,13 @@
      "silent_blocks_inside_notes": 0,
      "final_half_second_rms": 4.741082629879905e-11,
      "pass": true
-    },
-    {
-     "run": "run2",
-     "completed": true,
-     "preset_name": "LineOut",
-     "worst_error_cents": {
-      "lattice": 0.36,
-      "blue_axis": 0.11,
-      "blue_axis_other": 0.06,
-      "key_change": 0.12
-     },
-     "error_cents_from_the_in_app_pitch": [
-      {
-       "kind": "lattice",
-       "n_per": -1,
-       "n_gen": 0,
-       "expected_hz_early": 147.19764137729842,
-       "expected_hz_late": 147.19764137729842,
-       "error_early": [
-        0.21
-       ],
-       "error_late": [
-        -0.362
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": -1,
-       "n_gen": 1,
-       "expected_hz_early": 219.29300495513652,
-       "expected_hz_late": 219.29300495513652,
-       "error_early": [
-        0.016
-       ],
-       "error_late": [
-        0.011
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": -2,
-       "n_gen": 3,
-       "expected_hz_early": 245.78686115716644,
-       "expected_hz_late": 245.78686115716644,
-       "error_early": [
-        0.02
-       ],
-       "error_late": [
-        -0.038
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 1,
-       "n_gen": -3,
-       "expected_hz_early": 175.43450745621092,
-       "expected_hz_late": 175.43450745621092,
-       "error_early": [
-        0.008
-       ],
-       "error_late": [
-        0.12
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 1,
-       "n_gen": -2,
-       "expected_hz_early": 262.6618277963646,
-       "expected_hz_late": 262.6618277963646,
-       "error_early": [
-        -0.03
-       ],
-       "error_late": [
-        0.087
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 2,
-       "n_gen": -5,
-       "expected_hz_early": 157.30377673341994,
-       "expected_hz_late": 157.30377673341994,
-       "error_early": [
-        0.041
-       ],
-       "error_late": [
-        0.184
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 0,
-       "n_gen": 0,
-       "expected_hz_early": 294.39528275459685,
-       "expected_hz_late": 294.39528275459685,
-       "error_early": [
-        0.081
-       ],
-       "error_late": [
-        0.182
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 0,
-       "n_gen": 1,
-       "expected_hz_early": 438.58600991027305,
-       "expected_hz_late": 438.58600991027305,
-       "error_early": [
-        0.061
-       ],
-       "error_late": [
-        -0.13
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": -1,
-       "n_gen": 3,
-       "expected_hz_early": 491.5737223143328,
-       "expected_hz_late": 491.5737223143328,
-       "error_early": [
-        0.044
-       ],
-       "error_late": [
-        0.046
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 2,
-       "n_gen": -3,
-       "expected_hz_early": 350.86901491242185,
-       "expected_hz_late": 350.86901491242185,
-       "error_early": [
-        -0.098
-       ],
-       "error_late": [
-        0.268
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 2,
-       "n_gen": -2,
-       "expected_hz_early": 525.3236555927292,
-       "expected_hz_late": 525.3236555927292,
-       "error_early": [
-        0.019
-       ],
-       "error_late": [
-        -0.019
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 3,
-       "n_gen": -5,
-       "expected_hz_early": 314.6075534668399,
-       "expected_hz_late": 314.6075534668399,
-       "error_early": [
-        -0.077
-       ],
-       "error_late": [
-        -0.149
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 1,
-       "n_gen": 0,
-       "expected_hz_early": 588.7905655091937,
-       "expected_hz_late": 588.7905655091937,
-       "error_early": [
-        0.001
-       ],
-       "error_late": [
-        0.004
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 1,
-       "n_gen": 1,
-       "expected_hz_early": 877.1720198205461,
-       "expected_hz_late": 877.1720198205461,
-       "error_early": [
-        0.023
-       ],
-       "error_late": [
-        -0.01
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 0,
-       "n_gen": 3,
-       "expected_hz_early": 983.147444628666,
-       "expected_hz_late": 983.147444628666,
-       "error_early": [
-        -0.007
-       ],
-       "error_late": [
-        0.026
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 3,
-       "n_gen": -3,
-       "expected_hz_early": 701.7380298248436,
-       "expected_hz_late": 701.7380298248436,
-       "error_early": [
-        -0.003
-       ],
-       "error_late": [
-        -0.015
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 3,
-       "n_gen": -2,
-       "expected_hz_early": 1050.6473111854584,
-       "expected_hz_late": 1050.6473111854584,
-       "error_early": [
-        0.009
-       ],
-       "error_late": [
-        -0.023
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 4,
-       "n_gen": -5,
-       "expected_hz_early": 629.2151069336799,
-       "expected_hz_late": 629.2151069336799,
-       "error_early": [
-        -0.027
-       ],
-       "error_late": [
-        0.036
-       ]
-      },
-      {
-       "kind": "blue_axis",
-       "n_per": 3,
-       "n_gen": -5,
-       "expected_hz_early": 314.6075534668399,
-       "expected_hz_late": 334.8240855887901,
-       "error_early": [
-        0.111
-       ],
-       "error_late": [
-        0.027
-       ]
-      },
-      {
-       "kind": "blue_axis_other",
-       "n_per": 0,
-       "n_gen": 1,
-       "expected_hz_early": 438.58600991027305,
-       "expected_hz_late": 438.58600991027305,
-       "error_early": [
-        -0.007
-       ],
-       "error_late": [
-        0.06
-       ]
-      },
-      {
-       "kind": "key_change",
-       "n_per": 0,
-       "n_gen": 0,
-       "expected_hz_early": 294.39528275459685,
-       "expected_hz_late": 440.2234828821329,
-       "error_early": [
-        0.077
-       ],
-       "error_late": [
-        0.116
-       ]
-      }
-     ],
-     "silent_blocks_inside_notes": 0,
-     "final_half_second_rms": 5.03998125254222e-11,
-     "pass": true
-    },
-    {
-     "run": "run3",
-     "completed": true,
-     "preset_name": "LineOut",
-     "worst_error_cents": {
-      "lattice": 0.36,
-      "blue_axis": 0.11,
-      "blue_axis_other": 0.06,
-      "key_change": 0.12
-     },
-     "error_cents_from_the_in_app_pitch": [
-      {
-       "kind": "lattice",
-       "n_per": -1,
-       "n_gen": 0,
-       "expected_hz_early": 147.19764137729842,
-       "expected_hz_late": 147.19764137729842,
-       "error_early": [
-        0.21
-       ],
-       "error_late": [
-        -0.362
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": -1,
-       "n_gen": 1,
-       "expected_hz_early": 219.29300495513652,
-       "expected_hz_late": 219.29300495513652,
-       "error_early": [
-        0.016
-       ],
-       "error_late": [
-        0.011
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": -2,
-       "n_gen": 3,
-       "expected_hz_early": 245.78686115716644,
-       "expected_hz_late": 245.78686115716644,
-       "error_early": [
-        0.02
-       ],
-       "error_late": [
-        -0.038
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 1,
-       "n_gen": -3,
-       "expected_hz_early": 175.43450745621092,
-       "expected_hz_late": 175.43450745621092,
-       "error_early": [
-        0.008
-       ],
-       "error_late": [
-        0.12
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 1,
-       "n_gen": -2,
-       "expected_hz_early": 262.6618277963646,
-       "expected_hz_late": 262.6618277963646,
-       "error_early": [
-        -0.03
-       ],
-       "error_late": [
-        0.087
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 2,
-       "n_gen": -5,
-       "expected_hz_early": 157.30377673341994,
-       "expected_hz_late": 157.30377673341994,
-       "error_early": [
-        0.041
-       ],
-       "error_late": [
-        0.184
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 0,
-       "n_gen": 0,
-       "expected_hz_early": 294.39528275459685,
-       "expected_hz_late": 294.39528275459685,
-       "error_early": [
-        0.081
-       ],
-       "error_late": [
-        0.182
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 0,
-       "n_gen": 1,
-       "expected_hz_early": 438.58600991027305,
-       "expected_hz_late": 438.58600991027305,
-       "error_early": [
-        0.061
-       ],
-       "error_late": [
-        -0.13
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": -1,
-       "n_gen": 3,
-       "expected_hz_early": 491.5737223143328,
-       "expected_hz_late": 491.5737223143328,
-       "error_early": [
-        0.044
-       ],
-       "error_late": [
-        0.046
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 2,
-       "n_gen": -3,
-       "expected_hz_early": 350.86901491242185,
-       "expected_hz_late": 350.86901491242185,
-       "error_early": [
-        -0.098
-       ],
-       "error_late": [
-        0.268
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 2,
-       "n_gen": -2,
-       "expected_hz_early": 525.3236555927292,
-       "expected_hz_late": 525.3236555927292,
-       "error_early": [
-        0.019
-       ],
-       "error_late": [
-        -0.019
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 3,
-       "n_gen": -5,
-       "expected_hz_early": 314.6075534668399,
-       "expected_hz_late": 314.6075534668399,
-       "error_early": [
-        -0.077
-       ],
-       "error_late": [
-        -0.149
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 1,
-       "n_gen": 0,
-       "expected_hz_early": 588.7905655091937,
-       "expected_hz_late": 588.7905655091937,
-       "error_early": [
-        0.001
-       ],
-       "error_late": [
-        0.004
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 1,
-       "n_gen": 1,
-       "expected_hz_early": 877.1720198205461,
-       "expected_hz_late": 877.1720198205461,
-       "error_early": [
-        0.023
-       ],
-       "error_late": [
-        -0.01
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 0,
-       "n_gen": 3,
-       "expected_hz_early": 983.147444628666,
-       "expected_hz_late": 983.147444628666,
-       "error_early": [
-        -0.007
-       ],
-       "error_late": [
-        0.026
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 3,
-       "n_gen": -3,
-       "expected_hz_early": 701.7380298248436,
-       "expected_hz_late": 701.7380298248436,
-       "error_early": [
-        -0.003
-       ],
-       "error_late": [
-        -0.015
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 3,
-       "n_gen": -2,
-       "expected_hz_early": 1050.6473111854584,
-       "expected_hz_late": 1050.6473111854584,
-       "error_early": [
-        0.009
-       ],
-       "error_late": [
-        -0.023
-       ]
-      },
-      {
-       "kind": "lattice",
-       "n_per": 4,
-       "n_gen": -5,
-       "expected_hz_early": 629.2151069336799,
-       "expected_hz_late": 629.2151069336799,
-       "error_early": [
-        -0.027
-       ],
-       "error_late": [
-        0.036
-       ]
-      },
-      {
-       "kind": "blue_axis",
-       "n_per": 3,
-       "n_gen": -5,
-       "expected_hz_early": 314.6075534668399,
-       "expected_hz_late": 334.8240855887901,
-       "error_early": [
-        0.111
-       ],
-       "error_late": [
-        0.027
-       ]
-      },
-      {
-       "kind": "blue_axis_other",
-       "n_per": 0,
-       "n_gen": 1,
-       "expected_hz_early": 438.58600991027305,
-       "expected_hz_late": 438.58600991027305,
-       "error_early": [
-        -0.007
-       ],
-       "error_late": [
-        0.06
-       ]
-      },
-      {
-       "kind": "key_change",
-       "n_per": 0,
-       "n_gen": 0,
-       "expected_hz_early": 294.39528275459685,
-       "expected_hz_late": 440.2234828821329,
-       "error_early": [
-        0.077
-       ],
-       "error_late": [
-        0.116
-       ]
-      }
-     ],
-     "silent_blocks_inside_notes": 0,
-     "final_half_second_rms": 5.03998125254222e-11,
-     "pass": true
     }
    ],
    "installed": {
-    "com.melopresto.jammer": "3719c8a4081b977bf470ec6ff522d6f8b6b2e609901ea57bcc454fc8f4cc2ddb"
+    "com.melopresto.jammer": "6ec6b6e439c780070d6eb762118947c805426af6ffc143994419e7dbae51b640"
    },
    "pass": true,
-   "measured_on": "2026-12-22"
+   "measured_on": "2026-12-24"
   },
   {
    "profile_id": "melopresto-singer-in-jammer-0-1",
@@ -5069,16 +5069,16 @@
     "package": "com.melopresto.jammer",
     "plugin_id": "urn:org.melopresto/singer",
     "version_name": "1.0.0",
-    "version_code": 3,
+    "version_code": 4,
     "has_midi2_port": true,
-    "version_read_from": "the emulator's package manager (dumpsys package)",
-    "version_expected": "1.0.0 (3)",
+    "version_read_from": "Samsung Galaxy Z Fold7 (SM-F966B), Android 17 package manager (dumpsys package)",
+    "version_expected": "1.0.0 (4)",
     "plugin_read_from": "the AAP host library's listing in the Part 1 record, found again in this run's listing",
     "matches_the_claims": true
    },
    "selection": {
     "endpoint": {
-     "firmware": "1.0.0 (3)",
+     "firmware": "1.0.0 (4)",
      "route": "aap",
      "stable_id": "com.melopresto.jammer/urn:org.melopresto/singer"
     },
@@ -6501,10 +6501,10 @@
        "expected_hz_early": 147.19764137729842,
        "expected_hz_late": 147.19764137729842,
        "error_early": [
-        0.132
+        0.027
        ],
        "error_late": [
-        -0.117
+        0.012
        ]
       },
       {
@@ -6768,7 +6768,7 @@
        ]
       }
      ],
-     "silent_blocks_inside_notes": 0,
+     "silent_blocks_inside_notes": 21,
      "final_half_second_rms": 0.0,
      "pass": true
     },
@@ -7079,10 +7079,10 @@
        "expected_hz_early": 147.19764137729842,
        "expected_hz_late": 147.19764137729842,
        "error_early": [
-        0.132
+        -0.09
        ],
        "error_late": [
-        -0.117
+        0.094
        ]
       },
       {
@@ -7346,16 +7346,16 @@
        ]
       }
      ],
-     "silent_blocks_inside_notes": 0,
+     "silent_blocks_inside_notes": 39,
      "final_half_second_rms": 0.0,
      "pass": true
     }
    ],
    "installed": {
-    "com.melopresto.jammer": "3719c8a4081b977bf470ec6ff522d6f8b6b2e609901ea57bcc454fc8f4cc2ddb"
+    "com.melopresto.jammer": "6ec6b6e439c780070d6eb762118947c805426af6ffc143994419e7dbae51b640"
    },
    "pass": true,
-   "measured_on": "2026-12-22"
+   "measured_on": "2026-12-24"
   },
   {
    "profile_id": "melopresto-synth-aap-0-1",
