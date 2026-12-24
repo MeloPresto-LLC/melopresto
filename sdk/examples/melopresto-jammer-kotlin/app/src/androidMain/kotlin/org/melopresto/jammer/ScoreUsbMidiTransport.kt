@@ -299,7 +299,7 @@ internal class ScoreUsbMidiTransport(
                 if (session.closed.get()) return
                 for (frame in sysExAccumulator.push(msg, offset, count)) {
                     if (session.closed.get()) return
-                    engine.feedUsbMidiSysex(frame)?.let { decoded -> onMessageDecoded(decoded) }
+                    engine.feedUsbMidiSysex(frame)?.let { decoded -> onMessageDecoded(session, decoded) }
                 }
             }
         }
@@ -360,9 +360,17 @@ internal class ScoreUsbMidiTransport(
      * `UmpStream` kind carries session bytes, which this hands to the live
      * `Destination::UsbMidi` session as incoming bytes.
      */
-    private fun onMessageDecoded(decodedJson: String) {
+    private fun onMessageDecoded(session: ActiveSession, decodedJson: String) {
         parseDecodedUmpPayload(decodedJson)?.let { payload ->
             engine.pushUsbMidiIncoming(payload)
+            return
+        }
+        if (!isScoreUsbGoodbye(decodedJson)) return
+        // The USB peripheral survives a desktop app exit. Retire only the
+        // session that received the frame, then rediscover over USB.
+        mainHandler.post {
+            if (activeSession !== session || session.closed.get()) return@post
+            coordinator.onSessionError(wasVerified = session.verified.getAndSet(false))
         }
     }
 
@@ -727,6 +735,13 @@ internal fun parseDecodedUmpPayload(decodedJson: String): ByteArray? = runCatchi
     val base64 = root["payload_base64"]?.jsonPrimitive?.contentOrNull ?: return null
     Base64.getDecoder().decode(base64)
 }.getOrNull()
+
+/** Only a complete Control message from the native ScoreWire reassembler can end a session. */
+internal fun isScoreUsbGoodbye(decodedJson: String): Boolean = runCatching {
+    val root = Json.parseToJsonElement(decodedJson).jsonObject
+    root["error"] == null && root["kind"]?.jsonPrimitive?.contentOrNull == "Control" &&
+        root["payload_base64"]?.jsonPrimitive?.contentOrNull == Base64.getEncoder().encodeToString("bye".encodeToByteArray())
+}.getOrDefault(false)
 
 /** Subsystem inside Jammer that currently owns an Android USB-MIDI peripheral-port handle or open request. */
 internal enum class UsbPeripheralPortOwner {
