@@ -299,10 +299,16 @@ final class PlanRunner {
                     log("thread priority not raised: " + error);
                 }
             }
+            // Offline blocks render far faster than real time. A plug-in that prepares what the first
+            // block states on its own thread gets this much real time before the next block.
+            long stateWaitNs = spec.optLong("state_wait_ms", 0) * 1_000_000L;
             int next = 0;
             long origin = System.nanoTime() + 50_000_000L;
             for (int block = 0; block < blocks; block++) {
                 long due = origin + block * period;
+                if (!realtime && block == 1 && stateWaitNs > 0) {
+                    sleepUntil(System.nanoTime() + stateWaitNs);
+                }
                 while (next < eventCount && eventBlock[next] <= block) {
                     if (realtime) {
                         sleepUntil(due - period + (long) (eventPhase[next] * period));

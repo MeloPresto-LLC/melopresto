@@ -2774,16 +2774,16 @@
     "package": "com.melopresto.jammer",
     "plugin_id": "urn:org.melopresto/synth",
     "version_name": "1.0.0",
-    "version_code": 4,
+    "version_code": 5,
     "has_midi2_port": true,
     "version_read_from": "Samsung Galaxy Z Fold7 (SM-F966B), Android 17 package manager (dumpsys package)",
-    "version_expected": "1.0.0 (4)",
+    "version_expected": "1.0.0 (5)",
     "plugin_read_from": "the AAP host library's listing in the Part 1 record, found again in this run's listing",
     "matches_the_claims": true
    },
    "selection": {
     "endpoint": {
-     "firmware": "1.0.0 (4)",
+     "firmware": "1.0.0 (5)",
      "route": "aap",
      "stable_id": "com.melopresto.jammer/urn:org.melopresto/synth"
     },
@@ -4193,10 +4193,10 @@
      "completed": true,
      "preset_name": "LineOut",
      "worst_error_cents": {
-      "lattice": 0.29,
-      "blue_axis": 0.1,
-      "blue_axis_other": 0.01,
-      "key_change": 0.13
+      "lattice": 0.37,
+      "blue_axis": 0.11,
+      "blue_axis_other": 0.09,
+      "key_change": 0.1
      },
      "error_cents_from_the_in_app_pitch": [
       {
@@ -4206,10 +4206,10 @@
        "expected_hz_early": 147.19764137729842,
        "expected_hz_late": 147.19764137729842,
        "error_early": [
-        0.241
+        0.199
        ],
        "error_late": [
-        -0.292
+        -0.368
        ]
       },
       {
@@ -4219,10 +4219,10 @@
        "expected_hz_early": 219.29300495513652,
        "expected_hz_late": 219.29300495513652,
        "error_early": [
-        0.008
+        0.021
        ],
        "error_late": [
-        0.032
+        -0.002
        ]
       },
       {
@@ -4232,10 +4232,10 @@
        "expected_hz_early": 245.78686115716644,
        "expected_hz_late": 245.78686115716644,
        "error_early": [
-        0.014
+        0.024
        ],
        "error_late": [
-        -0.063
+        -0.025
        ]
       },
       {
@@ -4245,10 +4245,10 @@
        "expected_hz_early": 175.43450745621092,
        "expected_hz_late": 175.43450745621092,
        "error_early": [
-        0.037
+        -0.005
        ],
        "error_late": [
-        0.059
+        0.143
        ]
       },
       {
@@ -4258,10 +4258,10 @@
        "expected_hz_early": 262.6618277963646,
        "expected_hz_late": 262.6618277963646,
        "error_early": [
-        -0.027
+        -0.03
        ],
        "error_late": [
-        0.09
+        0.081
        ]
       },
       {
@@ -4271,10 +4271,10 @@
        "expected_hz_early": 157.30377673341994,
        "expected_hz_late": 157.30377673341994,
        "error_early": [
-        0.056
+        0.028
        ],
        "error_late": [
-        0.134
+        0.211
        ]
       },
       {
@@ -4284,10 +4284,10 @@
        "expected_hz_early": 294.39528275459685,
        "expected_hz_late": 294.39528275459685,
        "error_early": [
-        0.061
+        0.085
        ],
        "error_late": [
-        0.207
+        0.158
        ]
       },
       {
@@ -4297,10 +4297,10 @@
        "expected_hz_early": 438.58600991027305,
        "expected_hz_late": 438.58600991027305,
        "error_early": [
-        0.06
+        0.059
        ],
        "error_late": [
-        -0.133
+        -0.121
        ]
       },
       {
@@ -4310,10 +4310,10 @@
        "expected_hz_early": 491.5737223143328,
        "expected_hz_late": 491.5737223143328,
        "error_early": [
-        0.042
+        0.043
        ],
        "error_late": [
-        0.01
+        0.062
        ]
       },
       {
@@ -4323,10 +4323,10 @@
        "expected_hz_early": 350.86901491242185,
        "expected_hz_late": 350.86901491242185,
        "error_early": [
-        -0.086
+        -0.094
        ],
        "error_late": [
-        0.263
+        0.254
        ]
       },
       {
@@ -4336,7 +4336,7 @@
        "expected_hz_early": 525.3236555927292,
        "expected_hz_late": 525.3236555927292,
        "error_early": [
-        0.019
+        0.018
        ],
        "error_late": [
         -0.018
@@ -4349,10 +4349,10 @@
        "expected_hz_early": 314.6075534668399,
        "expected_hz_late": 314.6075534668399,
        "error_early": [
-        -0.063
+        -0.081
        ],
        "error_late": [
-        -0.108
+        -0.161
        ]
       },
       {
@@ -4362,10 +4362,10 @@
        "expected_hz_early": 588.7905655091937,
        "expected_hz_late": 588.7905655091937,
        "error_early": [
-        -0.001
+        0.003
        ],
        "error_late": [
-        0.011
+        0.0
        ]
       },
       {
@@ -4375,10 +4375,10 @@
        "expected_hz_early": 877.1720198205461,
        "expected_hz_late": 877.1720198205461,
        "error_early": [
-        0.024
+        0.022
        ],
        "error_late": [
-        -0.014
+        -0.009
        ]
       },
       {
@@ -4388,10 +4388,10 @@
        "expected_hz_early": 983.147444628666,
        "expected_hz_late": 983.147444628666,
        "error_early": [
-        -0.003
+        -0.008
        ],
        "error_late": [
-        0.023
+        0.027
        ]
       },
       {
@@ -4401,10 +4401,10 @@
        "expected_hz_early": 701.7380298248436,
        "expected_hz_late": 701.7380298248436,
        "error_early": [
-        -0.01
+        0.001
        ],
        "error_late": [
-        0.006
+        -0.024
        ]
       },
       {
@@ -4414,10 +4414,10 @@
        "expected_hz_early": 1050.6473111854584,
        "expected_hz_late": 1050.6473111854584,
        "error_early": [
-        0.007
+        0.008
        ],
        "error_late": [
-        -0.026
+        -0.021
        ]
       },
       {
@@ -4427,10 +4427,10 @@
        "expected_hz_early": 629.2151069336799,
        "expected_hz_late": 629.2151069336799,
        "error_early": [
-        -0.024
+        -0.027
        ],
        "error_late": [
-        0.032
+        0.035
        ]
       },
       {
@@ -4440,10 +4440,10 @@
        "expected_hz_early": 314.6075534668399,
        "expected_hz_late": 334.8240855887901,
        "error_early": [
-        0.097
+        0.113
        ],
        "error_late": [
-        -0.041
+        0.06
        ]
       },
       {
@@ -4453,10 +4453,10 @@
        "expected_hz_early": 438.58600991027305,
        "expected_hz_late": 438.58600991027305,
        "error_early": [
-        0.015
+        -0.017
        ],
        "error_late": [
-        0.006
+        0.085
        ]
       },
       {
@@ -4466,15 +4466,15 @@
        "expected_hz_early": 294.39528275459685,
        "expected_hz_late": 440.2234828821329,
        "error_early": [
-        0.059
+        0.084
        ],
        "error_late": [
-        0.126
+        0.103
        ]
       }
      ],
      "silent_blocks_inside_notes": 0,
-     "final_half_second_rms": 5.743615243192379e-11,
+     "final_half_second_rms": 4.741082629879905e-11,
      "pass": true
     },
     {
@@ -4482,10 +4482,10 @@
      "completed": true,
      "preset_name": "LineOut",
      "worst_error_cents": {
-      "lattice": 0.29,
-      "blue_axis": 0.1,
-      "blue_axis_other": 0.01,
-      "key_change": 0.13
+      "lattice": 0.37,
+      "blue_axis": 0.11,
+      "blue_axis_other": 0.09,
+      "key_change": 0.1
      },
      "error_cents_from_the_in_app_pitch": [
       {
@@ -4495,10 +4495,10 @@
        "expected_hz_early": 147.19764137729842,
        "expected_hz_late": 147.19764137729842,
        "error_early": [
-        0.241
+        0.199
        ],
        "error_late": [
-        -0.292
+        -0.368
        ]
       },
       {
@@ -4508,10 +4508,10 @@
        "expected_hz_early": 219.29300495513652,
        "expected_hz_late": 219.29300495513652,
        "error_early": [
-        0.008
+        0.021
        ],
        "error_late": [
-        0.032
+        -0.002
        ]
       },
       {
@@ -4521,10 +4521,10 @@
        "expected_hz_early": 245.78686115716644,
        "expected_hz_late": 245.78686115716644,
        "error_early": [
-        0.014
+        0.024
        ],
        "error_late": [
-        -0.063
+        -0.025
        ]
       },
       {
@@ -4534,10 +4534,10 @@
        "expected_hz_early": 175.43450745621092,
        "expected_hz_late": 175.43450745621092,
        "error_early": [
-        0.037
+        -0.005
        ],
        "error_late": [
-        0.059
+        0.143
        ]
       },
       {
@@ -4547,10 +4547,10 @@
        "expected_hz_early": 262.6618277963646,
        "expected_hz_late": 262.6618277963646,
        "error_early": [
-        -0.027
+        -0.03
        ],
        "error_late": [
-        0.09
+        0.081
        ]
       },
       {
@@ -4560,10 +4560,10 @@
        "expected_hz_early": 157.30377673341994,
        "expected_hz_late": 157.30377673341994,
        "error_early": [
-        0.056
+        0.028
        ],
        "error_late": [
-        0.134
+        0.211
        ]
       },
       {
@@ -4573,10 +4573,10 @@
        "expected_hz_early": 294.39528275459685,
        "expected_hz_late": 294.39528275459685,
        "error_early": [
-        0.061
+        0.085
        ],
        "error_late": [
-        0.207
+        0.158
        ]
       },
       {
@@ -4586,10 +4586,10 @@
        "expected_hz_early": 438.58600991027305,
        "expected_hz_late": 438.58600991027305,
        "error_early": [
-        0.06
+        0.059
        ],
        "error_late": [
-        -0.133
+        -0.121
        ]
       },
       {
@@ -4599,10 +4599,10 @@
        "expected_hz_early": 491.5737223143328,
        "expected_hz_late": 491.5737223143328,
        "error_early": [
-        0.042
+        0.043
        ],
        "error_late": [
-        0.01
+        0.062
        ]
       },
       {
@@ -4612,10 +4612,10 @@
        "expected_hz_early": 350.86901491242185,
        "expected_hz_late": 350.86901491242185,
        "error_early": [
-        -0.086
+        -0.094
        ],
        "error_late": [
-        0.263
+        0.254
        ]
       },
       {
@@ -4625,7 +4625,7 @@
        "expected_hz_early": 525.3236555927292,
        "expected_hz_late": 525.3236555927292,
        "error_early": [
-        0.019
+        0.018
        ],
        "error_late": [
         -0.018
@@ -4638,10 +4638,10 @@
        "expected_hz_early": 314.6075534668399,
        "expected_hz_late": 314.6075534668399,
        "error_early": [
-        -0.063
+        -0.081
        ],
        "error_late": [
-        -0.108
+        -0.161
        ]
       },
       {
@@ -4651,10 +4651,10 @@
        "expected_hz_early": 588.7905655091937,
        "expected_hz_late": 588.7905655091937,
        "error_early": [
-        -0.001
+        0.003
        ],
        "error_late": [
-        0.011
+        0.0
        ]
       },
       {
@@ -4664,10 +4664,10 @@
        "expected_hz_early": 877.1720198205461,
        "expected_hz_late": 877.1720198205461,
        "error_early": [
-        0.024
+        0.022
        ],
        "error_late": [
-        -0.014
+        -0.009
        ]
       },
       {
@@ -4677,10 +4677,10 @@
        "expected_hz_early": 983.147444628666,
        "expected_hz_late": 983.147444628666,
        "error_early": [
-        -0.003
+        -0.008
        ],
        "error_late": [
-        0.023
+        0.027
        ]
       },
       {
@@ -4690,10 +4690,10 @@
        "expected_hz_early": 701.7380298248436,
        "expected_hz_late": 701.7380298248436,
        "error_early": [
-        -0.01
+        0.001
        ],
        "error_late": [
-        0.006
+        -0.024
        ]
       },
       {
@@ -4703,10 +4703,10 @@
        "expected_hz_early": 1050.6473111854584,
        "expected_hz_late": 1050.6473111854584,
        "error_early": [
-        0.007
+        0.008
        ],
        "error_late": [
-        -0.026
+        -0.021
        ]
       },
       {
@@ -4716,10 +4716,10 @@
        "expected_hz_early": 629.2151069336799,
        "expected_hz_late": 629.2151069336799,
        "error_early": [
-        -0.024
+        -0.027
        ],
        "error_late": [
-        0.032
+        0.035
        ]
       },
       {
@@ -4729,10 +4729,10 @@
        "expected_hz_early": 314.6075534668399,
        "expected_hz_late": 334.8240855887901,
        "error_early": [
-        0.097
+        0.113
        ],
        "error_late": [
-        -0.041
+        0.06
        ]
       },
       {
@@ -4742,10 +4742,10 @@
        "expected_hz_early": 438.58600991027305,
        "expected_hz_late": 438.58600991027305,
        "error_early": [
-        0.015
+        -0.017
        ],
        "error_late": [
-        0.006
+        0.085
        ]
       },
       {
@@ -4755,15 +4755,15 @@
        "expected_hz_early": 294.39528275459685,
        "expected_hz_late": 440.2234828821329,
        "error_early": [
-        0.059
+        0.084
        ],
        "error_late": [
-        0.126
+        0.103
        ]
       }
      ],
      "silent_blocks_inside_notes": 0,
-     "final_half_second_rms": 5.743615243192379e-11,
+     "final_half_second_rms": 4.741082629879905e-11,
      "pass": true
     },
     {
@@ -5057,10 +5057,10 @@
     }
    ],
    "installed": {
-    "com.melopresto.jammer": "6ec6b6e439c780070d6eb762118947c805426af6ffc143994419e7dbae51b640"
+    "com.melopresto.jammer": "c5d06fed9189f4e0e23142b77d92b88e57d744c0ffbbaca9ad7e92726de1489c"
    },
    "pass": true,
-   "measured_on": "2026-12-24"
+   "measured_on": "2026-12-25"
   },
   {
    "profile_id": "melopresto-singer-in-jammer-0-1",
@@ -5069,16 +5069,16 @@
     "package": "com.melopresto.jammer",
     "plugin_id": "urn:org.melopresto/singer",
     "version_name": "1.0.0",
-    "version_code": 4,
+    "version_code": 5,
     "has_midi2_port": true,
     "version_read_from": "Samsung Galaxy Z Fold7 (SM-F966B), Android 17 package manager (dumpsys package)",
-    "version_expected": "1.0.0 (4)",
+    "version_expected": "1.0.0 (5)",
     "plugin_read_from": "the AAP host library's listing in the Part 1 record, found again in this run's listing",
     "matches_the_claims": true
    },
    "selection": {
     "endpoint": {
-     "firmware": "1.0.0 (4)",
+     "firmware": "1.0.0 (5)",
      "route": "aap",
      "stable_id": "com.melopresto.jammer/urn:org.melopresto/singer"
     },
@@ -6501,10 +6501,10 @@
        "expected_hz_early": 147.19764137729842,
        "expected_hz_late": 147.19764137729842,
        "error_early": [
-        0.027
+        0.132
        ],
        "error_late": [
-        0.012
+        -0.117
        ]
       },
       {
@@ -6768,7 +6768,7 @@
        ]
       }
      ],
-     "silent_blocks_inside_notes": 21,
+     "silent_blocks_inside_notes": 0,
      "final_half_second_rms": 0.0,
      "pass": true
     },
@@ -7079,10 +7079,10 @@
        "expected_hz_early": 147.19764137729842,
        "expected_hz_late": 147.19764137729842,
        "error_early": [
-        -0.09
+        0.132
        ],
        "error_late": [
-        0.094
+        -0.117
        ]
       },
       {
@@ -7346,16 +7346,16 @@
        ]
       }
      ],
-     "silent_blocks_inside_notes": 39,
+     "silent_blocks_inside_notes": 0,
      "final_half_second_rms": 0.0,
      "pass": true
     }
    ],
    "installed": {
-    "com.melopresto.jammer": "6ec6b6e439c780070d6eb762118947c805426af6ffc143994419e7dbae51b640"
+    "com.melopresto.jammer": "c5d06fed9189f4e0e23142b77d92b88e57d744c0ffbbaca9ad7e92726de1489c"
    },
    "pass": true,
-   "measured_on": "2026-12-24"
+   "measured_on": "2026-12-25"
   },
   {
    "profile_id": "melopresto-synth-aap-0-1",
