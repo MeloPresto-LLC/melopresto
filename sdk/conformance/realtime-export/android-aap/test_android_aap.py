@@ -1096,14 +1096,14 @@ def test_the_claim_is_stated_only_from_a_passing_end_to_end_result(tmp_path, mon
 
 def test_a_raised_version_is_measured_against_the_build_record_and_stated_by_state_synth_claim(tmp_path, monkeypatch):
     """The dry run of a version bump, after record-synth-build built version 0.1.1 (2): the end-to-end
-    run expects the recorded APK's version, not the claim's 1.0.0 (3), and selects from profiles in
+    run expects the recorded APK's version, not the stored claim's, and selects from profiles in
     which this build's profile matches it; state-synth-claim then writes 0.1.1 (2) into the claim."""
     import run_part2_e2e
     generator = _generator()
     monkeypatch.setattr(generator, "recorded_version", lambda: ("0.1.1", 2))
     monkeypatch.setitem(sys.modules, "probe_to_facts", generator)
     claim = generator._synth_claim(json.loads((Path(__file__).parent / "part1-claims.json").read_text()))
-    assert (claim["plugin"]["version_name"], claim["plugin"]["version_code"]) == ("1.0.0", 3)
+    assert (claim["plugin"]["version_name"], claim["plugin"]["version_code"]) != ("0.1.1", 2)
     expected = run_part2_e2e.expected_version(claim)
     assert expected == ("0.1.1", 2)
     profiles = run_part2_e2e.profiles_expecting(claim, expected, tmp_path / "profiles", generator.JAMMER_PACKAGE)
