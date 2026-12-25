@@ -35,6 +35,7 @@ HELD_CHANGE_CENTS = 40.0
 NOTE_SECONDS = 2.0
 GAP_SECONDS = 1.5
 SETTLE_SECONDS = 4.0  # real time given to a new instance before the first block is recorded
+STATE_WAIT_MS = 1000  # real time, offline, for the native worker to prepare the synthesizer a stated state asks for
 HELD_CHANGE_AT_SECONDS = 1.0
 REPEATS = 5
 VELOCITY7 = 100
@@ -388,7 +389,7 @@ def native_plan(package, script, segments, printed, preset_index=None):
         segment["expected_hz_early"] = sounding[0][1]
         late = [hz for block, hz in sounding if block <= segment.get("change_block", segment["on_block"])]
         segment["expected_hz_late"] = late[-1]
-    case = {"name": "native_melo", "carrier": "melo_native", "package": package, "mode": "offline",
+    case = {"name": "native_melo", "carrier": "melo_native", "package": package, "mode": "offline", "state_wait_ms": STATE_WAIT_MS,
             "settle_blocks": blocks(SETTLE_SECONDS), "duration_blocks": segments[-1]["off_block"] + blocks(GAP_SECONDS + 1.0),
             "events": _merge(events), "segments": segments}
     if preset_index is not None:
