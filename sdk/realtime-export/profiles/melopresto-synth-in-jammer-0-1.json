@@ -7,7 +7,7 @@
   "voice_allocation_policy": "omit_new_note",
   "voice_count": 16,
   "basic_midi_policy": "polyphonic_quantized",
-  "endpoint_match": {"stable_id_prefix": "com.melopresto.jammer/urn:org.melopresto/synth", "firmware_prefix": "1.0.0 (4)", "route_prefix": "aap"},
+  "endpoint_match": {"stable_id_prefix": "com.melopresto.jammer/urn:org.melopresto/synth", "firmware_prefix": "1.0.0 (5)", "route_prefix": "aap"},
   "facts": [
     {"domain": "protocols", "key": "aap_midi_ump", "value": true, "evidence": "sdk/conformance/realtime-export/android-aap/results/part1-summary.json#apps.melopresto_synth_in_jammer.ready.cases.ready_note"},
     {"domain": "protocols", "key": "midi2", "value": true, "evidence": "sdk/conformance/realtime-export/android-aap/results/part1-summary.json#apps.melopresto_synth_in_jammer.native.verdicts.melo_native.lattice"},
