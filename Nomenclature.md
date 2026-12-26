@@ -58,9 +58,11 @@ When in doubt, define the term here first, then use it consistently everywhere e
 
 *Force: System.*
 
-**Progressive disclosure** is the canonical MeloPresto term for revealing partial truths one at a time, and is a first-class concept in MeloPresto-based pedagogy. MeloPresto surfaces should expose the simplest useful truth first while preserving the deeper structure needed for later levels. This discipline applies across MeloPresto, not only to harmony: file formats, lessons, displays, notation, naming, tuning, rhythm, performance guidance, and analysis.
+**Progressive disclosure** is the canonical MeloPresto term for revealing partial truths one at a time: teaching the first, true, simple ideas of a complex topic first, then adding more ideas later, with no "unlearning". It is a first-class concept in MeloPresto-based pedagogy. MeloPresto surfaces should expose the simplest useful truth first while preserving the deeper structure needed for later levels. This discipline applies across MeloPresto, not only to harmony: file formats, lessons, displays, notation, naming, tuning, rhythm, performance guidance, and analysis.
 
 Progressive disclosure is not permission to encode falsehoods. The underlying model should keep the richer structure, provenance, uncertainty, and alternate valid readings where they matter; user-facing or level-facing views choose how much of that structure to reveal at a given moment. The practice advances MeloPresto's mission by letting beginners act knowledgeably now without trapping advanced MeloPresto musicians inside beginner simplifications later.
+
+A canonical example is the English spelling rule “i before e, except after c, or when sounding like a in neighbor and weigh.” It has three levels of disclosure: first, “i before e” helps with *believe*; next, “except after c” adds *receive*; finally, the long-a exception adds *neighbor* and *weigh*. Each level helps the learner spell more words correctly without having to learn all the exceptions at once.
 
 For Western-music entry pedagogy, MeloPresto may begin in 12-edo (the tuning that divides the octave into 12 equal steps) without mentioning tuning at all, begin with the diatonic scale so interval names can be introduced from the outset, introduce the chromatic scale later, and introduce tunings other than 12-edo later still. The beginner-facing sequence is deliberately partial; the underlying MeloPresto model remains capable of representing the more complete tuning, scale, chromatic, and cross-tuning structure when the MeloPresto musician is ready.
 
@@ -87,14 +89,21 @@ The discipline applies recursively to itself. *Discipline*, *rule*, *convention*
 | **MeloPresto** | *[House]* MeloPresto Music System. The full MeloPresto brand precedes public product and system-concept descriptors. | MeloPresto naming standard |
 | **TiMS** | *[House]* The West's **T**raditional **i**ncoherent **M**usic **S**ystem: conventional Western staff notation and the music theory built on it. The lowercase **i** means *incoherent*. For the comparison, see [§0.1](#01-foundational-principles). MeloPresto is a replacement for TiMS, not a pathway into it. | MeloPresto naming standard |
 | **Smarten-up** | *[House]* To expose the elegant deep structure of tonality by stripping away anything that is not isomorphic with it. The MeloPresto Music System always smartens-up; it never dumbs-down. | MeloPresto house style |
+| **MeloPresto Nomenclature** | The set of names serving playing, analysis and teaching in the MeloPresto Music System, as defined in this document. Call it the MeloPresto Nomenclature, not a "set of names". | MeloPresto naming standard |
+| **MeloPresto's Coherent UI** | The MeloPresto Music System's novel collection of UI (User Interface) components, which displays and controls musical information in a single, unified, synergistic whole rather than as an accretion of random cruft. "Coherent UI" is always capitalized. For how its parts are aligned, see "Align" in §6. | MeloPresto naming standard |
+| **Coherent Naming** | The naming aspect of MeloPresto's Coherent UI. Always capitalized. | MeloPresto naming standard |
+| **Coherent Geometry** | The geometry aspect of MeloPresto's Coherent UI. Always capitalized. | MeloPresto naming standard |
 | **MeloPresto Suite** | *[House]* The family of MeloPresto applications and related offerings. A descriptor does not itself establish a separate application or trademark. | MeloPresto naming standard |
-| **MeloPresto Jammer** | *[House]* The instrument-only application. A device running the application is a jammer when used as the musical instrument. | MeloPresto naming standard |
-| **jammer** | The generic musical instrument only. The theory, notation, nomenclature and overall system use MeloPresto followed by the appropriate descriptor. | MeloPresto naming standard |
+| **MeloPresto Jammer** | *[House]* MeloPresto LLC's free and open source jammer app. It is the instrument-only application. A device running the application is a jammer when used as the musical instrument. | MeloPresto naming standard |
+| **jammer** | Any musical instrument or app that enables the display and control of musical information via a Wicki-Hayden button-field. The "MeloPresto™ Jammer" app is a free and open source jammer app from MeloPresto LLC. The generic noun is lower case: "jammer", not "Jammer". The theory, notation, nomenclature and overall system use MeloPresto followed by the appropriate descriptor. | MeloPresto naming standard |
 | **jammist** | A person playing a jammer. This word does not label every learner, composer or user of the system. | MeloPresto naming standard |
 | **MeloPresto Sound** | *[House]* The sampling/analysis app. Produces `.melosound` files. | MeloPresto Jammer Spec §1.4 |
+| **MeloPresto DT_Synth** | *[House]* MeloPresto's free and open source Dynamic Tonality synth. Do not call it "MeloPresto Synth". | MeloPresto naming standard |
+| **MeloPresto Real-Time Data Exchange Format** | That which is documented, with sample code, in the MeloPresto SDK's (Software Development Kit's) description of MeloPresto's real-time data exchange formats. | MeloPresto naming standard |
+| **Connect tab** | *[House]* The app tab that holds the MIDI (Musical Instrument Digital Interface) and connection controls. Do not call it the "MIDI tab". | MeloPresto naming standard |
 | **MeloPresto Learn** | *[House]* The likely category for first- and third-party MeloPresto Certified lessons and courseware; not necessarily one standalone application. | MeloPresto naming standard |
 | **MeloPresto Core Lessons** | *[House]* MeloPresto LLC's free lessons, within MeloPresto Learn. They are designed to help novices reach competence radically faster, although true mastery will always take a lifetime. MeloPresto Journeyman certification marks completion of the Apprenticeship. Advisory Council members' own lessons build on or replace the Core Lessons. | MeloPresto naming standard |
-| **Jammer Shujaa** | *[House]* The music game app, built on MeloPresto. *Shujaa* (Swahili) = warrior, champion; cf. Kenya's *Mashujaa Day*. The Swahili name honors a non-Western tradition. | Jammer Shujaa Spec |
+| **Jammer Shujaa** | *[House]* The app that is the center of study, practice, and play within the MeloPresto Music System. *Shujaa* is Swahili for "Hero"; cf. Kenya's *Mashujaa Day*. The Swahili name honors a non-Western tradition. | Jammer Shujaa Spec; MeloPresto naming standard |
 | **`.meloscore`** | File format: a native MeloPresto Score document. Reuses the MuseScore ZIP score-container machinery, including its established internal score XML, style, image and settings members. A notation-editor document, distinct from the structured timed-note `.melosong` format. Existing `.mscz` and `.mscx` remain interoperable formats. | MeloPresto Score application identity |
 | **`.melosong`** | File format: a song — an authored composition or a captured performance. JSON canonical (optional CBOR binary). Used by Jammer Shujaa, MeloPresto Jammer, and MeloPresto Learn for any timed-note content. The same file carries authored compositions, captured performances, improvisations over a frame, and composition templates, with pedagogical use determined by which fields are populated. | Jammer Shujaa Spec §7; `MeloPresto_Schema.md` |
 | **Canonical Scholarly MeloPresto Song Arrangement** | The maximum-level `.melosong` arrangement for a musical work: the compact performance data plus the fullest available harmonic interpretation, source evidence, competing claims, provenance, rights flags, and audit history. It is the canonical derivation source for lower-level arrangements of the same work, not necessarily the only legitimate arrangement in the ecosystem. | `MeloPresto_Schema.md` §8.1 |
@@ -104,7 +113,7 @@ The discipline applies recursively to itself. *Discipline*, *rule*, *convention*
 | **`.melopreset`** | File format: a complete snapshot of a jammer's state — references a `.melosound` plus tuning, timbre, envelope, and motion mapping. JSON. | MeloPresto Jammer Spec §8.2 |
 | **`.melolesson`** | File format: a MeloPresto Learn lesson — typed sections (theory, perform, improvise, compose, analyze) with prompts and references to `.melosong` files used as exercise material. JSON. | MeloPresto Learn Spec §6.3 |
 | **`.meloprofile`** | File format: a MeloPresto musician's profile — identity, settings, scores, and history across all four progression tracks (theory, perform, improvise, compose). JSON. The durable record of a MeloPresto musician's evolving musicianship. | (new) |
-| **`.melopkg`** | File format: a MeloPresto bundle — zip container with a `manifest.json` declaring the bundle's `type` (course, plugin, song-pack, sound-pack, theme, locale-pack, …). One bundle format, many bundle uses. | (new — bundle scope still under discussion in the education-design conversation) |
+| **`.melopkg`** | File format: a MeloPresto bundle — zip container with a `manifest.json` declaring the bundle's `type` (course, plugin, song-pack, sound-pack, theme, locale-pack, …). One bundle format, many bundle uses. | (new — bundle scope still under discussion) |
 
 ### Musical stages and research role
 
@@ -118,6 +127,22 @@ The discipline applies recursively to itself. *Discipline*, *rule*, *convention*
 | **MeloPresto Master** | A former MeloPresto Journeyman whose masterwork has been certified as such by MeloPresto. MeloPresto Masters deserve heightened respect and deference from the MeloPresto Community and are expected to contribute selflessly to it. | MeloPresto naming standard |
 | **MeloPresto Researcher** | Someone—expected but not required to be a MeloPresto Master—who actively seeks to advance the State of the Art in music-making through any means. Composers, improvisers, and performers do so by creating works of art that transcend what was thought possible; scientists by systematic research that creates new falsifiable understanding of the world when seen through the lens provided by MeloPresto; and entrepreneurs by creating goods, services, or business models that reduce costs, accelerate learning, increase success rates, or broaden access. | MeloPresto naming standard |
 
+**Monophonic.** A "monophonic" instrument is one which — like the human voice and the trumpet — is generally used to play one note at a time. Do not write "single-line" for this sense.
+
+### Learning, courseware and community
+
+*Force: House.*
+
+| Term | Definition | Source |
+|---|---|---|
+| **The MeloPresto Method** | The method of instruction used by MeloPresto Certified courseware within the MeloPresto Music System. | MeloPresto naming standard |
+| **Koster Effect** | Learning delivers so much intrinsic fun that the student chooses to binge-study, thereby minimizing calendar-time-to-competence. | MeloPresto naming standard |
+| **Stairway to competence** | Progressive learning as a stairway of small competence steps, climbed so rapidly that they engage the Koster Effect. See also "Progressive disclosure" in §0.2.4. | MeloPresto naming standard |
+| **Levels** | MeloPresto's inter-related levels of (1) a song's danceability, (2) the complexity of a song's musical arrangement, and (3) the performance skill needed to (a) dance and/or (b) play that song. | MeloPresto naming standard |
+| **Community-enabling design** | MeloPresto's community-oriented design approach. Do not call it "Smule-like". | MeloPresto naming standard |
+| **Blues Family Tree** | The family tree of blues-derived genres, whose root is the Blues. | MeloPresto naming standard |
+| **BLib** | MeloPresto's copyright-free library of historical blues recordings. | MeloPresto naming standard |
+
 ### File-extension naming convention
 
 The canonical filename extensions are **.meloscore, .melosong, .melosound, .melopreset, .melolesson, .meloprofile and .melopkg**. Song examples, lesson consumers and the sound library use the new filenames; sound-library payloads use .melosound directly, with JSON (JavaScript Object Notation) contents. Preset, lesson-container, profile and package suffixes also name the specified formats; this statement does not claim that all corresponding applications or readers are implemented. MeloPresto Score registers .meloscore as its own native document type; registration of the other formats belongs to their implementing applications. Use lowercase extensions. Existing data-field names and transport media-type identifiers remain their established contracts.
@@ -130,9 +155,9 @@ Every public product and system concept uses the full **MeloPresto [descriptor]*
 
 Write the name as **MeloPresto™** followed by its descriptor: MeloPresto™ Music System, MeloPresto™ Theory, MeloPresto™ Notation. Include the ™ religiously on first use: the first time the name appears in a public page or document, it carries the ™. Do not write MeloPresto® until the mark is registered; a preliminary registration is not sufficient to use the ® sign.
 
-**MeloPresto Jammer** is the instrument-only application. **MeloPresto Learn** is likely a category of first- and third-party **MeloPresto Certified** lessons and courseware. **Jammer Shujaa** is the game title.
+**MeloPresto Jammer** is MeloPresto LLC's own jammer app, the instrument-only application. **MeloPresto Learn** is likely a category of first- and third-party **MeloPresto Certified** lessons and courseware. **Jammer Shujaa** is the title of the app that is the center of study, practice, and play.
 
-**Jammer** means only the instrument; **jammist** means only its player. Use lowercase for the generic nouns, with plurals **jammers** and **jammists**. Describe other participants by their actual roles, such as learner, composer or teacher. Retired names appear only as historical evidence, never as current alternatives.
+A **jammer** is any musical instrument or app that enables the display and control of musical information via a Wicki-Hayden button-field; **jammist** means only the player of a jammer. Use lowercase for the generic nouns, with plurals **jammers** and **jammists**. Describe other participants by their actual roles, such as learner, composer or teacher. Retired names appear only as historical evidence, never as current alternatives.
 
 Internal implementation identifiers may use `melo_note`, `meloNote`, `MeloNote` and equivalent language conventions when the MeloPresto distinction is useful. A MeloPresto note is a point on MeloPresto Theory's two-dimensional lattice. Internal abbreviated identifiers do not establish abbreviated public brands.
 
@@ -144,9 +169,19 @@ The public mark-placement pattern puts the mark after MeloPresto and before the 
 
 *Force: System.*
 
-MeloPresto uses **tonic solfa with movable Do**. Syllables are key-independent; what shifts with key is which absolute pitch each syllable plays. A jammer, whether an application or a physical device, supports on-demand electronic transposition by design. Changing the Reference Pitch associated with Re₀ changes every note’s pitch mapping; Re₀ itself remains the same note. The seven naturals span seven consecutive positions in the stack of fifths.
+MeloPresto uses **tonic solfa with movable Do**; its full name is **Movable Do with a La-based minor**. Note-class names are key-independent; what shifts with key is which absolute pitch each name plays. A jammer, whether an application or a physical device, supports on-demand electronic transposition by design. Changing the Reference Pitch associated with Re₀ changes every note’s pitch mapping; Re₀ itself remains the same note. The seven naturals span seven consecutive positions in the stack of fifths.
 
 Applying MeloPresto notation to fixed-pitch acoustic instruments is deferred. The patent’s fixed-concert embodiment remains historical design material, not current implementation authority.
+
+### Names, not syllables
+
+The MeloPresto Music System names note-classes using extended two-letter tonic solfa syllables, which MeloPresto calls "names", not "syllables".
+
+### Solfa systems
+
+- **Movable Do with a La-based minor.** The solfa system MeloPresto uses. It is neither Fixed Do nor Do-Based Minor.
+- **Do-Based Minor.** A form of Movable Do in which the tonic of all modes is Do (the opposite of La-Based Minor). MeloPresto does not support it in version 1, but expects to support it in version 2.
+- **Fixed Do.** An alternative set of names for pitches, in which Do = C no matter what the key or tonic. The MeloPresto Music System does not support Fixed Do in version 1, and does not expect to support it until version 3 at the earliest. Call it "Fixed Do", not a "pitch-class-based fallback".
 
 ### Note-class vs. label
 
@@ -164,7 +199,7 @@ The note-class is the underlying identity; the label is the localized display. M
 
 ### Naturals (7)
 
-| Syllable | Stack-of-fifths position relative to Re | In C major |
+| Name | Stack-of-fifths position relative to Re | In C major |
 |---|---|---|
 | Fa | −3 | F |
 | Do | −2 | C |
@@ -176,7 +211,7 @@ The note-class is the underlying identity; the label is the localized display. M
 
 ### Sharps (one stack-of-fifths step right of a natural)
 
-| Syllable | Of natural | In C major |
+| Name | Of natural | In C major |
 |---|---|---|
 | Fi | Fa | F♯ |
 | Di | Do | C♯ |
@@ -184,11 +219,11 @@ The note-class is the underlying identity; the label is the localized display. M
 | Ri | Re | D♯ |
 | Li | La | A♯ |
 | **My** | Mi (novel — Mi♯) | E♯ |
-| **Ty** | Ti (novel — Ti♯; coined by the founder 2026-07-22 on the My precedent — the y-vowel where the i-vowel sharp would collide with an existing syllable. The entity named is the locale-invariant note-class at chain +10; **Ty** is that class's EN_MOVABLE_DO label, and every locale labels this same class in its own syllabary. This restores the §5 one-name-one-note bijection **for the EN_MOVABLE_DO locale**, which the former double assignment of "Di" to both chain +5 and chain +10 broke.) | B♯ |
+| **Ty** | Ti (novel — Ti♯; coined on the My precedent — the y-vowel where the i-vowel sharp would collide with an existing name. The entity named is the locale-invariant note-class at chain +10; **Ty** is that class's EN_MOVABLE_DO label, and every locale labels this same class with its own name. This restores the §5 one-name-one-note bijection **for the EN_MOVABLE_DO locale**, which the former double assignment of "Di" to both chain +5 and chain +10 broke.) | B♯ |
 
 ### Flats (one stack-of-fifths step left of a natural)
 
-| Syllable | Of natural | In C major |
+| Name | Of natural | In C major |
 |---|---|---|
 | Te | Ti | B♭ |
 | Me | Mi | E♭ |
@@ -236,7 +271,7 @@ A scale is invariant under tuning (within the syntonic VTR), transposition, octa
 
 See MeloPresto Theory [§4.1](https://melopresto.com/papers/theory/#41-a-scale-is-a-cyclic-sequence-of-interval-vectors) for the structure of a scale and [§4.5](https://melopresto.com/papers/theory/#45-tuning-examples-and-cross-cultural-comparison), Table 8, for examples of tunings in cents across musical traditions.
 
-*[House]* **Pseudo-scale:** a set of notes that TiMS names and drills as a scale, but that a given body of music does not use as one. "Harmonic minor", "melodic minor" and their modes are pseudo-scales of one kind: each is a mode's notes with a rule applied, and the added notes sound only while that rule is in force. The six-note "blues scale" is a pseudo-scale of a second kind: its added note is a bend written down as a note.
+*[House]* **Pseudo-scale:** a scale invented to avoid teaching one or more non-scalar concepts. TiMS names and drills it as a scale, but a given body of music does not use it as one. Examples include the Harmonic Minor and Melodic Minor "scales", which avoid teaching the rules that rebuild minor-mode cadences toward Do-mode (the rules of Ionian-ization), and the Blues "scale", which avoids teaching the expressive bending of the Blue Notes, whose pitches do not coincide with those of 12-edo. "Harmonic minor", "melodic minor" and their modes are pseudo-scales of one kind: each is a mode's notes with a rule applied, and the added notes sound only while that rule is in force. The six-note "blues scale" is a pseudo-scale of a second kind: its added note is a bend written down as a note. Teach the concepts, not "Harmonic Minor scales" or "Melodic Minor scales".
 
 *[House]* **Rare scale:** a scale that a given body of music seldom uses. A scale can be a rare scale in one body of music and a common scale in another.
 
@@ -246,19 +281,21 @@ TiMS contains a total of **2,048 scales**, as detailed in the twelve volumes of 
 
 Alfred Music advertises **over 100,000 chords** for Don Latarski's 404-page [*The Ultimate Guitar Chord Big Book*](https://www.alfred.com/products/the-ultimate-guitar-chord-big-book-00-0229b). The publisher describes movable guitar chord fingerings that can be played in all twelve keys. This is a chord-book claim, not a count of distinct harmonic chord types or a total number of chords in TiMS.
 
-### The Re0-Centered Diatonic Scale and canonical diatonic names
+### The Re₀-Centered Diatonic Scale and canonical diatonic names
 
-The diatonic scale is a cycle of intervals, and that cycle can be placed starting from any note on the lattice (any combination of P8s and M5s). Its **canonical placement** puts the scale's center on the lattice origin (0, 0), which is invariantly named `Re0`. This placement is the **Re0-Centered Diatonic Scale**: the seven stack-of-fifths positions M5 ∈ [−3, +3], `{Fa, Do, So, Re, La, Mi, Ti}`. A placement other than the canonical one translates the scale along `Re0`'s stack of fifths (the lattice points (0, M5)); no note moves. The placement is identified by its diatonic center, the note on that stack at the translated scale's center (for example, the Diatonic Parallel Minor Notes, the scale translated three fifths flatward, are centered on `Fa−2`, and the Diatonic Parallel Major Notes, the scale translated three fifths sharpward, are centered on `Ti1`).
+The diatonic scale is a cycle of intervals, and that cycle can be placed starting from any note on the lattice (any combination of P8s and M5s). Its **canonical placement** puts the scale's center on the lattice origin (0, 0), which is invariantly named `Re₀`. This placement is the **Re₀-Centered Diatonic Scale**: the seven stack-of-fifths positions M5 ∈ [−3, +3], `{Fa, Do, So, Re, La, Mi, Ti}`. A placement other than the canonical one translates the scale along Re₀'s Stack of Fifths (the lattice points (0, M5)); no note moves. The placement is identified by its diatonic center, the note on that stack at the translated scale's center (for example, the Diatonic Parallel Minor Notes, the scale translated three fifths flatward, are centered on `Fa₋₂`, and the Diatonic Parallel Major Notes, the scale translated three fifths sharpward, are centered on `Ti₁`).
 
-The Re0-Centered Diatonic Scale is the source of nearly all canonical names in MeloPresto:
+**Re₀-Centered** is the term for whatever is centered on Re₀. Always write the 0 as a subscript, and never write "Re-Centered". In all MeloPresto materials, the octave number of a note name is a subscript.
+
+The Re₀-Centered Diatonic Scale is the source of nearly all canonical names in MeloPresto:
 
 - **Note names.** The White Notes name invariant lattice locations. Every other note name (Te, Fi, Ra, …) extends the same stack of fifths.
 - **Mode names.** Do-mode, Re-mode, … each name an invariant interval cycle. A mode can be started on any invariant lattice position, and each such position has an invariant note name `XxN`.
-- **Chord-shape names.** Do5, Re5, So7, … each name an invariant stack of specific thirds. A chord shape can be started on any invariant note `XxN`; the chord is written with that note before a colon (for example, `Fa:Re5`). The terms of a chord name are defined under "Chord names" in §4.
+- **Chord-shape names.** For a chord shape, `XxN` names Xx-mode's diatonic stack of thirds from Xx through degree N (an odd degree from 3 to 13); its interval stack defines the shape. For example, `Do5` is Do-mode's stack through its fifth: Do–Mi is M3; Mi–So is m3. Thus its interval stack is M3–m3. Applied to Do-mode—the default—that produces Do–Mi–So. A chord shape can be started on any invariant note; the chord is written with that note before a colon (for example, `Fa:Re5`). The terms of a chord name are defined under "Chord names" in §4.
 
 These invariances are **not relative to pitch**. The Reference Pitch is an independent variable (see "A key has four components" below).
 
-These canonical names apply everywhere the diatonic scale is applied, including every placement of the scale other than the Re0-Centered one. Example: in Do-mode's parallel minor, the diatonic scale is placed three fifths flatward (the Diatonic Parallel Minor Notes, below). In that placement Do is the tonic of diatonic La-mode, so the mode is La-mode started on Do, and Do's diatonic triad is named **`Do:La5`**. Likewise, in La-mode's parallel major, the diatonic scale is placed three fifths sharpward (the Diatonic Parallel Major Notes, below). In that placement La is the tonic of diatonic Do-mode, so the mode is Do-mode started on La, and La's diatonic triad is named **`La:Do5`**.
+These canonical names apply everywhere the diatonic scale is applied, including every placement of the scale other than the Re₀-Centered one. Example: in Do-mode's parallel minor, the diatonic scale is placed three fifths flatward (the Diatonic Parallel Minor Notes, below). In that placement Do is the tonic of diatonic La-mode, so the mode is La-mode started on Do, and Do's diatonic triad is named **`Do:La5`**. Likewise, in La-mode's parallel major, the diatonic scale is placed three fifths sharpward (the Diatonic Parallel Major Notes, below). In that placement La is the tonic of diatonic Do-mode, so the mode is Do-mode started on La, and La's diatonic triad is named **`La:Do5`**.
 
 ### The piece's scale
 
@@ -266,7 +303,7 @@ These canonical names apply everywhere the diatonic scale is applied, including 
 
 ### Diatonic collections: White Notes, Parallel Minor Notes and Parallel Major Notes
 
-The **White Notes** are the notes of the Re0-Centered Diatonic Scale: `{Do, Re, Mi, Fa, So, La, Ti}`. Translating the same interval cycle three fifths along the stack of fifths, with one tonic held, gives two further named diatonic collections. Note names stay White-relative in every placement.
+The **White Notes** are defined to be the Re₀-Centered Diatonic Scale (with the vertical Re-line as its line of horizontal symmetry): `{Do, Re, Mi, Fa, So, La, Ti}`. Translating the same interval cycle three fifths along the stack of fifths, with one tonic held, gives two further named diatonic collections. Note names stay White-relative in every placement.
 
 - The **Diatonic Parallel Minor Notes** are the diatonic scale translated three fifths flatward with Do held as tonic: `{Le, Te, Do, Re, Me, Fa, So}`. White Do occupies this collection's La position, so the mode is La-mode started on Do. This is the parallel minor of Do-mode.
 - The **Diatonic Parallel Major Notes** are the diatonic scale translated three fifths sharpward with La held as tonic: `{Re, La, Mi, Ti, Fi, Di, Si}`. White La occupies this collection's Do position, so the mode is Do-mode started on La. This is the parallel major of La-mode.
@@ -282,6 +319,8 @@ The **Parallel Notes** are the six notes outside the White Notes that enter as t
 
 No White Note is a Parallel Note. The Parallel Notes are not a diatonic collection, and neither are the three flatward Parallel Notes or the three sharpward Parallel Notes by themselves: the Parallel Minor Notes are the three flatward Parallel Notes plus four White Notes (Do, Re, Fa, So), and the Parallel Major Notes are the three sharpward Parallel Notes plus four White Notes (Re, La, Mi, Ti).
 
+**The Thirteen Notes** are the White Notes plus three non-white notes on either side along the stack of fifths: `{Le, Me, Te, Fa, Do, So, Re, La, Mi, Ti, Fi, Di, Si}`. The three on the flatward side are the flatward Parallel Notes, and the three on the sharpward side are the sharpward Parallel Notes.
+
 The name "Grey Notes", formerly used for the Diatonic Parallel Minor Notes, is retired. The retired name meant the seven-note collection, so its replacement is "Diatonic Parallel Minor Notes", never "Parallel Notes".
 
 A MeloPresto Staff scale-dot change during a modulation into or out of the Parallel Minor Notes is canonical behavior: the dot collection rotates and each dot re-evaluates its glyph — hollow platform notehead when it lands on a White Note, solid MeloPresto notehead otherwise — while the tonic indicator marks the current tonic. The Kernel derives this (`melo-staff`) from the collection's placement, and derives the Parallel Major Notes the same way, with the tonic indicator on La; see `Specs/MeloPresto_Learn_Spec.md` §3.3.
@@ -290,7 +329,7 @@ A MeloPresto Staff scale-dot change during a modulation into or out of the Paral
 
 MeloPresto names modes after their **tonic note** (the solfa syllable that is the tonic), in the form `Xx-mode`. A mode is a *rotation of a scale's cycle*; the seven modes of the diatonic scale are its seven rotations.
 
-The notation “Yy:Xx-mode” means “the interval-pattern of Xx-mode, applied to the note Yy.” For example, `Do:La-mode` applies La-mode’s interval pattern to Do as tonic.
+The notation “Yy:Xx-mode” means “the diatonic interval cycle of Xx-mode, applied to the note Yy.” For example, `Do:La-mode` applies La-mode’s interval cycle to Do as tonic.
 
 | MeloPresto name | Tonic M5 | Brightness rank (1 = brightest) | Conventional shorthand |
 |---|---|---|---|
@@ -322,7 +361,7 @@ In MeloPresto, a **key** is defined by four components:
 
 - **Scale** — the cyclic sequence of interval vectors (for example, the diatonic scale), together with its placement on the note-lattice.
 - **Mode** — the starting position in the scale's cycle, named `Xx-mode` (for example, Do-mode or La-mode).
-- **Reference Pitch** — the pitch assigned to `Re0`, the lattice origin (0, 0).
+- **Reference Pitch** — the pitch assigned to `Re₀`, the lattice origin (0, 0).
 - **Tuning** — the active period and generator, which determine the size of every interval.
 
 Every note `XxN` has an invariant lattice position. Its pitch is calculated, not assigned: it follows from the note's lattice position, the Reference Pitch and the tuning. (See `Libraries.md`'s `dt-tuning` crate for the type-system encoding: `tuning.pitch_of(note, reference) → Pitch`.) Changing the Reference Pitch changes the pitch of every note in lock-step; no note moves on the lattice, the button-field or the tonnetz.
@@ -344,10 +383,10 @@ A note on precision: the tonic actually *plays a note*, not a PitchClass. A Pitc
 
 Examples (each with all four components, and the conventional key-name shorthand):
 
-- Diatonic scale (Re0-Centered), Do-mode, Reference Pitch such that Do sounds C, 12-edo → **C major**.
-- Diatonic scale (Re0-Centered), La-mode, Reference Pitch such that La sounds A, 12-edo → **A natural minor**. Same notes as C major, same Reference Pitch; only the mode differs.
-- Diatonic scale (Re0-Centered), Re-mode, Reference Pitch such that Re sounds D, 12-edo → **Re-mode on D**. Same notes and Reference Pitch as C major; tonic on Re.
-- Diatonic scale (Re0-Centered), Do-mode, Reference Pitch such that Do sounds G, 12-edo → **G major**. Only the Reference Pitch differs from C major; every note's pitch changes in lock-step.
+- Diatonic scale (Re₀-Centered), Do-mode, Reference Pitch such that Do sounds C, 12-edo → **C major**.
+- Diatonic scale (Re₀-Centered), La-mode, Reference Pitch such that La sounds A, 12-edo → **A natural minor**. Same notes as C major, same Reference Pitch; only the mode differs.
+- Diatonic scale (Re₀-Centered), Re-mode, Reference Pitch such that Re sounds D, 12-edo → **Re-mode on D**. Same notes and Reference Pitch as C major; tonic on Re.
+- Diatonic scale (Re₀-Centered), Do-mode, Reference Pitch such that Do sounds G, 12-edo → **G major**. Only the Reference Pitch differs from C major; every note's pitch changes in lock-step.
 - Diatonic scale placed three fifths flatward (the Diatonic Parallel Minor Notes), La-mode started on Do, Reference Pitch such that Do sounds C, 12-edo → **C natural minor**, the parallel minor of C major. Only the scale's placement and the mode differ from C major; the Reference Pitch is unchanged. MeloPresto's design supports a Do-based minor; version 1 implements only La-based minor.
 - Diatonic scale placed three fifths sharpward (the Diatonic Parallel Major Notes), Do-mode started on La, Reference Pitch such that La sounds A, 12-edo → **A major**, the parallel major of A natural minor. Only the scale's placement and the mode differ from A natural minor; the Reference Pitch is unchanged.
 
@@ -436,8 +475,11 @@ The word "tritone" specifically suggests a single interval where there are two �
 ### Interval-stacks, arrow-stacks and Circles of Nths
 
 - **Interval-stack.** An interval-stack is a stack of intervals that can be applied to a starting note. An interval-stack, per se, has no starting note.
+- **Interval-arrow.** An interval-arrow is a single arrow that embodies one interval, used for building and labeling.
 - **Arrow-stack.** An arrow-stack is an interval-stack with one arrow embodying each interval, which may be started on any MeloPresto note. Most arrow-stacks show (a) a complete or partial Circle of Nths in a given scale and mode, (b) a named chord, which is a chord shape started on a note, or (c) an arbitrary interval-stack applied to a named note.
 - **Circle of Nths.** A Circle of Nths is the circle-diagram made by stepping through a scale's generic Nths (e.g., seconds, thirds, fifths, etc.) in Nths order until the cycle returns to its starting note-class.
+- **Diatonic Circle of Seconds.** The circular arrangement of the seven diatonic note-classes in ascending step order, used to compare modes by their step pattern.
+- **Chord progression families.** Groupings of chord progressions, such as ii–V–I and I–IV–V, that share the same cycle of intervals (including mirror images thereof).
 
 ### Chord names
 
@@ -468,6 +510,10 @@ MeloPresto music lives on a **rank-2 lattice** of pitches, with two basis vector
 
 A button at lattice coordinate `(a, b)` is `a` octaves and `b` major fifths away from the lattice origin.
 
+In MeloPresto, a note is defined by its lattice position [P8s, M5s], from which its sounding pitch is derived when combined with the Reference Pitch of [0, 0], the current tuning, the current pitch-bend, etc. A note is not defined by its frequency.
+
+**[P8s, M5s]** is the form for lattice coordinates in body text, as opposed to MEI (Music Encoding Initiative) code. Do not write `[n-per, n-gen]` in body text. P8s and M5s are the correct variable names for the syntonic temperament. The `[n_per, n_gen]` variation is more general, supporting temperaments other than the syntonic. MeloPresto is expected to support non-syntonic tunings in version 2 or perhaps version 3.
+
 ### Origin convention
 
 **Re sits at the origin `(0, 0)`** of the lattice naming convention. The other six naturals occupy `M5 ∈ [−3, +3]`; single sharps occupy `M5 ∈ [+4, +10]`; single flats occupy `M5 ∈ [−10, −4]`; double sharps occupy `M5 ∈ [+11, +17]`; and double flats occupy `M5 ∈ [−17, −11]`. The lattice naming vocabulary therefore contains 35 positions per octave-equivalence class.
@@ -481,6 +527,8 @@ The lattice is **not** a torus. It does not wrap modulo 12. Different lattice po
 A button's solfa name is determined by its M5 coordinate via the stack of fifths from Re. The P8 coordinate participates in the *octave classification* (see below) but does not affect the syllable.
 
 **Stack of fifths:** the note-classes in the order of their M5 coordinate, each one M5 above the one before it: … Le, Me, Te, Fa, Do, So, Re, La, Mi, Ti, Fi, Di, Si … Re is at 0. A note-class's position on the stack of fifths is its M5 coordinate.
+
+**Re₀'s Stack of Fifths:** the stack of fifths that contains Re₀, as shown in the canonical geometry of the MeloPresto button-field. Capitalize "Stack of Fifths" when it names this one specifically; write "stack of fifths" in lower case for the general term.
 
 ### Octaves: two senses, plus the numbering rule
 
@@ -571,17 +619,33 @@ The first entry tempers out the **syntonic comma 81/80**; the starling comma and
 
 ### Interval-shape invariance and note invariance
 
-**Interval-shape invariance** is the property of MeloPresto’s button-field and tonnetz whereby each unique interval, sequence of intervals, or combination of intervals has the same shape wherever it is applied, in any octave, key, or tuning of the syntonic temperament. For example, `So7` represents So-mode’s diatonic stack of thirds up through the 7th degree: M3–m3–m3. That exact same chord-shape can be applied to Re, as `Re:So7`, because `So7`’s **stack of intervals** retains its shape wherever it is applied to MeloPresto’s button-field.
+**Interval-shape invariance:** each unique tonal interval — and therefore each unique sequence and/or combination of such intervals — has the same shape on the MeloPresto button-field, within and across every octave, key, and tuning of the syntonic temperament. MeloPresto’s tonnetz has the same property.
+
+Each unique interval, mode, chord, and melody has a unique geometric shape on the jammer's isomorphic button-field, and keeps that invariant shape within and across every octave, key, and tuning of the syntonic temperament.
+
+For example, `So7` represents So-mode’s diatonic stack of thirds up through the 7th degree: M3–m3–m3. That exact same chord-shape can be applied to Re, as `Re:So7`, because `So7`’s **stack of intervals** retains its shape wherever it is applied to MeloPresto’s button-field.
 
 **Note invariance** is playing identical note-button patterns — not just identical interval patterns! — across all octaves, keys, and tunings of the syntonic temperament. For example, when played on its default root So, the `So7` interval stack uses the same note-button pattern across those changes: So–Ti–Re–Fa. Applied to Re, as `Re:So7`, the same stack gives Re–Fi–La–Do. Applying the `So7` stack to Re preserves `So7`’s shape (interval-shape invariance) but changes its notes. That’s the *whole point* of the `Re:So7` chord name: it lets us apply the diatonic `So7` chord-shape — which Apprentices will soon have played a bajillion times, and hence internalized — to another root.
 
 **Dynamic Tonality** is enabled by MeloPresto and is not required by it. It is an optional capability of a synthesizer: the tuning can change while notes sound, and the partials of the timbre stay spectrally aligned with the notes of the tuning.
 
-*[House]* Write *align*, *aligned* and *alignment* for the relation between a timbre's partials and a tuning's notes, never *match*.
+*[House]* **Align** has two senses in MeloPresto, and each has its own rule:
+
+- *[House]* **Spectral alignment** is the relation between a timbre's partials and a tuning's notes. For this relation write *align*, *aligned* and *alignment*, never *match*.
+- *[House]* **Structural alignment** is the relation between the parts of MeloPresto's Coherent UI and the deep structure of tonal music. The MeloPresto Music System's Coherent UI exposes the deep structure of tonal music through the UI's button-field, its tonnetz, and its staff, which are all perfectly aligned with that deep structure and therefore with each other. State the alignment with the deep structure first; do not write only that the button-field is "aligned directly with the tonnetz and staff".
+
+The spectral rule governs only partials and notes, and the structural rule governs only the Coherent UI. Neither one restricts the other, and neither changes the geometric use of "aligns" in the definition of "Shear" in §7. Where the context leaves the sense in doubt, write "spectrally aligned" or "structurally aligned".
 
 Dynamic Tonality adds spectral alignment to the button-field's interval-shape invariance and note invariance. See MeloPresto Theory [§3.6](https://melopresto.com/papers/theory/#36-the-partial-to-vector-partial-to-mode-isomorphism-and-what-dynamic-tonality-adds).
 
-The two definitions apply within the syntonic temperament. Across temperaments, the lattice mapping of a harmonic ratio can change; for example, 5/4 is M3 in syntonic and d4 in schismatic.
+The definitions of interval-shape invariance and note invariance apply within the syntonic temperament. Across temperaments, the lattice mapping of a harmonic ratio can change; for example, 5/4 is M3 in syntonic and d4 in schismatic.
+
+### Bends and the Blue Axis
+
+- **Pitch Bend.** A bend of all sounding notes up or down within a specified interval range.
+- **Blue Bend.** A bend of only the sounding Blue Notes (Me, Fi, and Te), within a specified ratio-range, while leaving any other sounding notes unbent.
+- **Tuning Bend.** A bend of the current width of the generator (M5) within a specified range, which bends the pitches of all sounding notes (notes sharpward of Re in one direction, flatward in the other). Write that a Tuning Bend "changes the width of the M5", not that it "shifts the fifths".
+- **Blue Axis.** The mechanism of stable background notes with flexible foreground (solo) notes. The Blue Axis control enables the three "foreground" notes Me, Fi, and Te to be bent within a documented range of blue-note bends, while holding the other sounding "background" notes stable. This allows both the stable background notes and the bent foreground notes to be played on one button-field at the same time, whereas Pitch Bend bends all sounding notes indiscriminately. Write "Blue Axis", not "Blues Axis".
 
 ### Temperaments and VTR width
 
@@ -599,7 +663,7 @@ The **valid tuning range (VTR)** depends on the specified intervals whose orderi
 
 | Term | Definition |
 |---|---|
-| **Note-button** | A control that starts and stops one note. A button-field is an arrangement of note-buttons. The controls that play the notes of a MeloPresto instrument or application are note-buttons, not keys. Reserve the word "button" for note-buttons whenever possible, and name any other press-operated control by its function (for example, a switch). |
+| **Note-button** | A button that controls the sounding of a single note. A button-field is an arrangement of note-buttons. The controls that play the notes of a MeloPresto instrument or application are note-buttons, not keys. Reserve the word "button" for note-buttons whenever possible, and name any other press-operated control by its function (for example, a switch). |
 | **Key, keyboard (reserved words)** | *[House]* "Key" has two meanings and no other: a musical key (see "A key has four components" in §3), and a key of a piano-style keyboard or of a computer keyboard. "Keyboard" means only a piano-style keyboard or a computer keyboard. A MeloPresto instrument has a button-field of note-buttons; do not write "key", "key field" or "keyboard" for them. |
 | **Wicki-Hayden** | The note layout used by the MeloPresto button-field. M2 along the row; M5 up-and-right; m4 up-and-left; P8 two rows straight up. MeloPresto chooses Wicki-Hayden over other isomorphic layouts because it **exposes the hierarchical nesting of well-formed scales geometrically and kinesthetically**: pentatonic ⊂ diatonic ⊂ chromatic ⊂ Pythagorean ⊂ … all share the same stack-of-fifths axis, so the same finger-target serves the same scale degree across every nested cardinality. See MeloPresto Theory [§5.5](https://melopresto.com/papers/theory/#55-wicki-haydens-geometric-and-kinesthetic-exposition-of-nesting). |
 | **WHOBAWI** | *[House]* "Wicki-Hayden-Optimized Button-Arrangement, With Inversions." The eye-shaped button geometry from patent WO2006050575A1, Figure 27. The four extensions point along the M5 and m4 axes, leaving empty space toward the M2 and m3 neighbors. |
@@ -619,12 +683,14 @@ The **valid tuning range (VTR)** depends on the specified intervals whose orderi
 |---|---|
 | **MeloPresto staff** | The chromatic staff with tonic solfa labels, crescent clef, scale dots, tonic indicator, and shaped noteheads, as specified in `Specs/MeloPresto_Learn_Spec.md` §3.3. Historical origin: US Patent Application 2008/0072738 A1 (Plamondon & Gorow); the current glyph system supersedes the patent figures. |
 | **Crescent clef** | The MeloPresto staff's clef symbol. Its horns always point to Do, in any key, register, scale, or mode. The Crescent Clef has two variants, distinguished by their horizontal width; "Wide Crescent Clef" is prettier but takes up a lot of horizontal space, whereas the "Narrow Crescent Clef" is uglier but takes up much less horizontal space. |
-| **Wide Crescent Clef** | The wider variant of the Crescent Clef. |
-| **Narrow Crescent Clef** | The narrower variant of the Crescent Clef and the Alpha default in MeloPresto Score. |
+| **Wide Crescent Clef** | The wider variant of the Crescent Clef. **Wide Clef** is its accepted short form. |
+| **Narrow Crescent Clef** | The narrower variant of the Crescent Clef and the Alpha default in MeloPresto Score. **Narrow Clef** is its accepted short form. |
 | **Scale dots** | Stacked dots at the left of the staff indicating which notes are in the current scale. |
 | **Tonic indicator** | A hollow vertex-up square (black outline at a 10-cent pen, transparent fill, 130 cents tall against 100-cent scale dots) drawn over the scale dot of the current mode's tonic, which it moves with; over a triangle dot the ring alone shifts one twelfth of the dot height toward the triangle's centroid. |
+| **Tonic pitch indicators** | The pitch-name labels adjacent to the tonic indicator in the scale-dot stack to the left of the MeloPresto Staff's crescent clef. Do not call them "tonic indicators": the tonic indicator is the hollow square defined above. |
 | **Tonic ambit** (`tonic-ambit`) | How the melody of a work or section ranges relative to its tonic. A melody is **tonic-centered** when it reaches well below and well above a tonic in roughly comparable measure. The balance may be quite uneven. The tonic need not be the midpoint, and no particular span is required. **Tonic-bounded** means every other case. Such a melody often lies mainly between successive tonics and may extend beyond either or both. Staff extent independently covers the written notes. |
 | **Shaped noteheads** | Notation for accidental class. Naturals use the platform's conventional notehead (MeloPresto defines none). Sharps and flats share one equilateral triangle, vertex-up and vertex-down respectively; double-sharps and double-flats share one square, vertex-up and edge-up respectively. Sides minus two expresses distance from the natural set; the upper contour (point vs edge) distinguishes sharp-wise from flat-wise. Scale dots reuse these same heads at 100-cent height, hollow for White Note members, solid otherwise. |
+| **Lyre tablature** | The string-line notation that preceded Guido's staff. Do not call it "lute tablature" or "letter notation". |
 
 ---
 
