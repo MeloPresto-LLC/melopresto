@@ -263,7 +263,7 @@ The `u` ending identifies double flats. The `y` ending identifies double sharps 
 
 ### Scale
 
-A **scale** in MeloPresto is a cyclic sequence of interval vectors whose sum is P8. The cycle is the scale's structural identity; the choice of starting position in the cycle is the *mode*; the NoteClasses the scale traces are *derived* by anchoring the cycle at a chosen NoteClass and walking it.
+In MeloPresto, a scale is (1) a cyclic sequence of interval vectors summing to P8. (2) The well-formed scales of Diatonic Set Theory (N = 5, 7, 12, 17, 19…) are the exact cases where that cycle's derived NoteClasses form a contiguous N-note section of the Stack of Fifths with at most two step sizes (L and s) and no half-finished gaps. The cycle is the scale's structural identity; the choice of starting position in the cycle is the *mode*; the NoteClasses the scale traces are *derived* by anchoring the cycle at a chosen NoteClass and walking it.
 
 *[House]* **Display convention on the MeloPresto button-field:** every scale displayed includes Re (M5 = 0), and is balanced around Re as centrally as possible — exactly centered for odd cardinalities (5, 7, 17, 19, 21), one extra position on one side for even cardinalities (12, 22). This reflects the MeloPresto button-field's central-column convention and the diatonic-set-theory symmetry that the MeloPresto layout embodies.
 
@@ -359,7 +359,7 @@ This is also a generative-naming win: `[scale name] [tonic]-mode` describes any 
 
 In MeloPresto, a **key** is defined by four components:
 
-- **Scale** — the cyclic sequence of interval vectors (for example, the diatonic scale), together with its placement on the note-lattice.
+- **Scale** — (1) a cyclic sequence of interval vectors summing to P8 (for example, the diatonic scale), together with its placement on the note-lattice. (2) The well-formed scales of Diatonic Set Theory (N = 5, 7, 12, 17, 19…) are the exact cases where that cycle's derived NoteClasses form a contiguous N-note section of the Stack of Fifths with at most two step sizes (L and s) and no half-finished gaps.
 - **Mode** — the starting position in the scale's cycle, named `Xx-mode` (for example, Do-mode or La-mode).
 - **Reference Pitch** — the pitch assigned to `Re₀`, the lattice origin (0, 0).
 - **Tuning** — the active period and generator, which determine the size of every interval.
