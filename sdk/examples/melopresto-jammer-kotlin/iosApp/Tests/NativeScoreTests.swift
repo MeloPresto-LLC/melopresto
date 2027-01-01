@@ -12,6 +12,7 @@ final class NativeScoreTests: XCTestCase {
         }
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchArguments = ["-jammer.ios.shiftNoteSeen", "YES"]
         app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launch()
         XCUIDevice.shared.orientation = .portrait
@@ -73,6 +74,7 @@ final class NativeScoreTests: XCTestCase {
     func testPairedMenuRejectsInvalidInvitation() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchArguments = ["-jammer.ios.shiftNoteSeen", "YES"]
         app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launch()
         XCUIDevice.shared.orientation = .portrait
@@ -111,6 +113,7 @@ final class NativeScoreTests: XCTestCase {
     func testUsbTransportSegmentedControlShowsBothSelectedStates() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchArguments = ["-jammer.ios.shiftNoteSeen", "YES"]
         app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launch()
         XCUIDevice.shared.orientation = .portrait

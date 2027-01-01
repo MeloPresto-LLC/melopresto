@@ -62,6 +62,7 @@ final class PlaySoundTests: XCTestCase {
 
     func testSharedShiftTransitionsShowOneUpperLeftLabelThenHideIt() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-jammer.ios.shiftNoteSeen", "YES"]
         app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launchEnvironment["MELO_IOS_FIELD_PROBE"] = "1"
         app.launchEnvironment["MELO_IOS_VOLUME_BUTTON_PROBE"] = "1"
@@ -103,6 +104,7 @@ final class PlaySoundTests: XCTestCase {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
+        app.launchArguments = ["-jammer.ios.shiftNoteSeen", "YES"]
         app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launchEnvironment["MELO_IOS_FIELD_PROBE"] = "1"
         app.launchEnvironment["MELO_IOS_VOLUME_BUTTON_PROBE"] = "1"
@@ -153,6 +155,7 @@ final class PlaySoundTests: XCTestCase {
                           "Requires an armed Score receiver on the Mac and the virtual MIDI test build.")
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchArguments = ["-jammer.ios.shiftNoteSeen", "YES"]
         app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launchEnvironment["MELO_IOS_TOUCH_SOUND_PROBE"] = "1"
         let destination = ProcessInfo.processInfo.environment["MELO_QA_DESTINATION"]
@@ -184,6 +187,7 @@ final class PlaySoundTests: XCTestCase {
         #else
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchArguments = ["-jammer.ios.shiftNoteSeen", "YES"]
         app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launchEnvironment["MELO_IOS_VOLUME_BUTTON_PROBE"] = "1"
         app.launchEnvironment["MELO_IOS_TOUCH_SOUND_PROBE"] = "1"
@@ -250,8 +254,13 @@ final class PlaySoundTests: XCTestCase {
     private func launchJammer() -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchArguments = ["-jammer.ios.shiftNoteSeen", "YES"]
         app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launchEnvironment["MELO_IOS_TOUCH_SOUND_PROBE"] = "1"
+        #if !DEBUG
+        // Only Debug builds read the variable above. A launch argument sets the stored age-gate word.
+        app.launchArguments += ["-jammer.ios.ageGate", "passed"]
+        #endif
         app.launch()
         XCUIDevice.shared.orientation = .portrait
         return app

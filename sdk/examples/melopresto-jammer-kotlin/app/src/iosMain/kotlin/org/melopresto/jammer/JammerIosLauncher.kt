@@ -34,6 +34,7 @@ fun JammerIosViewController(
     synthBridge: IosSynthMenuBridge,
     fieldInput: JammerFieldInput,
     onExit: () -> Unit,
+    beforePlay: (() -> Unit) -> Unit,
     startInFreePlay: Boolean = false,
     scoreUsbPort: JammerScoreUsbPort? = null,
 ): UIViewController = ComposeUIViewController {
@@ -143,17 +144,19 @@ fun JammerIosViewController(
                     scoreSegmentHeightDp = 44,
                 ),
                 actions = JammerMenuActions(
-                    play = { navigation.openPlay(); appMode = navigation.mode },
-                    stagePlay = { navigation.prepareStagePlay(); appMode = navigation.mode },
+                    play = { beforePlay { navigation.openPlay(); appMode = navigation.mode } },
+                    stagePlay = { beforePlay { navigation.prepareStagePlay(); appMode = navigation.mode } },
                     exit = onExit,
                     fitHand = { calibrating = !calibrating },
                     mirror = { mirrored = it; preferences.setBool(it, forKey = "jammer.ios.mirrored") },
                     chooseSynthesizer = synthBridge::chooseSynthesizer,
                     choosePreset = synthBridge::choosePreset,
                     openSynthesizerScreen = {
-                        navigation.openPlay()
-                        appMode = navigation.mode
-                        synthBridge.openSynthesizerScreen()
+                        beforePlay {
+                            navigation.openPlay()
+                            appMode = navigation.mode
+                            synthBridge.openSynthesizerScreen()
+                        }
                     },
                     scanMidiDevices = midiBridge::refresh,
                     chooseMidiDestination = midiBridge::chooseDestination,
