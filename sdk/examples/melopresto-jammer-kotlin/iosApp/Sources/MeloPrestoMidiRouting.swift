@@ -6,6 +6,7 @@
 #endif
 
 import Combine
+import CoreMIDI
 import Foundation
 
 /// Chooses a Core MIDI endpoint, then asks the shared Rust projector how to address its receiver.
@@ -65,6 +66,8 @@ final class MeloPrestoMidiRouting: ObservableObject {
     private var scoreMessage = ""
     private var scoreUsbSelected = false
     private var networkSelected = false
+    private var networkComputers: Set<String> = []
+    private var networkObservation: AnyCancellable?
     private var scoreAddress: String { pairedScore ? "" : preferences.string(forKey: "jammer.ios.score.address") ?? "" }
     private var observation: AnyCancellable?
     private var selected: MeloPrestoMidiOutput.Destination?
@@ -124,6 +127,11 @@ final class MeloPrestoMidiRouting: ObservableObject {
         }
         // A session left open by an earlier launch must not outlast the choice that opened it.
         JammerNetworkMidi.close()
+        networkObservation = NotificationCenter.default
+            .publisher(for: Notification.Name(MIDINetworkNotificationSessionDidChange))
+            .sink { [weak self] _ in
+                Task { @MainActor [weak self] in self?.networkComputersChanged() }
+            }
         observation = output.$destinations.dropFirst().sink { [weak self] _ in
             Task { @MainActor [weak self] in self?.destinationsChanged() }
         }
@@ -384,10 +392,31 @@ final class MeloPrestoMidiRouting: ObservableObject {
     private func leaveNetworkSession() {
         guard networkSelected else { return }
         networkSelected = false
+        networkComputers = []
         Task { @MainActor [weak self] in
             // Let the note releases already handed to Core MIDI reach the network first.
             try? await Task.sleep(nanoseconds: 200_000_000)
             if self?.networkSelected != true { JammerNetworkMidi.close() }
+        }
+    }
+
+    /// A computer can join only after the player has chosen the network session, so the
+    /// receiver's setup sent at that choice never reached it. Send it again.
+    private func networkComputersChanged() {
+        let computers = JammerNetworkMidi.computers()
+        let joined = !computers.isSubset(of: networkComputers)
+        networkComputers = computers
+        guard joined, networkSelected else { return }
+        Task { @MainActor [weak self] in
+            // iOS reports the connection before the computer has finished synchronizing, and
+            // packets sent then are lost (measured: lost after 1 s, received after 3 s). The
+            // second send is for a computer or network that is slower still.
+            for _ in 0..<2 {
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                guard let self, self.networkSelected, !self.suspended,
+                      let setup = self.currentSelection?["setup"] as? [[String: Any]] else { return }
+                _ = self.sendPackets(setup)
+            }
         }
     }
 
