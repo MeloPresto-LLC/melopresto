@@ -86,6 +86,7 @@ targets:
     sources:
       - path: Tests/AgeGateTests.swift
       - path: Tests/PlaySoundTests.swift
+      - path: Tests/ShiftNoteTests.swift
       - path: Tests/ParitySoundTests.swift
       - path: Tests/NativeScoreTests.swift
     dependencies:

@@ -52,6 +52,7 @@ private struct JammerRootView: UIViewControllerRepresentable {
             synthBridge: sound,
             fieldInput: context.coordinator.fieldInput,
             onExit: context.coordinator.exitToHome,
+            beforePlay: context.coordinator.showShiftNoteOnce,
             startInFreePlay: startInFreePlay,
             scoreUsbPort: sound.scoreUsbPort
         )
@@ -120,6 +121,26 @@ private struct JammerRootView: UIViewControllerRepresentable {
         var sound: MeloPrestoSoundCoordinator?
         weak var container: UIViewController?
         weak var exitInstructions: UIAlertController?
+
+        /// Before the first Play, tells the player how to get back from the button-field.
+        func showShiftNoteOnce(before play: @escaping () -> KotlinUnit) {
+            let seen = "jammer.ios.shiftNoteSeen"
+            if UserDefaults.standard.bool(forKey: seen) {
+                _ = play()
+                return
+            }
+            guard let container, container.presentedViewController == nil else { return }
+            let alert = UIAlertController(
+                title: nil,
+                message: "To leave the button-field, turn SHIFT on, then tap Ti₀. Assign Toggle Jammer SHIFT to your Action button. Without an Action button, use Back Tap or say: Toggle SHIFT in MeloPresto Jammer.",
+                preferredStyle: .alert
+            )
+            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in
+                UserDefaults.standard.set(true, forKey: seen)
+                _ = play()
+            })
+            container.present(alert, animated: true)
+        }
 
         func exitToHome() {
             guard let container, let scene = container.view.window?.windowScene else { return }
