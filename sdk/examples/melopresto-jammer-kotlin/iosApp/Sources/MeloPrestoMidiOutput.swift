@@ -20,6 +20,11 @@ enum JammerNetworkMidi {
         session.connectionPolicy = .anyone
     }
 
+    /// The computers connected now.
+    static func computers() -> Set<String> {
+        Set(MIDINetworkSession.default().connections().map { "\($0.host.name)|\($0.host.address):\($0.host.port)" })
+    }
+
     static func close() {
         let session = MIDINetworkSession.default()
         session.connectionPolicy = .noOne
