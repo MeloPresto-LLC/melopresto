@@ -112,6 +112,7 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: InstrumentExtension/Singer-Info.plist
         APPLICATION_EXTENSION_API_ONLY: YES
+        TARGETED_DEVICE_FAMILY: "1"
         CLANG_ENABLE_OBJC_ARC: YES
         CLANG_CXX_LANGUAGE_STANDARD: c++17
         HEADER_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../../../apps/melopresto-synth-aap/plugin/ios/include"
@@ -147,6 +148,7 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: InstrumentExtension/Synth-Info.plist
         APPLICATION_EXTENSION_API_ONLY: YES
+        TARGETED_DEVICE_FAMILY: "1"
         CLANG_ENABLE_OBJC_ARC: YES
         CLANG_CXX_LANGUAGE_STANDARD: c++17
         HEADER_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../../../apps/melopresto-synth-aap/plugin/ios/include"
