@@ -187,9 +187,6 @@ private final class JammerEditorContainer: UIViewController {
     #if !DEBUG
     private var actionShiftActive = false
     private var pendingActionShiftAt: TimeInterval?
-    // Distribution builds have no volume-button SHIFT, and the Action button shortcut needs
-    // both recent hardware and setup. This button keeps SHIFT, and so Ti₀ Home, reachable.
-    private let shiftButton = UIButton(configuration: .gray())
 
     @objc private func toggleActionShift() {
         guard playMode else { return }
@@ -205,17 +202,8 @@ private final class JammerEditorContainer: UIViewController {
     private func applyActionShift() {
         pendingActionShiftAt = nil
         actionShiftActive.toggle()
-        showShiftState()
         // Reuse the shared SHIFT command lifecycle, not the hardware-volume observer.
         input.volumeButton(key: .volumeup, pressed: actionShiftActive)
-    }
-
-    private func showShiftState() {
-        var configuration: UIButton.Configuration = actionShiftActive ? .filled() : .gray()
-        configuration.title = "SHIFT"
-        if !actionShiftActive { configuration.baseForegroundColor = .black }
-        shiftButton.configuration = configuration
-        shiftButton.isSelected = actionShiftActive
     }
     #endif
 
@@ -318,10 +306,8 @@ private final class JammerEditorContainer: UIViewController {
             if actionShiftActive {
                 actionShiftActive = false
                 input.cancelVolumeButton(key: .volumeup)
-                showShiftState()
             }
         }
-        shiftButton.superview?.isHidden = !playMode
         #endif
     }
     var onReturn: (() -> Void)?
@@ -376,24 +362,6 @@ private final class JammerEditorContainer: UIViewController {
             stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             stack.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
         ])
-        #if !DEBUG
-        // A strip of its own, so the button covers no note-button.
-        let shiftStrip = UIView()
-        shiftStrip.isHidden = !playMode
-        shiftButton.translatesAutoresizingMaskIntoConstraints = false
-        shiftButton.accessibilityIdentifier = "jammer.shift"
-        shiftButton.addTarget(self, action: #selector(toggleActionShift), for: .touchUpInside)
-        showShiftState()
-        shiftStrip.addSubview(shiftButton)
-        stack.addArrangedSubview(shiftStrip)
-        NSLayoutConstraint.activate([
-            shiftStrip.heightAnchor.constraint(equalToConstant: 44),
-            shiftButton.leadingAnchor.constraint(equalTo: shiftStrip.leadingAnchor, constant: 8),
-            shiftButton.topAnchor.constraint(equalTo: shiftStrip.topAnchor),
-            shiftButton.bottomAnchor.constraint(equalTo: shiftStrip.bottomAnchor),
-            shiftButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 88),
-        ])
-        #endif
         editorPanel.axis = .vertical
         editorPanel.isLayoutMarginsRelativeArrangement = true
         stack.addArrangedSubview(editorPanel)
