@@ -3,7 +3,7 @@
 
 # First-run age gate
 
-Jammer is for adults and has no accounts for children, and is not offered to residents of Connecticut. This Kotlin Multiplatform module holds the age decision, the United States state-of-residence check, its screens and the cloud-data policy for MeloPresto Jammer on Android and iOS, and for Jammer Shujaa on Android and the Mac. Both Gradle builds include it. Each app supplies its own storage and age signal, and shows nothing of its own until the gate is passed.
+Jammer is for adults and has no accounts for children, and is not offered to residents of Connecticut. This Kotlin Multiplatform module holds the age decision, the United States state-of-residence check, its screens and the cloud-data policy for MeloPresto Jammer on Android and iOS, and for Jammer Shujaa on Android and the Mac. MeloPresto Jammer on iOS uses this module's decisions but draws the pages itself, in `iosApp/Sources/JammerAgeGatePages.swift`. Both Gradle builds include it. Each app supplies its own storage and age signal, and shows nothing of its own until the gate is passed.
 
 ## What happens on first run
 

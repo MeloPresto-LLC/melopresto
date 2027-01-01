@@ -56,7 +56,9 @@ private final class JammerAgeGateController: UIViewController {
 
     init(ageGate: IosAgeGate, onPassed: @escaping () -> Void) {
         self.ageGate = ageGate
-        screen = IosAgeGateKt.JammerIosAgeGateViewController(ageGate: ageGate, onPassed: onPassed)
+        screen = UIHostingController(
+            rootView: JammerAgeGatePages(model: JammerAgeGateModel(ageGate: ageGate, onPassed: onPassed))
+        )
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -66,6 +68,7 @@ private final class JammerAgeGateController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = jammerPlateColor
         addChild(screen)
+        screen.view.backgroundColor = .clear
         screen.view.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(screen.view)
         NSLayoutConstraint.activate([

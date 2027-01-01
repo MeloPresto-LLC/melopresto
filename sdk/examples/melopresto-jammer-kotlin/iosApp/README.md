@@ -11,7 +11,7 @@ See [iPhone touch and sound timing](LATENCY.md) for measurements, trade-offs and
 
 ## First-run age gate
 
-On first run, `JammerAgeGate.swift` asks for an age range through Apple's [Declared Age Range API](https://developer.apple.com/documentation/declaredagerange) on iOS 26 and later. The [age-gate module](../age-gate/README.md) decides what to show. The app target carries the `com.apple.developer.declared-age-range` entitlement, so a signed build needs a provisioning profile whose App ID has the Declared Age Range capability. Interface tests set `MELO_IOS_AGE_GATE_PASSED=1`, which only Debug builds read. `Tests/AgeGateTests.swift` walks the gate itself on a Simulator.
+On first run, `JammerAgeGate.swift` asks for an age range through Apple's [Declared Age Range API](https://developer.apple.com/documentation/declaredagerange) on iOS 26 and later. The [age-gate module](../age-gate/README.md) decides what to show, and `JammerAgeGatePages.swift` draws it with native SwiftUI controls: closing a Compose drop-down could abort the app on iOS. The pages' words repeat the module's `AgeGateScreen.kt`, so change both together. The app target carries the `com.apple.developer.declared-age-range` entitlement, so a signed build needs a provisioning profile whose App ID has the Declared Age Range capability. Interface tests set `MELO_IOS_AGE_GATE_PASSED=1`, which only Debug builds read. `Tests/AgeGateTests.swift` walks the gate itself on a Simulator, and `Tests/AgeGateMonthMenuTests.swift` opens and closes the Month list 40 times in a row and on 40 fresh launches.
 
 ## Stage setup
 
