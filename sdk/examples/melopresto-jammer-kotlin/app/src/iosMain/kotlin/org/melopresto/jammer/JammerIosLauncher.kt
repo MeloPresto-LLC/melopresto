@@ -3,7 +3,9 @@
 
 package org.melopresto.jammer
 
+import androidx.compose.material3.Text
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -171,14 +173,22 @@ fun JammerIosViewController(
                 ),
                 externalMidiLeadingContent = {
                     // Approximates "no USB MIDI host connected" as "no external MIDI
-                    // destination discovered at all" (the native Score destination
-                    // itself never counts as an external host) until CoreMIDI exposes
-                    // a connection-type distinction of its own; documented here, not
-                    // faked as a precise detection.
+                    // destination discovered at all" (neither the native Score destination
+                    // nor the network session, which Jammer always lists, counts as a
+                    // device) until CoreMIDI exposes a connection-type distinction of its
+                    // own; documented here, not faked as a precise detection.
                     val hasExternalMidiDestination = midiState.destinations.any {
-                        it.id.isNotEmpty() && it.id != "melo-native-score"
+                        it.id.isNotEmpty() && it.id != "melo-native-score" && it.id != "melo-network-midi"
                     }
-                    if (!hasExternalMidiDestination) IosExternalMidiMacHelperNote()
+                    if (!hasExternalMidiDestination) {
+                        IosExternalMidiMacHelperNote()
+                        // The shared menu shows these only when it has nothing to list, so show
+                        // them here while the network session is all that is listed.
+                        if (midiState.destinations.any { it.id == "melo-network-midi" }) {
+                            Text(MidiTabStrings.iosEmptyHint, color = JammerPalette.Rosewood, fontSize = 14.sp)
+                            Text(MidiTabStrings.synthNote, color = JammerPalette.Rosewood, fontSize = 14.sp)
+                        }
+                    }
                 },
                 calibrationContent = if (calibrating) {{
                     FingertipWidthPress(

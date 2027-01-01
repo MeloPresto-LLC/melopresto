@@ -36,17 +36,47 @@ final class NetworkMidiSessionTests: XCTestCase {
         #endif
     }
 
+    /// Jammer always lists the network session, which must not count as a connected device.
+    func testAFreshInstallStillShowsTheConnectionHint() throws {
+        #if !targetEnvironment(simulator)
+        throw XCTSkip("Needs a device with no MIDI destination of its own.")
+        #else
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchArguments = ["-jammer.ios.shiftNoteSeen", "YES", "-jammer.ios.ageGate", "passed",
+                               "-jammer.ios.midi.destination", ""]
+        app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
+        app.launch()
+
+        try tap("Connect", in: app)
+        for expected in ["Connect a USB-C or Lightning MIDI", "Built-in and installed synthesizers"] {
+            var shown = false
+            for attempt in 0..<6 where !shown {
+                shown = try screenLines(app).contains { $0.text.localizedCaseInsensitiveContains(expected) }
+                if !shown && attempt < 5 { app.swipeUp() }
+            }
+            add(XCTAttachment(screenshot: app.screenshot()))
+            XCTAssertTrue(shown, "A fresh install does not show: \(expected)")
+        }
+        #endif
+    }
+
     /// The Kotlin menu publishes no accessibility tree to XCTest, so read the screen.
+    private func screenLines(_ app: XCUIApplication) throws -> [(text: String, box: CGRect)] {
+        Thread.sleep(forTimeInterval: 0.8)
+        let image = try XCTUnwrap(app.screenshot().image.cgImage)
+        let request = VNRecognizeTextRequest()
+        request.usesLanguageCorrection = false
+        try VNImageRequestHandler(cgImage: image).perform([request])
+        return request.results?.compactMap { item in
+            item.topCandidates(1).first.map { (text: $0.string, box: item.boundingBox) }
+        } ?? []
+    }
+
     private func tap(_ label: String, in app: XCUIApplication) throws {
         for attempt in 0..<6 {
-            Thread.sleep(forTimeInterval: 0.8)
-            let image = try XCTUnwrap(app.screenshot().image.cgImage)
-            let request = VNRecognizeTextRequest()
-            request.usesLanguageCorrection = false
-            try VNImageRequestHandler(cgImage: image).perform([request])
-            let lines = request.results?.compactMap { item in
-                item.topCandidates(1).first.map { (text: $0.string, box: item.boundingBox) }
-            } ?? []
+            let lines = try screenLines(app)
             if let line = lines.first(where: { $0.text.localizedCaseInsensitiveCompare(label) == .orderedSame })
                 ?? lines.first(where: { $0.text.localizedCaseInsensitiveContains(label) }) {
                 app.coordinate(withNormalizedOffset: CGVector(dx: line.box.midX, dy: 1 - line.box.midY)).tap()
