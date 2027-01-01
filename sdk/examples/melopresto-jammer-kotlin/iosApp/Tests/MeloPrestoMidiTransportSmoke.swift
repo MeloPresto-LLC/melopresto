@@ -160,10 +160,18 @@ struct Smoke {
             withUnsafePointer(to: list.pointee.packet) { first in
                 var packet = first
                 for _ in 0..<list.pointee.numPackets {
-                    stamps.append(packet.pointee.timeStamp)
-                    received.append(packet.pointee.words.0)
-                    secondWords.append(packet.pointee.words.1)
-                    wordCounts.append(packet.pointee.wordCount)
+                    let words = packet.pointee.words
+                    // Core MIDI may put MIDI 1.0 messages that share a timestamp into one packet.
+                    // Each is one word (message type 2), so count the words, not the packets.
+                    let messages = words.0 >> 28 == 2
+                        ? Array([words.0, words.1, words.2].prefix(Int(packet.pointee.wordCount)))
+                        : [words.0]
+                    for message in messages {
+                        stamps.append(packet.pointee.timeStamp)
+                        received.append(message)
+                        secondWords.append(words.1)
+                        wordCounts.append(packet.pointee.wordCount)
+                    }
                     packet = UnsafePointer(MIDIEventPacketNext(packet))
                 }
             }
