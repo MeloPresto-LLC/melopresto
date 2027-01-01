@@ -64,6 +64,7 @@ final class MeloPrestoMidiRouting: ObservableObject {
     private var scoreSelected = false
     private var scoreMessage = ""
     private var scoreUsbSelected = false
+    private var networkSelected = false
     private var scoreAddress: String { pairedScore ? "" : preferences.string(forKey: "jammer.ios.score.address") ?? "" }
     private var observation: AnyCancellable?
     private var selected: MeloPrestoMidiOutput.Destination?
@@ -121,6 +122,8 @@ final class MeloPrestoMidiRouting: ObservableObject {
             }
             self.publish(notice: nil)
         }
+        // A session left open by an earlier launch must not outlast the choice that opened it.
+        JammerNetworkMidi.close()
         observation = output.$destinations.dropFirst().sink { [weak self] _ in
             Task { @MainActor [weak self] in self?.destinationsChanged() }
         }
@@ -147,6 +150,14 @@ final class MeloPrestoMidiRouting: ObservableObject {
         closeCurrent()
         scoreUsbSelected = false
         scoreSelected = id == Self.scoreDestination
+        let network = id == JammerNetworkMidi.destinationID
+        if network {
+            JammerNetworkMidi.open()
+            networkSelected = true
+            output.refresh()
+        } else {
+            leaveNetworkSession()
+        }
         if scoreSelected {
             scoreBrowser.start()
             _ = output.select(nil)
@@ -160,13 +171,15 @@ final class MeloPrestoMidiRouting: ObservableObject {
         scoreServices = []
         selectedScoreComputer = nil
         scoreDiscoveryStatus = nil
-        let destination = output.destinations.first { $0.routeID == id }
+        // Core MIDI may list a newly opened session a moment later; destinationsChanged() selects it then.
+        let destination = output.destinations.first { network ? $0.isNetworkSession : $0.routeID == id }
         guard output.select(destination) else {
             publish(notice: output.errorMessage)
             return
         }
         selected = destination
-        preferences.set(destination?.routeID, forKey: "jammer.ios.midi.destination")
+        // The network session is never restored at launch: opening it needs a fresh choice.
+        preferences.set(network ? nil : destination?.routeID, forKey: "jammer.ios.midi.destination")
         readRoutes()
         if destination != nil { openSelected(preferred: savedReceiver()) }
         else { publish(notice: nil) }
@@ -250,6 +263,7 @@ final class MeloPrestoMidiRouting: ObservableObject {
             scoreSelected = false
         }
         scoreUsbSelected = true
+        leaveNetworkSession()
         closeScore()
         guard !suspended else {
             scoreMessage = ScoreLinkStrings.connectionPaused
@@ -363,7 +377,18 @@ final class MeloPrestoMidiRouting: ObservableObject {
         scoreUsbSelected = false
         selected = nil
         _ = output.select(nil)
+        leaveNetworkSession()
         publish(notice: nil)
+    }
+
+    private func leaveNetworkSession() {
+        guard networkSelected else { return }
+        networkSelected = false
+        Task { @MainActor [weak self] in
+            // Let the note releases already handed to Core MIDI reach the network first.
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            if self?.networkSelected != true { JammerNetworkMidi.close() }
+        }
     }
 
     private func restoreSelection() {
@@ -384,7 +409,14 @@ final class MeloPrestoMidiRouting: ObservableObject {
             selected = nil
             preferences.removeObject(forKey: "jammer.ios.midi.destination")
             allRoutes = []
+            leaveNetworkSession()
             publish(notice: "\(previous.name) was removed. No MIDI destination is chosen.")
+        } else if networkSelected, selected == nil,
+                  let session = output.destinations.first(where: { $0.isNetworkSession }),
+                  output.select(session) {
+            selected = session
+            readRoutes()
+            openSelected(preferred: savedReceiver())
         } else {
             if let selected { self.selected = output.destinations.first { $0.routeID == selected.routeID } }
             publish(notice: snapshot.notice)
@@ -518,15 +550,18 @@ final class MeloPrestoMidiRouting: ObservableObject {
         } else {
             status = "No MIDI destination is chosen."
         }
-        var destinations = output.destinations.map {
+        // Core MIDI lists the network session only while it is open, so Jammer offers it itself.
+        var destinations = output.destinations.filter { !$0.isNetworkSession }.map {
             Choice(id: $0.routeID, label: "\($0.name), \($0.transport == .ump ? "MIDI 2.0" : "MIDI 1.0")")
         }
+        destinations.append(Choice(id: JammerNetworkMidi.destinationID, label: JammerNetworkMidi.destinationLabel))
         if Self.permitsNativeScore {
             destinations.append(Choice(id: Self.scoreDestination, label: ScoreLinkStrings.destinationLabel))
         }
         snapshot = Snapshot(
             destinations: destinations,
-            selectedDestination: scoreSelected ? Self.scoreDestination : selected?.routeID,
+            selectedDestination: scoreSelected ? Self.scoreDestination
+                : networkSelected ? JammerNetworkMidi.destinationID : selected?.routeID,
             receivingSynths: synths,
             selectedReceivingSynth: profile,
             routes: relevant.map { Choice(id: $0.receiver, label: $0.label) },
