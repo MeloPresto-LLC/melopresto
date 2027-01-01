@@ -85,6 +85,7 @@ targets:
     platform: iOS
     sources:
       - path: Tests/AgeGateTests.swift
+      - path: Tests/AgeGateMonthMenuTests.swift
       - path: Tests/PlaySoundTests.swift
       - path: Tests/ShiftNoteTests.swift
       - path: Tests/ParitySoundTests.swift

@@ -2,34 +2,48 @@
 // SPDX-License-Identifier: Apache-2.0
 package org.melopresto.jammer
 
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.runtime.ExperimentalComposeApi
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.AccessibilitySyncOptions
-import androidx.compose.ui.window.ComposeUIViewController
 import org.melopresto.agegate.AgeGate
 import org.melopresto.agegate.AgeGateRecord
-import org.melopresto.agegate.AgeGateScreen
 import org.melopresto.agegate.AgeGateStep
 import org.melopresto.agegate.AgeGateStore
 import org.melopresto.agegate.AgeSignal
+import org.melopresto.agegate.UsState
 import org.melopresto.agegate.ageSignalFromAppleRange
 import platform.Foundation.NSUserDefaults
-import platform.UIKit.UIViewController
 
-/** The first-run age gate as Swift sees it: Swift asks Apple's API and reports the answer here. */
+/**
+ * The first-run age gate as Swift sees it: Swift asks Apple's API, reports the answer here
+ * and draws the gate's pages with native controls. The rules stay in [AgeGate].
+ *
+ * The pages are native because closing a Compose drop-down could abort the app on iOS.
+ */
 class IosAgeGate {
-    internal val gate = AgeGate(UserDefaultsAgeGateStore, readsAgeSignal = true)
+    private val gate = AgeGate(UserDefaultsAgeGateStore, readsAgeSignal = true)
 
+    /** Called with [stepName] after anything that can move the gate on. */
+    var onStepChange: ((String) -> Unit)? = null
+
+    val stepName: String get() = gate.step.name
     val isPassed: Boolean get() = gate.step == AgeGateStep.Passed
     val awaitsSignal: Boolean get() = gate.step == AgeGateStep.AwaitingSignal
+    val requiresUsState: Boolean get() = gate.requiresUsState
+    val currentYear: Int get() = gate.today().year
+    val stateNames: List<String> get() = UsState.entries.map { it.displayName }
 
-    fun ageRangeShared(lower: Int?, upper: Int?) = gate.receiveSignal(ageSignalFromAppleRange(lower, upper))
-    fun ageRangeDeclined() = gate.receiveSignal(AgeSignal.Declined)
-    fun ageRangeUnavailable() = gate.receiveSignal(AgeSignal.Unavailable)
+    fun ageRangeShared(lower: Int?, upper: Int?) = act { receiveSignal(ageSignalFromAppleRange(lower, upper)) }
+    fun ageRangeDeclined() = act { receiveSignal(AgeSignal.Declined) }
+    fun ageRangeUnavailable() = act { receiveSignal(AgeSignal.Unavailable) }
+    fun stopWaiting() = act { stopWaiting() }
+    fun submitBirthDate(year: Int, month: Int, stateName: String?) = act { submitBirthDate(year, month, state(stateName)) }
+    fun submitState(stateName: String) = act { submitState(checkNotNull(state(stateName))) }
+    fun acceptTerms() = act { acceptTerms() }
+
+    private fun state(name: String?): UsState? = UsState.entries.firstOrNull { it.displayName == name }
+
+    private fun act(change: AgeGate.() -> Unit) {
+        gate.change()
+        onStepChange?.invoke(stepName)
+    }
 }
 
 private object UserDefaultsAgeGateStore : AgeGateStore {
@@ -41,18 +55,3 @@ private object UserDefaultsAgeGateStore : AgeGateStore {
     override fun write(record: AgeGateRecord) =
         NSUserDefaults.standardUserDefaults.setObject(record.key, forKey = Key)
 }
-
-@OptIn(ExperimentalComposeApi::class)
-fun JammerIosAgeGateViewController(ageGate: IosAgeGate, onPassed: () -> Unit): UIViewController =
-    ComposeUIViewController(
-        configure = { accessibilitySyncOptions = AccessibilitySyncOptions.Always(debugLogger = null) },
-    ) {
-        LaunchedEffect(ageGate.gate.step) { if (ageGate.isPassed) onPassed() }
-        JammerTheme {
-            AgeGateScreen(
-                ageGate.gate,
-                appName = "Jammer",
-                modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
-            )
-        }
-    }
