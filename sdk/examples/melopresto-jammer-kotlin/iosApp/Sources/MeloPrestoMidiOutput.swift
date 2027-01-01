@@ -6,6 +6,27 @@ import CoreMIDI
 import Darwin
 import Foundation
 
+/// The iPhone's network MIDI (RTP-MIDI) session. Jammer lets computers on the local network
+/// connect only while the player has chosen this destination.
+@MainActor
+enum JammerNetworkMidi {
+    static let destinationID = "melo-network-midi"
+    static let destinationLabel = "Network Session 1, MIDI 1.0"
+
+    static func open() {
+        let session = MIDINetworkSession.default()
+        session.isEnabled = true
+        // Jammer keeps no contact list, and Apple's default policy refuses every invitation.
+        session.connectionPolicy = .anyone
+    }
+
+    static func close() {
+        let session = MIDINetworkSession.default()
+        session.connectionPolicy = .noOne
+        session.isEnabled = false
+    }
+}
+
 /// Sends already projected messages. Receiver policy and note bookkeeping belong to the Rust projector.
 @MainActor
 final class MeloPrestoMidiOutput: ObservableObject {
@@ -19,6 +40,7 @@ final class MeloPrestoMidiOutput: ObservableObject {
         let name: String
         let transport: Transport
         fileprivate let endpoint: MIDIEndpointRef
+        var isNetworkSession: Bool { endpoint == MIDINetworkSession.default().destinationEndpoint() }
 
         var routeID: String { "ios-midi:\(id):\(transport.rawValue)" }
     }

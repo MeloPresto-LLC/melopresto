@@ -90,6 +90,7 @@ targets:
       - path: Tests/ShiftNoteTests.swift
       - path: Tests/ParitySoundTests.swift
       - path: Tests/NativeScoreTests.swift
+      - path: Tests/NetworkMidiSessionTests.swift
     dependencies:
       - target: MeloPrestoJammer
     settings:

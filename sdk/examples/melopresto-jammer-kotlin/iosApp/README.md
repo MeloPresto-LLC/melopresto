@@ -34,6 +34,10 @@ Debug and Release include encrypted pairing. Jammer starts disconnected. Choosin
 
 After pairing, Jammer matches the selected staff’s reference pitch, M5 generator and period for this connection. Disconnecting restores the previous tuning. Older invitations without staff details assume a new staff. [Native wire format](../../../conformance/realtime-export/wire-format.md)
 
+## Send to a computer over network MIDI
+
+On the iPhone in Jammer Home, under **MIDI destination**, choose **Network Session 1, MIDI 1.0**. Then connect to the iPhone from the computer; on a Mac, use the **MIDI Network Setup** window of Audio MIDI Setup. While this destination is chosen, Jammer accepts an invitation from any computer on the local network, so choose it only on a network you trust. Choosing another destination, or **None**, ends the session. Jammer does not choose it again by itself on the next launch.
+
 ## App Store archive
 
 `build_ios.sh simulator` and `build_ios.sh device` default to unsigned Debug builds. Pass `Release` as the second argument for an unsigned Release build. On a distribution-configured Mac, run `MELO_IOS_DEVELOPMENT_TEAM=<verified-team-id> ./build_ios.sh archive /absolute/path/MeloPrestoJammer.xcarchive`. This explicitly archives a Release build for iOS devices and refuses development flags or an existing output path. It does not create provisioning assets, export, or upload the archive. Verify the signed archive, including the embedded instrument extensions, before submission.
