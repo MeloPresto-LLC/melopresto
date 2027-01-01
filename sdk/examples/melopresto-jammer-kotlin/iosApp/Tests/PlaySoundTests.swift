@@ -252,6 +252,10 @@ final class PlaySoundTests: XCTestCase {
         let app = XCUIApplication()
         app.launchEnvironment["MELO_IOS_AGE_GATE_PASSED"] = "1"
         app.launchEnvironment["MELO_IOS_TOUCH_SOUND_PROBE"] = "1"
+        #if !DEBUG
+        // Only Debug builds read the variable above. A launch argument sets the stored age-gate word.
+        app.launchArguments = ["-jammer.ios.ageGate", "passed"]
+        #endif
         app.launch()
         XCUIDevice.shared.orientation = .portrait
         return app

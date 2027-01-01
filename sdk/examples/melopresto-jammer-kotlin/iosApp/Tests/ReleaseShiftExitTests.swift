@@ -25,10 +25,7 @@ final class ReleaseShiftExitTests: XCTestCase {
         shift.tap()
         XCTAssertTrue(shift.isSelected)
         keep(app, "release_field_shift")
-        let ti0 = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label BEGINSWITH %@", "Ti₀ note center")).firstMatch
-        XCTAssertTrue(ti0.waitForExistence(timeout: 5), "Ti₀ is not on the field.")
-        ti0.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        try XCTUnwrap(try ti0(in: app), "Ti₀ is not on the field.").tap()
 
         XCTAssertTrue(shift.waitForNonExistence(timeout: 10), "SHIFT then Ti₀ did not leave the field.")
         XCTAssertNotNil(try playButton(in: app), "Jammer did not return to Home.")
@@ -50,6 +47,24 @@ final class ReleaseShiftExitTests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.3)
         } while Date() < deadline
         return nil
+    }
+
+    /// The field's note-buttons are not in the UIKit accessibility tree, so read Ti₀ from the screen.
+    /// Text recognition reads the subscript zero as a digit or as the letter O.
+    private func ti0(in app: XCUIApplication) throws -> XCUICoordinate? {
+        let request = VNRecognizeTextRequest()
+        request.usesLanguageCorrection = false
+        request.minimumTextHeight = 0.006
+        let image = try XCTUnwrap(app.screenshot().image.cgImage)
+        try VNImageRequestHandler(cgImage: image).perform([request])
+        let read = request.results ?? []
+        let found = read.first { ["ti0", "tio", "ti₀"].contains($0.topCandidates(1).first?.string.lowercased() ?? "") }
+        guard let found else {
+            XCTContext.runActivity(named: "Read: \(read.compactMap { $0.topCandidates(1).first?.string })") { _ in }
+            return nil
+        }
+        return app.coordinate(withNormalizedOffset: CGVector(
+            dx: found.boundingBox.midX, dy: 1 - found.boundingBox.midY))
     }
 
     private func keep(_ app: XCUIApplication, _ name: String) {

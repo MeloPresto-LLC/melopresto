@@ -101,6 +101,8 @@ targets:
     platform: iOS
     sources:
       - path: InstrumentExtension/MeloPrestoInstrumentAudioUnit.mm
+      - path: InstrumentExtension/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: ../app/build/generated/meloSoundLibrary/melo_sound_library.json
         buildPhase: resources
     settings:
@@ -134,6 +136,8 @@ targets:
     platform: iOS
     sources:
       - path: InstrumentExtension/MeloPrestoInstrumentAudioUnit.mm
+      - path: InstrumentExtension/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: ../app/build/generated/meloSoundLibrary/melo_sound_library.json
         buildPhase: resources
     settings:
